@@ -11,6 +11,18 @@ class RestructureUnitsSeeder extends Seeder
     public function run(): void
     {
         $structure = [
+            'Laboratorium' => [
+                'Laboratorium Komputer' => [
+                    'Ruang Lab Komputer',
+                ],
+                'Laboratorium Elektro' => [
+                    'Ruang Lab Elektro Dasar',
+                    'Ruang Lab Elektro Lanjut',
+                ],
+                'Laboratorium Mesin' => [
+                    'Ruang Lab Mesin',
+                ],
+            ],
             'Non-Akademik' => [
                 'Pimpinan Sekolah Tinggi (Rektorat/Ketua)' => [
                     'Ruang Ketua Sekolah Tinggi',

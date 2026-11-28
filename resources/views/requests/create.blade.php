@@ -208,8 +208,12 @@
         </template>
         <template id="unitOptionsTemplate">
             <option value="">Pilih Unit</option>
-            @foreach ($units as $unit)
-            <option value="{{ $unit->id }}">{{ $unit->name }} ({{ $unit->category ?? '-' }})</option>
+            @foreach ($units->groupBy('category') as $category => $unitGroup)
+            <optgroup label="{{ $category }}">
+                @foreach ($unitGroup as $unit)
+                <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                @endforeach
+            </optgroup>
             @endforeach
         </template>
         <template id="priorityOptionsTemplate">
@@ -232,17 +236,9 @@
 
         {{-- Config untuk JS --}}
         <script>
-            window.CAN_CHOOSE_UNIT = {
-                {
-                    $canChooseUnit ? 'true' : 'false'
-                }
-            };
+            window.CAN_CHOOSE_UNIT = {{ $canChooseUnit ? 'true' : 'false' }};
             window.CURRENT_UNIT = {
-                id: {
-                    {
-                        Auth::user() - > unit_id ?? 'null'
-                    }
-                },
+                id: {{ Auth::user()->unit_id ?? 'null' }},
                 name: @json($currentUnitName ?? '-')
             };
         </script>
@@ -334,17 +330,22 @@
                                 class="form-control @error('items.' . $index . '.asset_type_id') error @enderror"
                                 {{ $showAssetType ? 'required' : '' }}>
                                 <option value="">Pilih Jenis</option>
-                                @foreach ($assetTypes as $type)
-                                <option value="{{ $type->id }}"
-                                    {{ ($oldItem['asset_type_id'] ?? '') == $type->id ? 'selected' : '' }}>
-                                    {{ $type->name }}
-                                </option>
+                                @foreach ($assetTypes->groupBy('asset_category_id') as $categoryId => $types)
+                                <optgroup label="{{ $types->first()->category->name ?? 'Lainnya' }}">
+                                    @foreach ($types as $type)
+                                    <option value="{{ $type->id }}"
+                                        {{ ($oldItem['asset_type_id'] ?? '') == $type->id ? 'selected' : '' }}>
+                                        {{ $type->name }}
+                                    </option>
+                                    @endforeach
+                                </optgroup>
                                 @endforeach
                             </select>
                             @error('items.' . $index . '.asset_type_id')
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                             @enderror
                         </div>
+
                         <div class="form-group" id="habisPakaiCategoryGroup_{{ $index }}"
                             style="display: {{ $showHabisPakaiCategory ? 'block' : 'none' }};">
                             <label>Kategori Habis Pakai <span style="color: red;">*</span></label>
@@ -440,8 +441,7 @@
 
                     {{-- ============ FASE 2: FIELD PER-ITEM ============ --}}
                     <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
-                        <p
-                            style="font-weight: 600; margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
+                        <p style="font-weight: 600; margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
                             📌 Detail Pengajuan Item Ini
                         </p>
 
@@ -453,11 +453,15 @@
                                     class="form-control @error('items.' . $index . '.unit_id') error @enderror"
                                     required>
                                     <option value="">Pilih Unit</option>
-                                    @foreach ($units as $unit)
-                                    <option value="{{ $unit->id }}"
-                                        {{ ($oldItem['unit_id'] ?? '') == $unit->id ? 'selected' : '' }}>
-                                        {{ $unit->name }} ({{ $unit->category ?? '-' }})
-                                    </option>
+                                    @foreach ($units->groupBy('category') as $category => $unitGroup)
+                                    <optgroup label="{{ $category }}">
+                                        @foreach ($unitGroup as $unit)
+                                        <option value="{{ $unit->id }}"
+                                            {{ ($oldItem['unit_id'] ?? '') == $unit->id ? 'selected' : '' }}>
+                                            {{ $unit->name }}
+                                        </option>
+                                        @endforeach
+                                    </optgroup>
                                     @endforeach
                                 </select>
                                 @else
@@ -485,26 +489,32 @@
                             </div>
                         </div>
 
-                        <div class="section-divider">
-                            <p class="section-title">📌 Detail Pengajuan Item Ini</p>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Unit Pengaju <span style="color: red;">*</span></label>
-                                    {{-- ... --}}
-                                </div>
-                                <div class="form-group">
-                                    <label>Prioritas <span style="color: red;">*</span></label>
-                                    {{-- ... --}}
-                                </div>
-                            </div>
-
-                            {{-- ← blok "Alasan Pengajuan" yang lama DIHAPUS di sini --}}
-
+                        {{-- FIELD ALASAN PENGAJUAN YANG SEMPAT HILANG --}}
+                        <div class="form-row">
                             <div class="form-group">
-                                <label>Alasan / Latar Belakang Item Ini <span style="color: red;">*</span></label>
-                                <textarea name="items[{{ $index }}][reason]" class="form-control" rows="2"
-                                    placeholder="Jelaskan mengapa jasa ini dibutuhkan..." required>{{ $oldItem['reason'] ?? '' }}</textarea>
+                                <label>Alasan Pengajuan <span style="color: red;">*</span></label>
+                                <select name="items[{{ $index }}][alasan_pengajuan]" class="form-control" required
+                                    onchange="toggleRelatedAssetForItem({{ $index }}, this)">
+                                    @foreach ($alasanOptions as $opt)
+                                    <option value="{{ $opt }}"
+                                        {{ ($oldItem['alasan_pengajuan'] ?? '') === $opt ? 'selected' : '' }}>
+                                        {{ $opt }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form-group" id="relatedAssetGroup_{{ $index }}"
+                                style="display: {{ (isset($oldItem['alasan_pengajuan']) && $oldItem['alasan_pengajuan'] === 'Penggantian') ? 'block' : 'none' }};">
+                                <label>Aset yang Diganti</label>
+                                <select name="items[{{ $index }}][related_asset_id]" class="form-control">
+                                    <option value="">-- Pilih Aset --</option>
+                                    @foreach ($assets as $a)
+                                    <option value="{{ $a->id }}"
+                                        {{ ($oldItem['related_asset_id'] ?? '') == $a->id ? 'selected' : '' }}>
+                                        {{ $a->asset_id }} — {{ $a->batch->name ?? '-' }} ({{ $a->serial_number }})
+                                    </option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
 
@@ -541,11 +551,7 @@
 
 @push('scripts')
 <script>
-    let itemIndex = {
-        {
-            count($oldItems)
-        }
-    };
+        let itemIndex = {{ count($oldItems) }};
 
     // ============================================================
     //  FUNGSI SELECT ITEM TYPE
@@ -584,22 +590,14 @@
         populateUnitOptions(index, type);
     }
 
-    // ============================================================
-    //  FUNGSI SIFAT BARANG + GRUP KLASIFIKASI
-    // ============================================================
     const SIFAT_BARANG_OPTIONS = {
-        'Fisik': {
-            {
-                \
-                Illuminate\ Support\ Js::from($sifatBarangFisik)
-            }
-        },
-        'Non-Fisik': {
-            {
-                \
-                Illuminate\ Support\ Js::from($sifatBarangNonFisik)
-            }
-        },
+        'Fisik': @json($sifatBarangFisik),
+        'Non-Fisik': @json($sifatBarangNonFisik),
+    };
+
+    const UNIT_OPTIONS = {
+        'Fisik': @json($unitsFisik),
+        'Non-Fisik': @json($unitsNonFisik),
     };
 
     function populateSifatBarangOptions(index, type) {
@@ -652,24 +650,6 @@
             if (select) select.required = true;
         }
     }
-
-    // ============================================================
-    //  FUNGSI SATUAN
-    // ============================================================
-    const UNIT_OPTIONS = {
-        'Fisik': {
-            {
-                \
-                Illuminate\ Support\ Js::from($unitsFisik)
-            }
-        },
-        'Non-Fisik': {
-            {
-                \
-                Illuminate\ Support\ Js::from($unitsNonFisik)
-            }
-        },
-    };
 
     function populateUnitOptions(index, type, selectedValue = null) {
         const select = document.getElementById(`unit_select_${index}`);

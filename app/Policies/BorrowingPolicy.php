@@ -14,7 +14,7 @@ class BorrowingPolicy
 
     public function view(User $user, Borrowing $borrowing): bool
     {
-        if (in_array($user->level, ['Sarpras', 'Admin']))
+        if (in_array($user->level, config('permissions.abilities.borrowings.manageAll', []), true))
             return true;
         return $borrowing->borrower_user_id === $user->id;
     }
@@ -26,17 +26,17 @@ class BorrowingPolicy
 
     public function update(User $user, Borrowing $borrowing): bool
     {
-        return in_array($user->level, ['Sarpras', 'Admin']); // approve/return cuma Sarpras
+        return in_array($user->level, config('permissions.abilities.borrowings.manageAll', []), true); // approve/return cuma Sarpras
     }
 
     public function delete(User $user, Borrowing $borrowing): bool
     {
-        return in_array($user->level, ['Sarpras', 'Admin']);
+        return in_array($user->level, config('permissions.abilities.borrowings.manageAll', []), true);
     }
 
     public function approveCrossUnit(User $user, Borrowing $borrowing): bool
     {
-        return $user->level === 'Kalab'
+        return in_array($user->level, config('permissions.abilities.borrowings.approveCrossUnit', []), true)
             && $borrowing->asset->unit_id === $user->unit_id
             && $borrowing->status === 'Menunggu Persetujuan Kalab';
     }

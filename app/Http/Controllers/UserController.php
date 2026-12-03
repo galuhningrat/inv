@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -32,21 +33,7 @@ class UserController extends Controller
 
     public function create()
     {
-        $levels = [
-            'Ketua',
-            'Sarana dan Prasarana',
-            'Penanggung Jawab Pengadaan',
-            'Tim Pemeliharaan',
-            'Kepala Laboratorium',
-            'Kepala Program Studi',
-            'Keuangan',
-            'Administrasi',
-            'Asisten Laboratorium',
-            'Admin',
-            'Dosen',
-            'Mahasiswa',
-            'Karyawan',
-        ];
+        $levels = config('permissions.levels', []);
 
         $units = Unit::orderBy('category')->orderBy('name')->get();
 
@@ -60,7 +47,7 @@ class UserController extends Controller
             'username' => 'required|string|unique:users,username',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'level' => 'required|in:Ketua,Sarana dan Prasarana,Penanggung Jawab Pengadaan,Tim Pemeliharaan,Kepala Laboratorium,Kepala Program Studi,Keuangan,Administrasi,Asisten Laboratorium,Admin,Dosen,Mahasiswa,Karyawan',
+            'level' => ['required', Rule::in(config('permissions.levels', []))],
             'unit_id' => 'nullable|exists:units,id', // 🔥 Validasi Unit
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -86,21 +73,7 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
-        $levels = [
-            'Ketua',
-            'Sarana dan Prasarana',
-            'Penanggung Jawab Pengadaan',
-            'Tim Pemeliharaan',
-            'Kepala Laboratorium',
-            'Kepala Program Studi',
-            'Keuangan',
-            'Administrasi',
-            'Asisten Laboratorium',
-            'Admin',
-            'Dosen',
-            'Mahasiswa',
-            'Karyawan',
-        ];
+        $levels = config('permissions.levels', []);
 
         $units = Unit::orderBy('category')->orderBy('name')->get();
 
@@ -114,7 +87,7 @@ class UserController extends Controller
             'username' => 'required|string|unique:users,username,'.$user->id,
             'email' => 'required|email|unique:users,email,'.$user->id,
             'password' => 'nullable|string|min:6|confirmed',
-            'level' => 'required|in:Ketua,Sarana dan Prasarana,Penanggung Jawab Pengadaan,Tim Pemeliharaan,Kepala Laboratorium,Kepala Program Studi,Keuangan,Administrasi,Asisten Laboratorium,Admin,Dosen,Mahasiswa,Karyawan',
+            'level' => ['required', Rule::in(config('permissions.levels', []))],
             'unit_id' => 'nullable|exists:units,id', // 🔥 Validasi Unit
             'status' => 'required|in:Aktif,Nonaktif',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',

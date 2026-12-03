@@ -4,6 +4,14 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Asset;
+use App\Models\AssetRequest;
+use App\Models\Borrowing;
+use App\Models\Maintenance;
+use App\Policies\AssetPolicy;
+use App\Policies\AssetRequestPolicy;
+use App\Policies\BorrowingPolicy;
+use App\Policies\MaintenancePolicy;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -21,15 +29,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::define('view-report', function ($user, string $type) {
-            return match ($user->level) {
-                'Sarpras', 'Admin', 'Rektor' => true, // Rektor = Eksekutif, lihat semua utk oversight
-                'Kalab', 'Kaprodi' => $type === 'assets', // scope: cuma laporan aset (nanti difilter ke unit sendiri)
-                'Tim Pemeliharaan' => $type === 'maintenance',
-                'Keuangan' => $type === 'financial',
-                default => false,
-            };
+        Gate::policy(Asset::class, AssetPolicy::class);
+        Gate::policy(AssetRequest::class, AssetRequestPolicy::class);
+        Gate::policy(Borrowing::class, BorrowingPolicy::class);
+        Gate::policy(Maintenance::class, MaintenancePolicy::class);
+
+        Gate::define('access-module', function ($user, string $module): bool {
+            $modules = config('permissions.roles.' . $user->level, []);
+
+            return in_array($module, $modules, true);
         });
+
+        Gate::define('view-report', function ($user, string $type) {
+            return in_array($user->level, config('permissions.reports.' . $type, []), true);
+        });
+
+        Gate::define('view-activity-logs', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.viewActivityLogs', []), true)
+        );
+
+        Gate::define('manage-qr-codes', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.manageQrCodes', []), true)
+        );
 
         //
         \URL::forceRootUrl(\Config::get('app.url'));

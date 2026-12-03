@@ -1,19 +1,98 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| Authorization catalog
+|--------------------------------------------------------------------------
+|
+| Keep these values aligned with the canonical `users.level` values used by
+| the seeders. This catalog is the shared source for user administration,
+| module middleware, Gates, and Policy role checks.
+|
+*/
+
 return [
+    'levels' => [
+        'Admin',
+        'Sarpras',
+        'Rektor',
+        'Kaprodi',
+        'Kalab',
+        'Keuangan',
+        'PJ Pengadaan',
+        'Tim Pemeliharaan',
+        'Aslab',
+        'Dosen',
+        'Karyawan',
+        'Mahasiswa',
+        'Administrasi',
+    ],
+
+    // Module permissions enforced by CheckUserLevel through the access-module Gate.
     'roles' => [
         'Admin' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
         'Sarpras' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
         'Rektor' => ['dashboard', 'requests', 'reports'],
         'Kaprodi' => ['dashboard', 'requests', 'reports'],
+        'Kalab' => ['dashboard', 'assets-inv', 'maintenance', 'reports', 'requests'],
         'Keuangan' => ['dashboard', 'requests', 'reports'],
         'PJ Pengadaan' => ['dashboard', 'requests', 'assets-inv', 'reports'],
-        'Kalab' => ['dashboard', 'assets-inv', 'maintenance', 'reports', 'requests'],
-        'Aslab' => ['dashboard', 'assets-inv', 'maintenance'],
         'Tim Pemeliharaan' => ['dashboard', 'maintenance', 'reports'],
+        'Aslab' => ['dashboard', 'assets-inv', 'maintenance'],
+        'Dosen' => ['dashboard', 'assets-inv', 'borrowing'],
+        'Karyawan' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'],
+        'Mahasiswa' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'],
         'Administrasi' => ['dashboard'],
-        'Karyawan' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'], 
-        'Mahasiswa' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'], 
+    ],
+
+    // Role grants for model actions that are shared by Policies.
+    'abilities' => [
+        'assets' => [
+            'viewAny' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab', 'Keuangan', 'Karyawan', 'Mahasiswa', 'Rektor', 'PJ Pengadaan', 'Tim Pemeliharaan', 'Administrasi', 'Dosen'],
+            'create' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab'],
+            'manageAll' => ['Admin', 'Sarpras'],
+            'manageUnit' => ['Kalab', 'Kaprodi', 'Aslab'],
+        ],
+        'borrowings' => [
+            'manageAll' => ['Admin', 'Sarpras'],
+            'approveCrossUnit' => ['Kalab'],
+        ],
+        'maintenances' => [
+            'viewAny' => ['Sarpras', 'Admin', 'Kalab', 'Aslab', 'Tim Pemeliharaan', 'Rektor', 'Karyawan', 'Mahasiswa'],
+            'viewAll' => ['Sarpras', 'Admin', 'Tim Pemeliharaan', 'Rektor'],
+            'viewUnit' => ['Kalab'],
+            'create' => ['Sarpras', 'Admin', 'Kalab', 'Aslab', 'Karyawan', 'Mahasiswa', 'Tim Pemeliharaan'],
+            'verifyAll' => ['Sarpras', 'Admin'],
+            'verifyUnit' => ['Kalab'],
+            'manageAll' => ['Sarpras', 'Admin', 'Tim Pemeliharaan'],
+            'manageUnit' => ['Kalab'],
+            'delete' => ['Sarpras', 'Admin'],
+        ],
+        'assetRequests' => [
+            'viewAny' => ['Kaprodi', 'Kalab', 'Sarpras', 'Admin', 'PJ Pengadaan', 'Rektor', 'Keuangan'],
+            'viewAll' => ['Sarpras', 'Admin', 'PJ Pengadaan', 'Rektor', 'Keuangan'],
+            'viewUnit' => ['Kaprodi', 'Kalab'],
+            'create' => ['Kaprodi', 'Kalab', 'Sarpras', 'Admin'],
+            'manageAll' => ['Sarpras', 'Admin'],
+            'verify' => ['PJ Pengadaan', 'Sarpras', 'Admin'],
+            'approve' => ['Rektor', 'Sarpras', 'Admin'],
+            'reject' => ['Rektor'],
+            'disburse' => ['Keuangan', 'Sarpras', 'Admin'],
+            'confirmPhysical' => ['PJ Pengadaan'],
+            'receive' => ['Sarpras', 'Admin'],
+        ],
+    ],
+
+    // Keep report Gate rules explicit by report type.
+    'reports' => [
+        'assets' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi'],
+        'borrowing' => ['Admin', 'Sarpras', 'Rektor'],
+        'maintenance' => ['Admin', 'Sarpras', 'Rektor', 'Tim Pemeliharaan'],
+        'financial' => ['Admin', 'Sarpras', 'Rektor', 'Keuangan'],
+    ],
+
+    'gates' => [
+        'viewActivityLogs' => ['Admin', 'Sarpras'],
+        'manageQrCodes' => ['Admin', 'Sarpras'],
     ],
 ];
-

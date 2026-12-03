@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckUserLevel
@@ -16,10 +17,8 @@ class CheckUserLevel
             return redirect()->route('login');
         }
 
-        $userPermissions = config("permissions.roles.{$user->level}", []);
-
         foreach ($modules as $module) {
-            if (in_array($module, $userPermissions)) {
+            if (Gate::forUser($user)->allows('access-module', $module)) {
                 return $next($request);
             }
         }

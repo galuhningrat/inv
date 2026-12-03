@@ -9,15 +9,15 @@ class MaintenancePolicy
 {
     public function viewAny(User $user): bool
     {
-        return in_array($user->level, ['Sarpras', 'Admin', 'Kalab', 'Aslab', 'Tim Pemeliharaan', 'Rektor', 'Karyawan', 'Mahasiswa']);
+        return in_array($user->level, config('permissions.abilities.maintenances.viewAny', []), true);
     }
 
     public function view(User $user, Maintenance $maintenance): bool
     {
-        if (in_array($user->level, ['Sarpras', 'Admin', 'Tim Pemeliharaan', 'Rektor'])) {
+        if (in_array($user->level, config('permissions.abilities.maintenances.viewAll', []), true)) {
             return true;
         }
-        if ($user->level === 'Kalab') {
+        if (in_array($user->level, config('permissions.abilities.maintenances.viewUnit', []), true)) {
             return $maintenance->asset->unit_id === $user->unit_id;
         }
         return $maintenance->recorded_by === $user->id;
@@ -25,7 +25,7 @@ class MaintenancePolicy
 
     public function create(User $user): bool
     {
-        return in_array($user->level, ['Sarpras', 'Admin', 'Kalab', 'Aslab', 'Karyawan', 'Mahasiswa', 'Tim Pemeliharaan']);
+        return in_array($user->level, config('permissions.abilities.maintenances.create', []), true);
     }
 
     /**
@@ -38,11 +38,11 @@ class MaintenancePolicy
             return false;
         }
 
-        if (in_array($user->level, ['Sarpras', 'Admin'])) {
+        if (in_array($user->level, config('permissions.abilities.maintenances.verifyAll', []), true)) {
             return true;
         }
 
-        if ($user->level === 'Kalab') {
+        if (in_array($user->level, config('permissions.abilities.maintenances.verifyUnit', []), true)) {
             // Kalab hanya bisa verifikasi aset dalam unit-nya
             return $maintenance->asset->unit_id === $user->unit_id;
         }
@@ -57,11 +57,11 @@ class MaintenancePolicy
             return false;
         }
 
-        if (in_array($user->level, ['Sarpras', 'Admin', 'Tim Pemeliharaan'])) {
+        if (in_array($user->level, config('permissions.abilities.maintenances.manageAll', []), true)) {
             return true;
         }
 
-        if ($user->level === 'Kalab') {
+        if (in_array($user->level, config('permissions.abilities.maintenances.manageUnit', []), true)) {
             return $maintenance->asset->unit_id === $user->unit_id;
         }
 
@@ -70,6 +70,6 @@ class MaintenancePolicy
 
     public function delete(User $user, Maintenance $maintenance): bool
     {
-        return in_array($user->level, ['Sarpras', 'Admin']);
+        return in_array($user->level, config('permissions.abilities.maintenances.delete', []), true);
     }
 }

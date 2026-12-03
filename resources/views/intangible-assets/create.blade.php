@@ -583,5 +583,31 @@
             handleCategoryChange();
             handleLicenseChange();
         });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('assetForm');
+            if (!form) return;
+            window.SinadasAutoSaveDraft?.init(form, {
+                formType: 'asset-intangible',
+                documentId: 'new',
+                schemaVersion: 2,
+                successPath: @json(route('intangible-assets.index')),
+                prepareRestore: (snapshot) => {
+                    const fields = snapshot?.fields || [];
+                    const valueFor = (name) => fields.find(field => field.name === name)?.value;
+                    const category = document.getElementById('category');
+                    const license = document.getElementById('license_type');
+                    if (category && valueFor('category')) {
+                        category.value = valueFor('category');
+                        handleCategoryChange();
+                    }
+                    if (license && valueFor('license_type')) {
+                        license.value = valueFor('license_type');
+                        handleLicenseChange();
+                    }
+                    return { skipNames: ['category', 'license_type'] };
+                },
+            });
+        });
     </script>
 @endpush

@@ -101,6 +101,7 @@ class ReceiptImplementationTest extends TestCase
         $first['receipt_proof_files'] = [$item->id => UploadedFile::fake()->create('nota-1.pdf', 100, 'application/pdf')];
         $response = $this->actingAs($this->sarpras)->post(route('requests.receive', $request), $first);
         $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('draft_cleanup', true);
         $this->assertEquals('Diterima Sebagian', $request->fresh()->status);
         $this->assertEquals(1, $item->fresh()->received_quantity);
         $asset = Asset::where('serial_number', 'SN-UNIT-B')->firstOrFail();
@@ -139,7 +140,10 @@ class ReceiptImplementationTest extends TestCase
             ->assertOk()
             ->assertSee('Jumlah Diterima Tahap Ini')
             ->assertSee('Unit Penempatan')
-            ->assertSee('Terapkan Lokasi Default ke Semua Unit');
+            ->assertSee('Terapkan Lokasi Default ke Semua Unit')
+            ->assertSee('id="receiveForm"', false)
+            ->assertSee('SinadasAutoSaveDraft', false)
+            ->assertSee('request-receive', false);
     }
 
     public function test_receipt_proof_is_private_and_download_is_authorized(): void
@@ -172,7 +176,8 @@ class ReceiptImplementationTest extends TestCase
         $this->actingAs($this->sarpras)->post(route('requests.receive', $request), [
             'purchase_date' => now()->format('Y-m-d'),
             'received_quantities' => [$item->id => 2],
-        ])->assertSessionHasErrors("received_quantities.{$item->id}");
+        ])->assertSessionHasErrors("received_quantities.{$item->id}")
+            ->assertSessionMissing('draft_cleanup');
 
         $this->assertEquals(1, $item->fresh()->received_quantity);
         $this->assertDatabaseCount('light_receipt_logs', 1);

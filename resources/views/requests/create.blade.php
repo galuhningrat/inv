@@ -355,7 +355,7 @@
                             </span>
                             <span class="item-type-check">✓</span>
                         </div>
-                        <input type="hidden" name="items[{{ $index }}][item_type]"
+                        <input type="hidden" name="items[{{ $index }}][item_type]" data-autosave-include-hidden
                             value="{{ $itemType }}" id="item_type_hidden_{{ $index }}">
                     </div>
 
@@ -631,9 +631,7 @@
         const row = btn.closest('.item-row');
         if (row) row.remove();
         renumberBadges();
-        if (typeof saveDraft === 'function') {
-            saveDraft();
-        }
+    document.getElementById('requestForm')?.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     // ============================================================
@@ -832,7 +830,7 @@
     // ============================================================
     //  FUNGSI TAMBAH ITEM BARANG (FASE 2)
     // ============================================================
-    function addItemRow() {
+    function addItemRow(explicitIndex = null) {
         const container = document.getElementById('itemsContainer');
         const assetTypeOptionsHtml = document.getElementById('assetTypeOptionsTemplate').innerHTML;
         const nonFisikCategoryOptionsHtml = document.getElementById('nonFisikCategoryOptionsTemplate').innerHTML;
@@ -841,7 +839,7 @@
         const priorityOptionsHtml = document.getElementById('priorityOptionsTemplate').innerHTML;
         const alasanOptionsHtml = document.getElementById('alasanOptionsTemplate').innerHTML;
         const relatedAssetOptionsHtml = document.getElementById('relatedAssetOptionsTemplate').innerHTML;
-        const currentIndex = itemIndex;
+        const currentIndex = explicitIndex === null ? itemIndex : Number(explicitIndex);
 
         const unitField = window.CAN_CHOOSE_UNIT ?
             `<select name="items[${currentIndex}][unit_id]" class="form-control" required>${unitOptionsHtml}</select>` :
@@ -874,7 +872,7 @@
                     </span>
                     <span class="item-type-check">✓</span>
                 </div>
-                <input type="hidden" name="items[${currentIndex}][item_type]" value="Fisik" id="item_type_hidden_${currentIndex}">
+                <input type="hidden" name="items[${currentIndex}][item_type]" value="Fisik" id="item_type_hidden_${currentIndex}" data-autosave-include-hidden>
             </div>
             <div class="form-row">
                 <div class="form-group">
@@ -973,118 +971,8 @@
         updateClassificationGroups(currentIndex);
         populateUnitOptions(currentIndex, 'Fisik');
         renumberBadges();
-        itemIndex++;
-    }
-
-    // ============================================================
-    //  FITUR AUTOSAVE DRAFT (LOCALSTORAGE)
-    // ============================================================
-    const DRAFT_KEY = 'sinadas_asset_request_draft';
-    const hasOldInput = {{ old('items') ? 'true' : 'false' }};
-
-    function saveDraft() {
-        const form = document.getElementById('requestForm');
-        if (!form) return;
-
-        const formData = {};
-
-        form.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
-            if (el.type === 'file' || el.disabled) return;
-
-            if (el.type === 'checkbox' || el.type === 'radio') {
-                if (el.checked) formData[el.name] = el.value;
-            } else {
-                formData[el.name] = el.value;
-            }
-        });
-
-        formData['_item_count'] = document.querySelectorAll('.item-row').length;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
-    }
-
-    function restoreDraft() {
-        if (hasOldInput) {
-            localStorage.removeItem(DRAFT_KEY);
-            return;
-        }
-
-        const saved = localStorage.getItem(DRAFT_KEY);
-        if (!saved) return;
-
-        try {
-            const data = JSON.parse(saved);
-            const itemCount = parseInt(data['_item_count'] || 1);
-            const container = document.getElementById('itemsContainer');
-            if (!container) return;
-
-            let currentRows = document.querySelectorAll('.item-row').length;
-            while (currentRows < itemCount) {
-                addItemRow();
-                currentRows++;
-            }
-
-            // 1. Pulihkan struktur tipe & sifat barang terlebih dahulu agar opsi dropdown terisi
-            document.querySelectorAll('.item-row').forEach((row) => {
-                const hidden = row.querySelector('input[name$="[item_type]"]');
-                if (!hidden) return;
-                const match = hidden.name.match(/items\[(\d+)\]/);
-                if (!match) return;
-                const idx = parseInt(match[1]);
-
-                const savedType = data[`items[${idx}][item_type]`];
-                if (savedType && typeof selectItemType === 'function') {
-                    selectItemType(idx, savedType);
-                }
-
-                const savedSifat = data[`items[${idx}][sifat_barang]`];
-                const sifatSelect = document.getElementById(`sifat_barang_${idx}`);
-                if (sifatSelect && savedSifat) {
-                    sifatSelect.value = savedSifat;
-                    updateClassificationGroups(idx);
-                }
-            });
-
-            // 2. Isi kembali semua nilai input
-            Object.keys(data).forEach(key => {
-                if (key === '_item_count') return;
-
-                const elements = document.querySelectorAll(`[name="${key}"]`);
-                elements.forEach(el => {
-                    if (el.type === 'file' || el.disabled) return;
-                    if (el.type === 'checkbox' || el.type === 'radio') {
-                        el.checked = (el.value === data[key]);
-                    } else {
-                        el.value = data[key];
-                    }
-                });
-            });
-
-            // 3. Sinkronkan tampilan UI (label harga & state disabled) tanpa menghapus nilai yang dipulihkan
-            document.querySelectorAll('.item-row').forEach((row) => {
-                const hidden = row.querySelector('input[name$="[item_type]"]');
-                if (hidden) {
-                    const match = hidden.name.match(/items\[(\d+)\]/);
-                    if (match) {
-                        const idx = parseInt(match[1]);
-                        updateClassificationGroups(idx, true);
-                        const unitSelect = document.getElementById(`unit_select_${idx}`);
-                        if (unitSelect && typeof handleUnitChange === 'function') {
-                            handleUnitChange(idx);
-                        }
-                    }
-                }
-            });
-
-            renumberBadges();
-
-            const toast = document.createElement('div');
-            toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#10b981; color:white; padding:1rem; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:9999; font-size:0.9rem;';
-            toast.innerHTML = '📝 Draft formulir berhasil dipulihkan.';
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 5000);
-        } catch (e) {
-            console.error('Gagal restore draft:', e);
-        }
+        itemIndex = Math.max(itemIndex, currentIndex + 1);
+        document.getElementById('requestForm')?.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     // ============================================================
@@ -1127,20 +1015,45 @@
 
         const form = document.getElementById('requestForm');
         if (form) {
-            let saveTimeout;
-            const triggerSave = () => {
-                clearTimeout(saveTimeout);
-                saveTimeout = setTimeout(saveDraft, 1000);
-            };
+            window.SinadasAutoSaveDraft?.init(form, {
+                formType: 'request',
+                documentId: 'new',
+                schemaVersion: 2,
+                successPath: @json(route('requests.index')),
+                captureStructure: () => ({
+                    itemIndexes: Array.from(document.querySelectorAll('.item-row input[name$="[item_type]"]'))
+                        .map(input => Number(input.name.match(/items\[(\d+)\]/)?.[1]))
+                        .filter(Number.isInteger),
+                }),
+                prepareRestore: (snapshot) => {
+                    const fields = snapshot?.fields || [];
+                    const valueFor = (name) => fields.find(field => field.name === name)?.value;
+                    const indexes = new Set(fields.map(field => field.name.match(/^items\[(\d+)\]\[/)?.[1]).filter(Boolean).map(Number));
+                    (snapshot?.extra?.itemIndexes || []).forEach(index => indexes.add(Number(index)));
 
-            form.addEventListener('input', triggerSave);
-            form.addEventListener('change', triggerSave);
-
-            form.addEventListener('submit', () => {
-                localStorage.removeItem(DRAFT_KEY);
+                    indexes.forEach(index => {
+                        if (!document.getElementById(`item_type_hidden_${index}`)) addItemRow(index);
+                    });
+                    indexes.forEach(index => {
+                        const savedType = valueFor(`items[${index}][item_type]`) || 'Fisik';
+                        selectItemType(index, savedType);
+                        const sifat = document.getElementById(`sifat_barang_${index}`);
+                        const savedSifat = valueFor(`items[${index}][sifat_barang]`);
+                        if (sifat && savedSifat) sifat.value = savedSifat;
+                        updateClassificationGroups(index, true);
+                        populateUnitOptions(index, savedType);
+                    });
+                    renumberBadges();
+                },
+                afterRestore: () => {
+                    document.querySelectorAll('.item-row input[name$="[item_type]"]').forEach(input => {
+                        const index = Number(input.name.match(/items\[(\d+)\]/)?.[1]);
+                        updateClassificationGroups(index, true);
+                        handleUnitChange(index);
+                    });
+                    renumberBadges();
+                },
             });
-
-            restoreDraft();
         }
 
         // ============================================================

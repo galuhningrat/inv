@@ -81,10 +81,20 @@ class IntangibleAssetTest extends TestCase
 
         $response->assertRedirect(route('intangible-assets.index'));
         $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('draft_cleanup', true);
         $this->assertDatabaseHas('intangible_assets', [
             'name' => 'Test Asset',
             'category' => 'Software',
         ]);
+    }
+
+    public function test_intangible_asset_form_renders_with_shared_autosave_initializer(): void
+    {
+        $this->actingAs($this->admin)->get(route('intangible-assets.create'))
+            ->assertOk()
+            ->assertSee('SinadasAutoSaveDraft', false)
+            ->assertSee('asset-intangible', false)
+            ->assertSee('product_key', false);
     }
 
     /** Poin 2: Software perpetual tanpa expiry_date */

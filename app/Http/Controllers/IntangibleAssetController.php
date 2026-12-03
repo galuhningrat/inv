@@ -270,7 +270,9 @@ class IntangibleAssetController extends Controller
                     $successMsg .= ' Aset berhasil ditautkan ke permintaan pengadaan.';
                 }
 
-                return redirect()->route('intangible-assets.index')->with('success', $successMsg);
+                return redirect()->route('intangible-assets.index')
+                    ->with('success', $successMsg)
+                    ->with('draft_cleanup', true);
             } catch (\Illuminate\Database\QueryException $e) {
                 DB::rollBack();
                 if ($uploadedFilePath && Storage::disk('local')->exists($uploadedFilePath)) {

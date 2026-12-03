@@ -18,7 +18,7 @@
 
         <hr style="margin: 1.5rem 0;">
 
-        <form action="{{ route('requests.receive', $assetRequest) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('requests.receive', $assetRequest) }}" method="POST" enctype="multipart/form-data" id="receiveForm">
             @csrf
 
             <h4 style="margin-bottom: 1rem;">Data Umum</h4>
@@ -79,7 +79,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="kategori">Kategori <span style="color: red;">*</span></label>
-                        <select id="kategori" class="form-control" required onchange="updateUnitOptions()">
+                        <select id="kategori" data-autosave-key="placement_category" class="form-control" required onchange="updateUnitOptions()">
                             <option value="">Pilih Kategori</option>
                             @foreach ($units->pluck('category')->unique() as $cat)
                             <option value="{{ $cat }}">{{ $cat }}</option>
@@ -687,5 +687,54 @@
             }
         }
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('receiveForm');
+        if (!form) return;
+        window.SinadasAutoSaveDraft?.init(form, {
+            formType: 'request-receive',
+            documentId: @json((string) $assetRequest->id),
+            schemaVersion: 2,
+            successPath: @json(route('requests.index')),
+            captureStructure: () => ({
+                itemIds: Array.from(document.querySelectorAll('.receipt-quantity')).map(input => input.dataset.item),
+                unitRows: Array.from(document.querySelectorAll('.receipt-unit-row')).map(row => ({ itemId: row.dataset.item, index: row.dataset.index })),
+            }),
+            prepareRestore: (snapshot) => {
+                const fields = snapshot?.fields || [];
+                const valueFor = (name) => fields.find(field => field.name === name)?.value;
+                const category = document.getElementById('kategori');
+                const unit = document.getElementById('unit_id');
+                const location = document.getElementById('location_id');
+                if (category && valueFor('placement_category')) {
+                    category.value = valueFor('placement_category');
+                    updateUnitOptions();
+                }
+                if (unit && valueFor('unit_id')) {
+                    unit.value = valueFor('unit_id');
+                    updateLocationOptions();
+                }
+                if (location && valueFor('location_id')) location.value = valueFor('location_id');
+
+                document.querySelectorAll('.receipt-quantity').forEach(input => {
+                    const value = valueFor(input.name);
+                    if (value !== undefined) {
+                        input.value = value;
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+                document.querySelectorAll('.placement-unit').forEach(select => {
+                    const value = valueFor(select.name);
+                    if (value !== undefined) select.value = value;
+                    refreshPlacementLocation(select);
+                });
+                document.querySelectorAll('[id^="intangible-category-"]').forEach(select => {
+                    const value = valueFor(select.name);
+                    if (value !== undefined) select.value = value;
+                    renderIntangibleSchema(select.dataset.item);
+                });
+            },
+        });
+    });
 </script>
 @endpush

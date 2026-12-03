@@ -353,7 +353,8 @@ class AssetRequestController extends Controller
             DB::commit();
 
             return redirect()->route('requests.index')
-                ->with('success', 'Pengajuan berhasil dikirim, menunggu verifikasi Tim Sarpras!');
+                ->with('success', 'Pengajuan berhasil dikirim, menunggu verifikasi Tim Sarpras!')
+                ->with('draft_cleanup', true);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -836,7 +837,8 @@ class AssetRequestController extends Controller
             }, 3);
 
             return redirect()->route('requests.index')
-                ->with('success', $result === 'Diterima' ? 'Penerimaan selesai dan aset berhasil diregistrasi.' : 'Penerimaan tersimpan. Sisa kuantitas dapat diterima pada tahap berikutnya.');
+                ->with('success', $result === 'Diterima' ? 'Penerimaan selesai dan aset berhasil diregistrasi.' : 'Penerimaan tersimpan. Sisa kuantitas dapat diterima pada tahap berikutnya.')
+                ->with('draft_cleanup', true);
         } catch (ValidationException $exception) {
             $this->deleteReceiptFiles($storedFiles);
             throw $exception;

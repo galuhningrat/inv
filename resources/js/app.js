@@ -1,4 +1,5 @@
 import "./bootstrap";
+import "./auto-save-draft";
 
 // Global utility functions
 window.showLoading = function () {

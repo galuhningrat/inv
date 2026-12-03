@@ -52,6 +52,7 @@ class AssetCreationTest extends TestCase
 
         $response->assertSessionHasNoErrors();
         $response->assertRedirect(route('assets-inv.index'));
+        $response->assertSessionHas('draft_cleanup', true);
         $this->assertDatabaseHas('asset_batches', ['name' => 'Tanah Kavling Test']);
     }
 
@@ -76,6 +77,18 @@ class AssetCreationTest extends TestCase
 
         // Harus gagal karena validasi required dari schema TNH
         $response->assertSessionHasErrors('category_data.no_sertifikat');
+        $response->assertSessionMissing('draft_cleanup');
         $this->assertDatabaseMissing('asset_batches', ['name' => 'Tanah Tanpa Sertifikat']);
+    }
+
+    public function test_physical_asset_form_renders_with_shared_autosave_initializer(): void
+    {
+        $sarpras = User::where('level', 'Sarpras')->firstOrFail();
+
+        $this->actingAs($sarpras)->get(route('assets-inv.create'))
+            ->assertOk()
+            ->assertSee('SinadasAutoSaveDraft', false)
+            ->assertSee('asset-physical', false)
+            ->assertSee('data-autosave-key="asset_category_id"', false);
     }
 }

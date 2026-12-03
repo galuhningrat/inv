@@ -60,7 +60,10 @@
     @stack('styles')
 </head>
 
-<body class="@if (session('dark_mode')) dark-mode @endif">
+<body class="@if (session('dark_mode')) dark-mode @endif"
+    data-sinadas-user-id="{{ auth()->id() }}"
+    data-sinadas-draft-success="{{ session()->has('draft_cleanup') ? '1' : '0' }}"
+    data-sinadas-draft-failure="{{ ($errors->any() || session()->has('error')) ? '1' : '0' }}">
     <div id="app" class="dashboard">
         <!-- Sidebar -->
         <aside id="sidebar" class="sidebar collapsed">
@@ -443,15 +446,26 @@
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
             const isDarkMode = document.body.classList.contains('dark-mode');
-            localStorage.setItem('darkMode', isDarkMode);
+            try {
+                localStorage.setItem('darkMode', isDarkMode);
+            } catch (error) {
+                // Dark mode still works for this page when browser storage is unavailable.
+            }
 
             const icon = document.getElementById('darkModeToggleIcon');
-            icon.textContent = isDarkMode ? '☀️' : '🌙';
+            if (icon) icon.textContent = isDarkMode ? '☀️' : '🌙';
         }
 
-        if (localStorage.getItem('darkMode') === 'true') {
+        let savedDarkMode = false;
+        try {
+            savedDarkMode = localStorage.getItem('darkMode') === 'true';
+        } catch (error) {
+            savedDarkMode = false;
+        }
+        if (savedDarkMode) {
             document.body.classList.add('dark-mode');
-            document.getElementById('darkModeToggleIcon').textContent = '☀️';
+            const darkModeIcon = document.getElementById('darkModeToggleIcon');
+            if (darkModeIcon) darkModeIcon.textContent = '☀️';
         }
 
         function scrollToTop() {
@@ -513,12 +527,21 @@
             if (hasHorizontalScroll) {
                 const hint = document.getElementById('scrollHint');
                 if (hint) {
-                    const lastShown = sessionStorage.getItem('scrollHintLastShown');
+                    let lastShown = null;
+                    try {
+                        lastShown = sessionStorage.getItem('scrollHintLastShown');
+                    } catch (error) {
+                        lastShown = null;
+                    }
                     if (lastShown && (Date.now() - lastShown < 30000)) return;
 
                     setTimeout(() => {
                         hint.classList.add('show');
-                        sessionStorage.setItem('scrollHintLastShown', Date.now());
+                        try {
+                            sessionStorage.setItem('scrollHintLastShown', Date.now());
+                        } catch (error) {
+                            // The hint remains available for this page when session storage is blocked.
+                        }
 
                         setTimeout(() => {
                             hint.classList.remove('show');

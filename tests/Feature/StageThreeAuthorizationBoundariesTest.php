@@ -103,14 +103,38 @@ class StageThreeAuthorizationBoundariesTest extends TestCase
             'priority' => 'Normal', 'alasan_pengajuan' => 'Pengadaan Baru', 'reason' => 'Unit A',
         ]]];
 
-        $this->actingAs($requester)->post(route('requests.store'), $payload)->assertSessionHasErrors('items.0.unit_id');
+        $this->actingAs($requester)->post(route('requests.store'), $payload)
+            ->assertSessionHasErrors('items.0.unit_id')
+            ->assertSessionMissing('draft_cleanup');
         $this->assertDatabaseMissing('asset_requests', ['requester_id' => $requester->id]);
 
         $payload['items'][0]['unit_id'] = $this->unitA->id;
-        $this->actingAs($requester)->post(route('requests.store'), $payload)->assertRedirect(route('requests.index'));
+        $this->actingAs($requester)->post(route('requests.store'), $payload)
+            ->assertRedirect(route('requests.index'))
+            ->assertSessionHas('draft_cleanup', true);
         $request = AssetRequest::where('requester_id', $requester->id)->firstOrFail();
         $this->assertSame($this->unitA->id, $request->unit_id);
         $this->assertSame($this->unitA->id, $request->items()->firstOrFail()->unit_id);
+    }
+
+    public function test_request_form_renders_with_shared_autosave_initializer_and_item_repeater(): void
+    {
+        $requester = User::factory()->create(['level' => 'Kalab', 'unit_id' => $this->unitA->id]);
+
+        $this->actingAs($requester)->get(route('requests.create'))
+            ->assertOk()
+            ->assertSee('SinadasAutoSaveDraft', false)
+            ->assertSee("formType: 'request'", false)
+            ->assertSee('captureStructure', false)
+            ->assertSee('data-autosave-include-hidden', false);
+
+        $this->actingAs($requester)->withSession(['draft_cleanup' => true])->get(route('requests.index'))
+            ->assertOk()
+            ->assertSee('data-sinadas-draft-success="1"', false);
+
+        $this->actingAs($requester)->withSession(['error' => 'Simulasi kegagalan'])->get(route('requests.create'))
+            ->assertOk()
+            ->assertSee('data-sinadas-draft-failure="1"', false);
     }
 
     public function test_request_creator_cannot_approve_or_disburse_but_an_independent_authorized_actor_can(): void

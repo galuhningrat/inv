@@ -642,7 +642,9 @@ class AssetController extends Controller
 
             ActivityLog::record('CREATE', "Menambahkan batch aset baru: {$batch->name} ({$created} unit)");
 
-            return redirect()->route('assets-inv.index')->with('success', "Batch aset & {$created} unit berhasil ditambahkan!");
+            return redirect()->route('assets-inv.index')
+                ->with('success', "Batch aset & {$created} unit berhasil ditambahkan!")
+                ->with('draft_cleanup', true);
         } catch (\Exception $e) {
             DB::rollback();
 

@@ -87,7 +87,7 @@
                 </div>
                 <div class="form-group">
                     <label for="asset_category_id">Kategori Utama <span style="color: red;">*</span></label>
-                    <select id="asset_category_id" class="form-control" required onchange="updateAssetTypes()">
+                    <select id="asset_category_id" data-autosave-key="asset_category_id" class="form-control" required onchange="updateAssetTypes()">
                         <option value="">Pilih Kategori Utama</option>
                         @foreach ($categories as $cat)
                         <option value="{{ $cat->id }}">{{ $cat->name }} ({{ $cat->code }})</option>
@@ -213,7 +213,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="kategori">Kategori <span style="color: red;">*</span></label>
-                        <select id="kategori" class="form-control" required onchange="updateUnitOptions()">
+                        <select id="kategori" data-autosave-key="placement_category" class="form-control" required onchange="updateUnitOptions()">
                             <option value="">Pilih Kategori</option>
                             @foreach ($units->pluck('category')->unique() as $cat)
                             <option value="{{ $cat }}">{{ $cat }}</option>
@@ -938,6 +938,51 @@
                 updateAssetTypes();
             }
         }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('assetForm');
+        if (!form) return;
+        window.SinadasAutoSaveDraft?.init(form, {
+            formType: 'asset-physical',
+            documentId: 'new',
+            schemaVersion: 2,
+            successPath: @json(route('assets-inv.index')),
+            captureStructure: () => ({ quantity: Number(document.getElementById('quantity')?.value || 0) }),
+            prepareRestore: (snapshot) => {
+                const fields = snapshot?.fields || [];
+                const valueFor = (name) => fields.find(field => field.name === name)?.value;
+                const category = document.getElementById('asset_category_id');
+                const type = document.getElementById('asset_type_id');
+                const placementCategory = document.getElementById('kategori');
+                const unit = document.getElementById('unit_id');
+                const location = document.getElementById('location_id');
+                const quantity = document.getElementById('quantity');
+
+                if (category && valueFor('asset_category_id')) {
+                    category.value = valueFor('asset_category_id');
+                    updateAssetTypes();
+                }
+                if (type && valueFor('asset_type_id')) {
+                    type.value = valueFor('asset_type_id');
+                    handleCategoryChange();
+                }
+                if (quantity && valueFor('quantity')) {
+                    quantity.value = valueFor('quantity');
+                    renderUnitBlocks();
+                }
+                if (placementCategory && valueFor('placement_category')) {
+                    placementCategory.value = valueFor('placement_category');
+                    updateUnitOptions();
+                }
+                if (unit && valueFor('unit_id')) {
+                    unit.value = valueFor('unit_id');
+                    updateLocationOptions();
+                }
+                if (location && valueFor('location_id')) location.value = valueFor('location_id');
+                return { skipNames: ['asset_category_id', 'asset_type_id', 'quantity', 'placement_category', 'unit_id', 'location_id'] };
+            },
+        });
     });
 </script>
 @endpush

@@ -94,6 +94,7 @@ return [
         ],
         'procurementOffers' => [
             'view' => ['Admin', 'Sarpras', 'PJ Pengadaan', 'Rektor'],
+            'showManagementLink' => ['Admin', 'Sarpras', 'PJ Pengadaan'],
             'create' => ['PJ Pengadaan'],
             'select' => ['Rektor', 'Sarpras', 'Admin'],
         ],

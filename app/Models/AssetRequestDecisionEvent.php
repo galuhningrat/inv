@@ -35,4 +35,14 @@ class AssetRequestDecisionEvent extends Model
     {
         return $this->belongsTo(User::class, 'actor_id');
     }
+
+    public function assetRequestItem()
+    {
+        return $this->belongsTo(AssetRequestItem::class);
+    }
+
+    public function serviceRequestItem()
+    {
+        return $this->belongsTo(ServiceRequestItem::class);
+    }
 }

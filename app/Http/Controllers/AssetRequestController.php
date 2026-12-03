@@ -368,6 +368,8 @@ class AssetRequestController extends Controller
             'items.unit',
             'items.rolledFrom.approver',
             'decisionEvents.actor',
+            'decisionEvents.assetRequestItem',
+            'decisionEvents.serviceRequestItem',
             'items.relatedAsset',
             'serviceItems.unit',
             'verifier',
@@ -901,7 +903,12 @@ class AssetRequestController extends Controller
             'deferred' => 'Item ditangguhkan dan akan di-rollover ke bulan depan.',
         };
 
-        return redirect()->back()->with('success', $message);
+        $assetRequest->refresh();
+
+        return ($assetRequest->status === 'Diverifikasi'
+            ? redirect()->back()
+            : redirect()->route('requests.show', $assetRequest))
+            ->with('success', $message);
     }
 
     public function approveServiceItem(Request $request, AssetRequest $assetRequest, ServiceRequestItem $item)
@@ -925,7 +932,12 @@ class AssetRequestController extends Controller
             'deferred' => 'Item jasa ditangguhkan dan akan di-rollover ke bulan depan.',
         };
 
-        return redirect()->back()->with('success', $message);
+        $assetRequest->refresh();
+
+        return ($assetRequest->status === 'Diverifikasi'
+            ? redirect()->back()
+            : redirect()->route('requests.show', $assetRequest))
+            ->with('success', $message);
     }
 
     private function decideItem(AssetRequest $assetRequest, AssetRequestItem $item, string $action, ?string $notes): void

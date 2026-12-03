@@ -166,7 +166,7 @@ class AssetRequestApprovalWorkflowTest extends TestCase
         $this->actingAs($this->rektor)->post(route('requests.approve-item', [$request, $asset]), [
             'action' => 'deferred',
             'approval_notes' => 'Anggaran dialihkan ke bulan berikutnya',
-        ])->assertRedirect();
+        ])->assertRedirect(route('requests.show', $request));
 
         $request->refresh();
         $rolledRequest = AssetRequest::where('unit_id', $request->unit_id)
@@ -202,7 +202,7 @@ class AssetRequestApprovalWorkflowTest extends TestCase
         $this->assertSame('Diverifikasi', $request->fresh()->status);
         $this->actingAs($this->rektor)->post(route('requests.approve-item', [$request, $deferred]), [
             'action' => 'deferred', 'approval_notes' => 'Jadwalkan ulang',
-        ])->assertRedirect();
+        ])->assertRedirect(route('requests.show', $request));
 
         $newItem = AssetRequestItem::where('rolled_from_item_id', $deferred->id)->firstOrFail();
         $this->assertSame('Disetujui', $request->fresh()->status);
@@ -227,7 +227,7 @@ class AssetRequestApprovalWorkflowTest extends TestCase
         ])->assertRedirect();
         $this->actingAs($this->rektor)->post(route('requests.approve-item', [$request, $deferred]), [
             'action' => 'deferred', 'approval_notes' => 'Tinjau kembali periode depan',
-        ])->assertRedirect();
+        ])->assertRedirect(route('requests.show', $request));
 
         $this->assertSame('Ditolak', $request->fresh()->status);
         $this->assertSame('rejected', $rejected->fresh()->approval_status);
@@ -242,7 +242,7 @@ class AssetRequestApprovalWorkflowTest extends TestCase
 
         $this->actingAs($this->rektor)->post(route('requests.approve-service-item', [$request, $service]), [
             'action' => 'deferred', 'approval_notes' => 'Jadwalkan ke periode berikutnya',
-        ])->assertRedirect();
+        ])->assertRedirect(route('requests.show', $request));
 
         $rolled = ServiceRequestItem::where('rolled_from_item_id', $service->id)->firstOrFail();
         $log = ServiceRolloverLog::where('original_item_id', $service->id)->firstOrFail();
@@ -300,7 +300,8 @@ class AssetRequestApprovalWorkflowTest extends TestCase
         $this->assertSame('pending', $itemB->fresh()->approval_status);
 
         $this->actingAs($this->creator)->post(route('requests.approve-item', [$requestA, $itemA]), ['action' => 'approved'])->assertForbidden();
-        $this->actingAs($this->rektor)->post(route('requests.approve-item', [$requestA, $itemA]), ['action' => 'approved'])->assertRedirect();
+        $this->actingAs($this->rektor)->post(route('requests.approve-item', [$requestA, $itemA]), ['action' => 'approved'])
+            ->assertRedirect(route('requests.show', $requestA));
         $this->assertSame('approved', $itemA->fresh()->approval_status);
     }
 
@@ -330,18 +331,56 @@ class AssetRequestApprovalWorkflowTest extends TestCase
         $this->assertSame('Diverifikasi', $request->fresh()->status);
     }
 
-    public function test_rektor_views_distinct_bulk_and_item_actions_with_confirmation_copy(): void
+    public function test_request_detail_shows_decisions_reasons_approved_total_and_item_history_but_hides_vendor_link_from_rektor(): void
     {
-        $request = $this->makeRequest();
-        $item = $this->addAssetItem($request, 'Laptop untuk UI');
+        $request = $this->makeRequest(status: 'Disetujui');
+        $approved = $this->addAssetItem($request, 'Laptop ASUS ROG Zephyrus G14', 'approved');
+        $rejected = $this->addAssetItem($request, 'Monitor ditolak', 'rejected');
+        $rejected->update(['approval_notes' => 'Spesifikasi tidak sesuai kebutuhan']);
+        $deferred = $this->addAssetItem($request, 'Printer ditangguhkan', 'deferred');
+        $deferred->update(['approval_notes' => 'Menunggu penyesuaian anggaran']);
+        $request->update(['approved_by' => $this->rektor->id, 'approved_at' => now()]);
+
+        foreach ([
+            [$approved, 'item_approved', null],
+            [$rejected, 'item_rejected', 'Spesifikasi tidak sesuai kebutuhan'],
+            [$deferred, 'item_deferred', 'Menunggu penyesuaian anggaran'],
+        ] as [$item, $action, $notes]) {
+            AssetRequestDecisionEvent::create([
+                'asset_request_id' => $request->id,
+                'asset_request_item_id' => $item->id,
+                'actor_id' => $this->rektor->id,
+                'action' => $action,
+                'from_status' => 'pending',
+                'to_status' => $item->approval_status,
+                'notes' => $notes,
+                'created_at' => now(),
+            ]);
+        }
 
         $this->actingAs($this->rektor)->get(route('requests.show', $request))
             ->assertOk()
-            ->assertSee('Setujui semua item pending')
-            ->assertSee('Tinjau item')
-            ->assertSee('Alasan penolakan');
+            ->assertSee('Laptop ASUS ROG Zephyrus G14')
+            ->assertSee('Disetujui')
+            ->assertSee('Ditolak')
+            ->assertSee('Ditangguhkan')
+            ->assertSee('Spesifikasi tidak sesuai kebutuhan')
+            ->assertSee('Menunggu penyesuaian anggaran')
+            ->assertSee('Total Disetujui:')
+            ->assertSee('Rp 240.000')
+            ->assertSee('Item Disetujui — Laptop ASUS ROG Zephyrus G14')
+            ->assertSee('Item Ditolak — Monitor ditolak')
+            ->assertSee('Item Ditangguhkan — Printer ditangguhkan')
+            ->assertDontSee('Kelola Penawaran Vendor');
 
-        $this->actingAs($this->rektor)->get(route('requests.approval', $request))
+        $procurement = User::factory()->create(['level' => 'PJ Pengadaan', 'unit_id' => $this->unitA->id]);
+        $this->actingAs($procurement)->get(route('requests.show', $request))
+            ->assertOk()
+            ->assertSee('Kelola Penawaran Vendor');
+
+        $pendingRequest = $this->makeRequest();
+        $this->addAssetItem($pendingRequest, 'Laptop untuk UI');
+        $this->actingAs($this->rektor)->get(route('requests.approval', $pendingRequest))
             ->assertOk()
             ->assertSee('Persetujuan per item')
             ->assertSee('Setujui item ini');

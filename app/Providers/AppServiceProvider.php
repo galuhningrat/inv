@@ -81,6 +81,10 @@ class AppServiceProvider extends ServiceProvider
             in_array($user->level, config('permissions.gates.viewMaintenanceDetails', []), true)
         );
 
+        Gate::define('show-procurement-offer-management-link', fn ($user): bool =>
+            in_array($user->level, config('permissions.abilities.procurementOffers.showManagementLink', []), true)
+        );
+
         //
         \URL::forceRootUrl(\Config::get('app.url'));
         // And this if you wanna handle https URL scheme

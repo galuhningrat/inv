@@ -99,6 +99,8 @@
             return $item->unit_id ?? ($assetRequest->unit_id ?? 0);
             })
             ->sortKeys();
+            $approvedTotal = $assetRequest->items->where('approval_status', 'approved')->sum(fn ($item) => $item->subtotal)
+                + $assetRequest->serviceItems->where('approval_status', 'approved')->sum(fn ($item) => $item->subtotal);
             @endphp
 
             @forelse ($itemsByUnit as $unitId => $items)
@@ -126,6 +128,7 @@
                             <th>Jumlah</th>
                             <th>Est. Harga/Unit</th>
                             <th>Subtotal</th>
+                            <th>Keputusan</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -186,6 +189,12 @@
                             <td>{{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}
                             </td>
                             <td>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                            <td>
+                                <span class="status-badge {{ $item->approval_badge_class }}">{{ $item->approval_status_label }}</span>
+                                @if ($item->approval_notes)
+                                <br><small style="color: var(--text-secondary);">Catatan: {{ $item->approval_notes }}</small>
+                                @endif
+                            </td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -202,6 +211,12 @@
                     <strong>Total Estimasi:</strong>
                     <span style="font-weight: 700; margin-left: 0.5rem;">
                         Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}
+                    </span>
+                </div>
+                <div style="margin-left: 1.5rem;">
+                    <strong>Total Disetujui:</strong>
+                    <span style="font-weight: 700; margin-left: 0.5rem; color: var(--success-color);">
+                        Rp {{ number_format($approvedTotal, 0, ',', '.') }}
                     </span>
                 </div>
             </div>
@@ -246,6 +261,7 @@
                             <th>Jumlah</th>
                             <th>Est. Harga</th>
                             <th>Subtotal</th>
+                            <th>Keputusan</th>
                             <th>Penyelesaian</th>
                         </tr>
                     </thead>
@@ -308,6 +324,12 @@
                             <td>{{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}
                             </td>
                             <td>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                            <td>
+                                <span class="status-badge {{ $item->approval_badge_class }}">{{ $item->approval_status_label }}</span>
+                                @if ($item->approval_notes)
+                                <br><small style="color: var(--text-secondary);">Catatan: {{ $item->approval_notes }}</small>
+                                @endif
+                            </td>
 
                             {{-- FASE 4: kolom penyelesaian --}}
                             @if ($item->isCompleted())
@@ -395,7 +417,21 @@
                         @foreach ($assetRequest->decisionEvents as $event)
                         <tr>
                             <td>{{ $event->created_at?->format('d F Y H:i') ?? '-' }}</td>
-                            <td>{{ str($event->action)->replace('_', ' ')->title() }}</td>
+                            <td>
+                                @php
+                                $eventItem = $event->assetRequestItem ?? $event->serviceRequestItem;
+                                $eventAction = match ($event->action) {
+                                    'item_approved' => 'Item Disetujui',
+                                    'item_rejected' => 'Item Ditolak',
+                                    'item_deferred' => 'Item Ditangguhkan',
+                                    'service_item_approved' => 'Jasa Disetujui',
+                                    'service_item_rejected' => 'Jasa Ditolak',
+                                    'service_item_deferred' => 'Jasa Ditangguhkan',
+                                    default => str($event->action)->replace('_', ' ')->title(),
+                                };
+                                @endphp
+                                {{ $eventItem ? $eventAction . ' — ' . $eventItem->item_name : $eventAction }}
+                            </td>
                             <td>{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</td>
                             <td>{{ $event->notes ?: '—' }}</td>
                         </tr>
@@ -444,11 +480,13 @@
         <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
 
             @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
+            @can('show-procurement-offer-management-link')
             @can('viewAny', [App\Models\ProcurementOffer::class, $assetRequest])
             <a href="{{ route('procurement.index', $assetRequest) }}" class="btn btn-primary"
                 style="background: #8b5cf6; color: white;">
                 💰 Kelola Penawaran Vendor
             </a>
+            @endcan
             @endcan
             @endif
 

@@ -201,12 +201,10 @@ class AssetRequestItem extends Model
     //  SCOPE
     // ============================================================
 
-    // Item yang boleh diproses di halaman Penerimaan Barang.
-    // Item yang ditolak atau ditangguhkan Ketua belum lolos approval dan tidak boleh
-    // ikut diregistrasi sebagai aset sampai statusnya berubah menjadi "approved".
+    // Hanya item yang secara eksplisit telah disetujui yang boleh diterima.
     public function scopeReceivable($query)
     {
-        return $query->whereNotIn('approval_status', ['rejected', 'deferred']);
+        return $query->where('approval_status', 'approved');
     }
 
     // ============================================================

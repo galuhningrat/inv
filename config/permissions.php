@@ -79,7 +79,7 @@ return [
             'create' => ['Kaprodi', 'Kalab', 'Sarpras', 'Admin'],
             'manageAll' => ['Sarpras', 'Admin'],
             'verify' => ['PJ Pengadaan', 'Sarpras', 'Admin'],
-            'approve' => ['Rektor', 'Sarpras', 'Admin'],
+            'approve' => ['Rektor'],
             'reject' => ['Rektor'],
             'disburse' => ['Keuangan', 'Sarpras', 'Admin'],
             'confirmPhysical' => ['PJ Pengadaan'],

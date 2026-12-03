@@ -153,6 +153,11 @@ class AssetRequest extends Model
         return $this->hasMany(ProcurementOffer::class);
     }
 
+    public function decisionEvents()
+    {
+        return $this->hasMany(AssetRequestDecisionEvent::class)->orderBy('created_at');
+    }
+
     /**
      * Item jasa yang diajukan pada dokumen ini (Fase 3).
      */
@@ -269,8 +274,9 @@ class AssetRequest extends Model
 
         return match ($this->status) {
             'Pending' => 'Menunggu Verifikasi PJ Pengadaan',
-            'Diverifikasi' => 'Menunggu Persetujuan Ketua STTI',
+            'Diverifikasi' => 'Menunggu Persetujuan Rektor',
             'Disetujui' => 'Menunggu Konfirmasi Dana Cair oleh Keuangan',
+            'Ditangguhkan' => 'Seluruh item ditangguhkan ke periode berikutnya',
             'Dana Cair' => 'Menunggu Konfirmasi Penerimaan Barang oleh PJ Pengadaan',
             'Dikonfirmasi' => 'Menunggu Registrasi Aset oleh Sarpras',
             'Diterima' => 'Aset Telah Terdaftar ke Inventaris',

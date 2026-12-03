@@ -12,6 +12,7 @@ class RolloverLog extends Model
     protected $fillable = [
         'original_item_id',
         'new_item_id',
+        'actor_id',
         'source_month',
         'source_year',
         'target_month',
@@ -27,5 +28,10 @@ class RolloverLog extends Model
     public function newItem()
     {
         return $this->belongsTo(AssetRequestItem::class, 'new_item_id');
+    }
+
+    public function actor()
+    {
+        return $this->belongsTo(User::class, 'actor_id');
     }
 }

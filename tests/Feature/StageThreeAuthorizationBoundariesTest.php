@@ -127,6 +127,7 @@ class StageThreeAuthorizationBoundariesTest extends TestCase
         $this->assertSame('Disetujui', $request->fresh()->status);
 
         $selfDisbursement = $this->makeRequest($creator, $this->unitB, 'Disetujui');
+        $selfDisbursement->items()->update(['approval_status' => 'approved']);
         $this->actingAs($creator)->post(route('requests.disburse', $selfDisbursement))->assertForbidden();
         $this->actingAs($finance)->post(route('requests.disburse', $selfDisbursement))->assertRedirect(route('requests.index'));
         $this->assertSame('Dana Cair', $selfDisbursement->fresh()->status);

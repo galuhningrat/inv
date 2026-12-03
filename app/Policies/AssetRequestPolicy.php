@@ -58,21 +58,32 @@ class AssetRequestPolicy
     {
         return in_array($user->level, config('permissions.abilities.assetRequests.approve', []), true)
             && $assetRequest->status === 'Diverifikasi'
-            && $assetRequest->requester_id !== $user->id;
+            && $assetRequest->requester_id !== $user->id
+            && $assetRequest->verified_by !== $user->id;
     }
 
     public function reject(User $user, AssetRequest $assetRequest): bool
     {
         return in_array($user->level, config('permissions.abilities.assetRequests.reject', []), true)
             && $assetRequest->status === 'Diverifikasi'
-            && $assetRequest->requester_id !== $user->id;
+            && $assetRequest->requester_id !== $user->id
+            && $assetRequest->verified_by !== $user->id;
     }
 
     public function disburse(User $user, AssetRequest $assetRequest): bool
     {
-        return in_array($user->level, config('permissions.abilities.assetRequests.disburse', []), true)
-            && $assetRequest->status === 'Disetujui'
-            && $assetRequest->requester_id !== $user->id;
+        if (! in_array($user->level, config('permissions.abilities.assetRequests.disburse', []), true)
+            || $assetRequest->status !== 'Disetujui'
+            || $assetRequest->requester_id === $user->id) {
+            return false;
+        }
+
+        $hasApprovedItem = $assetRequest->items()->where('approval_status', 'approved')->exists()
+            || $assetRequest->serviceItems()->where('approval_status', 'approved')->exists();
+        $hasPendingItem = $assetRequest->items()->where('approval_status', 'pending')->exists()
+            || $assetRequest->serviceItems()->where('approval_status', 'pending')->exists();
+
+        return $hasApprovedItem && ! $hasPendingItem;
     }
 
     public function confirmPhysical(User $user, AssetRequest $assetRequest): bool
@@ -84,14 +95,18 @@ class AssetRequestPolicy
     public function receive(User $user, AssetRequest $assetRequest): bool
     {
         return in_array($user->level, config('permissions.abilities.assetRequests.receive', []), true)
-            && in_array($assetRequest->status, ['Dikonfirmasi', 'Diterima Sebagian'], true);
+            && in_array($assetRequest->status, ['Dikonfirmasi', 'Diterima Sebagian'], true)
+            && $assetRequest->items()->where('approval_status', 'approved')->exists()
+            && ! $assetRequest->items()->where('approval_status', 'pending')->exists();
     }
 
     public function completeService(User $user, AssetRequest $assetRequest): bool
     {
         return in_array($user->level, config('permissions.abilities.assetRequests.completeService', []), true)
             && $assetRequest->isServiceRequest()
-            && $assetRequest->status === 'Dana Cair';
+            && $assetRequest->status === 'Dana Cair'
+            && $assetRequest->serviceItems()->where('approval_status', 'approved')->exists()
+            && ! $assetRequest->serviceItems()->where('approval_status', 'pending')->exists();
     }
 
     public function approveItem(User $user, AssetRequest $assetRequest, AssetRequestItem $item): bool
@@ -99,7 +114,9 @@ class AssetRequestPolicy
         return in_array($user->level, config('permissions.abilities.assetRequests.approve', []), true)
             && $assetRequest->status === 'Diverifikasi'
             && $assetRequest->requester_id !== $user->id
+            && $assetRequest->verified_by !== $user->id
             && $item->asset_request_id === $assetRequest->id
+            && (int) $item->unit_id === (int) $assetRequest->unit_id
             && $item->approval_status === 'pending';
     }
 
@@ -108,7 +125,9 @@ class AssetRequestPolicy
         return in_array($user->level, config('permissions.abilities.assetRequests.approve', []), true)
             && $assetRequest->status === 'Diverifikasi'
             && $assetRequest->requester_id !== $user->id
+            && $assetRequest->verified_by !== $user->id
             && $item->asset_request_id === $assetRequest->id
+            && (int) $item->unit_id === (int) $assetRequest->unit_id
             && $item->approval_status === 'pending';
     }
 }

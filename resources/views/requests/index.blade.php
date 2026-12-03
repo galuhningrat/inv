@@ -67,7 +67,7 @@
                         @php
                         $statusClass = match ($request->status) {
                         'Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Selesai' => 'available',
-                        'Diverifikasi' => 'borrowed',
+                        'Diverifikasi', 'Ditangguhkan' => 'borrowed',
                         'Ditolak' => 'maintenance',
                         default => 'pending',
                         };
@@ -90,7 +90,7 @@
                                 style="display: inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-success"
-                                    onclick="return confirm('Setujui pengajuan ini?')">Setujui</button>
+                                    onclick="return confirm('Setujui semua item pending pada pengajuan ini?')">Setujui semua item pending</button>
                             </form>
                             @endcan
 
@@ -131,7 +131,7 @@
 
                             @can('approve', $request)
                             <a href="{{ route('requests.approval', $request) }}"
-                                class="btn btn-primary">Approval</a>
+                                class="btn btn-primary">Tinjau item</a>
                             @endcan
 
                             @if (in_array($request->status, ['Disetujui', 'Dana Cair']))
@@ -173,14 +173,14 @@
             @csrf
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="approval_notes">Catatan Penolakan</label>
+                    <label for="approval_notes">Alasan penolakan seluruh item pending <span style="color: red;">*</span></label>
                     <textarea id="approval_notes" name="approval_notes" class="form-control" rows="3"
-                        placeholder="Berikan alasan penolakan..."></textarea>
+                        placeholder="Berikan alasan penolakan..." required minlength="3"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeRejectModal()">Batal</button>
-                <button type="submit" class="btn btn-danger">Tolak</button>
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Tolak semua item pending?')">Tolak semua item pending</button>
             </div>
         </form>
     </div>

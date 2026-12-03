@@ -23,8 +23,10 @@ class ProcurementOfferPolicy
     public function create(User $user, AssetRequest $assetRequest): bool
     {
         return in_array($user->level, config('permissions.abilities.procurementOffers.create', []), true)
+            && $assetRequest->isAssetRequest()
             && Gate::forUser($user)->allows('view', $assetRequest)
-            && in_array($assetRequest->status, ['Disetujui', 'Dana Cair'], true);
+            && in_array($assetRequest->status, ['Disetujui', 'Dana Cair'], true)
+            && $assetRequest->items()->where('approval_status', 'approved')->exists();
     }
 
     public function select(User $user, ProcurementOffer $offer): bool

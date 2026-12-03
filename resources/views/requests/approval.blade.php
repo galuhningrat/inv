@@ -8,7 +8,7 @@
         <div class="table-header">
             <h3 class="table-title">Approval Pengajuan: {{ $assetRequest->request_id }}</h3>
             <div>
-                <span class="status-badge borrowed">Menunggu Persetujuan</span>
+                <span class="status-badge borrowed">Persetujuan per item · {{ $assetRequest->approval_summary['pending'] }} item menunggu</span>
                 <a href="{{ route('requests.index') }}" class="btn btn-secondary">← Kembali</a>
             </div>
         </div>
@@ -166,7 +166,8 @@
                                                         @csrf
                                                         <input type="hidden" name="action" value="approved">
                                                         <button type="submit" class="btn btn-success btn-sm"
-                                                            title="Setujui">✅</button>
+                                                            title="Setujui item ini" aria-label="Setujui item ini"
+                                                            onclick="return confirm('Setujui item ini?')">Setujui</button>
                                                     </form>
                                                     <button type="button" class="btn btn-danger btn-sm"
                                                         onclick="showActionModal({{ $item->id }}, 'rejected')"
@@ -329,7 +330,8 @@
                                                                 @csrf
                                                                 <input type="hidden" name="action" value="approved">
                                                                 <button type="submit" class="btn btn-success btn-sm"
-                                                                    title="Setujui">✅</button>
+                                                                    title="Setujui item jasa ini" aria-label="Setujui item jasa ini"
+                                                                    onclick="return confirm('Setujui item jasa ini?')">Setujui</button>
                                                             </form>
                                                             <button type="button" class="btn btn-danger btn-sm"
                                                                 onclick="showActionModal({{ $item->id }}, 'rejected', 'service')"
@@ -389,9 +391,9 @@
                 <div class="modal-body">
                     <input type="hidden" name="action" id="actionType">
                     <div class="form-group">
-                        <label for="approval_notes_modal">Alasan <span style="color: red;">*</span></label>
+                        <label for="approval_notes_modal">Alasan penolakan/penangguhan <span style="color: red;">*</span></label>
                         <textarea id="approval_notes_modal" name="approval_notes" class="form-control" rows="3"
-                            placeholder="Masukkan alasan..."></textarea>
+                            placeholder="Masukkan alasan (minimal 3 karakter)..." required minlength="3"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">

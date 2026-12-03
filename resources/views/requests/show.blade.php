@@ -24,7 +24,7 @@
                     @php
                     $statusClass = match ($assetRequest->status) {
                     'Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima' => 'approved',
-                    'Diverifikasi' => 'borrowed',
+                    'Diverifikasi', 'Ditangguhkan' => 'borrowed',
                     'Ditolak' => 'rejected',
                     default => 'pending',
                     };
@@ -365,11 +365,11 @@
         </div>
         @endif
 
-        {{-- ============ PERSETUJUAN KETUA STTI ============ --}}
+        {{-- ============ PERSETUJUAN REKTOR ============ --}}
         @if ($assetRequest->approved_by)
         <div style="margin-bottom: 2rem;">
             <h4 style="margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
-                Persetujuan Ketua STTI</h4>
+                Persetujuan Rektor</h4>
             <p><strong>{{ $assetRequest->status === 'Ditolak' ? 'Ditolak oleh' : 'Disetujui oleh' }}:</strong>
                 {{ optional($assetRequest->approver)->name ?? '-' }}
             </p>
@@ -381,6 +381,28 @@
                 {{ $assetRequest->approval_notes }}
             </div>
             @endif
+        </div>
+        @endif
+
+        @if ($assetRequest->decisionEvents->isNotEmpty())
+        <div style="margin-bottom: 2rem;">
+            <h4 style="margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
+                Riwayat Workflow</h4>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Waktu</th><th>Tindakan</th><th>Aktor</th><th>Catatan</th></tr></thead>
+                    <tbody>
+                        @foreach ($assetRequest->decisionEvents as $event)
+                        <tr>
+                            <td>{{ $event->created_at?->format('d F Y H:i') ?? '-' }}</td>
+                            <td>{{ str($event->action)->replace('_', ' ')->title() }}</td>
+                            <td>{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</td>
+                            <td>{{ $event->notes ?: '—' }}</td>
+                        </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
         @endif
 
@@ -441,10 +463,11 @@
             @endcan
 
             @can('approve', $assetRequest)
+            <a href="{{ route('requests.approval', $assetRequest) }}" class="btn btn-primary">Tinjau item</a>
             <form action="{{ route('requests.approve', $assetRequest) }}" method="POST" style="display: inline;">
                 @csrf
-                <button type="submit" class="btn btn-success" onclick="return confirm('Setujui pengajuan?')">✓
-                    Setujui</button>
+                <button type="submit" class="btn btn-success" onclick="return confirm('Setujui semua item yang masih menunggu pada pengajuan ini?')">✓
+                    Setujui semua item pending</button>
             </form>
             @endcan
 
@@ -487,15 +510,15 @@
             @csrf
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="approval_notes">Catatan Penolakan</label>
+                    <label for="approval_notes">Alasan penolakan <span style="color: red;">*</span></label>
                     <textarea id="approval_notes" name="approval_notes" class="form-control" rows="4"
-                        placeholder="Alasan penolakan (opsional)"></textarea>
+                        placeholder="Jelaskan alasan penolakan seluruh item pending" required minlength="3"></textarea>
                 </div>
             </div>
             <div class="btn-group"
                 style="justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color);">
                 <button type="button" class="btn btn-secondary" onclick="closeRejectModal()">Batal</button>
-                <button type="submit" class="btn btn-danger">Tolak</button>
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Tolak semua item yang masih menunggu pada pengajuan ini?')">Tolak semua item pending</button>
             </div>
         </form>
     </div>

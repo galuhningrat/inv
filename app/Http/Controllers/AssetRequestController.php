@@ -5,14 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Asset;
 use App\Models\AssetBatch;
 use App\Models\AssetRequest;
+use App\Models\AssetRequestDecisionEvent;
 use App\Models\AssetRequestItem;
 use App\Models\AssetType;
 use App\Models\QrCode;
 use App\Models\RolloverLog;
+use App\Models\ServiceRolloverLog;
 use App\Models\ServiceRequestItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class AssetRequestController extends Controller
@@ -364,6 +367,7 @@ class AssetRequestController extends Controller
             'items.assetType',
             'items.unit',
             'items.rolledFrom.approver',
+            'decisionEvents.actor',
             'items.relatedAsset',
             'serviceItems.unit',
             'verifier',
@@ -378,51 +382,75 @@ class AssetRequestController extends Controller
 
     public function verify(Request $request, AssetRequest $assetRequest)
     {
-        $this->authorize('verify', $assetRequest);
-
         $validated = $request->validate([
             'verification_notes' => 'nullable|string',
         ]);
 
-        $assetRequest->update([
-            'status' => 'Diverifikasi',
-            'verified_by' => Auth::id(),
-            'verified_at' => now(),
-            'verification_notes' => $validated['verification_notes'] ?? null,
-        ]);
+        DB::transaction(function () use ($assetRequest, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('verify', $lockedRequest);
+            $before = $lockedRequest->status;
+            $lockedRequest->update([
+                'status' => 'Diverifikasi',
+                'verified_by' => Auth::id(),
+                'verified_at' => now(),
+                'verification_notes' => $validated['verification_notes'] ?? null,
+            ]);
+            $this->recordDecisionEvent($lockedRequest, 'verified', $before, 'Diverifikasi', $validated['verification_notes'] ?? null);
+        });
 
         return redirect()->route('requests.index')
-            ->with('success', 'Pengajuan diverifikasi, diteruskan ke Ketua STTI untuk persetujuan final!');
+            ->with('success', 'Pengajuan diverifikasi dan diteruskan ke Rektor untuk persetujuan final.');
     }
 
-    public function approve(AssetRequest $assetRequest)
+    public function approve(Request $request, AssetRequest $assetRequest)
     {
-        $this->authorize('approve', $assetRequest);
+        $validated = $request->validate(['approval_notes' => 'nullable|string|max:5000']);
 
-        $assetRequest->update([
-            'status' => 'Disetujui',
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
+        DB::transaction(function () use ($assetRequest, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('approve', $lockedRequest);
+            $assetItems = $lockedRequest->items()->where('approval_status', 'pending')->lockForUpdate()->get();
+            $serviceItems = $lockedRequest->serviceItems()->where('approval_status', 'pending')->lockForUpdate()->get();
+            abort_if($assetItems->isEmpty() && $serviceItems->isEmpty(), 409, 'Tidak ada item pending untuk disetujui.');
+
+            foreach ($assetItems as $item) {
+                $this->decideItem($lockedRequest, $item, 'approved', $validated['approval_notes'] ?? null);
+            }
+            foreach ($serviceItems as $item) {
+                $this->decideServiceItem($lockedRequest, $item, 'approved', $validated['approval_notes'] ?? null);
+            }
+
+            $this->recordDecisionEvent($lockedRequest, 'bulk_approve_applied', 'Diverifikasi', null, $validated['approval_notes'] ?? null, null, null, [
+                'asset_item_count' => $assetItems->count(),
+                'service_item_count' => $serviceItems->count(),
+            ]);
+
+            $this->updateRequestStatus($lockedRequest);
+        });
 
         return redirect()->route('requests.index')
-            ->with('success', 'Pengajuan disetujui!');
+            ->with('success', 'Seluruh item yang masih menunggu telah disetujui.');
     }
 
     public function disburseFund(Request $request, AssetRequest $assetRequest)
     {
-        $this->authorize('disburse', $assetRequest);
-
         $validated = $request->validate([
             'disbursement_notes' => 'nullable|string',
         ]);
 
-        $assetRequest->update([
-            'status' => 'Dana Cair',
-            'disbursed_by' => Auth::id(),
-            'disbursed_at' => now(),
-            'disbursement_notes' => $validated['disbursement_notes'] ?? null,
-        ]);
+        DB::transaction(function () use ($assetRequest, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('disburse', $lockedRequest);
+            $before = $lockedRequest->status;
+            $lockedRequest->update([
+                'status' => 'Dana Cair',
+                'disbursed_by' => Auth::id(),
+                'disbursed_at' => now(),
+                'disbursement_notes' => $validated['disbursement_notes'] ?? null,
+            ]);
+            $this->recordDecisionEvent($lockedRequest, 'disbursed', $before, 'Dana Cair', $validated['disbursement_notes'] ?? null);
+        });
 
         return redirect()->route('requests.index')
             ->with('success', 'Dana dikonfirmasi cair, diteruskan ke PJ Pengadaan untuk proses pembelian!');
@@ -430,18 +458,31 @@ class AssetRequestController extends Controller
 
     public function reject(Request $request, AssetRequest $assetRequest)
     {
-        $this->authorize('reject', $assetRequest);
+        $validated = $request->validate(['approval_notes' => 'required|string|min:3|max:5000']);
 
-        $validated = $request->validate(['approval_notes' => 'nullable|string']);
+        DB::transaction(function () use ($assetRequest, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('reject', $lockedRequest);
+            $assetItems = $lockedRequest->items()->where('approval_status', 'pending')->lockForUpdate()->get();
+            $serviceItems = $lockedRequest->serviceItems()->where('approval_status', 'pending')->lockForUpdate()->get();
+            abort_if($assetItems->isEmpty() && $serviceItems->isEmpty(), 409, 'Tidak ada item pending untuk ditolak.');
 
-        $assetRequest->update([
-            'status' => 'Ditolak',
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-            'approval_notes' => $validated['approval_notes'] ?? null,
-        ]);
+            foreach ($assetItems as $item) {
+                $this->decideItem($lockedRequest, $item, 'rejected', $validated['approval_notes']);
+            }
+            foreach ($serviceItems as $item) {
+                $this->decideServiceItem($lockedRequest, $item, 'rejected', $validated['approval_notes']);
+            }
 
-        return redirect()->route('requests.index')->with('success', 'Pengajuan ditolak!');
+            $this->recordDecisionEvent($lockedRequest, 'bulk_reject_applied', 'Diverifikasi', null, $validated['approval_notes'], null, null, [
+                'asset_item_count' => $assetItems->count(),
+                'service_item_count' => $serviceItems->count(),
+            ]);
+
+            $this->updateRequestStatus($lockedRequest);
+        });
+
+        return redirect()->route('requests.index')->with('success', 'Seluruh item yang masih menunggu telah ditolak.');
     }
 
     public function showReceiveForm(AssetRequest $assetRequest)
@@ -680,7 +721,7 @@ class AssetRequestController extends Controller
 
             // Refresh item dari DB agar received_quantity akurat
             $allItemsFull = true;
-            foreach ($assetRequest->items()->get() as $item) {
+            foreach ($assetRequest->items()->where('approval_status', 'approved')->get() as $item) {
                 if ($item->isLightReceipt()) {
                     if ((int) ($item->received_quantity ?? 0) < (int) $item->quantity) {
                         $allItemsFull = false;
@@ -695,7 +736,10 @@ class AssetRequestController extends Controller
                 }
             }
 
-            $assetRequest->update(['status' => $allItemsFull ? 'Diterima' : 'Diterima Sebagian']);
+            $previousStatus = $assetRequest->status;
+            $nextStatus = $allItemsFull ? 'Diterima' : 'Diterima Sebagian';
+            $assetRequest->update(['status' => $nextStatus]);
+            $this->recordDecisionEvent($assetRequest, 'assets_received', $previousStatus, $nextStatus);
             DB::commit();
 
             return redirect()->route('requests.index')
@@ -717,7 +761,11 @@ class AssetRequestController extends Controller
             return redirect()->route('requests.index')->with('error', 'Dana untuk pengajuan ini belum dicairkan.');
         }
 
-        $assetRequest->load('serviceItems.unit', 'requester');
+        $assetRequest->load([
+            'serviceItems' => fn ($query) => $query->where('approval_status', 'approved'),
+            'serviceItems.unit',
+            'requester',
+        ]);
 
         return view('requests.complete-service', compact('assetRequest'));
     }
@@ -732,7 +780,8 @@ class AssetRequestController extends Controller
             return redirect()->route('requests.index')->with('error', 'Dana untuk pengajuan ini belum dicairkan.');
         }
 
-        $assetRequest->load('serviceItems');
+        $assetRequest->load(['serviceItems' => fn ($query) => $query->where('approval_status', 'approved')]);
+        abort_if($assetRequest->serviceItems->isEmpty(), 409, 'Tidak ada item jasa yang disetujui untuk diselesaikan.');
 
         $rules = [
             'completion_date' => 'required|date',
@@ -767,7 +816,9 @@ class AssetRequestController extends Controller
                 ]);
             }
 
+            $previousStatus = $assetRequest->status;
             $assetRequest->update(['status' => 'Selesai']);
+            $this->recordDecisionEvent($assetRequest, 'service_completed', $previousStatus, 'Selesai');
 
             DB::commit();
 
@@ -790,18 +841,22 @@ class AssetRequestController extends Controller
 
     public function confirmPhysical(Request $request, AssetRequest $assetRequest)
     {
-        $this->authorize('confirmPhysical', $assetRequest);
-
         $validated = $request->validate([
             'confirmation_notes' => 'nullable|string',
         ]);
 
-        $assetRequest->update([
-            'status' => 'Dikonfirmasi',
-            'confirmed_by' => Auth::id(),
-            'confirmed_at' => now(),
-            'confirmation_notes' => $validated['confirmation_notes'] ?? null,
-        ]);
+        DB::transaction(function () use ($assetRequest, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('confirmPhysical', $lockedRequest);
+            $before = $lockedRequest->status;
+            $lockedRequest->update([
+                'status' => 'Dikonfirmasi',
+                'confirmed_by' => Auth::id(),
+                'confirmed_at' => now(),
+                'confirmation_notes' => $validated['confirmation_notes'] ?? null,
+            ]);
+            $this->recordDecisionEvent($lockedRequest, 'physically_confirmed', $before, 'Dikonfirmasi', $validated['confirmation_notes'] ?? null);
+        });
 
         return redirect()->route('requests.index')
             ->with('success', 'Penerimaan fisik dikonfirmasi, diteruskan ke Sarpras untuk registrasi!');
@@ -827,21 +882,18 @@ class AssetRequestController extends Controller
 
     public function approveItem(Request $request, AssetRequest $assetRequest, AssetRequestItem $item)
     {
-        $this->authorize('approveItem', [$assetRequest, $item]);
-
         $validated = $request->validate([
             'action' => 'required|in:approved,rejected,deferred',
-            'approval_notes' => 'required_if:action,rejected,deferred|nullable|string',
+            'approval_notes' => 'required_if:action,rejected,deferred|nullable|string|min:3|max:5000',
         ]);
 
-        $item->update([
-            'approval_status' => $validated['action'],
-            'approval_notes' => $validated['approval_notes'] ?? null,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
-
-        $this->updateRequestStatus($assetRequest);
+        DB::transaction(function () use ($assetRequest, $item, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $lockedItem = AssetRequestItem::whereKey($item->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('approveItem', [$lockedRequest, $lockedItem]);
+            $this->decideItem($lockedRequest, $lockedItem, $validated['action'], $validated['approval_notes'] ?? null);
+            $this->updateRequestStatus($lockedRequest);
+        });
 
         $message = match ($validated['action']) {
             'approved' => 'Item disetujui.',
@@ -854,21 +906,18 @@ class AssetRequestController extends Controller
 
     public function approveServiceItem(Request $request, AssetRequest $assetRequest, ServiceRequestItem $item)
     {
-        $this->authorize('approveServiceItem', [$assetRequest, $item]);
-
         $validated = $request->validate([
             'action' => 'required|in:approved,rejected,deferred',
-            'approval_notes' => 'required_if:action,rejected,deferred|nullable|string',
+            'approval_notes' => 'required_if:action,rejected,deferred|nullable|string|min:3|max:5000',
         ]);
 
-        $item->update([
-            'approval_status' => $validated['action'],
-            'approval_notes' => $validated['approval_notes'] ?? null,
-            'approved_by' => Auth::id(),
-            'approved_at' => now(),
-        ]);
-
-        $this->updateRequestStatus($assetRequest);
+        DB::transaction(function () use ($assetRequest, $item, $validated) {
+            $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+            $lockedItem = ServiceRequestItem::whereKey($item->getKey())->lockForUpdate()->firstOrFail();
+            $this->authorize('approveServiceItem', [$lockedRequest, $lockedItem]);
+            $this->decideServiceItem($lockedRequest, $lockedItem, $validated['action'], $validated['approval_notes'] ?? null);
+            $this->updateRequestStatus($lockedRequest);
+        });
 
         $message = match ($validated['action']) {
             'approved' => 'Item jasa disetujui.',
@@ -879,34 +928,63 @@ class AssetRequestController extends Controller
         return redirect()->back()->with('success', $message);
     }
 
-    private function updateRequestStatus(AssetRequest $assetRequest)
+    private function decideItem(AssetRequest $assetRequest, AssetRequestItem $item, string $action, ?string $notes): void
     {
-        $assetRequest->load('items', 'serviceItems');
+        abort_unless((int) $item->asset_request_id === (int) $assetRequest->id, 404);
+        abort_unless((int) $item->unit_id === (int) $assetRequest->unit_id, 409, 'Unit item tidak sesuai dengan unit pengajuan.');
+        $fromStatus = $item->approval_status;
+        $item->update([
+            'approval_status' => $action,
+            'approval_notes' => $notes,
+            'approved_by' => Auth::id(),
+            'approved_at' => now(),
+        ]);
+        $this->recordDecisionEvent($assetRequest, 'item_' . $action, $fromStatus, $action, $notes, $item->id);
+    }
 
+    private function decideServiceItem(AssetRequest $assetRequest, ServiceRequestItem $item, string $action, ?string $notes): void
+    {
+        abort_unless((int) $item->asset_request_id === (int) $assetRequest->id, 404);
+        abort_unless((int) $item->unit_id === (int) $assetRequest->unit_id, 409, 'Unit item jasa tidak sesuai dengan unit pengajuan.');
+        $fromStatus = $item->approval_status;
+        $item->update([
+            'approval_status' => $action,
+            'approval_notes' => $notes,
+            'approved_by' => Auth::id(),
+            'approved_at' => now(),
+        ]);
+        $this->recordDecisionEvent($assetRequest, 'service_item_' . $action, $fromStatus, $action, $notes, null, $item->id);
+    }
+
+    private function updateRequestStatus(AssetRequest $assetRequest): void
+    {
+        $assetRequest->unsetRelation('items')->unsetRelation('serviceItems');
+        $assetRequest->load('items', 'serviceItems');
         $allItems = $assetRequest->items->concat($assetRequest->serviceItems);
 
-        $pending = $allItems->where('approval_status', 'pending')->count();
-        $rejected = $allItems->where('approval_status', 'rejected')->count();
-        $approved = $allItems->where('approval_status', 'approved')->count();
+        if ($allItems->isEmpty()) {
+            abort(409, 'Pengajuan tidak memiliki item untuk diputuskan.');
+        }
 
-        if ($pending > 0) {
+        if ($allItems->contains(fn ($item) => $item->approval_status === 'pending')) {
             return;
         }
 
-        if ($rejected > 0 && $approved === 0) {
-            $assetRequest->update([
-                'status' => 'Ditolak',
-                'approved_by' => Auth::id(),
-                'approved_at' => now(),
-                'approval_notes' => 'Semua item ditolak.',
-            ]);
-        } else {
-            $assetRequest->update([
-                'status' => 'Disetujui',
-                'approved_by' => Auth::id(),
-                'approved_at' => now(),
-            ]);
-        }
+        $approved = $allItems->where('approval_status', 'approved')->count();
+        $rejected = $allItems->where('approval_status', 'rejected')->count();
+        $deferred = $allItems->where('approval_status', 'deferred')->count();
+        $nextStatus = $approved > 0 ? 'Disetujui' : ($deferred > 0 && $rejected === 0 ? 'Ditangguhkan' : 'Ditolak');
+        $previousStatus = $assetRequest->status;
+
+        $assetRequest->update([
+            'status' => $nextStatus,
+            'approved_by' => Auth::id(),
+            'approved_at' => now(),
+            'approval_notes' => $nextStatus === 'Ditolak' && $rejected === $allItems->count()
+                ? 'Semua item ditolak.'
+                : $assetRequest->approval_notes,
+        ]);
+        $this->recordDecisionEvent($assetRequest, 'request_decisions_completed', $previousStatus, $nextStatus);
 
         $deferredAssetItems = $assetRequest->items->where('approval_status', 'deferred');
         if ($deferredAssetItems->count() > 0) {
@@ -919,22 +997,62 @@ class AssetRequestController extends Controller
         }
     }
 
-    private function rolloverDeferredItems(AssetRequest $assetRequest, $deferredItems)
+    private function recordDecisionEvent(
+        AssetRequest $assetRequest,
+        string $action,
+        ?string $fromStatus,
+        ?string $toStatus,
+        ?string $notes = null,
+        ?int $assetItemId = null,
+        ?int $serviceItemId = null,
+        array $metadata = []
+    ): void {
+        AssetRequestDecisionEvent::create([
+            'asset_request_id' => $assetRequest->id,
+            'asset_request_item_id' => $assetItemId,
+            'service_request_item_id' => $serviceItemId,
+            'actor_id' => Auth::id(),
+            'action' => $action,
+            'from_status' => $fromStatus,
+            'to_status' => $toStatus,
+            'notes' => $notes,
+            'metadata' => $metadata ?: null,
+            'created_at' => now(),
+        ]);
+    }
+
+    private function nextRequestPeriod(AssetRequest $assetRequest): Carbon
     {
-        $nextMonth = now()->addMonth();
+        $source = Carbon::create(
+            (int) ($assetRequest->period_year ?? $assetRequest->created_at->year),
+            (int) ($assetRequest->period_month ?? $assetRequest->created_at->month),
+            1
+        );
+
+        return $source->addMonth();
+    }
+
+    private function rolloverDeferredItems(AssetRequest $assetRequest, $deferredItems): void
+    {
+        $nextMonth = $this->nextRequestPeriod($assetRequest);
         $targetMonth = $nextMonth->month;
         $targetYear = $nextMonth->year;
 
         $existingDraft = AssetRequest::where('unit_id', $assetRequest->unit_id)
             ->where('period_month', $targetMonth)
             ->where('period_year', $targetYear)
-            ->whereIn('status', ['Pending', 'Diverifikasi'])
+            ->where('request_type', AssetRequest::TYPE_ASET)
+            ->where('jenis_barang', $assetRequest->jenis_barang)
+            ->where('kategori_barang', $assetRequest->kategori_barang)
+            ->where('status', 'Pending')
+            ->lockForUpdate()
             ->first();
 
         if (! $existingDraft) {
             $existingDraft = AssetRequest::create([
                 'requester_id' => $assetRequest->requester_id,
                 'unit_id' => $assetRequest->unit_id,
+                'request_type' => AssetRequest::TYPE_ASET,
                 'period_month' => $targetMonth,
                 'period_year' => $targetYear,
                 'jenis_barang' => $assetRequest->jenis_barang,
@@ -969,11 +1087,18 @@ class AssetRequestController extends Controller
             RolloverLog::create([
                 'original_item_id' => $item->id,
                 'new_item_id' => $newItem->id,
+                'actor_id' => Auth::id(),
                 'source_month' => $assetRequest->period_month,
                 'source_year' => $assetRequest->period_year,
                 'target_month' => $targetMonth,
                 'target_year' => $targetYear,
                 'reason' => $item->approval_notes ?? 'Ditangguhkan oleh Rektor',
+            ]);
+            $this->recordDecisionEvent($assetRequest, 'item_rolled_over', 'deferred', 'pending', $item->approval_notes, $item->id, null, [
+                'new_item_id' => $newItem->id,
+                'target_request_id' => $existingDraft->id,
+                'target_month' => $targetMonth,
+                'target_year' => $targetYear,
             ]);
         }
 
@@ -984,9 +1109,9 @@ class AssetRequestController extends Controller
         ]);
     }
 
-    private function rolloverDeferredServiceItems(AssetRequest $assetRequest, $deferredItems)
+    private function rolloverDeferredServiceItems(AssetRequest $assetRequest, $deferredItems): void
     {
-        $nextMonth = now()->addMonth();
+        $nextMonth = $this->nextRequestPeriod($assetRequest);
         $targetMonth = $nextMonth->month;
         $targetYear = $nextMonth->year;
 
@@ -995,7 +1120,8 @@ class AssetRequestController extends Controller
             ->where('period_year', $targetYear)
             ->where('request_type', 'jasa')
             ->where('service_category', $assetRequest->service_category)
-            ->whereIn('status', ['Pending', 'Diverifikasi'])
+            ->where('status', 'Pending')
+            ->lockForUpdate()
             ->first();
 
         if (! $existingDraft) {
@@ -1014,7 +1140,7 @@ class AssetRequestController extends Controller
         }
 
         foreach ($deferredItems as $item) {
-            $existingDraft->serviceItems()->create([
+            $newItem = $existingDraft->serviceItems()->create([
                 'unit_id' => $item->unit_id,
                 'priority' => $item->priority,
                 'alasan_pengajuan' => null,
@@ -1026,8 +1152,26 @@ class AssetRequestController extends Controller
                 'unit' => $item->unit,
                 'estimated_price_per_unit' => $item->estimated_price_per_unit,
                 'service_data' => $item->service_data,
+                'attachment_file' => $item->attachment_file,
                 'approval_status' => 'pending',
                 'rolled_from_item_id' => $item->id,
+            ]);
+
+            ServiceRolloverLog::create([
+                'original_item_id' => $item->id,
+                'new_item_id' => $newItem->id,
+                'actor_id' => Auth::id(),
+                'source_month' => $assetRequest->period_month,
+                'source_year' => $assetRequest->period_year,
+                'target_month' => $targetMonth,
+                'target_year' => $targetYear,
+                'reason' => $item->approval_notes ?? 'Ditangguhkan oleh Rektor',
+            ]);
+            $this->recordDecisionEvent($assetRequest, 'service_item_rolled_over', 'deferred', 'pending', $item->approval_notes, null, $item->id, [
+                'new_item_id' => $newItem->id,
+                'target_request_id' => $existingDraft->id,
+                'target_month' => $targetMonth,
+                'target_year' => $targetYear,
             ]);
         }
 

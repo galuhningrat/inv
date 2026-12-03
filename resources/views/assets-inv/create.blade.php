@@ -29,6 +29,7 @@
             </a>
 
             {{-- Card Aset Non-Fisik --}}
+            @can('create', App\Models\IntangibleAsset::class)
             <a href="{{ route('intangible-assets.create') }}"
                 class="asset-type-card {{ request()->routeIs('intangible-assets.create') ? 'active' : '' }}">
                 <div class="asset-type-card__icon">💾</div>
@@ -40,6 +41,7 @@
                 <span class="asset-type-card__check">✓</span>
                 @endif
             </a>
+            @endcan
         </div>
 
         <div class="asset-type-selector__hint">

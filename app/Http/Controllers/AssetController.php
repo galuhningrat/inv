@@ -283,9 +283,7 @@ class AssetController extends Controller
     // 🔥 C.7 — hapus $orderedCodes, pakai getOrdered()
     public function editBatch(AssetBatch $batch)
     {
-        if (! in_array(auth()->user()->level, ['Sarpras', 'Admin'])) {
-            abort(403, 'Hanya Sarpras yang dapat mengedit batch.');
-        }
+        Gate::authorize('manage-asset-batches');
 
         $assetTypes = AssetType::getOrdered();
         $fundingSources = ['Dana Yayasan', 'Hibah/Bantuan Pemerintah (LLDIKTI)', 'Dana Mandiri/UKT Mahasiswa', 'Kerja Sama Industri'];
@@ -295,9 +293,7 @@ class AssetController extends Controller
 
     public function updateBatch(Request $request, AssetBatch $batch)
     {
-        if (! in_array(auth()->user()->level, ['Sarpras', 'Admin'])) {
-            abort(403, 'Hanya Sarpras yang dapat mengedit batch.');
-        }
+        Gate::authorize('manage-asset-batches');
 
         if ($request->has('price')) {
             $request->merge(['price' => preg_replace('/[^0-9]/', '', $request->input('price'))]);

@@ -7,10 +7,12 @@
     <div class="table-header">
         <h3 class="table-title">Perbandingan Penawaran Vendor</h3>
         <div style="display: flex; gap: 0.5rem;">
-            @if(in_array(Auth::user()->level, ['PJ Pengadaan', 'Admin']) && in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
+            @can('create', [App\Models\ProcurementOffer::class, $assetRequest])
             <a href="{{ route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran</a>
-            @endif
+            @endcan
+            @can('view', $assetRequest)
             <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">← Kembali ke Pengajuan</a>
+            @endcan
         </div>
     </div>
 
@@ -105,7 +107,11 @@
                         @foreach($offers as $offer)
                         <td style="text-align: center;">
                             @if($offer->quotation_file)
+                            @can('download', $offer)
                             <a href="{{ route('procurement.download-quotation', $offer) }}" target="_blank" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.25rem 0.5rem;">📄 Lihat</a>
+                            @else
+                            -
+                            @endcan
                             @else
                             -
                             @endif
@@ -114,14 +120,18 @@
                     </tr>
 
                     {{-- Aksi Penetapan --}}
-                    @if(in_array(Auth::user()->level, ['Rektor', 'Sarpras', 'Admin']) && !$offers->contains('is_selected', true))
+                    @if(!$offers->contains('is_selected', true))
                     <tr>
                         <td><strong>Aksi</strong></td>
                         @foreach($offers as $offer)
                         <td style="text-align: center;">
+                            @can('select', $offer)
                             <button type="button" class="btn btn-success" onclick="showSelectModal({{ $offer->id }}, '{{ $offer->vendor_name }}')">
                                 Pilih Vendor Ini
                             </button>
+                            @else
+                            -
+                            @endcan
                         </td>
                         @endforeach
                     </tr>

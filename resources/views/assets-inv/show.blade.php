@@ -67,6 +67,7 @@ $unitData = $asset->unit_data ?? [];
                     @endcan
 
                     {{-- 🔥 TOMBOL CETAK & EXPORT PDF SINGLE 🔥 --}}
+                    @can('manage-qr-codes')
                     @if ($asset->qrCodes->count() > 0)
                     {{-- Cetak via Browser --}}
                     <a href="{{ route('qrcodes.print', $asset->qrCodes->first()->id) }}" class="btn btn-secondary" target="_blank">🖨️ Cetak QR</a>
@@ -76,6 +77,7 @@ $unitData = $asset->unit_data ?? [];
                     @else
                     <button class="btn btn-secondary" disabled>QR Belum Tersedia</button>
                     @endif
+                    @endcan
 
                     @can('delete', $asset)
                     <form action="{{ route('assets-inv.destroy', $asset) }}" method="POST" style="display: inline;"

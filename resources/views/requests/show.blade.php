@@ -421,12 +421,13 @@
         {{-- ============ TOMBOL AKSI ============ --}}
         <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
 
-            @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']) &&
-            in_array(Auth::user()->level, ['PJ Pengadaan', 'Sarpras', 'Admin', 'Rektor']))
+            @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
+            @can('viewAny', [App\Models\ProcurementOffer::class, $assetRequest])
             <a href="{{ route('procurement.index', $assetRequest) }}" class="btn btn-primary"
                 style="background: #8b5cf6; color: white;">
                 💰 Kelola Penawaran Vendor
             </a>
+            @endcan
             @endif
 
             <a href="{{ route('requests.index') }}" class="btn btn-secondary">Kembali</a>

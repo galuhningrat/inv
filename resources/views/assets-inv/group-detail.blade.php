@@ -11,17 +11,18 @@
         </h3>
         <div style="display: flex; gap: 0.5rem;">
             {{-- Tombol Cetak via Browser --}}
-            <a href="{{ route('qrcodes.print-batch', ['batch_id' => $batch->id]) }}" target="_blank" class="btn btn-success">
-                🖨️ Cetak Semua QR
-            </a>
+            @can('manage-qr-codes')
+                <a href="{{ route('qrcodes.print-batch', ['batch_id' => $batch->id]) }}" target="_blank" class="btn btn-success">
+                    🖨️ Cetak Semua QR
+                </a>
+                <a href="{{ route('qrcodes.pdf-batch', ['batch_id' => $batch->id]) }}" class="btn btn-danger">
+                    📄 Export PDF semua QR
+                </a>
+            @endcan
 
-            <a href="{{ route('qrcodes.pdf-batch', ['batch_id' => $batch->id]) }}" class="btn btn-danger">
-                📄 Export PDF semua QR
-            </a>
-
-            @if (in_array(auth()->user()->level, ['Sarpras', 'Admin']))
+            @can('manage-asset-batches')
             <a href="{{ route('assets-inv.edit-batch', $batch->id) }}" class="btn btn-primary">✏️ Edit Info Batch</a>
-            @endif
+            @endcan
             <a href="{{ route('assets-inv.index') }}" class="btn btn-secondary">← Kembali</a>
         </div>
     </div>

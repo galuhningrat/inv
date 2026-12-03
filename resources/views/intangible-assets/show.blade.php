@@ -9,8 +9,11 @@
             <h3 class="table-title">Detail: {{ $intangibleAsset->name }}</h3>
             <div style="display: flex; gap: 0.5rem; align-items: center;">
                 <a href="{{ route('intangible-assets.index') }}" class="btn btn-secondary">← Kembali</a>
-                <a href="{{ route('intangible-assets.edit', $intangibleAsset) }}" class="btn btn-primary">✏️ Edit</a>
+                @can('update', $intangibleAsset)
+                    <a href="{{ route('intangible-assets.edit', $intangibleAsset) }}" class="btn btn-primary">✏️ Edit</a>
+                @endcan
 
+                @can('delete', $intangibleAsset)
                 <form action="{{ route('intangible-assets.destroy', $intangibleAsset) }}" method="POST"
                     onsubmit="return confirm('Apakah Anda yakin ingin menghapus aset ini? Data yang dihapus tidak dapat dikembalikan.');"
                     style="margin: 0;">
@@ -19,6 +22,7 @@
                     <button type="submit" class="btn btn-danger"
                         style="background-color: #ef4444; color: white; border: none;">🗑️ Hapus</button>
                 </form>
+                @endcan
             </div>
         </div>
     </div>
@@ -295,10 +299,12 @@
                 <div class="detail-item" style="grid-column: 1 / -1;">
                     <span class="detail-label">File Sertifikat / Bukti Kepemilikan</span>
                     <div style="margin-top: 0.5rem;">
+                        @can('downloadCertificate', $intangibleAsset)
                         <a href="{{ route('intangible-assets.download-certificate', $intangibleAsset) }}"
                             class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
                             ⬇️ Unduh Dokumen
                         </a>
+                        @endcan
                         <small style="display: block; margin-top: 0.5rem; color: var(--text-secondary);">
                             File disimpan secara privat. Hanya pengguna berwenang yang dapat mengunduh.
                         </small>

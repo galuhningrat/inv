@@ -28,7 +28,7 @@ class ReportController extends Controller
         $allowedTypes = collect(['assets', 'borrowing', 'maintenance', 'financial'])
             ->filter(fn ($type) => Gate::allows('view-report', $type))
             ->values();
-        $canFilterUnit = in_array(Auth::user()->level, ['Admin', 'Sarpras', 'Rektor', 'Keuangan', 'PJ Pengadaan'], true);
+        $canFilterUnit = Gate::allows('filter-report-units');
         $units = $canFilterUnit ? Unit::orderBy('category')->orderBy('name')->get() : collect();
 
         return view('reports.index', compact('allowedTypes', 'canFilterUnit', 'units'));

@@ -124,24 +124,23 @@
                                 class="btn btn-success">Registrasi Aset</a>
                             @endcan
 
-                            @if (in_array(Auth::user()->level, ['Sarpras', 'Admin']) &&
-                            ($request->request_type ?? 'aset') === 'jasa' &&
-                            $request->status === 'Dana Cair')
+                            @can('completeService', $request)
                             <a href="{{ route('requests.complete-service.form', $request) }}"
                                 class="btn btn-success">✅ Selesaikan Jasa</a>
-                            @endif
+                            @endcan
 
                             @can('approve', $request)
                             <a href="{{ route('requests.approval', $request) }}"
                                 class="btn btn-primary">Approval</a>
                             @endcan
 
-                            @if (in_array($request->status, ['Disetujui', 'Dana Cair']) &&
-                            in_array(Auth::user()->level, ['PJ Pengadaan', 'Sarpras', 'Admin', 'Rektor']))
+                            @if (in_array($request->status, ['Disetujui', 'Dana Cair']))
+                            @can('viewAny', [App\Models\ProcurementOffer::class, $request])
                             <a href="{{ route('procurement.index', $request) }}" class="btn btn-primary"
                                 style="background: #8b5cf6; color: white;">
                                 💰 Penawaran
                             </a>
+                            @endcan
                             @endif
 
                             @can('view', $request)

@@ -32,7 +32,9 @@
                     @endforeach
                 </select>
 
-                <a href="{{ route('users.create') }}" class="btn btn-primary">+ Tambah Pengguna</a>
+                @can('create', App\Models\User::class)
+                    <a href="{{ route('users.create') }}" class="btn btn-primary">+ Tambah Pengguna</a>
+                @endcan
             </div>
         </div>
 
@@ -72,7 +74,10 @@
                             </td>
                             <td>
                                 <div class="action-buttons">
-                                    <a href="{{ route('users.edit', $user) }}" class="btn btn-secondary">Edit</a>
+                                    @can('update', $user)
+                                        <a href="{{ route('users.edit', $user) }}" class="btn btn-secondary">Edit</a>
+                                    @endcan
+                                    @can('delete', $user)
                                     @if ($user->id !== 1)
                                         <form action="{{ route('users.destroy', $user) }}" method="POST"
                                             style="display: inline;"
@@ -82,6 +87,7 @@
                                             <button type="submit" class="btn btn-danger">Hapus</button>
                                         </form>
                                     @endif
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

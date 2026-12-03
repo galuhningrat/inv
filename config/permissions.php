@@ -112,5 +112,8 @@ return [
         'manageIntangibleAssets' => ['Admin', 'Sarpras'],
         'viewActivityLogs' => ['Admin', 'Sarpras'],
         'manageQrCodes' => ['Admin', 'Sarpras'],
+        'manageAssetBatches' => ['Admin', 'Sarpras'],
+        'filterReportUnits' => ['Admin', 'Sarpras', 'Rektor', 'Keuangan', 'PJ Pengadaan'],
+        'viewMaintenanceDetails' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi', 'Tim Pemeliharaan'],
     ],
 ];

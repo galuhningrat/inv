@@ -9,9 +9,10 @@
             <h3 class="table-title">{{ $title }}</h3>
             <div class="btn-group" style="margin: 0;">
                 <button onclick="printReport()" class="btn btn-primary">🖨️ Cetak</button>
-                <a href="{{ route('reports.export.pdf', $filters) }}" class="btn btn-danger">📄 Export PDF</a>
-                <a href="{{ route('reports.export.excel', $filters) }}" class="btn btn-success">📊 Export
-                    Excel</a>
+                @can('view-report', $type)
+                    <a href="{{ route('reports.export.pdf', $filters) }}" class="btn btn-danger">📄 Export PDF</a>
+                    <a href="{{ route('reports.export.excel', $filters) }}" class="btn btn-success">📊 Export Excel</a>
+                @endcan
                 <a href="{{ route('reports.index') }}" class="btn btn-secondary">← Kembali</a>
             </div>
         </div>
@@ -151,7 +152,24 @@
                     </table>
                 </div>
             @elseif($type === 'maintenance')
-                @if ($user->level === 'Keuangan')
+                @can('view-maintenance-details')
+                    <div class="table-wrapper">
+                        <table class="data-table" style="font-size: 0.8rem;">
+                            <thead><tr><th>No</th><th>ID</th><th>Aset</th><th>Jenis</th><th>Tanggal</th><th>Teknisi</th><th>Biaya</th><th>Status</th></tr></thead>
+                            <tbody>
+                                @foreach ($data as $index => $maintenance)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td><td>{{ $maintenance->maintenance_id }}</td>
+                                        <td>{{ $maintenance->asset->name ?? '-' }}</td><td>{{ $maintenance->type }}</td>
+                                        <td>{{ $maintenance->maintenance_date->format('d/m/Y') }}</td><td>{{ $maintenance->technician }}</td>
+                                        <td>Rp {{ number_format($maintenance->cost, 0, ',', '.') }}</td><td>{{ $maintenance->status }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                            <tfoot><tr><th colspan="6">Total Biaya</th><th colspan="2">Rp {{ number_format($data->sum('cost'), 0, ',', '.') }}</th></tr></tfoot>
+                        </table>
+                    </div>
+                @else
                     <div class="table-wrapper">
                         <table class="data-table">
                             <thead><tr><th>Unit</th><th>Jumlah Tiket</th><th>Total Biaya</th></tr></thead>
@@ -163,58 +181,7 @@
                             <tfoot><tr><th>Total</th><th>{{ $data['total_records'] }}</th><th>Rp {{ number_format($data['total_cost'], 0, ',', '.') }}</th></tr></tfoot>
                         </table>
                     </div>
-                @else
-                <!-- Maintenance Report -->
-                <div class="table-wrapper">
-                    <table class="data-table" style="font-size: 0.8rem;">
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>ID</th>
-                                <th>Aset</th>
-                                <th>Jenis</th>
-                                <th>Tanggal</th>
-                                <th>Teknisi</th>
-                                <th>Biaya</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($data as $index => $maintenance)
-                                <tr>
-                                    <td>{{ $index + 1 }}</td>
-                                    <td>{{ $maintenance->maintenance_id }}</td>
-                                    <td>{{ $maintenance->asset->name ?? '-' }}</td>
-                                    <td>{{ $maintenance->type }}</td>
-                                    <td>{{ $maintenance->maintenance_date->format('d/m/Y') }}</td>
-                                    <td>{{ $maintenance->technician }}</td>
-                                    <td style="text-align: right;">Rp {{ number_format($maintenance->cost, 0, ',', '.') }}
-                                    </td>
-                                    <td>
-                                        <span
-                                            class="status-badge {{ $maintenance->status === 'Selesai' ? 'available' : 'maintenance' }}">
-                                            {{ $maintenance->status }}
-                                        </span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                        <tfoot>
-                            <tr style="background: var(--light-bg); font-weight: bold;">
-                                <td colspan="6" style="text-align: right;">Total Biaya:</td>
-                                <td colspan="2" style="text-align: left;">Rp
-                                    {{ number_format($data->sum('cost'), 0, ',', '.') }}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="8"
-                                    style="text-align: center; font-size: 0.75rem; color: var(--text-secondary);">
-                                    Total: {{ $data->count() }} record pemeliharaan
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-                @endif
+                @endcan
             @elseif($type === 'financial')
                 <!-- Financial Report -->
                 <div

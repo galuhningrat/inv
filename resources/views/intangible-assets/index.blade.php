@@ -13,7 +13,9 @@
                     style="background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb;">
                     📖 Panduan
                 </a>
-                <a href="{{ route('intangible-assets.create') }}" class="btn btn-primary">+ Tambah Aset Non-Fisik</a>
+                @can('create', App\Models\IntangibleAsset::class)
+                    <a href="{{ route('intangible-assets.create') }}" class="btn btn-primary">+ Tambah Aset Non-Fisik</a>
+                @endcan
             </div>
         </div>
 
@@ -193,9 +195,12 @@
                             </td>
                             <td>
                                 <div style="display: flex; gap: 0.25rem;">
-                                    <a href="{{ route('intangible-assets.show', $item) }}" class="btn btn-secondary"
-                                        style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Detail</a>
+                                    @can('view', $item)
+                                        <a href="{{ route('intangible-assets.show', $item) }}" class="btn btn-secondary"
+                                            style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Detail</a>
+                                    @endcan
 
+                                    @can('delete', $item)
                                     <form action="{{ route('intangible-assets.destroy', $item) }}" method="POST"
                                         onsubmit="return confirm('Hapus aset {{ $item->name }}?');" style="margin: 0;">
                                         @csrf
@@ -205,6 +210,7 @@
                                             Hapus
                                         </button>
                                     </form>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

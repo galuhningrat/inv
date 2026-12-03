@@ -4,6 +4,7 @@
 @section('page-title', 'Detail QR Code')
 
 @section('content')
+    @can('manage-qr-codes')
 <div class="data-table-container">
     <div class="table-header">
         <h3 class="table-title">Detail QR Code: {{ $qrCode->qr_code_id }}</h3>
@@ -141,6 +142,7 @@
         </div>
     </div>
 </div>
+    @endcan
 @endsection
 
 @push('scripts')

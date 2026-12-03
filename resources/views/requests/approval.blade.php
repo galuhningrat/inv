@@ -157,6 +157,7 @@
                                             @endif
                                         </td>
                                         <td>
+                                            @can('approveItem', [$assetRequest, $item])
                                             @if ($item->approval_status === 'pending')
                                                 <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                                                     <form
@@ -178,6 +179,7 @@
                                                 <span style="color: var(--text-secondary); font-size: 0.8rem;">Sudah
                                                     diproses</span>
                                             @endif
+                                            @endcan
                                         </td>
                                     </tr>
                                 @endforeach
@@ -318,6 +320,7 @@
                                                     @endif
                                                 </td>
                                                 <td>
+                                                    @can('approveServiceItem', [$assetRequest, $item])
                                                     @if ($item->approval_status === 'pending')
                                                         <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                                                             <form
@@ -339,6 +342,7 @@
                                                         <span style="color: var(--text-secondary); font-size: 0.8rem;">Sudah
                                                             diproses</span>
                                                     @endif
+                                                    @endcan
                                                 </td>
                                             </tr>
                                         @endforeach

@@ -72,11 +72,7 @@
             </div>
 
             <nav class="sidebar-nav">
-                @php
-                    $userPermissions = config('permissions.roles.' . auth()->user()->level, []);
-                @endphp
-
-                @if (in_array('dashboard', $userPermissions))
+                @can('access-module', 'dashboard')
                     <a href="{{ route('dashboard') }}"
                         class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" data-page="dashboard">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -87,9 +83,9 @@
                         </svg>
                         <span>Dashboard</span>
                     </a>
-                @endif
+                @endcan
 
-                @if (in_array('assets-inv', $userPermissions))
+                @can('access-module', 'assets-inv')
                     <a href="{{ route('assets-inv.index') }}"
                         class="nav-link {{ request()->routeIs(['assets-inv.*', 'intangible-assets.*']) ? 'active' : '' }}"
                         data-page="assets">
@@ -101,9 +97,9 @@
                         </svg>
                         <span>Master Data Aset</span>
                     </a>
-                @endif
+                @endcan
 
-                @if (in_array('borrowing', $userPermissions))
+                @can('access-module', 'borrowing')
                     <a href="{{ route('borrowings.index') }}"
                         class="nav-link {{ request()->routeIs('borrowings.*') ? 'active' : '' }}" data-page="borrowing">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -111,9 +107,9 @@
                         </svg>
                         <span>Peminjaman</span>
                     </a>
-                @endif
+                @endcan
 
-                @if (in_array('maintenance', $userPermissions))
+                @can('access-module', 'maintenance')
                     <a href="{{ route('maintenances.index') }}"
                         class="nav-link {{ request()->routeIs('maintenances.*') ? 'active' : '' }}"
                         data-page="maintenance">
@@ -123,10 +119,10 @@
                         </svg>
                         <span>Pemeliharaan</span>
                     </a>
-                @endif
+                @endcan
 
                 {{-- MENU PENGGUNA & LOG AKTIVITAS --}}
-                @if (in_array('users', $userPermissions))
+                @can('access-module', 'users')
                     <a href="{{ route('users.index') }}"
                         class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" data-page="users">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -138,6 +134,9 @@
                         <span>Pengguna</span>
                     </a>
 
+                @endcan
+
+                @can('view-activity-logs')
                     <a href="{{ route('activity-logs.index') }}"
                         class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}"
                         data-page="activity-logs">
@@ -151,9 +150,9 @@
                         </svg>
                         <span>Log Aktivitas</span>
                     </a>
-                @endif
+                @endcan
 
-                @if (in_array('requests', $userPermissions))
+                @can('access-module', 'requests')
                     <a href="{{ route('requests.index') }}"
                         class="nav-link {{ request()->routeIs('requests.*') ? 'active' : '' }}" data-page="requests">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -165,9 +164,9 @@
                         </svg>
                         <span>Pengajuan</span>
                     </a>
-                @endif
+                @endcan
 
-                @if (in_array('reports', $userPermissions))
+                @can('access-module', 'reports')
                     <a href="{{ route('reports.index') }}"
                         class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" data-page="reports">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -178,9 +177,9 @@
                         </svg>
                         <span>Laporan</span>
                     </a>
-                @endif
+                @endcan
 
-                @if (in_array('qrCode', $userPermissions))
+                @can('manage-qr-codes')
                     <a href="{{ route('qrcodes.index') }}"
                         class="nav-link {{ request()->routeIs('qrcodes.*') ? 'active' : '' }}" data-page="qrCode">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -194,7 +193,7 @@
                         </svg>
                         <span>Manajemen QR Code</span>
                     </a>
-                @endif
+                @endcan
             </nav>
         </aside>
 
@@ -274,15 +273,15 @@
                         <h4 class="footer-title">Tautan Cepat</h4>
                         <ul class="footer-links">
                             <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                            @if (in_array('assets-inv', $userPermissions ?? []))
+                            @can('access-module', 'assets-inv')
                                 <li><a href="{{ route('assets-inv.index') }}">Manajemen Aset</a></li>
-                            @endif
-                            @if (in_array('borrowing', $userPermissions ?? []))
+                            @endcan
+                            @can('access-module', 'borrowing')
                                 <li><a href="{{ route('borrowings.index') }}">Peminjaman</a></li>
-                            @endif
-                            @if (in_array('reports', $userPermissions ?? []))
+                            @endcan
+                            @can('access-module', 'reports')
                                 <li><a href="{{ route('reports.index') }}">Laporan</a></li>
-                            @endif
+                            @endcan
                         </ul>
                     </div>
 

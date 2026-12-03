@@ -59,10 +59,12 @@
 
     <div class="btn-group" style="margin-top: 1.5rem;">
         <button class="btn btn-primary" onclick="closeModal('assetDetailModal')">Tutup</button>
+        @can('manage-qr-codes')
         @if($asset->qrCodes && $asset->qrCodes->count() > 0)
         <a href="{{ route('qrcodes.print', $asset->qrCodes->first()->id) }}" class="btn btn-secondary"
             target="_blank">Cetak QR Code</a>
         @endif
+        @endcan
         <a href="{{ route('assets-inv.show', $asset->id) }}" class="btn btn-success">Lihat Detail Lengkap</a>
     </div>
 </div>

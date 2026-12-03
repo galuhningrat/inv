@@ -69,6 +69,18 @@ class AppServiceProvider extends ServiceProvider
             in_array($user->level, config('permissions.gates.manageQrCodes', []), true)
         );
 
+        Gate::define('manage-asset-batches', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.manageAssetBatches', []), true)
+        );
+
+        Gate::define('filter-report-units', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.filterReportUnits', []), true)
+        );
+
+        Gate::define('view-maintenance-details', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.viewMaintenanceDetails', []), true)
+        );
+
         //
         \URL::forceRootUrl(\Config::get('app.url'));
         // And this if you wanna handle https URL scheme

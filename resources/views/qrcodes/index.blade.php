@@ -4,6 +4,7 @@
 @section('page-title', 'Manajemen QR Code')
 
 @section('content')
+    @can('manage-qr-codes')
     <div class="data-table-container">
         <div class="table-header">
             <h3 class="table-title">Manajemen QR Code</h3>
@@ -132,6 +133,7 @@
             {{ $qrCodes->appends(request()->query())->links() }}
         </div>
     </div>
+    @endcan
 @endsection
 
 @push('scripts')

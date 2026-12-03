@@ -31,7 +31,7 @@
                     akan mencakup seluruh data.</p>
             </div>
 
-            @if ($canFilterUnit)
+            @can('filter-report-units')
                 <div class="form-group" style="max-width: 360px; margin-bottom: 1.5rem;">
                     <label for="report_unit_id">Unit laporan (opsional)</label>
                     <select id="report_unit_id" class="form-control">
@@ -41,12 +41,12 @@
                         @endforeach
                     </select>
                 </div>
-            @endif
+            @endcan
 
             <div class="report-options"
                 style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
 
-                @if ($allowedTypes->contains('assets'))
+                @can('view-report', 'assets')
                     <div class="report-card"
                         style="background: var(--card-background); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
                         <div style="font-size: 2rem; margin-bottom: 1rem;">🖥️</div>
@@ -58,9 +58,9 @@
                             <button onclick="exportReport('assets', 'excel')" class="btn btn-success">📊 Excel</button>
                         </div>
                     </div>
-                @endif
+                @endcan
 
-                @if ($allowedTypes->contains('borrowing'))
+                @can('view-report', 'borrowing')
                     <div class="report-card"
                         style="background: var(--card-background); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
                         <div style="font-size: 2rem; margin-bottom: 1rem;">📚</div>
@@ -72,9 +72,9 @@
                             <button onclick="exportReport('borrowing', 'excel')" class="btn btn-success">📊 Excel</button>
                         </div>
                     </div>
-                @endif
+                @endcan
 
-                @if ($allowedTypes->contains('maintenance'))
+                @can('view-report', 'maintenance')
                     <div class="report-card"
                         style="background: var(--card-background); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
                         <div style="font-size: 2rem; margin-bottom: 1rem;">🛠️</div>
@@ -86,9 +86,9 @@
                             <button onclick="exportReport('maintenance', 'excel')" class="btn btn-success">📊 Excel</button>
                         </div>
                     </div>
-                @endif
+                @endcan
 
-                @if ($allowedTypes->contains('financial'))
+                @can('view-report', 'financial')
                     <div class="report-card"
                         style="background: var(--card-background); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
                         <div style="font-size: 2rem; margin-bottom: 1rem;">💰</div>
@@ -100,7 +100,7 @@
                             <button onclick="exportReport('financial', 'excel')" class="btn btn-success">📊 Excel</button>
                         </div>
                     </div>
-                @endif
+                @endcan
 
                 @if ($allowedTypes->isEmpty())
                     <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-secondary);">

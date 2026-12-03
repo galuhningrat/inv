@@ -88,6 +88,7 @@ class PhysicalAssetReceiptTest extends TestCase
             'images' => [$item->id => [UploadedFile::fake()->image('laptop1.jpg'), UploadedFile::fake()->image('laptop2.jpg')]],
             'serial_numbers' => [$item->id => ['SN-ROG-001', 'SN-ROG-002']],
             'conditions' => [$item->id => ['Baik', 'Baik']],
+            'category_data' => [$item->id => ['subkategori' => 'laptop']],
         ];
 
         $response = $this->actingAs($this->sarpras)->post(route('requests.receive', $request), $payload);
@@ -124,6 +125,7 @@ class PhysicalAssetReceiptTest extends TestCase
             ]],
             'serial_numbers' => [$item->id => ['SN-ROG-001', 'SN-ROG-002', 'SN-ROG-003']],
             'conditions' => [$item->id => ['Baik', 'Baik', 'Rusak Ringan']],
+            'category_data' => [$item->id => ['subkategori' => 'laptop']],
         ];
 
         $response = $this->actingAs($this->sarpras)->post(route('requests.receive', $request), $payload);

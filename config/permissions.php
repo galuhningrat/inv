@@ -84,6 +84,8 @@ return [
             'disburse' => ['Keuangan', 'Sarpras', 'Admin'],
             'confirmPhysical' => ['PJ Pengadaan'],
             'receive' => ['Sarpras', 'Admin'],
+            'receiveAcrossUnits' => ['Sarpras', 'Admin'],
+            'downloadReceiptProof' => ['Sarpras', 'Admin'],
             'completeService' => ['Sarpras', 'Admin'],
             'chooseUnit' => ['Sarpras', 'Admin'],
         ],

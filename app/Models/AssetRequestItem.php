@@ -130,9 +130,12 @@ class AssetRequestItem extends Model
     protected function receiptProofUrl(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->receipt_proof_file && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->receipt_proof_file)
-                ? \Illuminate\Support\Facades\Storage::url($this->receipt_proof_file)
-                : null,
+            get: fn() => $this->receipt_proof_file
+                ? route('requests.receipt-proof.download', $this)
+                : $this->lightReceiptLogs()
+                ->whereNotNull('proof_file')
+                ->latest('created_at')
+                ->first()?->proof_download_url,
         );
     }
 
@@ -155,6 +158,22 @@ class AssetRequestItem extends Model
     public function assetRequest()
     {
         return $this->belongsTo(AssetRequest::class);
+    }
+
+    public function assets()
+    {
+        return $this->hasMany(Asset::class);
+    }
+
+    public function intangibleAssets()
+    {
+        return $this->hasMany(IntangibleAsset::class);
+    }
+
+
+    public function lightReceiptLogs()
+    {
+        return $this->hasMany(LightReceiptLog::class);
     }
 
     public function assetType()

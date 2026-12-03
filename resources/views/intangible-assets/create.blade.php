@@ -118,6 +118,12 @@
                     </div>
                 </div>
 
+                <div class="form-group">
+                    <label for="product_key">Product / Activation Key (dienkripsi)</label>
+                    <input type="password" id="product_key" name="product_key" class="form-control" autocomplete="new-password">
+                    <small>Kunci disimpan terenkripsi pada kolom khusus aset, bukan di atribut kategori.</small>
+                </div>
+
                 {{-- BAGIAN 2: ATRIBUT DINAMIS (JSON) --}}
                 <div id="dynamicAttributesSection"
                     style="display: none; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
@@ -512,6 +518,7 @@
 
             let hasFields = false;
             for (const [key, field] of Object.entries(currentSchema)) {
+                if (key === 'product_key') continue;
                 if (typeof field === 'object' && field !== null && field.in_batch) {
                     hasFields = true;
                     const inputId = `cd_${key}`; // ID unik untuk aksesibilitas

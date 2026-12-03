@@ -346,7 +346,7 @@
 
     <!-- Scroll Hint -->
     <div class="scroll-hint" id="scrollHint">
-        ↔️ Tekan <span class="kbd">Shift</span> + <span class="kbd">Scroll</span> untuk menggeser tabel
+        ↔️ Geser tabel dengan <span class="kbd">Ctrl</span> / <span class="kbd">Shift</span> + <span class="kbd">Scroll</span> atau trackpad horizontal
     </div>
 
     <!-- Loading Overlay -->
@@ -371,6 +371,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             initializeSidebar();
             initializeFlashMessages();
+            initializeTableScrolling();
             initializeScrollHint();
             updateServerTime();
             setInterval(updateServerTime, 1000);
@@ -500,7 +501,7 @@
         function initializeScrollHint() {
             if (window.innerWidth <= 768) return;
 
-            const scrollableElements = document.querySelectorAll('.table-wrapper, .data-table-container, .content-area');
+            const scrollableElements = document.querySelectorAll('.table-wrapper');
             let hasHorizontalScroll = false;
 
             scrollableElements.forEach(element => {
@@ -525,6 +526,24 @@
                     }, 500);
                 }
             }
+        }
+
+        function initializeTableScrolling() {
+            document.querySelectorAll('.table-wrapper').forEach((wrapper) => {
+                wrapper.addEventListener('wheel', (event) => {
+                    if (!event.ctrlKey && !event.shiftKey) return;
+                    if (wrapper.scrollWidth <= wrapper.clientWidth) return;
+
+                    const horizontalDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+                        ? event.deltaX
+                        : event.deltaY;
+
+                    if (horizontalDelta === 0) return;
+
+                    event.preventDefault();
+                    wrapper.scrollLeft += horizontalDelta;
+                }, { passive: false });
+            });
         }
 
         function showLoading() {

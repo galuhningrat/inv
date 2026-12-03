@@ -125,6 +125,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/requests/{assetRequest}/reject', [AssetRequestController::class, 'reject'])->name('requests.reject');
         Route::get('/requests/{assetRequest}/receive', [AssetRequestController::class, 'showReceiveForm'])->name('requests.receive.form');
         Route::post('/requests/{assetRequest}/receive', [AssetRequestController::class, 'receive'])->name('requests.receive');
+        Route::get('/request-items/{item}/receipt-proof', [AssetRequestController::class, 'downloadReceiptProof'])->name('requests.receipt-proof.download');
         Route::post('/requests/{assetRequest}/confirm', [AssetRequestController::class, 'confirmPhysical'])->name('requests.confirm');
         Route::post('/requests/{assetRequest}/disburse', [AssetRequestController::class, 'disburseFund'])->name('requests.disburse');
         Route::get('/requests/{assetRequest}/approval', [AssetRequestController::class, 'approval'])->name('requests.approval');

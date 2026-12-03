@@ -100,6 +100,13 @@ class AssetRequestPolicy
             && ! $assetRequest->items()->where('approval_status', 'pending')->exists();
     }
 
+    public function downloadReceiptProof(User $user, AssetRequest $assetRequest, AssetRequestItem $item): bool
+    {
+        return in_array($user->level, config('permissions.abilities.assetRequests.downloadReceiptProof', []), true)
+            && (int) $item->asset_request_id === (int) $assetRequest->id
+            && ($item->receipt_proof_file !== null || $item->lightReceiptLogs()->whereNotNull('proof_file')->exists());
+    }
+
     public function completeService(User $user, AssetRequest $assetRequest): bool
     {
         return in_array($user->level, config('permissions.abilities.assetRequests.completeService', []), true)

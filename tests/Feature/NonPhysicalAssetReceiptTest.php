@@ -74,7 +74,8 @@ class NonPhysicalAssetReceiptTest extends TestCase
             'categories' => [$item->id => 'Software'],
             'vendors' => [$item->id => 'Microsoft Indonesia'],
             'prices' => [$item->id => 2100000],
-            'license_types' => [$item->id => 'Berlangganan'],
+            'license_types' => [$item->id => 'Subscription'],
+            'category_data' => [$item->id => ['product_name' => 'Windows 11', 'license_model' => 'Per Device']],
             'expiry_dates' => [$item->id => now()->addYear()->format('Y-m-d')],
             'access_urls' => [$item->id => 'https://microsoft.com'],
             'certificate_files' => [$item->id => $file],
@@ -87,7 +88,7 @@ class NonPhysicalAssetReceiptTest extends TestCase
         if (session('error')) $this->fail(session('error'));
 
         $this->assertDatabaseCount('intangible_assets', 2);
-        $this->assertDatabaseHas('intangible_assets', ['vendor' => 'Microsoft Indonesia', 'license_type' => 'Berlangganan']);
+        $this->assertDatabaseHas('intangible_assets', ['vendor' => 'Microsoft Indonesia', 'license_type' => 'Subscription']);
 
         // 🔥 FIX: Jangan pakai assertDatabaseHas untuk kolom terenkripsi. Ambil lewat Model.
         $assets = IntangibleAsset::orderBy('id', 'asc')->get();
@@ -109,7 +110,8 @@ class NonPhysicalAssetReceiptTest extends TestCase
             'categories' => [$item->id => 'Software'],
             'vendors' => [$item->id => 'Adobe'],
             'prices' => [$item->id => 5000000],
-            'license_types' => [$item->id => 'Selamanya'],
+            'license_types' => [$item->id => 'Perpetual'],
+            'category_data' => [$item->id => ['product_name' => 'Adobe', 'license_model' => 'Per Device']],
             'expiry_dates' => [$item->id => null],
             'product_keys' => [$item->id => ['ADOBE-123', 'ADOBE-456']]
         ];
@@ -119,7 +121,7 @@ class NonPhysicalAssetReceiptTest extends TestCase
         if (session('error')) $this->fail(session('error'));
 
         $this->assertDatabaseCount('intangible_assets', 2);
-        $this->assertDatabaseHas('intangible_assets', ['license_type' => 'Selamanya', 'expiry_date' => null]);
+        $this->assertDatabaseHas('intangible_assets', ['license_type' => 'Perpetual', 'expiry_date' => null]);
     }
 
     public function test_expiry_date_cannot_be_before_purchase_date(): void
@@ -133,7 +135,8 @@ class NonPhysicalAssetReceiptTest extends TestCase
             'categories' => [$item->id => 'Software'],
             'vendors' => [$item->id => 'Test'],
             'prices' => [$item->id => 1000],
-            'license_types' => [$item->id => 'Berlangganan'],
+            'license_types' => [$item->id => 'Subscription'],
+            'category_data' => [$item->id => ['product_name' => 'Software', 'license_model' => 'Per Device']],
             'expiry_dates' => [$item->id => now()->subDay()->format('Y-m-d')],
         ];
 
@@ -221,7 +224,8 @@ class NonPhysicalAssetReceiptTest extends TestCase
             'categories' => [$item->id => 'Software'],
             'vendors' => [$item->id => 'Microsoft Indonesia'],
             'prices' => [$item->id => 2100000],
-            'license_types' => [$item->id => 'Berlangganan'],
+            'license_types' => [$item->id => 'Subscription'],
+            'category_data' => [$item->id => ['product_name' => 'Windows', 'license_model' => 'Per Device']],
             'expiry_dates' => [$item->id => now()->addYear()->format('Y-m-d')],
 
             // 🔥 4 FIELD BARU YANG SEDANG DIUJI 🔥

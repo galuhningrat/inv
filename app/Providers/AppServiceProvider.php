@@ -85,6 +85,10 @@ class AppServiceProvider extends ServiceProvider
             in_array($user->level, config('permissions.abilities.procurementOffers.showManagementLink', []), true)
         );
 
+        Gate::define('receive-across-units', fn ($user): bool =>
+            in_array($user->level, config('permissions.abilities.assetRequests.receiveAcrossUnits', []), true)
+        );
+
         //
         \URL::forceRootUrl(\Config::get('app.url'));
         // And this if you wanna handle https URL scheme

@@ -169,6 +169,9 @@ class IntangibleAssetController extends Controller
         ];
 
         foreach ($schema as $key => $field) {
+            if ($key === 'product_key') {
+                continue;
+            }
             if (is_array($field) && isset($field['type'])) {
                 $rule = ($field['required'] ?? false) ? 'required' : 'nullable';
                 if ($field['type'] === 'email') {
@@ -191,6 +194,7 @@ class IntangibleAssetController extends Controller
                 $attributes["category_data.{$key}"] = $field['label'];
             }
         }
+        $rules['product_key'] = 'nullable|string|max:255';
 
         $validator = Validator::make($request->all(), $rules, [], $attributes);
         $validated = $validator->validate();
@@ -223,11 +227,12 @@ class IntangibleAssetController extends Controller
         $categoryData = $request->input('category_data', []);
         $filteredData = [];
         foreach ($schema as $key => $field) {
-            if (is_array($field) && isset($categoryData[$key])) {
+            if ($key !== 'product_key' && is_array($field) && isset($categoryData[$key])) {
                 $filteredData[$key] = $categoryData[$key];
             }
         }
         $validated['category_data'] = $filteredData;
+        $validated['product_key'] = $request->input('product_key');
 
         $maxRetries = 3;
         $attempt = 0;
@@ -392,6 +397,9 @@ class IntangibleAssetController extends Controller
         ];
 
         foreach ($schema as $key => $field) {
+            if ($key === 'product_key') {
+                continue;
+            }
             if (is_array($field) && isset($field['type'])) {
                 $rule = ($field['required'] ?? false) ? 'required' : 'nullable';
                 if ($field['type'] === 'email') {
@@ -414,6 +422,7 @@ class IntangibleAssetController extends Controller
                 $attributes["category_data.{$key}"] = $field['label'];
             }
         }
+        $rules['product_key'] = 'nullable|string|max:255';
 
         $validator = Validator::make($request->all(), $rules, [], $attributes);
         $validated = $validator->validate();
@@ -449,16 +458,23 @@ class IntangibleAssetController extends Controller
 
         foreach ($schema as $key => $field) {
             if (is_array($field) && isset($field['in_batch']) && $field['in_batch']) {
+                if ($key === 'product_key') {
+                    continue;
+                }
                 if (isset($categoryData[$key]) && $categoryData[$key] !== '') {
                     $filteredData[$key] = $categoryData[$key];
-                } elseif ($key === 'product_key' && isset($existingData[$key])) {
-                    $filteredData[$key] = $existingData[$key];
                 } elseif (isset($categoryData[$key])) {
                     $filteredData[$key] = $categoryData[$key];
                 }
             }
         }
         $validated['category_data'] = $filteredData;
+        if ($request->filled('product_key')) {
+            $validated['product_key'] = $request->input('product_key');
+        } elseif (! empty($existingData['product_key']) && empty($intangibleAsset->product_key)) {
+            // One-time compatibility path for legacy plaintext JSON values.
+            $validated['product_key'] = $existingData['product_key'];
+        }
 
         $oldFilePath = $intangibleAsset->certificate_file;
         $newFilePath = null;

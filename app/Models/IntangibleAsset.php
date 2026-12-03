@@ -10,6 +10,20 @@ class IntangibleAsset extends Model
 {
     use HasFactory, SoftDeletes;
 
+    /** Keep secrets out of JSON attributes regardless of which write path is used. */
+    public function setCategoryDataAttribute($value): void
+    {
+        if (is_string($value)) {
+            $value = json_decode($value, true) ?? [];
+        }
+        if (! is_array($value)) {
+            $value = [];
+        }
+
+        unset($value['product_key']);
+        $this->attributes['category_data'] = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
     /**
      * 🔥 POIN 17.4: Audit Trail — catat setiap perubahan otomatis
      */
@@ -203,6 +217,7 @@ class IntangibleAsset extends Model
         'status',
         'created_by',
         'asset_request_id',
+        'asset_request_item_id',
     ];
 
     protected $casts = [
@@ -259,6 +274,11 @@ class IntangibleAsset extends Model
     public function request()
     {
         return $this->belongsTo(AssetRequest::class, 'asset_request_id');
+    }
+
+    public function assetRequestItem()
+    {
+        return $this->belongsTo(AssetRequestItem::class);
     }
 
     /**

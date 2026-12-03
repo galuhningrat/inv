@@ -76,6 +76,12 @@
                     </div>
                 </div>
 
+                <div class="form-group">
+                    <label for="product_key">Ganti Product / Activation Key (dienkripsi)</label>
+                    <input type="password" id="product_key" name="product_key" class="form-control" autocomplete="new-password">
+                    <small>Biarkan kosong untuk mempertahankan nilai yang tersimpan. Kunci tidak ditampilkan atau disimpan di atribut kategori.</small>
+                </div>
+
                 {{-- BAGIAN 2: ATRIBUT DINAMIS (JSON) --}}
                 <div id="dynamicAttributesSection"
                     style="display: none; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
@@ -363,16 +369,13 @@
 
             let hasFields = false;
             for (const [key, field] of Object.entries(currentSchema)) {
+                if (key === 'product_key') continue;
                 if (typeof field === 'object' && field !== null && field.in_batch) {
                     hasFields = true;
                     const inputId = `cd_${key}`; // 🔥 ID unik untuk aksesibilitas
                     let inputHtml = '';
 
                     let oldValue = window.existingCategoryData[key] || '';
-
-                    if (key === 'product_key' && oldValue !== '') {
-                        oldValue = '';
-                    }
 
                     if (field.type === 'select') {
                         let options = `<option value="">-- Pilih --</option>`;
@@ -391,7 +394,6 @@
                         if (field.type === 'url') placeholder = 'placeholder="https://..."';
                         if (field.type === 'email') placeholder = 'placeholder="nama@email.com"';
                         if (field.type === 'number') extraAttrs = 'min="0" step="any"';
-                        if (key === 'product_key') placeholder = 'placeholder="Kosongkan jika tidak diubah"';
 
                         inputHtml =
                             `<input id="${inputId}" type="${field.type}" name="category_data[${key}]" class="form-control" value="${oldValue}" ${placeholder} ${extraAttrs} ${field.required ? 'required' : ''}>`;

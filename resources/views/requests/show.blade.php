@@ -117,6 +117,7 @@
                     </span>
                 </div>
 
+                <div class="table-wrapper" role="region" aria-label="Rincian barang yang diajukan" tabindex="0">
                 <table class="data-table" style="border-radius: 0 0 8px 8px; overflow: hidden;">
                     <thead>
                         <tr>
@@ -199,6 +200,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </div>
             @empty
             <p style="text-align: center; color: var(--text-secondary);">Tidak ada item.</p>
@@ -250,6 +252,7 @@
                     </span>
                 </div>
 
+                <div class="table-wrapper" role="region" aria-label="Rincian jasa yang diajukan" tabindex="0">
                 <table class="data-table" style="border-radius: 0 0 8px 8px; overflow: hidden;">
                     <thead>
                         <tr>
@@ -356,6 +359,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </div>
             @endforeach
         </div>
@@ -410,7 +414,7 @@
         <div style="margin-bottom: 2rem;">
             <h4 style="margin-bottom: 1rem; border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
                 Riwayat Workflow</h4>
-            <div class="table-responsive">
+            <div class="table-wrapper" role="region" aria-label="Riwayat workflow pengajuan" tabindex="0">
                 <table class="data-table">
                     <thead><tr><th>Waktu</th><th>Tindakan</th><th>Aktor</th><th>Catatan</th></tr></thead>
                     <tbody>

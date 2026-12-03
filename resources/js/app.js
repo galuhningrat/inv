@@ -64,33 +64,6 @@ window.confirmDelete = function (
 
 console.log("Sistem Inventaris STTI Cirebon - Ready");
 
-// Scroll Hint Functionality
-function initializeScrollHint() {
-    const tables = document.querySelectorAll(".table-wrapper");
-    let hintShown = localStorage.getItem("scrollHintShown");
-
-    tables.forEach((table) => {
-        if (table.scrollWidth > table.clientWidth && !hintShown) {
-            const hint = document.createElement("div");
-            hint.className = "scroll-hint show";
-            hint.innerHTML =
-                "💡 <strong>Tip:</strong> Gunakan <strong>Shift + Scroll</strong> untuk melihat konten tabel secara horizontal";
-            document.body.appendChild(hint);
-
-            setTimeout(() => {
-                hint.classList.remove("show");
-                setTimeout(() => hint.remove(), 300);
-                localStorage.setItem("scrollHintShown", "true");
-            }, 5000);
-        }
-    });
-}
-
-// Panggil saat halaman dimuat
-document.addEventListener("DOMContentLoaded", function () {
-    initializeScrollHint();
-});
-
 // Zoom and Responsive Handling
 function handleZoomAndResize() {
     const contentArea = document.querySelector(".content-area");

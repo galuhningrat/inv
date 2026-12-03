@@ -154,7 +154,8 @@ class ReceiptWorkflowAndValidationTest extends TestCase
             'categories' => [$item->id => 'Software'],
             'vendors' => [$item->id => 'Test'],
             'prices' => [$item->id => 1000],
-            'license_types' => [$item->id => 'Selamanya'],
+            'license_types' => [$item->id => 'Perpetual'],
+            'category_data' => [$item->id => ['product_name' => 'Test', 'license_model' => 'Per Device']],
             'product_keys' => [
                 $item->id => ['KEY-SAMA', 'KEY-SAMA'] // 🔥 Duplikat
             ],
@@ -175,7 +176,8 @@ class ReceiptWorkflowAndValidationTest extends TestCase
             'categories' => [$item->id => 'Software'],
             'vendors' => [$item->id => 'Test'],
             'prices' => [$item->id => 1000],
-            'license_types' => [$item->id => 'Selamanya'],
+            'license_types' => [$item->id => 'Perpetual'],
+            'category_data' => [$item->id => ['product_name' => 'Test', 'license_model' => 'Per Device']],
             'access_urls' => [$item->id => 'bukan-url-yang-benar'], // 🔥 URL Invalid
         ];
 

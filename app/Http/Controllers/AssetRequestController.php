@@ -8,6 +8,8 @@ use App\Models\AssetRequest;
 use App\Models\AssetRequestDecisionEvent;
 use App\Models\AssetRequestItem;
 use App\Models\AssetType;
+use App\Models\LightReceiptLog;
+use App\Models\Location;
 use App\Models\QrCode;
 use App\Models\RolloverLog;
 use App\Models\ServiceRolloverLog;
@@ -15,8 +17,10 @@ use App\Models\ServiceRequestItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AssetRequestController extends Controller
 {
@@ -490,24 +494,45 @@ class AssetRequestController extends Controller
     public function showReceiveForm(AssetRequest $assetRequest)
     {
         $this->authorize('receive', $assetRequest);
-        if ($assetRequest->status !== 'Dikonfirmasi') {
-            return redirect()->route('requests.index')->with('error', 'Barang belum dikonfirmasi diterima secara fisik oleh PJ Pengadaan.');
-        }
 
         $assetRequest->load([
             'items' => function ($query) {
                 $query->receivable()->with('assetType');
             },
+            'items.assets',
+            'items.intangibleAssets',
+            'items.lightReceiptLogs',
         ]);
 
-        $usersByLevel = \App\Models\User::orderBy('name')->get()->groupBy('level');
+        $usersByLevel = \App\Models\User::whereNull('deleted_at')->orderBy('name')->get()->groupBy('level');
         $hasPhysical = $assetRequest->items->contains(
             fn($item) => $item->item_type === 'Fisik' && $item->sifat_barang !== 'Habis Pakai'
         );
-        $units = $hasPhysical ? \App\Models\Unit::with('locations')->whereNotNull('category')->orderBy('category')->orderBy('name')->get() : collect();
+        $canDistributeAcrossUnits = Auth::user()->can('receive-across-units');
+        $units = $hasPhysical || $canDistributeAcrossUnits
+            ? \App\Models\Unit::with('locations')
+                ->whereNotNull('category')
+                ->when(! $canDistributeAcrossUnits, fn ($query) => $query->whereKey($assetRequest->unit_id))
+                ->orderBy('category')->orderBy('name')->get()
+            : collect();
         $categories = \App\Models\IntangibleAsset::CATEGORIES;
+        $allIntangibleSchemas = collect(array_keys($categories))
+            ->mapWithKeys(fn ($category) => [$category => \App\Models\IntangibleAsset::getSchema($category)])
+            ->all();
         $habisPakaiCategories = AssetRequestItem::HABIS_PAKAI_CATEGORIES;
         $reminderOptions = ['' => 'Tidak ada pengingat', '30' => '30 hari sebelum', '14' => '14 hari sebelum', '7' => '7 hari sebelum'];
+        $physicalSchemas = [];
+        $intangibleSchemas = [];
+
+        foreach ($assetRequest->items as $item) {
+            if ($item->item_type === 'Fisik' && ! $item->isLightReceipt() && $item->assetType) {
+                $physicalSchemas[$item->id] = AssetType::getSchema($item->assetType->code);
+            } elseif ($item->item_type === 'Non-Fisik' && ! $item->isLightReceipt()) {
+                $intangibleSchemas[$item->id] = \App\Models\IntangibleAsset::getSchema($item->category ?? 'Software');
+            }
+
+            $item->receipt_remaining = max(0, (int) $item->quantity - $this->receivedQuantity($item));
+        }
 
         $unitsForJs = $units->map(function ($u) {
             return [
@@ -520,197 +545,278 @@ class AssetRequestController extends Controller
             ];
         })->values();
 
-        return view('requests.receive', compact('assetRequest', 'usersByLevel', 'units', 'hasPhysical', 'unitsForJs', 'categories', 'habisPakaiCategories', 'reminderOptions'));
+        return view('requests.receive', compact('assetRequest', 'usersByLevel', 'units', 'hasPhysical', 'unitsForJs', 'categories', 'habisPakaiCategories', 'reminderOptions', 'canDistributeAcrossUnits', 'physicalSchemas', 'intangibleSchemas', 'allIntangibleSchemas'));
     }
 
     public function receive(Request $request, AssetRequest $assetRequest)
     {
         $this->authorize('receive', $assetRequest);
-
-        $assetRequest->load([
-            'items' => function ($query) {
-                $query->receivable();
-            },
-        ]);
-        $hasPhysical = $assetRequest->items->contains(
-            fn($item) => $item->item_type === 'Fisik' && $item->sifat_barang !== 'Habis Pakai'
-        );
-
-        $rules = [
-            'purchase_date' => 'required|date',
-            'penanggung_jawab_id' => 'nullable|exists:users,id',
-        ];
-
-        if ($hasPhysical) {
-            $rules['unit_id'] = ['required', Rule::in([(string) $assetRequest->unit_id])];
-            $rules['location_id'] = ['nullable', Rule::exists('locations', 'id')->where(fn ($query) => $query->where('unit_id', $assetRequest->unit_id))];
-            $rules['location_detail'] = 'nullable|string|max:255';
-        }
-
-        foreach ($assetRequest->items as $item) {
-            if ($item->isLightReceipt()) {
-                $rules["received_quantities.{$item->id}"] = 'nullable|integer|min:0';
-                $rules["receipt_notes.{$item->id}"] = 'nullable|string|max:1000';
-                $rules["receipt_proof_files.{$item->id}"] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120';
-            } elseif ($item->item_type === 'Fisik') {
-                $rules["received_quantities.{$item->id}"] = 'nullable|integer|min:0|max:' . $item->quantity;
-                $rules["brand.{$item->id}"] = 'required|string|max:255';
-                $rules["model.{$item->id}"] = 'nullable|string|max:255';
-                $rules["prices.{$item->id}"] = 'required|numeric|min:0';
-                // 🔥 Validasi hanya sejumlah yang diterima (bukan semua quantity)
-                $receivedQty = (int) ($request->input("received_quantities.{$item->id}") ?? $item->quantity);
-                for ($i = 0; $i < $receivedQty; $i++) {
-                    $rules["images.{$item->id}.{$i}"] = 'required|image|mimes:jpg,jpeg,png,webp|max:2048';
-                    $rules["serial_numbers.{$item->id}.{$i}"] = 'required|string|distinct|unique:assets,serial_number';
-                    $rules["conditions.{$item->id}.{$i}"] = 'required|in:Baik,Rusak Ringan,Rusak Berat';
-                    $rules["expired_dates.{$item->id}.{$i}"] = 'nullable|date';
-                    $rules["unit_names.{$item->id}.{$i}"] = 'nullable|string|max:255';
-                }
-            } else {
-                $rules["categories.{$item->id}"] = 'required|in:' . implode(',', array_keys(\App\Models\IntangibleAsset::CATEGORIES));
-                $rules["vendors.{$item->id}"] = 'required|string|max:255';
-                $rules["prices.{$item->id}"] = 'required|numeric|min:0';
-                $rules["funding_sources.{$item->id}"] = 'nullable|string|max:255';
-                $rules["contract_numbers.{$item->id}"] = 'nullable|string|max:255';
-                $rules["license_types.{$item->id}"] = 'required|in:Berlangganan,Selamanya';
-                // 🔥 FIX #2: expiry_date wajib >= purchase_date
-                $rules["expiry_dates.{$item->id}"] = 'required_if:license_types.' . $item->id . ',Berlangganan|nullable|date|after_or_equal:purchase_date';
-                $rules["reminder_days.{$item->id}"] = 'nullable|in:30,14,7';
-                $rules["access_urls.{$item->id}"] = 'nullable|url|max:255';
-                $rules["certificate_files.{$item->id}"] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120';
-                // 🔥 FIX #4: product_keys harus distinct (tidak boleh ada duplikat dalam 1 item)
-                $rules["product_keys.{$item->id}"] = 'nullable|array';
-                $rules["product_keys.{$item->id}.*"] = 'nullable|string|max:255|distinct';
-                $rules["assigned_emails.{$item->id}.*"] = 'nullable|email|max:255';
-
-                $rules["descriptions.{$item->id}"] = 'nullable|string|max:1000';
-                $rules["acquisition_methods.{$item->id}"] = 'nullable|string|max:100';
-                $rules["billing_models.{$item->id}"] = 'nullable|string|max:100';
-                $rules["quotas.{$item->id}"] = 'nullable|string|max:100';
-            }
-        }
-
-        $validated = $request->validate($rules);
-
-        $locationName = $hasPhysical && ! empty($validated['location_id']) ? \App\Models\Location::find($validated['location_id'])->name : null;
-        $locationString = trim(collect([$locationName, $validated['location_detail'] ?? null])->filter()->implode(' - '));
-
-        DB::beginTransaction();
+        $storedFiles = [];
         try {
-            $createdAssets = [];
+            $result = DB::transaction(function () use ($request, $assetRequest, &$storedFiles) {
+                $lockedRequest = AssetRequest::whereKey($assetRequest->getKey())->lockForUpdate()->firstOrFail();
+                $this->authorize('receive', $lockedRequest);
 
-            foreach ($assetRequest->items as $item) {
-                if ($item->isLightReceipt()) {
-                    // 🔥 FIX #3: simpan ke disk 'local' (private)
-                    $proofPath = $request->hasFile("receipt_proof_files.{$item->id}")
-                        ? $request->file("receipt_proof_files.{$item->id}")->store('receipt-proofs', 'local')
-                        : null;
+                $items = $lockedRequest->items()
+                    ->where('approval_status', 'approved')
+                    ->with('assetType')
+                    ->lockForUpdate()
+                    ->get();
+                $this->reconcileLegacyReceiptLinks($lockedRequest, $items);
 
-                    // 🔥 FIX #3: akumulasi received_quantity (bukan replace)
-                    $newQty = (int) ($validated['received_quantities'][$item->id] ?? $item->quantity);
-                    $existingQty = (int) ($item->received_quantity ?? 0);
-                    $cumulativeQty = $existingQty + $newQty;
+                $canDistribute = Auth::user()->can('receive-across-units');
+                $remaining = [];
+                foreach ($items as $item) {
+                    $remaining[$item->id] = max(0, (int) $item->quantity - $this->receivedQuantity($item));
+                }
 
-                    $item->update([
-                        'received_quantity' => $cumulativeQty,
-                        'receipt_notes' => $validated['receipt_notes'][$item->id] ?? $item->receipt_notes,
-                        'receipt_proof_file' => $proofPath ?? $item->receipt_proof_file,
-                    ]);
+                $rules = [
+                    'purchase_date' => 'required|date',
+                    'penanggung_jawab_id' => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                    'unit_id' => 'nullable|integer|exists:units,id',
+                    'location_id' => 'nullable|integer|exists:locations,id',
+                    'location_detail' => 'nullable|string|max:255',
+                ];
 
-                    \App\Models\LightReceiptLog::create([
-                        'asset_request_item_id' => $item->id,
-                        'received_quantity'     => $newQty,
-                        'proof_file'            => $proofPath,
-                        'notes'                 => $validated['receipt_notes'][$item->id] ?? null,
-                        'received_by'           => \Illuminate\Support\Facades\Auth::id(),
-                    ]);
-                } elseif ($item->item_type === 'Fisik') {
-
-                    // 1. SIMPAN BATCH
-                    $batch = AssetBatch::create([
-                        'asset_type_id' => $item->asset_type_id,
-                        'name' => $item->item_name,
-                        'brand' => $validated['brand'][$item->id],
-                        'model' => $validated['model'][$item->id] ?? $item->specification,
-                        'price' => $validated['prices'][$item->id],
-                        'purchase_date' => $validated['purchase_date'],
-                    ]);
-
-                    // 🔥 Hanya buat aset sejumlah yang diterima
-                    $receivedQty = (int) ($validated['received_quantities'][$item->id] ?? $item->quantity);
-
-                    for ($i = 0; $i < $receivedQty; $i++) {
-                        $unitImagePath = $request->file("images.{$item->id}.{$i}")->store('assets', 'public');
-
-                        // 2. SIMPAN UNIT
-                        $asset = new Asset;
-                        $asset->asset_batch_id = $batch->id;
-                        $asset->serial_number = $validated['serial_numbers'][$item->id][$i];
-                        $asset->location = $locationString;
-                        $asset->location_id = $validated['location_id'] ?? null;
-                        $asset->location_detail = $validated['location_detail'] ?? null;
-                        $asset->unit_id = $validated['unit_id'];
-                        $asset->condition = $validated['conditions'][$item->id][$i];
-                        $asset->status = 'Tersedia';
-                        $asset->image = $unitImagePath;
-                        $asset->penanggung_jawab_id = $validated['penanggung_jawab_id'] ?? $assetRequest->requester_id;
-                        $asset->asset_request_id = $assetRequest->id;
-                        $asset->qr_code = QrCode::generateCodeContent($item->assetType->code);
-                        $asset->save();
-
-                        $createdAssets[] = $asset;
-
-                        QrCode::create(['asset_id' => $asset->id, 'code_content' => $asset->qr_code, 'status' => 'Aktif']);
-                    }
-                } else {
-                    $certificatePath = $request->hasFile("certificate_files.{$item->id}")
-                        ? $request->file("certificate_files.{$item->id}")->store('intangible-certificates', 'local')
-                        : null;
-
-                    for ($i = 0; $i < $item->quantity; $i++) {
-                        $intangible = \App\Models\IntangibleAsset::create([
-                            'name' => $item->item_name,
-                            'description' => $validated['descriptions'][$item->id] ?? null,
-                            'category' => $validated['categories'][$item->id],
-                            'vendor' => $validated['vendors'][$item->id],
-                            'price' => $validated['prices'][$item->id],
-                            'acquisition_method' => $validated['acquisition_methods'][$item->id] ?? null,
-                            'billing_model' => $validated['billing_models'][$item->id] ?? null,
-                            'quota' => $validated['quotas'][$item->id] ?? null,
-                            'activation_date' => $validated['purchase_date'],
-                            'funding_source' => $validated['funding_sources'][$item->id] ?? null,
-                            'contract_number' => $validated['contract_numbers'][$item->id] ?? null,
-                            'license_type' => $validated['license_types'][$item->id],
-                            'expiry_date' => $validated['expiry_dates'][$item->id] ?? null,
-                            'reminder_days' => $validated['reminder_days'][$item->id] ?? null,
-                            'unit_id' => $assetRequest->unit_id,
-                            'pic_id' => $validated['penanggung_jawab_id'] ?? null,
-                            'access_url' => $validated['access_urls'][$item->id] ?? null,
-                            'certificate_file' => $certificatePath,
-                            'product_key' => $validated['product_keys'][$item->id][$i] ?? null,
-                            'assigned_user_email' => $validated['assigned_emails'][$item->id][$i] ?? null,
-                            'status' => 'Aktif',
-                            'created_by' => Auth::id(),
-                            'asset_request_id' => $assetRequest->id,
+                foreach ($items as $item) {
+                    $id = $item->id;
+                    if ($item->item_type === 'Fisik' && ! $item->isLightReceipt() && ! $item->assetType) {
+                        throw ValidationException::withMessages([
+                            "asset_type_id.{$id}" => 'Tipe aset wajib ditentukan pada item pengajuan sebelum penerimaan.',
                         ]);
-                        $createdAssets[] = $intangible;
+                    }
+                    $rules["received_quantities.{$id}"] = "nullable|integer|min:0|max:{$remaining[$id]}";
+                    $rules["receipt_notes.{$id}"] = 'nullable|string|max:1000';
+                    $rules["receipt_proof_files.{$id}"] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120';
+                    $rawQty = $request->input("received_quantities.{$id}");
+                    $receiveQty = $rawQty === null ? $remaining[$id] : (int) $rawQty;
+
+                    if ($receiveQty === 0) {
+                        continue;
+                    }
+
+                    if ($item->isLightReceipt()) {
+                        $rules["light_placements.{$id}.unit_id"] = 'nullable|integer|exists:units,id';
+                        $rules["light_placements.{$id}.location_id"] = 'nullable|integer|exists:locations,id';
+                        $rules["light_placements.{$id}.location_detail"] = 'nullable|string|max:255';
+                    } elseif ($item->item_type === 'Fisik') {
+                        $rules["brand.{$id}"] = 'required|string|max:255';
+                        $rules["model.{$id}"] = 'nullable|string|max:255';
+                        $rules["prices.{$id}"] = 'required|numeric|min:0';
+                        $rules["funding_sources.{$id}"] = ['nullable', Rule::in(\App\Models\IntangibleAsset::FUNDING_SOURCES)];
+                        $rules["economic_life_years.{$id}"] = 'nullable|integer|min:1|max:100';
+                        $rules["residual_values.{$id}"] = 'nullable|numeric|min:0';
+
+                        for ($i = 0; $i < $receiveQty; $i++) {
+                            $rules["images.{$id}.{$i}"] = 'required|image|mimes:jpg,jpeg,png,webp|max:2048';
+                            $rules["serial_numbers.{$id}.{$i}"] = ['required', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
+                            $rules["conditions.{$id}.{$i}"] = 'required|in:Baik,Rusak Ringan,Rusak Berat';
+                            $rules["expired_dates.{$id}.{$i}"] = 'nullable|date';
+                            $rules["unit_names.{$id}.{$i}"] = 'nullable|string|max:255';
+                            $rules["placements.{$id}.{$i}.unit_id"] = 'nullable|integer|exists:units,id';
+                            $rules["placements.{$id}.{$i}.location_id"] = 'nullable|integer|exists:locations,id';
+                            $rules["placements.{$id}.{$i}.location_detail"] = 'nullable|string|max:255';
+                        }
+
+                        foreach (AssetType::getSchema($item->assetType?->code ?? '') as $key => $field) {
+                            if (! is_array($field) || ! isset($field['type']) || $field['type'] === 'hidden') {
+                                continue;
+                            }
+                            if (! empty($field['in_batch'])) {
+                                $rules["category_data.{$id}.{$key}"] = $this->receiptSchemaRule($field);
+                            }
+                            if (! empty($field['in_unit'])) {
+                                for ($i = 0; $i < $receiveQty; $i++) {
+                                    $rules["unit_data.{$id}.{$i}.{$key}"] = $this->receiptSchemaRule($field);
+                                }
+                            }
+                        }
+                    } else {
+                        $schema = \App\Models\IntangibleAsset::getSchema($request->input("categories.{$id}", $item->category ?? 'Software'));
+                        $rules["categories.{$id}"] = ['required', Rule::in(array_keys(\App\Models\IntangibleAsset::CATEGORIES))];
+                        $rules["vendors.{$id}"] = ($schema['hide_vendor'] ?? false) ? 'nullable|string|max:255' : 'required|string|max:255';
+                        $rules["prices.{$id}"] = 'required|numeric|min:0';
+                        $rules["funding_sources.{$id}"] = ['nullable', Rule::in(\App\Models\IntangibleAsset::FUNDING_SOURCES)];
+                        $rules["contract_numbers.{$id}"] = 'nullable|string|max:255';
+                        $rules["license_types.{$id}"] = ['required', Rule::in(array_keys($schema['license_types'] ?? []))];
+                        $rules["billing_models.{$id}"] = ['nullable', Rule::in(array_keys($schema['billing_models'] ?? []))];
+                        $rules["expiry_dates.{$id}"] = [
+                            'nullable', 'date', 'after_or_equal:purchase_date',
+                            Rule::requiredIf(in_array($request->input("license_types.{$id}"), ['Subscription', 'Registered Right'], true)),
+                        ];
+                        $rules["reminder_days.{$id}"] = 'nullable|in:30,14,7';
+                        $rules["access_urls.{$id}"] = 'nullable|url|max:255';
+                        $rules["descriptions.{$id}"] = 'nullable|string|max:1000';
+                        $rules["acquisition_methods.{$id}"] = 'nullable|string|max:100';
+                        $rules["quotas.{$id}"] = 'nullable|string|max:100';
+                        $rules["intangible_units.{$id}"] = 'nullable|integer|exists:units,id';
+                        $rules["certificate_files.{$id}"] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120';
+                        $rules["product_keys.{$id}"] = 'nullable|array';
+                        $rules["product_keys.{$id}.*"] = 'nullable|string|max:255|distinct';
+                        $rules["assigned_emails.{$id}"] = 'nullable|array';
+                        $assignedEmailField = $schema['assigned_user_email'] ?? [];
+                        $rules["assigned_emails.{$id}.*"] = (! empty($assignedEmailField['required']) ? 'required|' : 'nullable|') . 'email|max:255';
+
+                        foreach ($schema as $key => $field) {
+                            if (! is_array($field) || ! isset($field['type']) || $field['type'] === 'hidden' || in_array($key, ['product_key', 'assigned_user_email'], true)) {
+                                continue;
+                            }
+                            if (! empty($field['in_batch'])) {
+                                $rules["category_data.{$id}.{$key}"] = $this->receiptSchemaRule($field);
+                            }
+                        }
                     }
                 }
-            }
 
-            if ($assetRequest->alasan_pengajuan === 'Penggantian' && $assetRequest->related_asset_id) {
-                $oldAsset = Asset::find($assetRequest->related_asset_id);
+                $validated = $request->validate($rules);
+                $requestedTotal = collect($items)->sum(fn ($item) => (int) ($validated['received_quantities'][$item->id] ?? $remaining[$item->id]));
+                if ($requestedTotal < 1) {
+                    throw ValidationException::withMessages(['received_quantities' => 'Isi jumlah minimal satu unit yang diterima.']);
+                }
 
-                if ($oldAsset) {
-                    $newAsset = $createdAssets[0] ?? null;
+                $this->validateReceiptPlacements($request, $assetRequest, $items, $remaining, $canDistribute);
 
-                    if ($newAsset && $newAsset instanceof Asset) {
-                        $oldAsset->update([
-                            'status' => 'Diganti',
-                            'replaces_asset_id' => $newAsset->id,
-                            'updated_at' => now(),
+                $createdAssets = [];
+                foreach ($items as $item) {
+                    $id = $item->id;
+                    $quantity = (int) ($validated['received_quantities'][$id] ?? $remaining[$id]);
+                    if ($quantity < 1) {
+                        continue;
+                    }
+
+                    $notes = $validated['receipt_notes'][$id] ?? null;
+                    $proofPath = null;
+                    if ($request->hasFile("receipt_proof_files.{$id}")) {
+                        $proofPath = $request->file("receipt_proof_files.{$id}")->store('receipt-proofs', 'local');
+                        $storedFiles[] = ['local', $proofPath];
+                        $item->receipt_proof_file = $proofPath;
+                    }
+
+                    if ($item->isLightReceipt()) {
+                        $placement = $request->input("light_placements.{$id}", []);
+                        $unitId = $canDistribute ? (int) ($placement['unit_id'] ?? $validated['unit_id'] ?? $assetRequest->unit_id) : $assetRequest->unit_id;
+                        $locationId = $placement['location_id'] ?? $validated['location_id'] ?? null;
+                        $locationDetail = $placement['location_detail'] ?? $validated['location_detail'] ?? null;
+                        $cumulative = $this->receivedQuantity($item) + $quantity;
+                        $item->received_quantity = $cumulative;
+                        $item->receipt_notes = $notes ?? $item->receipt_notes;
+                        $item->save();
+
+                        LightReceiptLog::create([
+                            'asset_request_item_id' => $item->id,
+                            'received_quantity' => $quantity,
+                            'notes' => $notes,
+                            'proof_file' => $proofPath,
+                            'received_by' => Auth::id(),
+                            'unit_id' => $unitId,
+                            'location_id' => $locationId ?: null,
+                            'location_detail' => $locationDetail,
+                        ]);
+                        continue;
+                    }
+
+                    if ($item->item_type === 'Fisik') {
+                        $schema = AssetType::getSchema($item->assetType?->code ?? '');
+                        $batchData = $this->receiptCategoryData($request, $id, $schema, 'in_batch', $storedFiles);
+                        $batch = AssetBatch::create([
+                            'asset_type_id' => $item->asset_type_id,
+                            'name' => $item->item_name,
+                            'brand' => $validated['brand'][$id],
+                            'model' => $validated['model'][$id] ?? $item->specification,
+                            'price' => $validated['prices'][$id],
+                            'purchase_date' => $validated['purchase_date'],
+                            'funding_source' => $validated['funding_sources'][$id] ?? null,
+                            'economic_life_years' => $validated['economic_life_years'][$id] ?? null,
+                            'residual_value' => $validated['residual_values'][$id] ?? null,
+                            'category_data' => $batchData,
                         ]);
 
+                        for ($i = 0; $i < $quantity; $i++) {
+                            $imagePath = $request->file("images.{$id}.{$i}")->store('assets', 'public');
+                            $storedFiles[] = ['public', $imagePath];
+                            $unitData = $this->receiptUnitData($request, $id, $i, $schema, $storedFiles);
+                            $unitName = $request->input("unit_names.{$id}.{$i}");
+                            if ($unitName !== null && $unitName !== '') {
+                                $unitData['nama_unit'] = $unitName;
+                            }
+
+                            $placement = $request->input("placements.{$id}.{$i}", []);
+                            $unitId = $canDistribute ? (int) ($placement['unit_id'] ?? $validated['unit_id'] ?? $assetRequest->unit_id) : $assetRequest->unit_id;
+                            $locationId = $placement['location_id'] ?? $validated['location_id'] ?? null;
+                            $locationDetail = $placement['location_detail'] ?? $validated['location_detail'] ?? null;
+                            $locationName = $locationId ? Location::whereKey($locationId)->value('name') : null;
+                            $asset = new Asset;
+                            $asset->asset_batch_id = $batch->id;
+                            $asset->asset_request_id = $assetRequest->id;
+                            $asset->asset_request_item_id = $item->id;
+                            $asset->serial_number = $validated['serial_numbers'][$id][$i];
+                            $asset->location = trim(collect([$locationName, $locationDetail])->filter()->implode(' - '));
+                            $asset->unit_id = $unitId;
+                            $asset->location_id = $locationId ?: null;
+                            $asset->location_detail = $locationDetail;
+                            $asset->condition = $validated['conditions'][$id][$i];
+                            $asset->expired_at = $validated['expired_dates'][$id][$i] ?? null;
+                            $asset->status = 'Tersedia';
+                            $asset->image = $imagePath;
+                            $asset->unit_data = $unitData;
+                            $asset->penanggung_jawab_id = $validated['penanggung_jawab_id'] ?? $assetRequest->requester_id;
+                            $asset->qr_code = QrCode::generateCodeContent($item->assetType->code);
+                            $asset->save();
+                            $createdAssets[] = $asset;
+                            QrCode::create(['asset_id' => $asset->id, 'code_content' => $asset->qr_code, 'status' => 'Aktif']);
+                        }
+                    } else {
+                        $category = $validated['categories'][$id];
+                        $schema = \App\Models\IntangibleAsset::getSchema($category);
+                        $categoryData = $this->receiptCategoryData($request, $id, $schema, 'in_batch', $storedFiles, ['product_key', 'assigned_user_email']);
+                        $certificatePath = null;
+                        if ($request->hasFile("certificate_files.{$id}")) {
+                            $certificatePath = $request->file("certificate_files.{$id}")->store('intangible-certificates', 'local');
+                            $storedFiles[] = ['local', $certificatePath];
+                        }
+
+                        for ($i = 0; $i < $quantity; $i++) {
+                            $intangible = \App\Models\IntangibleAsset::create([
+                                'name' => $item->item_name,
+                                'description' => $validated['descriptions'][$id] ?? null,
+                                'category' => $category,
+                                'category_data' => $categoryData,
+                                'vendor' => ($schema['hide_vendor'] ?? false) ? '-' : $validated['vendors'][$id],
+                                'price' => $validated['prices'][$id],
+                                'acquisition_method' => $validated['acquisition_methods'][$id] ?? null,
+                                'billing_model' => $validated['billing_models'][$id] ?? null,
+                                'quota' => $validated['quotas'][$id] ?? null,
+                                'activation_date' => $validated['purchase_date'],
+                                'funding_source' => $validated['funding_sources'][$id] ?? null,
+                                'contract_number' => $validated['contract_numbers'][$id] ?? null,
+                                'license_type' => $validated['license_types'][$id],
+                                'expiry_date' => $validated['expiry_dates'][$id] ?? null,
+                                'reminder_days' => $validated['reminder_days'][$id] ?? null,
+                                'unit_id' => $canDistribute ? ($validated['intangible_units'][$id] ?? $assetRequest->unit_id) : $assetRequest->unit_id,
+                                'pic_id' => $validated['penanggung_jawab_id'] ?? null,
+                                'access_url' => $validated['access_urls'][$id] ?? null,
+                                'certificate_file' => $certificatePath,
+                                'product_key' => $validated['product_keys'][$id][$i] ?? null,
+                                'assigned_user_email' => $validated['assigned_emails'][$id][$i] ?? ($i === 0 ? ($validated['category_data'][$id]['assigned_user_email'] ?? null) : null),
+                                'status' => 'Aktif',
+                                'created_by' => Auth::id(),
+                                'asset_request_id' => $assetRequest->id,
+                                'asset_request_item_id' => $item->id,
+                            ]);
+                            $createdAssets[] = $intangible;
+                        }
+                    }
+
+                    $item->received_quantity = (int) $item->quantity - $remaining[$id] + $quantity;
+                    $item->receipt_notes = $notes ?? $item->receipt_notes;
+                    $item->save();
+                }
+
+                if ($assetRequest->alasan_pengajuan === 'Penggantian' && $assetRequest->related_asset_id) {
+                    $oldAsset = Asset::find($assetRequest->related_asset_id);
+                    $newAsset = collect($createdAssets)->first(fn ($created) => $created instanceof Asset);
+                    if ($oldAsset && $newAsset) {
+                        $oldAsset->update(['status' => 'Diganti', 'replaces_asset_id' => $newAsset->id]);
                         session()->flash('replacement_notification', [
                             'old_asset_id' => $oldAsset->asset_id,
                             'old_asset_name' => $oldAsset->batch->name ?? 'Aset',
@@ -719,37 +825,186 @@ class AssetRequestController extends Controller
                         ]);
                     }
                 }
-            }
 
-            // Refresh item dari DB agar received_quantity akurat
-            $allItemsFull = true;
-            foreach ($assetRequest->items()->where('approval_status', 'approved')->get() as $item) {
-                if ($item->isLightReceipt()) {
-                    if ((int) ($item->received_quantity ?? 0) < (int) $item->quantity) {
-                        $allItemsFull = false;
-                        break;
-                    }
-                } elseif ($item->item_type === 'Fisik') {
-                    $received = (int) ($validated['received_quantities'][$item->id] ?? $item->quantity);
-                    if ($received < (int) $item->quantity) {
-                        $allItemsFull = false;
-                        break;
-                    }
-                }
-            }
+                $allItemsFull = $items->every(fn ($item) => $this->receivedQuantity($item) >= (int) $item->quantity);
+                $previousStatus = $lockedRequest->status;
+                $nextStatus = $allItemsFull ? 'Diterima' : 'Diterima Sebagian';
+                $lockedRequest->update(['status' => $nextStatus]);
+                $this->recordDecisionEvent($lockedRequest, 'assets_received', $previousStatus, $nextStatus);
 
-            $previousStatus = $assetRequest->status;
-            $nextStatus = $allItemsFull ? 'Diterima' : 'Diterima Sebagian';
-            $assetRequest->update(['status' => $nextStatus]);
-            $this->recordDecisionEvent($assetRequest, 'assets_received', $previousStatus, $nextStatus);
-            DB::commit();
+                return $nextStatus;
+            }, 3);
 
             return redirect()->route('requests.index')
-                ->with('success', 'Semua item berhasil diregistrasi ke inventaris!');
-        } catch (\Exception $e) {
-            DB::rollback();
+                ->with('success', $result === 'Diterima' ? 'Penerimaan selesai dan aset berhasil diregistrasi.' : 'Penerimaan tersimpan. Sisa kuantitas dapat diterima pada tahap berikutnya.');
+        } catch (ValidationException $exception) {
+            $this->deleteReceiptFiles($storedFiles);
+            throw $exception;
+        } catch (\Throwable $exception) {
+            $this->deleteReceiptFiles($storedFiles);
+            report($exception);
 
-            return redirect()->back()->withInput()->with('error', 'Gagal memproses registrasi: ' . $e->getMessage());
+            return redirect()->back()->withInput()->with('error', 'Gagal memproses penerimaan. Perubahan transaksi telah dibatalkan.');
+        }
+    }
+
+    public function downloadReceiptProof(AssetRequestItem $item)
+    {
+        $item->loadMissing('assetRequest');
+        $this->authorize('downloadReceiptProof', [$item->assetRequest, $item]);
+        $path = $item->receipt_proof_file
+            ?: $item->lightReceiptLogs()->whereNotNull('proof_file')->latest('created_at')->value('proof_file');
+
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path);
+    }
+
+    private function receivedQuantity(AssetRequestItem $item): int
+    {
+        if ($item->received_quantity !== null) {
+            return (int) $item->received_quantity;
+        }
+
+        return $item->assets()->count() + $item->intangibleAssets()->count();
+    }
+
+    private function reconcileLegacyReceiptLinks(AssetRequest $assetRequest, $items): void
+    {
+        $unlinkedAssets = Asset::where('asset_request_id', $assetRequest->id)->whereNull('asset_request_item_id')->get();
+        if ($unlinkedAssets->isNotEmpty()) {
+            $physicalItems = $items->filter(fn ($item) => $item->item_type === 'Fisik' && ! $item->isLightReceipt());
+            if ($physicalItems->count() !== 1) {
+                throw ValidationException::withMessages(['received_quantities' => 'Penerimaan lama belum terhubung ke item tertentu. Minta Admin merekonsiliasi data sebelum melanjutkan.']);
+            }
+            $item = $physicalItems->first();
+            Asset::whereIn('id', $unlinkedAssets->pluck('id'))->update(['asset_request_item_id' => $item->id]);
+            $item->received_quantity = $item->assets()->count();
+            $item->save();
+        }
+
+        $unlinkedIntangibles = \App\Models\IntangibleAsset::where('asset_request_id', $assetRequest->id)
+            ->whereNull('asset_request_item_id')->get();
+        if ($unlinkedIntangibles->isNotEmpty()) {
+            $intangibleItems = $items->filter(fn ($item) => $item->item_type === 'Non-Fisik' && ! $item->isLightReceipt());
+            if ($intangibleItems->count() !== 1) {
+                throw ValidationException::withMessages(['received_quantities' => 'Penerimaan non-fisik lama belum terhubung ke item tertentu. Minta Admin merekonsiliasi data sebelum melanjutkan.']);
+            }
+            $item = $intangibleItems->first();
+            \App\Models\IntangibleAsset::whereIn('id', $unlinkedIntangibles->pluck('id'))->update(['asset_request_item_id' => $item->id]);
+            $item->received_quantity = $item->intangibleAssets()->count();
+            $item->save();
+        }
+    }
+
+    private function receiptSchemaRule(array $field): array|string
+    {
+        $rule = ($field['required'] ?? false) ? 'required' : 'nullable';
+        return match ($field['type']) {
+            'number' => $rule . '|numeric',
+            'email' => $rule . '|email',
+            'date' => $rule . '|date',
+            'url' => $rule . '|url',
+            'select' => $rule . '|in:' . implode(',', array_keys($field['options'] ?? [])),
+            'file' => $rule . '|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            default => $rule . '|string|max:255',
+        };
+    }
+
+    private function validateReceiptPlacements(Request $request, AssetRequest $assetRequest, $items, array $remaining, bool $canDistribute): void
+    {
+        foreach ($items as $item) {
+            $id = $item->id;
+            $qty = (int) ($request->input("received_quantities.{$id}") ?? $remaining[$id]);
+            if ($qty < 1) {
+                continue;
+            }
+            $placements = $item->isLightReceipt()
+                ? [$request->input("light_placements.{$id}", [])]
+                : ($item->item_type === 'Fisik'
+                    ? array_values($request->input("placements.{$id}", []))
+                    : [$request->only("intangible_units.{$id}")]);
+
+            if ($item->item_type === 'Fisik' && ! $item->isLightReceipt() && count($placements) < $qty) {
+                $placements = array_pad($placements, $qty, []);
+            }
+
+            foreach ($placements as $index => $placement) {
+                if (! is_array($placement)) $placement = [];
+                $selectedUnit = $item->item_type === 'Non-Fisik' && ! $item->isLightReceipt()
+                    ? $request->input("intangible_units.{$id}")
+                    : ($placement['unit_id'] ?? $request->input('unit_id'));
+                $unitId = $canDistribute ? (int) ($selectedUnit ?: $assetRequest->unit_id) : (int) $assetRequest->unit_id;
+
+                if (! $canDistribute && $selectedUnit && (int) $selectedUnit !== (int) $assetRequest->unit_id) {
+                    throw ValidationException::withMessages(["placements.{$id}.{$index}.unit_id" => 'Role Anda hanya dapat menempatkan penerimaan pada unit pengajuan.']);
+                }
+
+                if (! \App\Models\Unit::whereKey($unitId)->exists()) {
+                    throw ValidationException::withMessages(["placements.{$id}.{$index}.unit_id" => 'Unit penempatan tidak valid.']);
+                }
+
+                $locationId = $placement['location_id'] ?? $request->input('location_id');
+                if ($locationId && ! Location::whereKey($locationId)->where('unit_id', $unitId)->exists()) {
+                    throw ValidationException::withMessages(["placements.{$id}.{$index}.location_id" => 'Lokasi harus berasal dari unit penempatan yang dipilih.']);
+                }
+            }
+        }
+    }
+
+    private function receiptCategoryData(Request $request, int $itemId, array $schema, string $scope, array &$storedFiles, array $excluded = []): array
+    {
+        $data = $request->input("category_data.{$itemId}", []);
+        if (! is_array($data)) $data = [];
+        $allowedKeys = [];
+        foreach ($schema as $key => $field) {
+            if (! is_array($field) || empty($field[$scope]) || in_array($key, $excluded, true)) continue;
+            $allowedKeys[] = $key;
+            if ($field['type'] === 'file' && $request->hasFile("category_data.{$itemId}.{$key}")) {
+                $file = $request->file("category_data.{$itemId}.{$key}");
+                if (is_array($file)) {
+                    $paths = [];
+                    foreach ($file as $entry) {
+                        if ($entry->isValid()) {
+                            $path = $entry->store('receipt-category-files', 'local');
+                            $storedFiles[] = ['local', $path];
+                            $paths[] = $path;
+                        }
+                    }
+                    $data[$key] = $paths;
+                } elseif ($file->isValid()) {
+                    $path = $file->store('receipt-category-files', 'local');
+                    $storedFiles[] = ['local', $path];
+                    $data[$key] = $path;
+                }
+            }
+        }
+        foreach ($excluded as $key) unset($data[$key]);
+        return collect($data)->only($allowedKeys)->all();
+    }
+
+    private function receiptUnitData(Request $request, int $itemId, int $unitIndex, array $schema, array &$storedFiles): array
+    {
+        $data = $request->input("unit_data.{$itemId}.{$unitIndex}", []);
+        if (! is_array($data)) $data = [];
+        foreach ($schema as $key => $field) {
+            if (! is_array($field) || empty($field['in_unit'])) continue;
+            if ($field['type'] === 'file' && $request->hasFile("unit_data.{$itemId}.{$unitIndex}.{$key}")) {
+                $file = $request->file("unit_data.{$itemId}.{$unitIndex}.{$key}");
+                if ($file->isValid()) {
+                    $path = $file->store('receipt-category-files', 'local');
+                    $storedFiles[] = ['local', $path];
+                    $data[$key] = $path;
+                }
+            }
+        }
+        return collect($data)->only(array_keys(array_filter($schema, fn ($field) => is_array($field) && ! empty($field['in_unit']))))->all();
+    }
+
+    private function deleteReceiptFiles(array $files): void
+    {
+        foreach ($files as [$disk, $path]) {
+            if (Storage::disk($disk)->exists($path)) Storage::disk($disk)->delete($path);
         }
     }
 

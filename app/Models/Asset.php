@@ -25,6 +25,7 @@ class Asset extends Model
         'qr_code',
         'penanggung_jawab_id',
         'asset_request_id',
+        'asset_request_item_id',
         'unit_id',
         'location_id',
         'location_detail',
@@ -159,6 +160,11 @@ class Asset extends Model
     public function assetRequest()
     {
         return $this->belongsTo(AssetRequest::class);
+    }
+
+    public function assetRequestItem()
+    {
+        return $this->belongsTo(AssetRequestItem::class);
     }
     public function unit()
     {

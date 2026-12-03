@@ -290,7 +290,7 @@
                         @if ($batch->maintenance_count > 0)<br>{{ $batch->maintenance_count }} Maintenance @endif
                         @if ($batch->diganti_count > 0)<br><span style="color: #dc2626;">{{ $batch->diganti_count }} Diganti</span> @endif
                     </td>
-                    <td><span class="price-display">Rp {{ number_format($batch->price, 0, ',', '.') }}</span></td>
+                    <td><span class="price-display">{{ $batch->price === null ? 'Terbatas' : 'Rp ' . number_format($batch->price, 0, ',', '.') }}</span></td>
                     <td>
                         <div class="action-buttons">
                             <a href="{{ route('assets-inv.group-detail', ['batch_id' => $batch->id]) }}" class="btn btn-secondary">Detail ({{ $batch->assets_count }})</a>
@@ -354,7 +354,7 @@
                         @endphp
                         <span class="status-badge {{ $statusClass }}">{{ $asset->status }}</span>
                     </td>
-                    <td><span class="price-display">Rp {{ number_format($asset->batch->price ?? 0, 0, ',', '.') }}</span></td>
+                    <td><span class="price-display">{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</span></td>
                     <td>
                         <div class="action-buttons">
                             <button onclick="showAssetDetail({{ $asset->id }})" class="btn btn-secondary">Detail</button>

@@ -233,7 +233,7 @@
                     </div>
                     <div class="info-item">
                         <div class="info-label">Nomor Seri</div>
-                        <div class="info-value" style="font-size: 0.75rem;">{{ $asset->serial_number }}</div>
+                        <div class="info-value" style="font-size: 0.75rem;">{{ $asset->serial_number ?? 'Informasi terbatas' }}</div>
                     </div>
                     <div class="info-item">
                         <div class="info-label">Status</div>
@@ -255,7 +255,7 @@
                     </div>
                     <div class="info-item" style="grid-column: span 2;">
                         <div class="info-label">Tanggal Pembelian</div>
-                        <div class="info-value">{{ $asset->purchase_date->format('d F Y') }}</div>
+                        <div class="info-value">{{ $asset->batch?->purchase_date?->format('d F Y') ?? 'Informasi terbatas' }}</div>
                     </div>
                 </div>
                 <a href="{{ route('maintenances.create', ['asset_id' => $asset->id]) }}" class="btn-report">

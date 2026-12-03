@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\Maintenance;
+use App\Models\Asset;
 
 class MaintenancePolicy
 {
@@ -18,9 +19,27 @@ class MaintenancePolicy
             return true;
         }
         if (in_array($user->level, config('permissions.abilities.maintenances.viewUnit', []), true)) {
-            return $maintenance->asset->unit_id === $user->unit_id;
+            return $user->unit_id !== null
+                && $maintenance->asset?->unit_id !== null
+                && $maintenance->asset->unit_id === $user->unit_id;
         }
         return $maintenance->recorded_by === $user->id;
+    }
+
+    public function viewAsset(User $user, Asset $asset): bool
+    {
+        if (in_array($user->level, config('permissions.abilities.maintenances.viewAll', []), true)) {
+            return true;
+        }
+
+        if (in_array($user->level, config('permissions.abilities.maintenances.viewUnit', []), true)) {
+            return $user->unit_id !== null && $asset->unit_id !== null && $asset->unit_id === $user->unit_id;
+        }
+
+        return Maintenance::query()
+            ->where('asset_id', $asset->id)
+            ->where('recorded_by', $user->id)
+            ->exists();
     }
 
     public function create(User $user): bool
@@ -44,7 +63,9 @@ class MaintenancePolicy
 
         if (in_array($user->level, config('permissions.abilities.maintenances.verifyUnit', []), true)) {
             // Kalab hanya bisa verifikasi aset dalam unit-nya
-            return $maintenance->asset->unit_id === $user->unit_id;
+            return $user->unit_id !== null
+                && $maintenance->asset?->unit_id !== null
+                && $maintenance->asset->unit_id === $user->unit_id;
         }
 
         return false;
@@ -62,7 +83,9 @@ class MaintenancePolicy
         }
 
         if (in_array($user->level, config('permissions.abilities.maintenances.manageUnit', []), true)) {
-            return $maintenance->asset->unit_id === $user->unit_id;
+            return $user->unit_id !== null
+                && $maintenance->asset?->unit_id !== null
+                && $maintenance->asset->unit_id === $user->unit_id;
         }
 
         return false;

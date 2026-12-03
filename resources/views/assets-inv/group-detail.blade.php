@@ -39,14 +39,25 @@
                 {{-- 🔥 TAMPILKAN DATA SPESIFIK KATEGORI (JSON) DI SINI 🔥 --}}
                 @php
                 $schema = \App\Models\AssetType::getSchema($batch->assetType->code ?? '');
+                $documentAsset = $batch->assets->first(fn ($asset) => \App\Support\AssetSensitiveData::canView(auth()->user(), $asset));
                 $batchData = $batch->category_data ?? [];
                 @endphp
 
                 @foreach ($batchData as $key => $value)
-                @if (isset($schema[$key]) && !empty($value))
+                    @if (isset($schema[$key]) && !empty($value))
                 <p style="margin-bottom: 0.25rem;">
                     <strong>{{ $schema[$key]['label'] ?? ucfirst($key) }}:</strong>
+                    @if (($schema[$key]['type'] ?? '') === 'file' && $documentAsset)
                     @if(is_array($value))
+                    @foreach ($value as $filePath)
+                    <a href="{{ route('assets-inv.document.download', [$documentAsset, 'batch', $key, $loop->index]) }}">File {{ $loop->iteration }}</a>
+                    @endforeach
+                    @else
+                    <a href="{{ route('assets-inv.document.download', [$documentAsset, 'batch', $key]) }}">Lihat Dokumen</a>
+                    @endif
+                    @elseif (($schema[$key]['type'] ?? '') === 'file')
+                    Informasi terbatas
+                    @elseif(is_array($value))
                     {{ implode(', ', $value) }}
                     @else
                     {{ $value }}
@@ -56,9 +67,9 @@
                 @endforeach
             </div>
             <div>
-                <p><strong>Harga Satuan:</strong> Rp {{ number_format($batch->price, 0, ',', '.') }}</p>
+                <p><strong>Harga Satuan:</strong> {{ $batch->price === null ? 'Terbatas' : 'Rp ' . number_format($batch->price, 0, ',', '.') }}</p>
                 <p><strong>Tanggal Beli:</strong>
-                    {{ $batch->purchase_date ? $batch->purchase_date->format('d M Y') : '-' }}
+                    {{ $batch->purchase_date ? $batch->purchase_date->format('d M Y') : ($batch->price === null ? 'Terbatas' : '-') }}
                 </p>
                 @if ($batch->funding_source)
                 <p><strong>Sumber Dana:</strong> {{ $batch->funding_source }}</p>
@@ -95,7 +106,7 @@
                         @elseif(isset($unit->unit_data['nomor_aksesion']))
                         {{ $unit->unit_data['nomor_aksesion'] }}
                         @else
-                        <span style="color: var(--text-secondary);">-</span>
+                        <span style="color: var(--text-secondary);">{{ \App\Support\AssetSensitiveData::canView(auth()->user(), $unit) ? '-' : 'Terbatas' }}</span>
                         @endif
                     </td>
                     <td>

@@ -104,7 +104,7 @@ $unitData = $asset->unit_data ?? [];
                             style="color: #64748b;">Merek:</span><br><strong>{{ $asset->batch->brand ?? '-' }}</strong>
                     </p>
                     <p><span style="color: #64748b;">Nomor Seri
-                            (S/N):</span><br><strong>{{ $asset->serial_number ?? '-' }}</strong></p>
+                            (S/N):</span><br><strong>{{ $asset->serial_number ?? 'Terbatas' }}</strong></p>
                     @endif
 
                     <p><span style="color: #64748b;">Lokasi:</span><br>
@@ -118,11 +118,10 @@ $unitData = $asset->unit_data ?? [];
                         </strong>
                     </p>
                     <p><span style="color: #64748b;">Tanggal
-                            Pembelian:</span><br><strong>{{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : '-' }}</strong>
+                            Pembelian:</span><br><strong>{{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : ($asset->batch->price === null ? 'Terbatas' : '-') }}</strong>
                     </p>
                     <p><span style="color: #64748b;">Harga Satuan:</span><br><strong
-                            style="color: var(--primary-color);">Rp
-                            {{ number_format($asset->batch->price ?? 0, 0, ',', '.') }}</strong></p>
+                            style="color: var(--primary-color);">{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</strong></p>
                 </div>
             </div>
 
@@ -140,12 +139,12 @@ $unitData = $asset->unit_data ?? [];
                         @if (($schema[$key]['type'] ?? '') === 'file')
                         @if (is_array($value))
                         @foreach ($value as $filePath)
-                        <a href="{{ Storage::url($filePath) }}" target="_blank"
+                        <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key, $loop->index]) }}" target="_blank"
                             style="display: inline-block; margin: 2px 4px 2px 0; padding: 0.25rem 0.5rem; background: #0ea5e9; color: white; border-radius: 4px; font-size: 0.75rem; text-decoration: none;">📄
                             File {{ $loop->iteration }}</a>
                         @endforeach
                         @else
-                        <a href="{{ Storage::url($value) }}" target="_blank"
+                        <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key]) }}" target="_blank"
                             style="display: inline-block; margin-top: 0.25rem; padding: 0.25rem 0.5rem; background: #0ea5e9; color: white; border-radius: 4px; font-size: 0.75rem; text-decoration: none;">📄
                             Lihat Dokumen</a>
                         @endif
@@ -160,7 +159,7 @@ $unitData = $asset->unit_data ?? [];
                     @if (isset($schema[$key]) && !empty($value))
                     <p><span style="color: #0369a1;">{{ $schema[$key]['label'] ?? $key }}:</span><br>
                         @if (($schema[$key]['type'] ?? '') === 'file')
-                        <a href="{{ Storage::url($value) }}" target="_blank"
+                        <a href="{{ route('assets-inv.document.download', [$asset, 'unit', $key]) }}" target="_blank"
                             style="display: inline-block; margin-top: 0.25rem; padding: 0.25rem 0.5rem; background: #0ea5e9; color: white; border-radius: 4px; font-size: 0.75rem; text-decoration: none;">📄
                             Lihat Dokumen</a>
                         @else

@@ -22,6 +22,7 @@ class MaintenanceWorkflowTest extends TestCase
     protected User $teknisi;
     protected User $mahasiswa;
     protected User $mahasiswaLain;
+    protected User $karyawan;
     protected Unit $unitTI;
     protected Unit $unitTE;
     protected Asset $assetTI;
@@ -52,6 +53,7 @@ class MaintenanceWorkflowTest extends TestCase
         $this->teknisi       = User::factory()->create(['level' => 'Tim Pemeliharaan', 'unit_id' => $this->unitTI->id]);
         $this->mahasiswa     = User::factory()->create(['level' => 'Mahasiswa', 'unit_id' => $this->unitTI->id]);
         $this->mahasiswaLain = User::factory()->create(['level' => 'Mahasiswa', 'unit_id' => $this->unitTI->id]);
+        $this->karyawan      = User::factory()->create(['level' => 'Karyawan', 'unit_id' => $this->unitTI->id]);
 
         // ============ Asset Category + Type ============
         $category = AssetCategory::firstOrCreate(
@@ -365,5 +367,33 @@ class MaintenanceWorkflowTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee($ticket1->maintenance_id);
         $response->assertDontSee($ticket2->maintenance_id);
+        $this->actingAs($this->mahasiswa)->get(route('maintenances.show', $ticket2))->assertForbidden();
+        $this->actingAs($this->mahasiswa)->get(route('maintenances.show', $ticket1))->assertOk();
+    }
+
+    public function test_karyawan_only_sees_and_opens_own_tickets(): void
+    {
+        $own = $this->createTicket($this->karyawan, $this->assetTI);
+        $other = $this->createTicket($this->mahasiswa, $this->assetTI);
+
+        $this->actingAs($this->karyawan)->get(route('maintenances.index'))
+            ->assertOk()
+            ->assertSee($own->maintenance_id)
+            ->assertDontSee($other->maintenance_id);
+        $this->actingAs($this->karyawan)->get(route('maintenances.show', $own))->assertOk();
+        $this->actingAs($this->karyawan)->get(route('maintenances.show', $other))->assertForbidden();
+    }
+
+    public function test_kalab_sees_and_opens_only_tickets_for_own_unit_assets(): void
+    {
+        $ownUnit = $this->createTicket($this->mahasiswaLain, $this->assetTI);
+        $otherUnit = $this->createTicket($this->mahasiswa, $this->assetTE);
+
+        $this->actingAs($this->kalabTI)->get(route('maintenances.index'))
+            ->assertOk()
+            ->assertSee($ownUnit->maintenance_id)
+            ->assertDontSee($otherUnit->maintenance_id);
+        $this->actingAs($this->kalabTI)->get(route('maintenances.show', $ownUnit))->assertOk();
+        $this->actingAs($this->kalabTI)->get(route('maintenances.show', $otherUnit))->assertForbidden();
     }
 }

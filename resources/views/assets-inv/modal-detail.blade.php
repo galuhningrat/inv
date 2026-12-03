@@ -30,7 +30,7 @@
                 <div>
                     <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Nomor Seri
                         Pabrik</p>
-                    <p style="font-weight: 600; font-size: 0.875rem;">{{ $asset->serial_number ?? '-' }}</p>
+                    <p style="font-weight: 600; font-size: 0.875rem;">{{ $asset->serial_number ?? 'Terbatas' }}</p>
                 </div>
                 <div>
                     <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Lokasi</p>
@@ -38,8 +38,8 @@
                 </div>
                 <div>
                     <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Harga</p>
-                    <p style="font-weight: 600; color: var(--success-color);">Rp
-                        {{ number_format($asset->batch->price ?? 0, 0, ',', '.') }}
+                    <p style="font-weight: 600; color: var(--success-color);">
+                        {{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}
                     </p>
                 </div>
                 <div>
@@ -73,7 +73,17 @@
             @if (isset($schema[$key]) && !empty($value))
             <div>
                 <span style="color: #0369a1;">{{ $schema[$key]['label'] ?? $key }}:</span><br>
+                @if (($schema[$key]['type'] ?? '') === 'file')
+                @if (is_array($value))
+                @foreach ($value as $filePath)
+                <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key, $loop->index]) }}">File {{ $loop->iteration }}</a>
+                @endforeach
+                @else
+                <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key]) }}">Lihat Dokumen</a>
+                @endif
+                @else
                 <strong>{{ is_array($value) ? implode(', ', $value) : $value }}</strong>
+                @endif
             </div>
             @endif
             @endforeach
@@ -83,7 +93,17 @@
             @if (isset($schema[$key]) && !empty($value))
             <div>
                 <span style="color: #0369a1;">{{ $schema[$key]['label'] ?? $key }}:</span><br>
+                @if (($schema[$key]['type'] ?? '') === 'file')
+                @if (is_array($value))
+                @foreach ($value as $filePath)
+                <a href="{{ route('assets-inv.document.download', [$asset, 'unit', $key, $loop->index]) }}">File {{ $loop->iteration }}</a>
+                @endforeach
+                @else
+                <a href="{{ route('assets-inv.document.download', [$asset, 'unit', $key]) }}">Lihat Dokumen</a>
+                @endif
+                @else
                 <strong>{{ is_array($value) ? implode(', ', $value) : $value }}</strong>
+                @endif
             </div>
             @endif
             @endforeach

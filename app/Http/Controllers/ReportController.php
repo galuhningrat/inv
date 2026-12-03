@@ -9,6 +9,7 @@ use App\Exports\MaintenancesExport;
 use App\Models\Asset;
 use App\Models\Borrowing;
 use App\Models\Maintenance;
+use App\Support\AssetSensitiveData;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,7 +40,7 @@ class ReportController extends Controller
                 if (in_array($user->level, ['Kalab', 'Kaprodi'])) {
                     $query->where('unit_id', $user->unit_id);
                 }
-                $data = $query->get();
+                $data = AssetSensitiveData::maskCollection($query->get(), $user);
                 $title = 'LAPORAN INVENTARIS ASET';
                 break;
             case 'borrowing':
@@ -120,7 +121,7 @@ class ReportController extends Controller
                     });
                 }
 
-                $data = $query->get();
+                $data = AssetSensitiveData::maskCollection($query->get(), $user);
                 $title = 'LAPORAN INVENTARIS ASET';
                 break;
             case 'borrowing':
@@ -194,7 +195,9 @@ class ReportController extends Controller
                 }
 
                 // Kirim hasil query ke class Export
-                return Excel::download(new AssetsExport($query->get()), 'laporan-aset.xlsx');
+                $assets = AssetSensitiveData::maskCollection($query->get(), Auth::user());
+
+                return Excel::download(new AssetsExport($assets), 'laporan-aset.xlsx');
 
             case 'borrowing':
                 return Excel::download(new BorrowingsExport, 'laporan-peminjaman.xlsx');

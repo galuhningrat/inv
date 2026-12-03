@@ -4,6 +4,8 @@ namespace App\Exports;
 
 use App\Models\Asset;
 use App\Models\AssetType;
+use App\Support\AssetSensitiveData;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -22,10 +24,10 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
     public function collection()
     {
         if ($this->assets) {
-            return $this->assets;
+            return AssetSensitiveData::maskCollection($this->assets, Auth::user());
         }
 
-        return Asset::with(['batch.assetType'])->get();
+        return AssetSensitiveData::maskCollection(Asset::with(['batch.assetType'])->get(), Auth::user());
     }
 
     public function headings(): array
@@ -54,7 +56,7 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
 
         $name = $asset->name ?? $asset->batch->name ?? '-';
         $brand = $asset->brand ?? $asset->batch->brand ?? '-';
-        $price = $asset->price ?? $asset->batch->price ?? 0;
+        $price = $asset->batch->price;
         $purchaseDate = $asset->purchase_date ?? $asset->batch->purchase_date ?? null;
         $assetTypeName = $asset->assetType->name ?? $asset->batch->assetType->name ?? '-';
 
@@ -71,6 +73,9 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
                 foreach ($asset->batch->category_data as $key => $val) {
                     if (!empty($val) && isset($schema[$key]['label'])) {
                         $label = $schema[$key]['label'];
+                        if (($schema[$key]['type'] ?? null) === 'file') {
+                            continue;
+                        }
                         $value = is_array($val) ? implode(', ', $val) : $val;
                         $specs[] = "{$label}: {$value}";
                     }
@@ -86,6 +91,9 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
                 foreach ($asset->unit_data as $key => $val) {
                     if (!empty($val) && isset($schema[$key]['label'])) {
                         $label = $schema[$key]['label'];
+                        if (($schema[$key]['type'] ?? null) === 'file') {
+                            continue;
+                        }
                         $value = is_array($val) ? implode(', ', $val) : $val;
                         $specs[] = "{$label}: {$value}";
                     }
@@ -102,9 +110,9 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
             $name,
             $assetTypeName,
             $brand,
-            $asset->serial_number ?? '-',
-            'Rp ' . number_format($price, 0, ',', '.'),
-            $purchaseDate ? $purchaseDate->format('d/m/Y') : '-',
+            $asset->serial_number ?? 'Terbatas',
+            $price === null ? 'Terbatas' : 'Rp ' . number_format($price, 0, ',', '.'),
+            $purchaseDate ? $purchaseDate->format('d/m/Y') : ($price === null ? 'Terbatas' : '-'),
             $asset->location ?? '-',
             $asset->condition ?? '-',
             $asset->status ?? '-',

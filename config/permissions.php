@@ -32,9 +32,9 @@ return [
     'roles' => [
         'Admin' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
         'Sarpras' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
-        'Rektor' => ['dashboard', 'requests', 'reports'],
+        'Rektor' => ['dashboard', 'requests', 'maintenance', 'reports'],
         'Kaprodi' => ['dashboard', 'requests', 'reports'],
-        'Kalab' => ['dashboard', 'assets-inv', 'maintenance', 'reports', 'requests'],
+        'Kalab' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'reports', 'requests'],
         'Keuangan' => ['dashboard', 'requests', 'reports'],
         'PJ Pengadaan' => ['dashboard', 'requests', 'assets-inv', 'reports'],
         'Tim Pemeliharaan' => ['dashboard', 'maintenance', 'reports'],
@@ -53,8 +53,12 @@ return [
             'manageAll' => ['Admin', 'Sarpras'],
             'manageUnit' => ['Kalab', 'Kaprodi', 'Aslab'],
         ],
+        'intangibleAssets' => [
+            'manageAll' => ['Admin', 'Sarpras'],
+        ],
         'borrowings' => [
             'manageAll' => ['Admin', 'Sarpras'],
+            'viewUnit' => ['Kalab'],
             'approveCrossUnit' => ['Kalab'],
         ],
         'maintenances' => [
@@ -92,6 +96,7 @@ return [
     ],
 
     'gates' => [
+        'manageIntangibleAssets' => ['Admin', 'Sarpras'],
         'viewActivityLogs' => ['Admin', 'Sarpras'],
         'manageQrCodes' => ['Admin', 'Sarpras'],
     ],

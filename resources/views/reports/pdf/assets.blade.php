@@ -94,7 +94,7 @@
                     <td>{{ $asset->location ?? '-' }}</td>
                     <td>{{ $asset->condition ?? '-' }}</td>
                     <td>{{ $asset->status ?? '-' }}</td>
-                    <td>Rp {{ number_format($asset->batch->price ?? 0, 0, ',', '.') }}</td>
+                    <td>{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -102,7 +102,13 @@
             <tr class="total">
                 <td colspan="8" style="text-align: right;">Total Nilai Aset:</td>
                 {{-- 🔥 UBAH CARA HITUNG TOTALNYA 🔥 --}}
-                <td>Rp {{ number_format($data->sum(fn($item) => $item->batch->price ?? 0), 0, ',', '.') }}</td>
+                <td>
+                    @if ($data->contains(fn($item) => $item->batch->price === null))
+                    Sebagian informasi dibatasi
+                    @else
+                    Rp {{ number_format($data->sum(fn($item) => $item->batch->price ?? 0), 0, ',', '.') }}
+                    @endif
+                </td>
             </tr>
         </tfoot>
     </table>

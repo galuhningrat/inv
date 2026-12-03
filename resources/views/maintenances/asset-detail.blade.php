@@ -10,7 +10,7 @@
             <p><strong>ID:</strong> {{ $asset->asset_id }}</p>
             <p><strong>Jenis:</strong> {{ $asset->batch->assetType->name ?? '-' }}</p>
             <p><strong>Merek:</strong> {{ $asset->batch->brand ?? '-' }}</p>
-            <p><strong>Nomor Seri:</strong> {{ $asset->serial_number ?? '-' }}</p>
+            <p><strong>Nomor Seri:</strong> {{ $asset->serial_number ?? 'Terbatas' }}</p>
         </div>
     </div>
 
@@ -27,9 +27,9 @@
         </span>
     </p>
     <p><strong>Lokasi:</strong> {{ $asset->location ?? '-' }}</p>
-    <p><strong>Harga:</strong> Rp {{ number_format($asset->batch->price ?? 0, 0, ',', '.') }}</p>
+    <p><strong>Harga:</strong> {{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</p>
     <p><strong>Tanggal Pembelian:</strong>
-        {{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : '-' }}
+        {{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : ($asset->batch->price === null ? 'Terbatas' : '-') }}
     </p>
 
     @if($asset->qrCodes && $asset->qrCodes->count() > 0)

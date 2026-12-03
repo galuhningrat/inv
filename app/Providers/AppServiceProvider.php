@@ -8,10 +8,12 @@ use App\Models\Asset;
 use App\Models\AssetRequest;
 use App\Models\Borrowing;
 use App\Models\Maintenance;
+use App\Models\IntangibleAsset;
 use App\Policies\AssetPolicy;
 use App\Policies\AssetRequestPolicy;
 use App\Policies\BorrowingPolicy;
 use App\Policies\MaintenancePolicy;
+use App\Policies\IntangibleAssetPolicy;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -33,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AssetRequest::class, AssetRequestPolicy::class);
         Gate::policy(Borrowing::class, BorrowingPolicy::class);
         Gate::policy(Maintenance::class, MaintenancePolicy::class);
+        Gate::policy(IntangibleAsset::class, IntangibleAssetPolicy::class);
 
         Gate::define('access-module', function ($user, string $module): bool {
             $modules = config('permissions.roles.' . $user->level, []);
@@ -46,6 +49,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('view-activity-logs', fn ($user): bool =>
             in_array($user->level, config('permissions.gates.viewActivityLogs', []), true)
+        );
+
+        Gate::define('manage-intangible-assets', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.manageIntangibleAssets', []), true)
         );
 
         Gate::define('manage-qr-codes', fn ($user): bool =>

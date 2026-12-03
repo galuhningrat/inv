@@ -16,12 +16,12 @@ class BorrowingController extends Controller
 
         if (in_array($user->level, ['Sarpras', 'Admin'])) {
             // lihat semua, tidak difilter
-        } elseif ($user->level === 'Kalab') {
-            // Kalab: peminjaman miliknya sendiri + semua peminjaman aset unit-nya (termasuk yang menunggu approval dia)
-            $query->where(function ($q) use ($user) {
-                $q->where('borrower_user_id', $user->id)
-                    ->orWhereHas('asset', fn($a) => $a->where('unit_id', $user->unit_id));
-            });
+        } elseif (in_array($user->level, config('permissions.abilities.borrowings.viewUnit', []), true)) {
+            if ($user->unit_id === null) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->whereHas('asset', fn ($assetQuery) => $assetQuery->where('unit_id', $user->unit_id));
+            }
         } else {
             $query->where('borrower_user_id', $user->id);
         }

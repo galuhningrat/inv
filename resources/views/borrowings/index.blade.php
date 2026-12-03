@@ -27,7 +27,7 @@
                         <tr>
                             <td><strong>{{ $borrowing->borrowing_id }}</strong></td>
                             <td>{{ $borrowing->borrower_name }} <small>({{ $borrowing->borrower_role }})</small></td>
-                            <td>{{ $borrowing->asset->name }}</td>
+                            <td>{{ $borrowing->asset->batch->name ?? '-' }}</td>
                             <td>{{ $borrowing->borrow_date->format('d M Y') }}</td>
                             <td>{{ $borrowing->actual_return_date ? $borrowing->actual_return_date->format('d M Y') : $borrowing->return_date->format('d M Y') }}
                             </td>

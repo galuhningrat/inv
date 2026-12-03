@@ -47,6 +47,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/assets-inv', [AssetController::class, 'index'])->name('assets-inv.index');
         Route::get('/assets-inv/create', [AssetController::class, 'create'])->name('assets-inv.create');
         Route::get('/assets-inv/group-detail', [AssetController::class, 'groupDetail'])->name('assets-inv.group-detail');
+        Route::get('/assets-inv/{asset}/documents/{scope}/{key}/{index?}', [AssetController::class, 'downloadDocument'])
+            ->where(['scope' => 'batch|unit', 'key' => '[A-Za-z0-9_-]+', 'index' => '[0-9]+'])
+            ->name('assets-inv.document.download');
         Route::get('/assets-inv/batch/{batch}/edit', [AssetController::class, 'editBatch'])->name('assets-inv.edit-batch');
         Route::put('/assets-inv/batch/{batch}', [AssetController::class, 'updateBatch'])->name('assets-inv.update-batch');
         Route::post('/assets-inv', [AssetController::class, 'store'])->name('assets-inv.store');

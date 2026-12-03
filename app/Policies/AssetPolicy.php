@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\User;
 use App\Models\Asset;
+use App\Support\AssetSensitiveData;
 
 class AssetPolicy
 {
@@ -17,6 +18,11 @@ class AssetPolicy
     public function view(User $user, Asset $asset): bool
     {
         return true; // Semua yang bisa login boleh lihat detail aset
+    }
+
+    public function viewSensitive(User $user, Asset $asset): bool
+    {
+        return AssetSensitiveData::canView($user, $asset);
     }
 
     // CREATE: hanya role tertentu
@@ -33,7 +39,7 @@ class AssetPolicy
         }
 
         if (in_array($user->level, config('permissions.abilities.assets.manageUnit', []), true)) {
-            return $asset->unit_id === $user->unit_id; // Hanya unit sendiri
+            return $user->unit_id !== null && $asset->unit_id !== null && $asset->unit_id === $user->unit_id; // Hanya unit sendiri
         }
 
         return false;

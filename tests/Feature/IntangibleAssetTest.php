@@ -54,6 +54,17 @@ class IntangibleAssetTest extends TestCase
         ], $override);
     }
 
+    public function test_intangible_assets_are_available_only_to_admin_and_sarpras(): void
+    {
+        $this->actingAs($this->admin)->get(route('intangible-assets.index'))->assertOk();
+        $sarpras = User::factory()->create(['level' => 'Sarpras', 'unit_id' => $this->unit->id]);
+        $this->actingAs($sarpras)->get(route('intangible-assets.index'))->assertOk();
+
+        $student = User::factory()->create(['level' => 'Mahasiswa', 'unit_id' => $this->unit->id]);
+        $this->actingAs($student)->get(route('intangible-assets.index'))->assertForbidden();
+        $this->actingAs($student)->get(route('assets-inv.index', ['view' => 'non-fisik']))->assertForbidden();
+    }
+
     // ============================================================
     // 🔥 GROUP 1: VALIDASI DASAR & KATEGORI (Poin 1-13)
     // ============================================================

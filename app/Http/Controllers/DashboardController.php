@@ -6,6 +6,7 @@ use App\Models\Asset;
 use App\Models\AssetBatch;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
 {
@@ -34,8 +35,10 @@ class DashboardController extends Controller
             'colors' => ['#10b981', '#f59e0b', '#ef4444'],
         ];
 
-        // Aset non-fisik yang mendekati kedaluwarsa (tetap aman)
-        $expiringIntangibleAssets = \App\Models\IntangibleAsset::getExpiringSoonAssets();
+        // Aset non-fisik hanya terlihat oleh Admin dan Sarpras, termasuk di dashboard.
+        $expiringIntangibleAssets = Gate::allows('manage-intangible-assets')
+            ? \App\Models\IntangibleAsset::getExpiringSoonAssets()
+            : collect();
 
         // 🔥 TAMBAHAN: Statistik pengajuan yang menunggu aksi (untuk admin/rektor)
         $pendingStats = [];
@@ -71,9 +74,19 @@ class DashboardController extends Controller
      */
     private function calculateTotalAssetValue(): int
     {
-        return (int) DB::table('assets')
+        $query = DB::table('assets')
             ->join('asset_batches', 'assets.asset_batch_id', '=', 'asset_batches.id')
-            ->whereNull('assets.deleted_at')
-            ->sum('asset_batches.price');
+            ->whereNull('assets.deleted_at');
+
+        $user = auth()->user();
+        if (! in_array($user->level, config('permissions.abilities.assets.manageAll', []), true)) {
+            if ($user->unit_id === null) {
+                return 0;
+            }
+
+            $query->where('assets.unit_id', $user->unit_id);
+        }
+
+        return (int) $query->sum('asset_batches.price');
     }
 }

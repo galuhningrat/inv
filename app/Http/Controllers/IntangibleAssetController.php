@@ -16,7 +16,7 @@ class IntangibleAssetController extends Controller
 {
     public function index(Request $request)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('viewAny', IntangibleAsset::class);
 
         $query = IntangibleAsset::with('unit');
 
@@ -73,7 +73,7 @@ class IntangibleAssetController extends Controller
 
     public function create()
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('create', IntangibleAsset::class);
 
         $units = Unit::whereNotNull('category')->orderBy('category')->orderBy('name')->get();
         $fundingSources = IntangibleAsset::FUNDING_SOURCES;
@@ -105,7 +105,7 @@ class IntangibleAssetController extends Controller
 
     public function store(Request $request)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('create', IntangibleAsset::class);
 
         $category = $request->input('category');
         $schema = IntangibleAsset::getSchema($category);
@@ -293,7 +293,7 @@ class IntangibleAssetController extends Controller
 
     public function edit(IntangibleAsset $intangibleAsset)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('update', $intangibleAsset);
 
         $units = Unit::whereNotNull('category')->orderBy('category')->orderBy('name')->get();
         $fundingSources = IntangibleAsset::FUNDING_SOURCES;
@@ -328,7 +328,7 @@ class IntangibleAssetController extends Controller
 
     public function update(Request $request, IntangibleAsset $intangibleAsset)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('update', $intangibleAsset);
 
         $category = $request->input('category');
         $schema = IntangibleAsset::getSchema($category);
@@ -489,14 +489,14 @@ class IntangibleAssetController extends Controller
 
     public function show(IntangibleAsset $intangibleAsset)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('view', $intangibleAsset);
 
         return view('intangible-assets.show', compact('intangibleAsset'));
     }
 
     public function destroy(IntangibleAsset $intangibleAsset)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('delete', $intangibleAsset);
 
         if ($intangibleAsset->certificate_file && Storage::disk('local')->exists($intangibleAsset->certificate_file)) {
             Storage::disk('local')->delete($intangibleAsset->certificate_file);
@@ -509,7 +509,7 @@ class IntangibleAssetController extends Controller
 
     public function downloadCertificate(IntangibleAsset $intangibleAsset)
     {
-        abort_unless(in_array(Auth::user()->level, ['Sarpras', 'Admin']), 403);
+        $this->authorize('downloadCertificate', $intangibleAsset);
 
         if (! $intangibleAsset->certificate_file) {
             abort(404, 'File tidak ditemukan.');
@@ -531,4 +531,4 @@ class IntangibleAssetController extends Controller
 
         abort(404, 'File tidak ditemukan di server.');
     }
-} 
+}

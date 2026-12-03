@@ -35,9 +35,9 @@
 
                 <div>
                     <h4 style="margin-bottom: 1rem;">Informasi Aset</h4>
-                    <p><strong>Nama Aset:</strong> {{ $borrowing->asset->name }}</p>
+                    <p><strong>Nama Aset:</strong> {{ $borrowing->asset->batch->name ?? '-' }}</p>
                     <p><strong>ID Aset:</strong> {{ $borrowing->asset->asset_id }}</p>
-                    <p><strong>Jenis:</strong> {{ $borrowing->asset->assetType->name }}</p>
+                    <p><strong>Jenis:</strong> {{ $borrowing->asset->batch->assetType->name ?? '-' }}</p>
                     <p><strong>Lokasi:</strong> {{ $borrowing->asset->location }}</p>
                     <p><strong>Unit Pemilik:</strong> {{ $borrowing->asset->unit->name ?? '-' }}</p>
                 </div>

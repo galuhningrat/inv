@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Asset;
+use App\Support\AssetSensitiveData;
 use Illuminate\Http\Request;
 
 class AssetDetailController extends Controller
@@ -29,6 +30,8 @@ class AssetDetailController extends Controller
                 'error' => 'Aset dengan QR Code ini tidak ditemukan.'
             ]);
         }
+
+        $asset = AssetSensitiveData::mask($asset, $request->user());
 
         return view('public.asset-detail', [
             'asset' => $asset,

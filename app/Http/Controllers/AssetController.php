@@ -10,8 +10,10 @@ use App\Models\IntangibleAsset;
 use App\Models\Location;
 use App\Models\QrCode;
 use App\Models\Unit;
+use App\Support\AssetSensitiveData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -62,9 +64,11 @@ class AssetController extends Controller
         }
 
         $batches = $query->orderBy('created_at', 'desc')->get();
+        $batches->each(fn (AssetBatch $batch) => AssetSensitiveData::maskBatch($batch, auth()->user()));
 
         if ($request->filled('status')) {
             $assets = Asset::with(['batch', 'unit'])->where('status', $request->status)->get();
+            $assets = AssetSensitiveData::maskCollection($assets, auth()->user());
 
             return view('assets-inv.index', [
                 'assets' => $assets,
@@ -86,6 +90,8 @@ class AssetController extends Controller
 
     private function indexNonFisik(Request $request, $assetTypes, $units, $view)
     {
+        $this->authorize('viewAny', IntangibleAsset::class);
+
         $search = $request->input('search');
         $unitId = $request->input('unit_id');
         $status = $request->input('status');
@@ -190,6 +196,9 @@ class AssetController extends Controller
         });
 
         $intangibleQuery = IntangibleAsset::with('unit');
+        if (! Gate::allows('manage-intangible-assets')) {
+            $intangibleQuery->whereRaw('1 = 0');
+        }
 
         if ($request->filled('type')) {
             $intangibleQuery->whereRaw('1 = 0');
@@ -266,6 +275,7 @@ class AssetController extends Controller
             ->findOrFail($request->query('batch_id'));
 
         abort_if($batch->assets->isEmpty(), 404);
+        $batch = AssetSensitiveData::maskBatch($batch, auth()->user());
 
         return view('assets-inv.group-detail', compact('batch'));
     }
@@ -355,7 +365,7 @@ class AssetController extends Controller
 
                             foreach ($request->file("category_data.{$key}") as $file) {
                                 if ($file->isValid()) {
-                                    $existingPaths[] = $file->store('legal-documents/batch', 'public');
+                                    $existingPaths[] = $file->store('legal-documents/batch', 'local');
                                 }
                             }
                             $categoryData[$key] = $existingPaths;
@@ -364,10 +374,8 @@ class AssetController extends Controller
                         if ($request->hasFile("category_data.{$key}")) {
                             $file = $request->file("category_data.{$key}");
                             if ($file->isValid()) {
-                                if (isset($categoryData[$key]) && Storage::disk('public')->exists($categoryData[$key])) {
-                                    Storage::disk('public')->delete($categoryData[$key]);
-                                }
-                                $categoryData[$key] = $file->store('legal-documents/batch', 'public');
+                                $this->deleteStoredDocument($categoryData[$key] ?? null);
+                                $categoryData[$key] = $file->store('legal-documents/batch', 'local');
                             }
                         }
                     }
@@ -567,12 +575,12 @@ class AssetController extends Controller
                         $paths = [];
                         foreach ($fileOrFiles as $file) {
                             if ($file->isValid()) {
-                                $paths[] = $file->store('legal-documents/batch', 'public');
+                                $paths[] = $file->store('legal-documents/batch', 'local');
                             }
                         }
                         $categoryData[$key] = $paths;
                     } elseif ($fileOrFiles->isValid()) {
-                        $categoryData[$key] = $fileOrFiles->store('legal-documents/batch', 'public');
+                        $categoryData[$key] = $fileOrFiles->store('legal-documents/batch', 'local');
                     }
                 }
             }
@@ -601,7 +609,7 @@ class AssetController extends Controller
                 if ($request->hasFile("unit_data.{$i}")) {
                     foreach ($request->file("unit_data.{$i}") as $key => $file) {
                         if (is_object($file) && $file->isValid()) {
-                            $unitData[$key] = $file->store('legal-documents/unit', 'public');
+                            $unitData[$key] = $file->store('legal-documents/unit', 'local');
                         }
                     }
                 }
@@ -648,6 +656,8 @@ class AssetController extends Controller
 
     public function show(Asset $asset)
     {
+        $this->authorize('view', $asset);
+
         $asset->load([
             'batch.assetType',
             'qrCodes',
@@ -662,6 +672,7 @@ class AssetController extends Controller
             'replacement',
             'replaces',
         ]);
+        $asset = AssetSensitiveData::mask($asset, auth()->user());
 
         return view('assets-inv.show', compact('asset'));
     }
@@ -669,6 +680,8 @@ class AssetController extends Controller
     // 🔥 C.7 — hapus $orderedCodes
     public function edit(Asset $asset)
     {
+        $this->authorize('update', $asset);
+
         $assetTypes = AssetType::getOrdered();
 
         $units = Unit::with('locations')->whereNotNull('category')->orderBy('category')->orderBy('name')->get();
@@ -785,10 +798,8 @@ class AssetController extends Controller
                     if ($request->hasFile("unit_data.{$key}")) {
                         $file = $request->file("unit_data.{$key}");
                         if ($file->isValid()) {
-                            if (isset($unitData[$key]) && Storage::disk('public')->exists($unitData[$key])) {
-                                Storage::disk('public')->delete($unitData[$key]);
-                            }
-                            $unitData[$key] = $file->store('legal-documents/unit', 'public');
+                            $this->deleteStoredDocument($unitData[$key] ?? null);
+                            $unitData[$key] = $file->store('legal-documents/unit', 'local');
                         }
                     }
                 } else {
@@ -936,9 +947,55 @@ class AssetController extends Controller
 
     public function showModal(Asset $asset)
     {
+        $this->authorize('view', $asset);
         $asset->load(['batch.assetType', 'qrCodes', 'borrowings', 'maintenances']);
+        $asset = AssetSensitiveData::mask($asset, auth()->user());
 
         return response()->json(['html' => view('assets-inv.modal-detail', compact('asset'))->render()]);
+    }
+
+    public function downloadDocument(Request $request, Asset $asset, string $scope, string $key, ?int $index = null)
+    {
+        $this->authorize('viewSensitive', $asset);
+
+        $asset->loadMissing('batch.assetType');
+        $schema = AssetType::getSchema($asset->batch?->assetType?->code ?? '');
+        abort_unless(isset($schema[$key]) && ($schema[$key]['type'] ?? null) === 'file', 404);
+        abort_unless(($scope === 'batch' && ! empty($schema[$key]['in_batch'])) || ($scope === 'unit' && ! empty($schema[$key]['in_unit'])), 404);
+
+        $values = $scope === 'batch'
+            ? (array) ($asset->batch?->category_data ?? [])
+            : (array) ($asset->unit_data ?? []);
+        $path = $values[$key] ?? null;
+        if (is_array($path)) {
+            abort_if($index === null || ! array_key_exists($index, $path), 404);
+            $path = $path[$index];
+        } else {
+            abort_if($index !== null, 404);
+        }
+
+        abort_unless(is_string($path) && str_starts_with($path, 'legal-documents/' . $scope . '/'), 404);
+
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return Storage::disk($disk)->download($path);
+            }
+        }
+
+        abort(404);
+    }
+
+    private function deleteStoredDocument(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                Storage::disk($disk)->delete($path);
+            }
+        }
     }
 
     public function guide()

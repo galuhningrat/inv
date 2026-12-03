@@ -4,21 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Maintenance;
 use App\Models\Asset;
+use App\Models\User;
+use App\Support\AssetSensitiveData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Builder;
 
 class MaintenanceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Maintenance::with('asset.batch.assetType', 'recorder', 'verifier');
-
         $user = auth()->user();
-        if ($user->level === 'Kalab') {
-            $query->whereHas('asset', fn($q) => $q->where('unit_id', $user->unit_id));
-        } elseif (in_array($user->level, ['Aslab', 'Karyawan', 'Mahasiswa'])) {
-            $query->where('recorded_by', $user->id);
-        }
+        $query = $this->scopeTicketsToUser(Maintenance::with('asset.batch.assetType', 'recorder', 'verifier'), $user);
 
         if ($request->has('status') && $request->status) {
             $query->where('status', $request->status);
@@ -27,10 +24,11 @@ class MaintenanceController extends Controller
         $maintenances = $query->latest()->paginate(10);
 
         // Statistik ringkas untuk dashboard pemeliharaan
+        $statsQuery = $this->scopeTicketsToUser(Maintenance::query(), $user);
         $stats = [
-            'menunggu_verifikasi' => Maintenance::where('status', 'Menunggu Verifikasi')->count(),
-            'dalam_proses' => Maintenance::whereIn('status', ['Diterima', 'Dalam Proses', 'Menunggu Komponen'])->count(),
-            'selesai' => Maintenance::where('status', 'Selesai')->count(),
+            'menunggu_verifikasi' => (clone $statsQuery)->where('status', 'Menunggu Verifikasi')->count(),
+            'dalam_proses' => (clone $statsQuery)->whereIn('status', ['Diterima', 'Dalam Proses', 'Menunggu Komponen'])->count(),
+            'selesai' => (clone $statsQuery)->where('status', 'Selesai')->count(),
         ];
 
         return view('maintenances.index', compact('maintenances', 'stats'));
@@ -129,6 +127,7 @@ class MaintenanceController extends Controller
         $this->authorize('view', $maintenance);
 
         $maintenance->load('asset.batch.assetType', 'recorder', 'verifier');
+        $maintenance->setRelation('asset', AssetSensitiveData::mask($maintenance->asset, Auth::user()));
         return view('maintenances.show', compact('maintenance'));
     }
 
@@ -142,8 +141,27 @@ class MaintenanceController extends Controller
 
     public function showAssetDetail($id)
     {
-        // 🔥 PERBAIKAN: Eager-load batch relasi
         $asset = Asset::with('batch.assetType', 'qrCodes')->findOrFail($id);
+        $this->authorize('viewAsset', $asset);
+        $asset = AssetSensitiveData::mask($asset, Auth::user());
+
         return view('maintenances.asset-detail', compact('asset'));
+    }
+
+    private function scopeTicketsToUser(Builder $query, User $user): Builder
+    {
+        if (in_array($user->level, config('permissions.abilities.maintenances.viewAll', []), true)) {
+            return $query;
+        }
+
+        if (in_array($user->level, config('permissions.abilities.maintenances.viewUnit', []), true)) {
+            if ($user->unit_id === null) {
+                return $query->whereRaw('1 = 0');
+            }
+
+            return $query->whereHas('asset', fn ($assetQuery) => $assetQuery->where('unit_id', $user->unit_id));
+        }
+
+        return $query->where('recorded_by', $user->id);
     }
 }

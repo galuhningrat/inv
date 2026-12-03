@@ -14,10 +14,7 @@ class ProcurementOfferController extends Controller
     // Halaman Perbandingan & Daftar Penawaran
     public function index(AssetRequest $assetRequest)
     {
-        // Hanya PJ Pengadaan, Sarpras, Rektor, Admin yang bisa lihat
-        if (!in_array(Auth::user()->level, ['PJ Pengadaan', 'Sarpras', 'Admin', 'Rektor'])) {
-            abort(403, 'Anda tidak berhak melihat penawaran ini.');
-        }
+        $this->authorize('viewAny', [ProcurementOffer::class, $assetRequest]);
 
         $assetRequest->load(['items.assetType', 'procurementOffers.items.requestItem', 'procurementOffers.submitter', 'procurementOffers.selector']);
 
@@ -29,14 +26,7 @@ class ProcurementOfferController extends Controller
     // Form Input Penawaran
     public function create(AssetRequest $assetRequest)
     {
-        if (!in_array(Auth::user()->level, ['PJ Pengadaan', 'Admin'])) {
-            abort(403, 'Hanya PJ Pengadaan yang dapat menambah penawaran.');
-        }
-
-        // Hanya bisa input jika pengajuan sudah disetujui/dana cair
-        if (!in_array($assetRequest->status, ['Disetujui', 'Dana Cair'])) {
-            return redirect()->back()->with('error', 'Penawaran hanya bisa diinput setelah pengajuan disetujui.');
-        }
+        $this->authorize('create', [ProcurementOffer::class, $assetRequest]);
 
         // Hanya item yang disetujui (approved) yang bisa ditawar
         $assetRequest->load(['items' => function ($q) {
@@ -49,9 +39,9 @@ class ProcurementOfferController extends Controller
     // Simpan Penawaran
     public function store(Request $request, AssetRequest $assetRequest)
     {
-        if (!in_array(Auth::user()->level, ['PJ Pengadaan', 'Admin'])) {
-            abort(403);
-        }
+        $this->authorize('create', [ProcurementOffer::class, $assetRequest]);
+
+        $assetRequest->load(['items' => fn ($query) => $query->where('approval_status', 'approved')]);
 
         $validated = $request->validate([
             'vendor_name' => 'required|string|max:255',
@@ -71,6 +61,11 @@ class ProcurementOfferController extends Controller
             'items.*.tax' => 'nullable|numeric|min:0',
             'items.*.notes' => 'nullable|string|max:255',
         ]);
+
+        $approvedItemIds = $assetRequest->items->modelKeys();
+        if (array_diff(array_map('intval', array_keys($validated['items'])), $approvedItemIds)) {
+            abort(422, 'Penawaran hanya dapat dibuat untuk item yang disetujui.');
+        }
 
         DB::beginTransaction();
         try {
@@ -127,6 +122,8 @@ class ProcurementOfferController extends Controller
 
             $offer->items()->createMany($offerItems);
 
+            \App\Models\ActivityLog::record('PROCUREMENT_OFFER_CREATED', "Membuat penawaran vendor untuk pengajuan {$assetRequest->request_id}");
+
             DB::commit();
             return redirect()->route('procurement.index', $assetRequest)->with('success', 'Penawaran vendor berhasil disimpan.');
         } catch (\Exception $e) {
@@ -138,10 +135,7 @@ class ProcurementOfferController extends Controller
     // Penetapan Vendor
     public function selectVendor(Request $request, ProcurementOffer $offer)
     {
-        // Hanya Rektor atau Pejabat berwenang (bisa disesuaikan)
-        if (!in_array(Auth::user()->level, ['Rektor', 'Sarpras', 'Admin'])) {
-            abort(403, 'Anda tidak berhak menetapkan vendor.');
-        }
+        $this->authorize('select', $offer);
 
         $validated = $request->validate([
             'selection_reason' => 'required|string|min:10', // Wajib alasan
@@ -162,6 +156,8 @@ class ProcurementOfferController extends Controller
                 'selected_at' => now(),
             ]);
 
+            \App\Models\ActivityLog::record('PROCUREMENT_OFFER_SELECTED', "Menetapkan vendor {$offer->vendor_name} untuk pengajuan {$offer->assetRequest->request_id}");
+
             DB::commit();
             return redirect()->route('procurement.index', $offer->asset_request_id)->with('success', 'Vendor berhasil ditetapkan.');
         } catch (\Exception $e) {
@@ -172,14 +168,13 @@ class ProcurementOfferController extends Controller
 
     public function downloadQuotation(ProcurementOffer $offer)
     {
-        // Cek RBAC (hanya yang berhak)
-        if (!in_array(Auth::user()->level, ['PJ Pengadaan', 'Sarpras', 'Admin', 'Rektor'])) {
-            abort(403);
-        }
+        $this->authorize('download', $offer);
 
-        if (!Storage::disk('local')->exists($offer->quotation_file)) {
+        if (! $offer->quotation_file || ! Storage::disk('local')->exists($offer->quotation_file)) {
             abort(404, 'File tidak ditemukan.');
         }
+
+        \App\Models\ActivityLog::record('PROCUREMENT_QUOTATION_DOWNLOADED', "Mengunduh dokumen penawaran {$offer->offer_number} untuk pengajuan {$offer->assetRequest->request_id}");
 
         return Storage::disk('local')->download($offer->quotation_file);
     }

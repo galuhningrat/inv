@@ -13,18 +13,18 @@ use App\Models\ServiceRequestItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AssetRequestController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', AssetRequest::class);
         $query = AssetRequest::with('requester', 'items', 'verifier', 'approver');
 
         $user = Auth::user();
-        if (in_array($user->level, ['Kaprodi', 'Kalab'])) {
-            $query->whereHas('items', function ($q) use ($user) {
-                $q->where('unit_id', $user->unit_id);
-            });
+        if (in_array($user->level, config('permissions.abilities.assetRequests.viewUnit', []), true)) {
+            $query->where('unit_id', $user->unit_id ?? -1);
         }
 
         if ($request->filled('status')) {
@@ -54,7 +54,7 @@ class AssetRequestController extends Controller
         $categoryLabel = ServiceRequestItem::CATEGORIES[$category];
         $schema = ServiceRequestItem::SERVICE_DATA_SCHEMA[$category] ?? [];
 
-        $canChooseUnit = in_array($user->level, ['Sarpras', 'Admin']);
+        $canChooseUnit = in_array($user->level, config('permissions.abilities.assetRequests.chooseUnit', []), true);
         $units = $canChooseUnit
             ? \App\Models\Unit::whereNotNull('category')->orderBy('category')->orderBy('name')->get()
             : collect();
@@ -89,7 +89,7 @@ class AssetRequestController extends Controller
         }
 
         $user = Auth::user();
-        $canChooseUnit = in_array($user->level, ['Sarpras', 'Admin']);
+        $canChooseUnit = in_array($user->level, config('permissions.abilities.assetRequests.chooseUnit', []), true);
 
         $rules = [
             'items' => 'required|array|min:1',
@@ -131,10 +131,12 @@ class AssetRequestController extends Controller
 
         $validated = $request->validate($rules);
 
+        $requestUnitId = (int) $validated['items'][0]['unit_id'];
+
         foreach ($validated['items'] as $idx => $item) {
-            if (! $canChooseUnit && $item['unit_id'] != $user->unit_id) {
+            if ((int) $item['unit_id'] !== $requestUnitId || (! $canChooseUnit && (int) $item['unit_id'] !== (int) $user->unit_id)) {
                 return back()->withInput()->withErrors([
-                    "items.$idx.unit_id" => 'Anda hanya boleh mengajukan untuk unit Anda sendiri.',
+                    "items.$idx.unit_id" => 'Seluruh item pengajuan harus terkunci pada unit tujuan yang sama dan sesuai kewenangan Anda.',
                 ]);
             }
         }
@@ -196,6 +198,7 @@ class AssetRequestController extends Controller
     public function create()
     {
         $user = Auth::user();
+        $this->authorize('create', AssetRequest::class);
         $assetTypes = AssetType::all();
         $priorities = ['Normal', 'Mendesak', 'Sangat Mendesak'];
         $alasanOptions = ['Pengadaan Baru', 'Penggantian', 'Pengisian Kembali'];
@@ -205,7 +208,7 @@ class AssetRequestController extends Controller
             ->sortBy(fn($a) => $a->batch->name ?? '')
             ->values();
 
-        $canChooseUnit = in_array($user->level, ['Sarpras', 'Admin']);
+        $canChooseUnit = in_array($user->level, config('permissions.abilities.assetRequests.chooseUnit', []), true);
         $units = $canChooseUnit
             ? \App\Models\Unit::whereNotNull('category')->orderBy('category')->orderBy('name')->get()
             : collect();
@@ -240,7 +243,7 @@ class AssetRequestController extends Controller
         $this->authorize('create', AssetRequest::class);
 
         $user = Auth::user();
-        $canChooseUnit = in_array($user->level, ['Sarpras', 'Admin']);
+        $canChooseUnit = in_array($user->level, config('permissions.abilities.assetRequests.chooseUnit', []), true);
 
         $validated = $request->validate([
             'jenis_barang' => 'sometimes|nullable|in:Habis Pakai,Tidak Habis Pakai,Jasa',
@@ -263,6 +266,8 @@ class AssetRequestController extends Controller
             'items.*.reason' => 'required|string',
             'items.*.related_asset_id' => 'nullable|exists:assets,id',
         ]);
+
+        $requestUnitId = (int) $validated['items'][0]['unit_id'];
 
         foreach ($validated['items'] as $idx => $item) {
             $comboValid = ($item['item_type'] === 'Fisik' && in_array($item['sifat_barang'], AssetRequestItem::SIFAT_BARANG_FISIK))
@@ -294,9 +299,9 @@ class AssetRequestController extends Controller
                 ]);
             }
 
-            if (! $canChooseUnit && $item['unit_id'] != $user->unit_id) {
+            if ((int) $item['unit_id'] !== $requestUnitId || (! $canChooseUnit && (int) $item['unit_id'] !== (int) $user->unit_id)) {
                 return back()->withInput()->withErrors([
-                    "items.$idx.unit_id" => 'Anda hanya boleh mengajukan untuk unit Anda sendiri.',
+                    "items.$idx.unit_id" => 'Seluruh item pengajuan harus terkunci pada unit tujuan yang sama dan sesuai kewenangan Anda.',
                 ]);
             }
         }
@@ -373,12 +378,7 @@ class AssetRequestController extends Controller
 
     public function verify(Request $request, AssetRequest $assetRequest)
     {
-        if (! in_array(Auth::user()->level, ['PJ Pengadaan', 'Admin'])) {
-            abort(403, 'Hanya PJ Pengadaan yang dapat memverifikasi pengajuan.');
-        }
-        if ($assetRequest->status !== 'Pending') {
-            return redirect()->back()->with('error', 'Pengajuan ini sudah diproses sebelumnya.');
-        }
+        $this->authorize('verify', $assetRequest);
 
         $validated = $request->validate([
             'verification_notes' => 'nullable|string',
@@ -397,13 +397,7 @@ class AssetRequestController extends Controller
 
     public function approve(AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'Rektor') {
-            abort(403, 'Hanya Rektor yang dapat menyetujui pengajuan.');
-        }
-
-        if ($assetRequest->status !== 'Diverifikasi') {
-            return redirect()->back()->with('error', 'Pengajuan harus diverifikasi Tim Sarpras terlebih dahulu.');
-        }
+        $this->authorize('approve', $assetRequest);
 
         $assetRequest->update([
             'status' => 'Disetujui',
@@ -417,13 +411,7 @@ class AssetRequestController extends Controller
 
     public function disburseFund(Request $request, AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'Keuangan') {
-            abort(403, 'Hanya Bagian Keuangan yang dapat mengonfirmasi pencairan dana.');
-        }
-
-        if ($assetRequest->status !== 'Disetujui') {
-            return redirect()->back()->with('error', 'Pengajuan harus disetujui Rektor terlebih dahulu.');
-        }
+        $this->authorize('disburse', $assetRequest);
 
         $validated = $request->validate([
             'disbursement_notes' => 'nullable|string',
@@ -442,9 +430,7 @@ class AssetRequestController extends Controller
 
     public function reject(Request $request, AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'Rektor' || $assetRequest->status !== 'Diverifikasi') {
-            abort(403, 'Hanya Rektor yang dapat menolak pengajuan pada tahap ini.');
-        }
+        $this->authorize('reject', $assetRequest);
 
         $validated = $request->validate(['approval_notes' => 'nullable|string']);
 
@@ -460,9 +446,7 @@ class AssetRequestController extends Controller
 
     public function showReceiveForm(AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'Sarpras' && Auth::user()->level !== 'Admin') {
-            abort(403, 'Hanya Bagian Sarpras yang dapat melakukan registrasi aset.');
-        }
+        $this->authorize('receive', $assetRequest);
         if ($assetRequest->status !== 'Dikonfirmasi') {
             return redirect()->route('requests.index')->with('error', 'Barang belum dikonfirmasi diterima secara fisik oleh PJ Pengadaan.');
         }
@@ -498,12 +482,7 @@ class AssetRequestController extends Controller
 
     public function receive(Request $request, AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'Sarpras' && Auth::user()->level !== 'Admin') {
-            abort(403, 'Hanya Bagian Sarpras yang dapat melakukan registrasi aset.');
-        }
-        if (! in_array($assetRequest->status, ['Dikonfirmasi', 'Diterima Sebagian'])) {
-            return redirect()->route('requests.index')->with('error', 'Barang belum dikonfirmasi atau sudah selesai diterima.');
-        }
+        $this->authorize('receive', $assetRequest);
 
         $assetRequest->load([
             'items' => function ($query) {
@@ -520,8 +499,8 @@ class AssetRequestController extends Controller
         ];
 
         if ($hasPhysical) {
-            $rules['unit_id'] = 'required|exists:units,id';
-            $rules['location_id'] = 'nullable|exists:locations,id';
+            $rules['unit_id'] = ['required', Rule::in([(string) $assetRequest->unit_id])];
+            $rules['location_id'] = ['nullable', Rule::exists('locations', 'id')->where(fn ($query) => $query->where('unit_id', $assetRequest->unit_id))];
             $rules['location_detail'] = 'nullable|string|max:255';
         }
 
@@ -730,9 +709,7 @@ class AssetRequestController extends Controller
 
     public function showCompleteServiceForm(AssetRequest $assetRequest)
     {
-        if (! in_array(Auth::user()->level, ['Sarpras', 'Admin'])) {
-            abort(403, 'Hanya Bagian Sarpras yang dapat menyelesaikan jasa.');
-        }
+        $this->authorize('completeService', $assetRequest);
         if (! $assetRequest->isServiceRequest()) {
             return redirect()->route('requests.index')->with('error', 'Dokumen ini bukan pengajuan jasa.');
         }
@@ -747,9 +724,7 @@ class AssetRequestController extends Controller
 
     public function completeService(Request $request, AssetRequest $assetRequest)
     {
-        if (! in_array(Auth::user()->level, ['Sarpras', 'Admin'])) {
-            abort(403, 'Hanya Bagian Sarpras yang dapat menyelesaikan jasa.');
-        }
+        $this->authorize('completeService', $assetRequest);
         if (! $assetRequest->isServiceRequest()) {
             return redirect()->route('requests.index')->with('error', 'Dokumen ini bukan pengajuan jasa.');
         }
@@ -815,13 +790,7 @@ class AssetRequestController extends Controller
 
     public function confirmPhysical(Request $request, AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'PJ Pengadaan') {
-            abort(403, 'Hanya PJ Pengadaan yang dapat mengonfirmasi penerimaan fisik barang.');
-        }
-
-        if ($assetRequest->status !== 'Dana Cair') {
-            return redirect()->back()->with('error', 'Dana untuk pengajuan ini belum dicairkan Bagian Keuangan.');
-        }
+        $this->authorize('confirmPhysical', $assetRequest);
 
         $validated = $request->validate([
             'confirmation_notes' => 'nullable|string',
@@ -840,13 +809,7 @@ class AssetRequestController extends Controller
 
     public function approval(AssetRequest $assetRequest)
     {
-        if (Auth::user()->level !== 'Rektor') {
-            abort(403, 'Hanya Rektor yang dapat mengakses halaman approval.');
-        }
-
-        if ($assetRequest->status !== 'Diverifikasi') {
-            return redirect()->route('requests.index')->with('error', 'Pengajuan belum diverifikasi.');
-        }
+        $this->authorize('approve', $assetRequest);
 
         $assetRequest->load(
             'items.assetType',
@@ -864,13 +827,7 @@ class AssetRequestController extends Controller
 
     public function approveItem(Request $request, AssetRequest $assetRequest, AssetRequestItem $item)
     {
-        if (Auth::user()->level !== 'Rektor') {
-            abort(403);
-        }
-
-        if ($item->asset_request_id !== $assetRequest->id) {
-            abort(404);
-        }
+        $this->authorize('approveItem', [$assetRequest, $item]);
 
         $validated = $request->validate([
             'action' => 'required|in:approved,rejected,deferred',
@@ -897,13 +854,7 @@ class AssetRequestController extends Controller
 
     public function approveServiceItem(Request $request, AssetRequest $assetRequest, ServiceRequestItem $item)
     {
-        if (Auth::user()->level !== 'Rektor') {
-            abort(403);
-        }
-
-        if ($item->asset_request_id !== $assetRequest->id) {
-            abort(404);
-        }
+        $this->authorize('approveServiceItem', [$assetRequest, $item]);
 
         $validated = $request->validate([
             'action' => 'required|in:approved,rejected,deferred',

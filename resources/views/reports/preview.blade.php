@@ -9,8 +9,8 @@
             <h3 class="table-title">{{ $title }}</h3>
             <div class="btn-group" style="margin: 0;">
                 <button onclick="printReport()" class="btn btn-primary">🖨️ Cetak</button>
-                <a href="{{ route('reports.export.pdf') }}?type={{ $type }}" class="btn btn-danger">📄 Export PDF</a>
-                <a href="{{ route('reports.export.excel') }}?type={{ $type }}" class="btn btn-success">📊 Export
+                <a href="{{ route('reports.export.pdf', $filters) }}" class="btn btn-danger">📄 Export PDF</a>
+                <a href="{{ route('reports.export.excel', $filters) }}" class="btn btn-success">📊 Export
                     Excel</a>
                 <a href="{{ route('reports.index') }}" class="btn btn-secondary">← Kembali</a>
             </div>
@@ -123,7 +123,7 @@
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
                                     <td>{{ $borrowing->borrowing_id }}</td>
-                                    <td>{{ $borrowing->asset->name ?? '-' }}</td>
+                                    <td>{{ $borrowing->asset->batch->name ?? '-' }}</td>
                                     <td>{{ $borrowing->borrower_name }}</td>
                                     <td>{{ $borrowing->borrower_role }}</td>
                                     <td>{{ $borrowing->borrow_date->format('d/m/Y') }}</td>
@@ -151,6 +151,19 @@
                     </table>
                 </div>
             @elseif($type === 'maintenance')
+                @if ($user->level === 'Keuangan')
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead><tr><th>Unit</th><th>Jumlah Tiket</th><th>Total Biaya</th></tr></thead>
+                            <tbody>
+                                @foreach ($data['rows'] as $row)
+                                    <tr><td>{{ $row->unit_name ?? 'Tanpa Unit' }}</td><td>{{ $row->record_count }}</td><td>Rp {{ number_format($row->total_cost ?? 0, 0, ',', '.') }}</td></tr>
+                                @endforeach
+                            </tbody>
+                            <tfoot><tr><th>Total</th><th>{{ $data['total_records'] }}</th><th>Rp {{ number_format($data['total_cost'], 0, ',', '.') }}</th></tr></tfoot>
+                        </table>
+                    </div>
+                @else
                 <!-- Maintenance Report -->
                 <div class="table-wrapper">
                     <table class="data-table" style="font-size: 0.8rem;">
@@ -201,6 +214,7 @@
                         </tfoot>
                     </table>
                 </div>
+                @endif
             @elseif($type === 'financial')
                 <!-- Financial Report -->
                 <div
@@ -224,6 +238,10 @@
                         <p style="font-size: 1.25rem; font-weight: bold; margin: 0;">Rp
                             {{ number_format($data['maintenance_cost'], 0, ',', '.') }}</p>
                         <p style="font-size: 0.75rem; opacity: 0.8; margin-top: 0.5rem;">total biaya</p>
+                    </div>
+                    <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; text-align: center;">
+                        <h4 style="margin-bottom: 0.5rem; font-size: 0.875rem;">Pengadaan Disetujui</h4>
+                        <p style="font-size: 1.25rem; font-weight: bold; margin: 0;">Rp {{ number_format($data['procurement_total'], 0, ',', '.') }}</p>
                     </div>
                     <div
                         style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 1.5rem; border-radius: 12px; text-align: center;">
@@ -255,6 +273,10 @@
                             <tr>
                                 <td>Total Biaya Pemeliharaan</td>
                                 <td><strong>Rp {{ number_format($data['maintenance_cost'], 0, ',', '.') }}</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Total Pengadaan Disetujui</td>
+                                <td><strong>Rp {{ number_format($data['procurement_total'], 0, ',', '.') }}</strong></td>
                             </tr>
                             <tr>
                                 <td>Rata-rata Nilai Aset</td>

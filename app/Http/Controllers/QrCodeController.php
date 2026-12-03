@@ -6,6 +6,8 @@ use App\Models\AssetBatch;
 use App\Models\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use App\Models\ActivityLog;
 use SimpleSoftwareIO\QrCode\Facades\QrCode as QrCodeGenerator;
 
 class QrCodeController extends Controller
@@ -15,6 +17,7 @@ class QrCodeController extends Controller
      */
     public function index(Request $request)
     {
+        Gate::authorize('manage-qr-codes');
         $query = QrCode::with('asset');
 
         if ($request->filled('search')) {
@@ -38,6 +41,7 @@ class QrCodeController extends Controller
      */
     public function show(QrCode $qrCode)
     {
+        Gate::authorize('manage-qr-codes');
         $qrCode->load('asset');
         return view('qrcodes.show', compact('qrCode'));
     }
@@ -47,6 +51,7 @@ class QrCodeController extends Controller
      */
     public function print(QrCode $qrCode)
     {
+        Gate::authorize('manage-qr-codes');
         $qrCode->load('asset.batch.assetType');
 
         $svg = QrCodeGenerator::size(300)
@@ -67,6 +72,7 @@ class QrCodeController extends Controller
      */
     public function printBatch(Request $request)
     {
+        Gate::authorize('manage-qr-codes');
         $batchId = $request->query('batch_id');
         $batch = AssetBatch::with(['assets.qrCodes', 'assets.batch.assetType'])->findOrFail($batchId);
 
@@ -97,9 +103,11 @@ class QrCodeController extends Controller
      */
     public function toggleStatus(QrCode $qrCode)
     {
+        Gate::authorize('manage-qr-codes');
         $qrCode->update([
             'status' => $qrCode->status === 'Aktif' ? 'Nonaktif' : 'Aktif'
         ]);
+        ActivityLog::record('QR_STATUS_UPDATED', "Mengubah status QR Code {$qrCode->qr_code_id}");
 
         return redirect()->back()->with('success', 'Status QR Code berhasil diubah.');
     }
@@ -109,12 +117,15 @@ class QrCodeController extends Controller
      */
     public function destroy(QrCode $qrCode)
     {
+        Gate::authorize('manage-qr-codes');
+        ActivityLog::record('QR_DELETED', "Menghapus QR Code {$qrCode->qr_code_id}");
         $qrCode->delete();
         return redirect()->back()->with('success', 'QR Code berhasil dihapus.');
     }
 
     public function exportPdf(QrCode $qrCode)
     {
+        Gate::authorize('manage-qr-codes');
         $qrCode->load('asset.batch.assetType');
 
         // 🔥 KEMBALIKAN KE FORMAT SVG 🔥
@@ -137,8 +148,31 @@ class QrCodeController extends Controller
         return $pdf->download($fileName);
     }
 
+    public function exportAllPdf()
+    {
+        Gate::authorize('manage-qr-codes');
+
+        $qrCodesData = QrCode::with('asset.batch.assetType')->latest()->get()->map(function ($qrCode) {
+            $svg = QrCodeGenerator::size(300)
+                ->format('svg')
+                ->errorCorrection('H')
+                ->generate(route('asset.detail', ['qrcode' => $qrCode->code_content]));
+
+            return [
+                'qrCode' => $qrCode,
+                'qrCodeBase64' => 'data:image/svg+xml;base64,' . base64_encode($svg),
+            ];
+        })->all();
+
+        $pdf = Pdf::loadView('qrcodes.pdf', compact('qrCodesData'));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download('daftar-qrcode.pdf');
+    }
+
     public function exportBatchPdf(Request $request)
     {
+        Gate::authorize('manage-qr-codes');
         $batchId = $request->query('batch_id');
         $batch = AssetBatch::with(['assets.qrCodes', 'assets.batch.assetType'])->findOrFail($batchId);
 

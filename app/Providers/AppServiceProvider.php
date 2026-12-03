@@ -9,11 +9,15 @@ use App\Models\AssetRequest;
 use App\Models\Borrowing;
 use App\Models\Maintenance;
 use App\Models\IntangibleAsset;
+use App\Models\ProcurementOffer;
+use App\Models\User;
 use App\Policies\AssetPolicy;
 use App\Policies\AssetRequestPolicy;
 use App\Policies\BorrowingPolicy;
 use App\Policies\MaintenancePolicy;
 use App\Policies\IntangibleAssetPolicy;
+use App\Policies\ProcurementOfferPolicy;
+use App\Policies\UserPolicy;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Borrowing::class, BorrowingPolicy::class);
         Gate::policy(Maintenance::class, MaintenancePolicy::class);
         Gate::policy(IntangibleAsset::class, IntangibleAssetPolicy::class);
+        Gate::policy(ProcurementOffer::class, ProcurementOfferPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
 
         Gate::define('access-module', function ($user, string $module): bool {
             $modules = config('permissions.roles.' . $user->level, []);
@@ -49,6 +55,10 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('view-activity-logs', fn ($user): bool =>
             in_array($user->level, config('permissions.gates.viewActivityLogs', []), true)
+        );
+
+        Gate::define('manage-users', fn ($user): bool =>
+            in_array($user->level, config('permissions.gates.manageUsers', []), true)
         );
 
         Gate::define('manage-intangible-assets', fn ($user): bool =>

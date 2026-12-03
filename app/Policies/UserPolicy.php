@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\User;
+
+class UserPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $this->canManageUsers($user);
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->canManageUsers($user);
+    }
+
+    public function view(User $user, User $target): bool
+    {
+        return $this->canManageUsers($user)
+            && ($this->isAdmin($user) || $target->level !== 'Admin');
+    }
+
+    public function update(User $user, User $target): bool
+    {
+        if ($this->isAdmin($user)) {
+            return true;
+        }
+
+        return in_array($user->level, config('permissions.abilities.users.manageOperational', []), true)
+            && $target->id !== $user->id
+            && $target->level !== 'Admin';
+    }
+
+    public function delete(User $user, User $target): bool
+    {
+        if ($target->id === $user->id) {
+            return false;
+        }
+
+        return $this->isAdmin($user)
+            || (in_array($user->level, config('permissions.abilities.users.manageOperational', []), true)
+                && $target->level !== 'Admin');
+    }
+
+    public function assignRole(User $user, string $level): bool
+    {
+        if ($this->isAdmin($user)) {
+            return in_array($level, config('permissions.levels', []), true);
+        }
+
+        return in_array($user->level, config('permissions.abilities.users.manageOperational', []), true)
+            && in_array($level, config('permissions.levels', []), true)
+            && in_array($level, config('permissions.abilities.users.assignableOperational', []), true);
+    }
+
+    public function changeOwnAuthorization(User $user, User $target): bool
+    {
+        return $this->isAdmin($user) || $target->id !== $user->id;
+    }
+
+    private function canManageUsers(User $user): bool
+    {
+        return $this->isAdmin($user)
+            || in_array($user->level, config('permissions.abilities.users.manageOperational', []), true);
+    }
+
+    private function isAdmin(User $user): bool
+    {
+        return in_array($user->level, config('permissions.abilities.users.manageAll', []), true);
+    }
+}

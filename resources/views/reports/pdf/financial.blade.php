@@ -123,6 +123,10 @@
                 <td><strong>Rp {{ number_format($data['maintenance_cost'], 0, ',', '.') }}</strong></td>
             </tr>
             <tr>
+                <td>Total Pengadaan Disetujui</td>
+                <td><strong>Rp {{ number_format($data['procurement_total'], 0, ',', '.') }}</strong></td>
+            </tr>
+            <tr>
                 <td>Rata-rata Nilai Aset</td>
                 <td><strong>Rp {{ number_format($data['average_value'], 0, ',', '.') }}</strong></td>
             </tr>

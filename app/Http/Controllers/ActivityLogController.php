@@ -8,6 +8,7 @@ class ActivityLogController extends Controller
 {
     public function index()
     {
+        $this->authorize('view-activity-logs');
         // Tampilkan 50 log per halaman, urutkan dari yang terbaru
         $logs = ActivityLog::with('user')->latest()->paginate(50);
 

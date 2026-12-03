@@ -2,16 +2,18 @@
 
 namespace App\Exports;
 
-use App\Models\Maintenance;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 class MaintenancesExport implements FromCollection, WithHeadings, WithMapping
 {
+    public function __construct(private Collection $maintenances) {}
+
     public function collection()
     {
-        return Maintenance::with('asset', 'recorder')->get();
+        return $this->maintenances;
     }
 
     public function headings(): array
@@ -30,7 +32,7 @@ class MaintenancesExport implements FromCollection, WithHeadings, WithMapping
         return [
             $no,
             $maintenance->maintenance_id,
-            $maintenance->asset->name ?? '-',
+            $maintenance->asset->batch->name ?? '-',
             $maintenance->type,
             $maintenance->maintenance_date ? $maintenance->maintenance_date->format('d/m/Y') : '-',
             'Rp '.number_format($maintenance->cost, 0, ',', '.'),

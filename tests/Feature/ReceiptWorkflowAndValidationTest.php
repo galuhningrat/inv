@@ -85,8 +85,7 @@ class ReceiptWorkflowAndValidationTest extends TestCase
         $request = $this->createDummyRequest('Pending');
 
         $response = $this->actingAs($this->sarpras)->get(route('requests.receive.form', $request));
-        $response->assertRedirect(route('requests.index'));
-        $response->assertSessionHas('error');
+        $response->assertForbidden();
     }
 
     // ============================================================
@@ -233,7 +232,7 @@ class ReceiptWorkflowAndValidationTest extends TestCase
         $response2 = $this->actingAs($this->sarpras)->post(route('requests.receive', $request), $payload);
 
         // Harus ditolak karena statusnya sudah berubah menjadi 'Diterima'
-        $response2->assertSessionHas('error');
+        $response2->assertForbidden();
 
         // Pastikan data tidak dobel
         $this->assertEquals(2, $item->fresh()->received_quantity);

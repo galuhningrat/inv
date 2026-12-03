@@ -6,13 +6,18 @@ use App\Exports\AssetsExport;
 use App\Exports\BorrowingsExport;
 use App\Exports\FinancialExport;
 use App\Exports\MaintenancesExport;
+use App\Exports\MaintenanceCostSummaryExport;
 use App\Models\Asset;
 use App\Models\Borrowing;
 use App\Models\Maintenance;
+use App\Models\Unit;
+use App\Models\ActivityLog;
 use App\Support\AssetSensitiveData;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -21,214 +26,232 @@ class ReportController extends Controller
     public function index()
     {
         $allowedTypes = collect(['assets', 'borrowing', 'maintenance', 'financial'])
-            ->filter(fn($type) => Gate::allows('view-report', $type))
+            ->filter(fn ($type) => Gate::allows('view-report', $type))
             ->values();
+        $canFilterUnit = in_array(Auth::user()->level, ['Admin', 'Sarpras', 'Rektor', 'Keuangan', 'PJ Pengadaan'], true);
+        $units = $canFilterUnit ? Unit::orderBy('category')->orderBy('name')->get() : collect();
 
-        return view('reports.index', compact('allowedTypes'));
+        return view('reports.index', compact('allowedTypes', 'canFilterUnit', 'units'));
     }
 
     public function generate(Request $request)
     {
-        $type = $request->type;
+        $filters = $this->validatedFilters($request);
+        $type = $filters['type'];
         Gate::authorize('view-report', $type);
-
+        [$data, $title] = $this->dataset($type, $filters);
         $user = Auth::user();
 
-        switch ($type) {
-            case 'assets':
-                $query = Asset::with(['batch.assetType']);
-                if (in_array($user->level, ['Kalab', 'Kaprodi'])) {
-                    $query->where('unit_id', $user->unit_id);
-                }
-                $data = AssetSensitiveData::maskCollection($query->get(), $user);
-                $title = 'LAPORAN INVENTARIS ASET';
-                break;
-            case 'borrowing':
-                $data = Borrowing::with('asset', 'approver')->get();
-                $title = 'LAPORAN PEMINJAMAN ASET';
-                break;
-            case 'maintenance':
-                $data = Maintenance::with('asset', 'recorder')->get();
-                $title = 'LAPORAN PEMELIHARAAN ASET';
-                break;
-            case 'financial':
-                $financialData = $this->calculateFinancialStats();
-                $data = array_merge($financialData, [
-                    'maintenance_cost' => Maintenance::sum('cost'),
-                    'maintenance_records' => Maintenance::count(),
-                ]);
-                $title = 'LAPORAN KEUANGAN ASET';
-                break;
-            default:
-                return back()->with('error', 'Jenis laporan tidak valid');
-        }
-
-        return view('reports.preview', compact('type', 'data', 'title', 'user'));
+        return view('reports.preview', compact('type', 'data', 'title', 'user', 'filters'));
     }
 
     public function exportPdf(Request $request)
     {
-        $type = $request->type;
-
-        \App\Models\ActivityLog::record('EXPORT', "Mengekspor Laporan {$type} ke format PDF");
-
+        $filters = $this->validatedFilters($request);
+        $type = $filters['type'];
         Gate::authorize('view-report', $type);
-
+        [$data, $title] = $this->dataset($type, $filters);
         $user = Auth::user();
-        $ids = $request->filled('ids') ? explode(',', $request->ids) : [];
-        $types = $request->filled('types') ? explode(',', $request->types) : [];
+
+        ActivityLog::record('EXPORT', "Mengekspor laporan {$type} ke PDF");
+
+        if ($type === 'maintenance' && $user->level === 'Keuangan') {
+            return Pdf::loadView('reports.pdf.maintenance-summary', compact('data', 'title', 'user'))
+                ->setPaper('a4', 'portrait')
+                ->download('laporan-biaya-pemeliharaan.pdf');
+        }
 
         $viewMap = [
             'assets' => 'reports.pdf.assets',
             'borrowing' => 'reports.pdf.borrowings',
-            'maintenance' => 'reports.pdf.maintenances',
+            'maintenance' => 'reports.pdf.maintenance',
             'financial' => 'reports.pdf.financial',
         ];
-
-        if (! isset($viewMap[$type])) {
-            return back()->with('error', 'Jenis laporan tidak valid');
-        }
-
-        switch ($type) {
-            case 'assets':
-                $query = Asset::with(['batch.assetType', 'batch']); // Eager load batch
-
-                // Scoping untuk Kalab/Kaprodi
-                if (in_array($user->level, ['Kalab', 'Kaprodi'])) {
-                    $query->where('unit_id', $user->unit_id);
-                }
-
-                // 🔥 Filter berdasarkan ID yang dipilih
-                if (! empty($ids)) {
-                    $batchIds = [];
-                    $assetIds = [];
-                    foreach ($ids as $index => $id) {
-                        $typeSelected = $types[$index] ?? 'asset';
-                        if ($typeSelected === 'batch') {
-                            $batchIds[] = $id;
-                        } else {
-                            $assetIds[] = $id;
-                        }
-                    }
-
-                    $query->where(function ($q) use ($batchIds, $assetIds) {
-                        if (! empty($batchIds)) {
-                            $q->whereIn('asset_batch_id', $batchIds);
-                        }
-                        if (! empty($assetIds)) {
-                            $q->orWhereIn('id', $assetIds);
-                        }
-                    });
-                }
-
-                $data = AssetSensitiveData::maskCollection($query->get(), $user);
-                $title = 'LAPORAN INVENTARIS ASET';
-                break;
-            case 'borrowing':
-                $data = Borrowing::with('asset', 'approver')->get();
-                $title = 'LAPORAN PEMINJAMAN ASET';
-                break;
-            case 'maintenance':
-                $data = Maintenance::with('asset', 'recorder')->get();
-                $title = 'LAPORAN PEMELIHARAAN ASET';
-                break;
-            case 'financial':
-                $financialData = $this->calculateFinancialStats();
-                $data = array_merge($financialData, [
-                    'maintenance_cost' => Maintenance::sum('cost'),
-                    'maintenance_records' => Maintenance::count(),
-                ]);
-                $title = 'LAPORAN KEUANGAN ASET';
-                break;
-            default:
-                return back()->with('error', 'Jenis laporan tidak valid');
-        }
-
-        $pdf = Pdf::loadView($viewMap[$type], compact('data', 'title', 'user'));
-        $pdf->setPaper('a4', 'portrait');
-
-        return $pdf->download("laporan-{$type}.pdf");
+        return Pdf::loadView($viewMap[$type], compact('data', 'title', 'user'))
+            ->setPaper('a4', 'portrait')
+            ->download("laporan-{$type}.pdf");
     }
 
     public function exportExcel(Request $request)
     {
-        $type = $request->type;
-
-        \App\Models\ActivityLog::record('EXPORT', "Mengekspor Laporan {$type} ke format Excel");
-
+        $filters = $this->validatedFilters($request);
+        $type = $filters['type'];
         Gate::authorize('view-report', $type);
+        [$data] = $this->dataset($type, $filters);
+        $user = Auth::user();
 
-        $ids = $request->filled('ids') ? explode(',', $request->ids) : [];
-        $types = $request->filled('types') ? explode(',', $request->types) : [];
+        ActivityLog::record('EXPORT', "Mengekspor laporan {$type} ke Excel");
 
-        $allowedTypes = ['assets', 'borrowing', 'maintenance', 'financial'];
-        if (! in_array($type, $allowedTypes)) {
-            return back()->with('error', 'Jenis laporan tidak valid');
-        }
-
-        switch ($type) {
-            case 'assets':
-                // 🔥 Siapkan query data
-                $query = Asset::with(['batch.assetType']);
-
-                // Filter berdasarkan ID yang dipilih
-                if (! empty($ids)) {
-                    $batchIds = [];
-                    $assetIds = [];
-                    foreach ($ids as $index => $id) {
-                        $typeSelected = $types[$index] ?? 'asset';
-                        if ($typeSelected === 'batch') {
-                            $batchIds[] = $id;
-                        } else {
-                            $assetIds[] = $id;
-                        }
-                    }
-
-                    $query->where(function ($q) use ($batchIds, $assetIds) {
-                        if (! empty($batchIds)) {
-                            $q->whereIn('asset_batch_id', $batchIds);
-                        }
-                        if (! empty($assetIds)) {
-                            $q->orWhereIn('id', $assetIds);
-                        }
-                    });
-                }
-
-                // Kirim hasil query ke class Export
-                $assets = AssetSensitiveData::maskCollection($query->get(), Auth::user());
-
-                return Excel::download(new AssetsExport($assets), 'laporan-aset.xlsx');
-
-            case 'borrowing':
-                return Excel::download(new BorrowingsExport, 'laporan-peminjaman.xlsx');
-            case 'maintenance':
-                return Excel::download(new MaintenancesExport, 'laporan-pemeliharaan.xlsx');
-            case 'financial':
-                return Excel::download(new FinancialExport, 'laporan-keuangan.xlsx');
-            default:
-                return back()->with('error', 'Jenis laporan tidak valid');
-        }
+        return match ($type) {
+            'assets' => Excel::download(new AssetsExport($data), 'laporan-aset.xlsx'),
+            'borrowing' => Excel::download(new BorrowingsExport($data), 'laporan-peminjaman.xlsx'),
+            'maintenance' => $user->level === 'Keuangan'
+                ? Excel::download(new MaintenanceCostSummaryExport($data), 'ringkasan-biaya-pemeliharaan.xlsx')
+                : Excel::download(new MaintenancesExport($data), 'laporan-pemeliharaan.xlsx'),
+            'financial' => Excel::download(new FinancialExport($data), 'laporan-keuangan.xlsx'),
+        };
     }
 
-    /**
-     * Hitung statistik keuangan aset dengan mempertimbangkan batch.
-     * - total_value: sum(harga_batch × 1) untuk setiap unit aset
-     * - average_value: rata-rata nilai per unit aset
-     */
-    private function calculateFinancialStats(): array
+    private function validatedFilters(Request $request): array
     {
-        // Total nilai = SUM(harga batch) untuk setiap aset yang ada
-        $totalValue = (int) \Illuminate\Support\Facades\DB::table('assets')
-            ->join('asset_batches', 'assets.asset_batch_id', '=', 'asset_batches.id')
-            ->whereNull('assets.deleted_at')
-            ->sum('asset_batches.price');
+        return $request->validate([
+            'type' => 'required|in:assets,borrowing,maintenance,financial',
+            'unit_id' => 'nullable|integer|exists:units,id',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'ids' => 'nullable|string|max:5000',
+            'types' => 'nullable|string|max:5000',
+        ]);
+    }
 
-        $totalAssets = \App\Models\Asset::count();
-        $averageValue = $totalAssets > 0 ? ($totalValue / $totalAssets) : 0;
+    private function dataset(string $type, array $filters): array
+    {
+        $user = Auth::user();
+        $unitId = $this->effectiveUnitId($user, $filters);
+        $ids = collect(explode(',', $filters['ids'] ?? ''))
+            ->filter(fn ($id) => ctype_digit((string) $id))
+            ->map(fn ($id) => (int) $id)->unique()->values();
+        $types = explode(',', $filters['types'] ?? '');
+
+        if ($type === 'assets') {
+            $query = Asset::with(['batch.assetType', 'unit']);
+            if ($unitId !== null) {
+                $query->where('unit_id', $unitId);
+            }
+            if (! empty($filters['start_date'])) {
+                $query->whereHas('batch', fn ($q) => $q->whereDate('purchase_date', '>=', $filters['start_date']));
+            }
+            if (! empty($filters['end_date'])) {
+                $query->whereHas('batch', fn ($q) => $q->whereDate('purchase_date', '<=', $filters['end_date']));
+            }
+            if ($ids->isNotEmpty()) {
+                $batchIds = collect();
+                $assetIds = collect();
+                foreach ($ids as $index => $id) {
+                    (($types[$index] ?? 'asset') === 'batch' ? $batchIds : $assetIds)->push($id);
+                }
+                $query->where(fn ($q) => $q->whereIn('id', $assetIds)->orWhereIn('asset_batch_id', $batchIds));
+            }
+            return [AssetSensitiveData::maskCollection($query->get(), $user), 'LAPORAN INVENTARIS ASET'];
+        }
+
+        if ($type === 'borrowing') {
+            $query = Borrowing::with(['asset.batch.assetType', 'asset.unit', 'approver']);
+            if ($unitId !== null) {
+                $query->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+            }
+            if (! empty($filters['start_date'])) {
+                $query->whereDate('borrow_date', '>=', $filters['start_date']);
+            }
+            if (! empty($filters['end_date'])) {
+                $query->whereDate('borrow_date', '<=', $filters['end_date']);
+            }
+            if ($ids->isNotEmpty()) {
+                $query->whereIn('id', $ids);
+            }
+            return [$query->get(), 'LAPORAN PEMINJAMAN ASET'];
+        }
+
+        if ($type === 'maintenance') {
+            $query = Maintenance::with(['asset.batch', 'asset.unit', 'recorder']);
+            if ($unitId !== null) {
+                $query->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+            }
+            if (! empty($filters['start_date'])) {
+                $query->whereDate('maintenance_date', '>=', $filters['start_date']);
+            }
+            if (! empty($filters['end_date'])) {
+                $query->whereDate('maintenance_date', '<=', $filters['end_date']);
+            }
+            if ($ids->isNotEmpty()) {
+                $query->whereIn('id', $ids);
+            }
+
+            if ($user->level === 'Keuangan') {
+                $summaryQuery = DB::table('maintenances')
+                    ->join('assets', 'assets.id', '=', 'maintenances.asset_id')
+                    ->leftJoin('units', 'units.id', '=', 'assets.unit_id')
+                    ->whereNull('maintenances.deleted_at');
+                if ($unitId !== null) {
+                    $summaryQuery->where('assets.unit_id', $unitId);
+                }
+                if (! empty($filters['start_date'])) {
+                    $summaryQuery->whereDate('maintenances.maintenance_date', '>=', $filters['start_date']);
+                }
+                if (! empty($filters['end_date'])) {
+                    $summaryQuery->whereDate('maintenances.maintenance_date', '<=', $filters['end_date']);
+                }
+                if ($ids->isNotEmpty()) {
+                    $summaryQuery->whereIn('maintenances.id', $ids);
+                }
+                $data = $summaryQuery->select('assets.unit_id', 'units.name as unit_name', DB::raw('COUNT(maintenances.id) as record_count'), DB::raw('SUM(maintenances.cost) as total_cost'))
+                    ->groupBy('assets.unit_id', 'units.name')->orderBy('units.name')->get();
+                return [[
+                    'rows' => $data,
+                    'total_records' => (int) $data->sum('record_count'),
+                    'total_cost' => (float) $data->sum('total_cost'),
+                ], 'RINGKASAN BIAYA PEMELIHARAAN'];
+            }
+
+            return [$query->get(), 'LAPORAN PEMELIHARAAN ASET'];
+        }
+
+        return [$this->calculateFinancialStats($unitId, $filters), 'LAPORAN KEUANGAN ASET'];
+    }
+
+    private function effectiveUnitId(\App\Models\User $user, array $filters): ?int
+    {
+        if (in_array($user->level, ['Kaprodi', 'Kalab'], true)) {
+            return $user->unit_id ? (int) $user->unit_id : -1;
+        }
+
+        return isset($filters['unit_id']) && $filters['unit_id'] !== '' ? (int) $filters['unit_id'] : null;
+    }
+
+    private function calculateFinancialStats(?int $unitId, array $filters): array
+    {
+        $assetValueQuery = DB::table('assets')
+            ->join('asset_batches', 'assets.asset_batch_id', '=', 'asset_batches.id')
+            ->whereNull('assets.deleted_at');
+        $assetCountQuery = Asset::query();
+        $maintenanceQuery = Maintenance::query()->whereHas('asset');
+        if ($unitId !== null) {
+            $assetValueQuery->where('assets.unit_id', $unitId);
+            $assetCountQuery->where('unit_id', $unitId);
+            $maintenanceQuery->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+        }
+        if (! empty($filters['start_date'])) {
+            $assetValueQuery->whereDate('asset_batches.purchase_date', '>=', $filters['start_date']);
+            $assetCountQuery->whereHas('batch', fn ($q) => $q->whereDate('purchase_date', '>=', $filters['start_date']));
+            $maintenanceQuery->whereDate('maintenance_date', '>=', $filters['start_date']);
+        }
+        if (! empty($filters['end_date'])) {
+            $assetValueQuery->whereDate('asset_batches.purchase_date', '<=', $filters['end_date']);
+            $assetCountQuery->whereHas('batch', fn ($q) => $q->whereDate('purchase_date', '<=', $filters['end_date']));
+            $maintenanceQuery->whereDate('maintenance_date', '<=', $filters['end_date']);
+        }
+
+        $totalValue = (int) $assetValueQuery->sum('asset_batches.price');
+        $totalAssets = $assetCountQuery->count();
+        $maintenanceCost = (float) $maintenanceQuery->sum('cost');
+        $maintenanceRecords = (clone $maintenanceQuery)->count();
+        $averageValue = $totalAssets > 0 ? $totalValue / $totalAssets : 0;
+
+        $procurementQuery = DB::table('asset_requests')
+            ->leftJoin('asset_request_items', 'asset_request_items.asset_request_id', '=', 'asset_requests.id')
+            ->whereNull('asset_requests.deleted_at')
+            ->whereIn('asset_requests.status', ['Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Diterima Sebagian', 'Selesai']);
+        if ($unitId !== null) {
+            $procurementQuery->where('asset_requests.unit_id', $unitId);
+        }
+        $procurementTotal = (float) $procurementQuery->sum(DB::raw('COALESCE(asset_request_items.estimated_price_per_unit, 0) * COALESCE(asset_request_items.quantity, 0)'));
 
         return [
             'total_assets' => $totalAssets,
             'total_value' => $totalValue,
+            'maintenance_cost' => $maintenanceCost,
+            'maintenance_records' => $maintenanceRecords,
+            'procurement_total' => $procurementTotal,
             'average_value' => $averageValue,
         ];
     }

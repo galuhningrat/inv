@@ -31,6 +31,18 @@
                     akan mencakup seluruh data.</p>
             </div>
 
+            @if ($canFilterUnit)
+                <div class="form-group" style="max-width: 360px; margin-bottom: 1.5rem;">
+                    <label for="report_unit_id">Unit laporan (opsional)</label>
+                    <select id="report_unit_id" class="form-control">
+                        <option value="">Semua unit sesuai kewenangan</option>
+                        @foreach ($units as $unit)
+                            <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
+
             <div class="report-options"
                 style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
 
@@ -120,6 +132,8 @@
             params.append('type', type);
             if (start) params.append('start_date', start);
             if (end) params.append('end_date', end);
+            const unit = document.getElementById('report_unit_id')?.value;
+            if (unit) params.append('unit_id', unit);
 
             // Arahkan ke URL Export
             window.location.href = `${baseUrl}?${params.toString()}`;

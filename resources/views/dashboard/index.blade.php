@@ -7,38 +7,13 @@
 <div id="dashboardContent" class="page-content">
     <!-- Stats Grid -->
     <div class="stats-grid">
-        @foreach ($stats as $key => $value)
+        @foreach ($widgets as $widget)
         <div class="stat-card">
             <div class="stat-header">
-                <div class="stat-title">
-                    @if ($key == 'total_assets')
-                    Total Aset
-                    @elseif($key == 'borrowed_assets')
-                    Dipinjam
-                    @elseif($key == 'available_assets')
-                    Tersedia
-                    @elseif($key == 'maintenance_assets')
-                    Maintenance
-                    @endif
-                </div>
-                <div
-                    class="stat-icon 
-                        @if ($key == 'total_assets') primary
-                        @elseif($key == 'borrowed_assets') warning
-                        @elseif($key == 'available_assets') success
-                        @elseif($key == 'maintenance_assets') danger @endif">
-                    @if ($key == 'total_assets')
-                    🖥️
-                    @elseif($key == 'borrowed_assets')
-                    📚
-                    @elseif($key == 'available_assets')
-                    ✔
-                    @elseif($key == 'maintenance_assets')
-                    🛠️
-                    @endif
-                </div>
+                <div class="stat-title">{{ $widget['label'] }}</div>
+                <div class="stat-icon primary">📊</div>
             </div>
-            <div class="stat-value">{{ $value }}</div>
+            <div class="stat-value">{{ $widget['value'] }}</div>
         </div>
         @endforeach
     </div>
@@ -97,12 +72,15 @@
     </div>
     @endif
 
+    @if ($chartData)
     <!-- Chart -->
     <div class="chart-container">
         <canvas id="assetChart"></canvas>
     </div>
+    @endif
 
     <!-- Recent Assets Table -->
+    @if ($recentAssets->isNotEmpty())
     <div class="data-table-container">
         <div class="table-header">
             <h3 class="table-title">Aset Terbaru</h3>
@@ -151,9 +129,11 @@
             </table>
         </div>
     </div>
+    @endif
 </div>
 @endsection
 
+@if ($chartData)
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -162,17 +142,11 @@
         new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: {
-                    !!json_encode($chartData['labels']) !!
-                },
+                labels: @json($chartData['labels']),
                 datasets: [{
                     label: 'Jumlah Aset',
-                    data: {
-                        !!json_encode($chartData['data']) !!
-                    },
-                    backgroundColor: {
-                        !!json_encode($chartData['colors']) !!
-                    },
+                    data: @json($chartData['data']),
+                    backgroundColor: @json($chartData['colors']),
                     borderColor: ['#059669', '#d97706', '#dc2626'],
                     borderWidth: 2,
                     hoverOffset: 4
@@ -219,3 +193,4 @@
     });
 </script>
 @endpush
+@endif

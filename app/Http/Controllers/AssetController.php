@@ -871,6 +871,7 @@ class AssetController extends Controller
 
     public function generateQrCode(Request $request)
     {
+        Gate::authorize('manage-qr-codes');
         $assetTypeId = $request->asset_type_id;
         $qrCode = $this->generateUniqueQrCode($assetTypeId);
 

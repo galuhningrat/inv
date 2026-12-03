@@ -84,18 +84,31 @@ return [
             'disburse' => ['Keuangan', 'Sarpras', 'Admin'],
             'confirmPhysical' => ['PJ Pengadaan'],
             'receive' => ['Sarpras', 'Admin'],
+            'completeService' => ['Sarpras', 'Admin'],
+            'chooseUnit' => ['Sarpras', 'Admin'],
+        ],
+        'users' => [
+            'manageAll' => ['Admin'],
+            'manageOperational' => ['Sarpras'],
+            'assignableOperational' => ['Dosen', 'Karyawan', 'Mahasiswa', 'Administrasi'],
+        ],
+        'procurementOffers' => [
+            'view' => ['Admin', 'Sarpras', 'PJ Pengadaan', 'Rektor'],
+            'create' => ['PJ Pengadaan'],
+            'select' => ['Rektor', 'Sarpras', 'Admin'],
         ],
     ],
 
     // Keep report Gate rules explicit by report type.
     'reports' => [
-        'assets' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi'],
-        'borrowing' => ['Admin', 'Sarpras', 'Rektor'],
-        'maintenance' => ['Admin', 'Sarpras', 'Rektor', 'Tim Pemeliharaan'],
+        'assets' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi', 'PJ Pengadaan'],
+        'borrowing' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi'],
+        'maintenance' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi', 'Tim Pemeliharaan', 'Keuangan'],
         'financial' => ['Admin', 'Sarpras', 'Rektor', 'Keuangan'],
     ],
 
     'gates' => [
+        'manageUsers' => ['Admin', 'Sarpras'],
         'manageIntangibleAssets' => ['Admin', 'Sarpras'],
         'viewActivityLogs' => ['Admin', 'Sarpras'],
         'manageQrCodes' => ['Admin', 'Sarpras'],

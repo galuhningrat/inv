@@ -2,16 +2,18 @@
 
 namespace App\Exports;
 
-use App\Models\Borrowing;
+use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 class BorrowingsExport implements FromCollection, WithHeadings, WithMapping
 {
+    public function __construct(private Collection $borrowings) {}
+
     public function collection()
     {
-        return Borrowing::with('asset', 'approver')->get();
+        return $this->borrowings;
     }
 
     public function headings(): array
@@ -31,7 +33,7 @@ class BorrowingsExport implements FromCollection, WithHeadings, WithMapping
         return [
             $no,
             $borrowing->borrowing_id,
-            $borrowing->asset->name ?? '-',
+            $borrowing->asset->batch->name ?? '-',
             $borrowing->borrower_name,
             $borrowing->borrower_role,
             $borrowing->borrow_date ? $borrowing->borrow_date->format('d/m/Y') : '-',

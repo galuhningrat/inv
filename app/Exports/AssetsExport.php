@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Asset;
+use App\Models\AssetType;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
@@ -24,7 +25,6 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
             return $this->assets;
         }
 
-        // Eager load batch dan assetType untuk menghindari N+1 query
         return Asset::with(['batch.assetType'])->get();
     }
 
@@ -42,6 +42,8 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
             'Lokasi',
             'Kondisi',
             'Status',
+            'Spesifikasi Batch (Kategori)',
+            'Spesifikasi Unit (Kategori)',
         ];
     }
 
@@ -50,12 +52,49 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
         static $no = 0;
         $no++;
 
-        // Ambil data dengan aman (mendukung data lama yang mungkin tidak punya batch)
         $name = $asset->name ?? $asset->batch->name ?? '-';
         $brand = $asset->brand ?? $asset->batch->brand ?? '-';
         $price = $asset->price ?? $asset->batch->price ?? 0;
         $purchaseDate = $asset->purchase_date ?? $asset->batch->purchase_date ?? null;
         $assetTypeName = $asset->assetType->name ?? $asset->batch->assetType->name ?? '-';
+
+        // 🔥 AMBIL SPESIFIKASI DINAMIS (JSON) 🔥
+        $batchSpecs = '-';
+        $unitSpecs = '-';
+
+        if ($asset->batch && $asset->batch->assetType) {
+            $schema = AssetType::getSchema($asset->batch->assetType->code);
+
+            // Format Data Batch
+            if (!empty($asset->batch->category_data) && is_array($asset->batch->category_data)) {
+                $specs = [];
+                foreach ($asset->batch->category_data as $key => $val) {
+                    if (!empty($val) && isset($schema[$key]['label'])) {
+                        $label = $schema[$key]['label'];
+                        $value = is_array($val) ? implode(', ', $val) : $val;
+                        $specs[] = "{$label}: {$value}";
+                    }
+                }
+                if (count($specs) > 0) {
+                    $batchSpecs = implode(' | ', $specs);
+                }
+            }
+
+            // Format Data Unit
+            if (!empty($asset->unit_data) && is_array($asset->unit_data)) {
+                $specs = [];
+                foreach ($asset->unit_data as $key => $val) {
+                    if (!empty($val) && isset($schema[$key]['label'])) {
+                        $label = $schema[$key]['label'];
+                        $value = is_array($val) ? implode(', ', $val) : $val;
+                        $specs[] = "{$label}: {$value}";
+                    }
+                }
+                if (count($specs) > 0) {
+                    $unitSpecs = implode(' | ', $specs);
+                }
+            }
+        }
 
         return [
             $no,
@@ -64,12 +103,13 @@ class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithSty
             $assetTypeName,
             $brand,
             $asset->serial_number ?? '-',
-            'Rp '.number_format($price, 0, ',', '.'),
-            // 🔥 Menggunakan Nullsafe untuk mencegah error jika tanggal null 🔥
+            'Rp ' . number_format($price, 0, ',', '.'),
             $purchaseDate ? $purchaseDate->format('d/m/Y') : '-',
             $asset->location ?? '-',
             $asset->condition ?? '-',
             $asset->status ?? '-',
+            $batchSpecs,
+            $unitSpecs,
         ];
     }
 

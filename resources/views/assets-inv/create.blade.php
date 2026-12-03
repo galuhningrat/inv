@@ -296,12 +296,8 @@
 </script>
 
 <script>
-    window.assetSchemas = {
-        !!json_encode($schemas) !!
-    };
-    window.oldInput = {
-        !!json_encode(old()) !!
-    };
+    window.assetSchemas = {!! json_encode($schemas) !!};
+    window.oldInput = {!! json_encode(old()) !!};
 </script>
 @endsection
 
@@ -593,28 +589,42 @@
         if (generalModel) generalModel.style.display = 'block';
         if (generalSerialHeader) generalSerialHeader.style.display = 'table-cell';
 
-        qtyInput.readOnly = false;
-        qtyInput.max = 100;
+        if (qtyInput) {
+            qtyInput.readOnly = false;
+            qtyInput.max = 100;
+        }
+
         if (locationSection) locationSection.style.display = 'block';
         if (accountingSection) accountingSection.style.display = 'block';
         if (unitTableWrapper) unitTableWrapper.style.display = 'block';
 
-        if (!typeId || !window.assetSchemas[typeId]) {
+        const schemas = window.assetSchemas || {};
+        if (!typeId || !schemas[typeId]) {
             currentSchema = {};
             renderUnitBlocks();
             return;
         }
 
-        currentSchema = window.assetSchemas[typeId];
+        currentSchema = schemas[typeId];
         const isStaticAsset = currentSchema.is_static_asset || false;
 
-        if (currentSchema.hide_general) {
-            if (generalBrand) generalBrand.style.display = 'none';
-            if (generalModel) generalModel.style.display = 'none';
-            if (generalSerialHeader) generalSerialHeader.style.display = 'none';
-            document.getElementById('brand').removeAttribute('required');
-        } else {
-            document.getElementById('brand').setAttribute('required', 'required');
+        // 🔥 dekomposisi hide_general
+        const hideBrand = currentSchema.hide_brand ?? currentSchema.hide_general ?? false;
+        const hideModel = currentSchema.hide_model ?? currentSchema.hide_general ?? false;
+        const hideSerial = currentSchema.hide_serial_number ?? currentSchema.hide_general ?? false;
+        const brandRequired = currentSchema.brand_required ?? !hideBrand;
+
+        if (generalBrand) generalBrand.style.display = hideBrand ? 'none' : 'block';
+        if (generalModel) generalModel.style.display = hideModel ? 'none' : 'block';
+        if (generalSerialHeader) generalSerialHeader.style.display = hideSerial ? 'none' : 'table-cell';
+
+        const brandInput = document.getElementById('brand');
+        if (brandInput) {
+            if (!hideBrand && brandRequired) {
+                brandInput.setAttribute('required', 'required');
+            } else {
+                brandInput.removeAttribute('required');
+            }
         }
 
         if (currentSchema.max_qty) {
@@ -763,26 +773,30 @@
     function renderUnitBlocks() {
         const qtyInput = document.getElementById('quantity');
         const container = document.getElementById('unitBlocksContainer');
-        const hideGeneral = currentSchema.hide_general || false;
-        const hideCondition = currentSchema.hide_condition || false;
-        const hideImage = currentSchema.hide_image || false;
+
+        const schema = currentSchema || {};
+        const hideSerial = schema.hide_serial_number ?? schema.hide_general ?? false;
+        const serialRequired = schema.serial_number_required ?? !hideSerial;
+        const hideCondition = schema.hide_condition || false;
+        const hideImage = schema.hide_image || false;
 
         let qty = parseInt(qtyInput.value);
         if (isNaN(qty) || qty < 1) qty = 1;
 
         container.innerHTML = '';
 
-        const oldUnitData = window.oldInput.unit_data || {};
-        const oldSerialNumbers = window.oldInput.serial_numbers || [];
-        const oldConditions = window.oldInput.conditions || [];
+        const oldInput = window.oldInput || {};
+        const oldUnitData = oldInput.unit_data || {};
+        const oldSerialNumbers = oldInput.serial_numbers || [];
+        const oldConditions = oldInput.conditions || [];
 
         for (let i = 0; i < qty; i++) {
             let rowHtml = `<td style="font-weight: 600; text-align: center;">#${i + 1}</td>`;
 
-            if (!hideGeneral) {
+            if (!hideSerial) {
                 const oldSerial = oldSerialNumbers[i] ? oldSerialNumbers[i] : '';
-                rowHtml +=
-                    `<td><input type="text" name="serial_numbers[]" class="form-control" value="${oldSerial}" required></td>`;
+                const reqAttr = serialRequired ? 'required' : '';
+                rowHtml += `<td><input type="text" name="serial_numbers[]" class="form-control" value="${oldSerial}" ${reqAttr}></td>`;
             }
 
             for (const [key, field] of Object.entries(currentSchema)) {

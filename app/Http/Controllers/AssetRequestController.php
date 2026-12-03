@@ -560,6 +560,11 @@ class AssetRequestController extends Controller
                 $rules["product_keys.{$item->id}"] = 'nullable|array';
                 $rules["product_keys.{$item->id}.*"] = 'nullable|string|max:255|distinct';
                 $rules["assigned_emails.{$item->id}.*"] = 'nullable|email|max:255';
+
+                $rules["descriptions.{$item->id}"] = 'nullable|string|max:1000';
+                $rules["acquisition_methods.{$item->id}"] = 'nullable|string|max:100';
+                $rules["billing_models.{$item->id}"] = 'nullable|string|max:100';
+                $rules["quotas.{$item->id}"] = 'nullable|string|max:100';
             }
         }
 
@@ -637,22 +642,25 @@ class AssetRequestController extends Controller
                     }
                 } else {
                     $certificatePath = $request->hasFile("certificate_files.{$item->id}")
-                        ? $request->file("certificate_files.{$item->id}")->store('intangible-certificates', 'local')  // ✅
+                        ? $request->file("certificate_files.{$item->id}")->store('intangible-certificates', 'local')
                         : null;
 
                     for ($i = 0; $i < $item->quantity; $i++) {
                         $intangible = \App\Models\IntangibleAsset::create([
                             'name' => $item->item_name,
+                            'description' => $validated['descriptions'][$item->id] ?? null,
                             'category' => $validated['categories'][$item->id],
                             'vendor' => $validated['vendors'][$item->id],
                             'price' => $validated['prices'][$item->id],
+                            'acquisition_method' => $validated['acquisition_methods'][$item->id] ?? null,
+                            'billing_model' => $validated['billing_models'][$item->id] ?? null,
+                            'quota' => $validated['quotas'][$item->id] ?? null,
                             'activation_date' => $validated['purchase_date'],
                             'funding_source' => $validated['funding_sources'][$item->id] ?? null,
                             'contract_number' => $validated['contract_numbers'][$item->id] ?? null,
                             'license_type' => $validated['license_types'][$item->id],
                             'expiry_date' => $validated['expiry_dates'][$item->id] ?? null,
                             'reminder_days' => $validated['reminder_days'][$item->id] ?? null,
-                            'quota' => null,
                             'unit_id' => $assetRequest->unit_id,
                             'pic_id' => $validated['penanggung_jawab_id'] ?? null,
                             'access_url' => $validated['access_urls'][$item->id] ?? null,

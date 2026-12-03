@@ -205,4 +205,58 @@ class NonPhysicalAssetReceiptTest extends TestCase
         $this->assertEquals('Diterima', $request->fresh()->status);
         $this->assertDatabaseCount('light_receipt_logs', 2);
     }
+
+    public function test_receive_non_physical_saves_new_master_data_fields(): void
+    {
+        // 1. Siapkan data dummy (menggunakan helper yang sudah ada)
+        $request = $this->createDummyRequest();
+        $item = $request->items->first();
+
+        // 2. Siapkan Payload (termasuk 4 field baru)
+        $payload = [
+            'purchase_date' => now()->format('Y-m-d'),
+            'penanggung_jawab_id' => $this->sarpras->id,
+
+            // Data Wajib
+            'categories' => [$item->id => 'Software'],
+            'vendors' => [$item->id => 'Microsoft Indonesia'],
+            'prices' => [$item->id => 2100000],
+            'license_types' => [$item->id => 'Berlangganan'],
+            'expiry_dates' => [$item->id => now()->addYear()->format('Y-m-d')],
+
+            // 🔥 4 FIELD BARU YANG SEDANG DIUJI 🔥
+            'descriptions' => [$item->id => 'Lisensi Windows untuk Lab Komputer Utama'],
+            'acquisition_methods' => [$item->id => 'Pembelian Langsung'],
+            'billing_models' => [$item->id => 'Tahunan'],
+            'quotas' => [$item->id => '50 Users'],
+
+            // Opsional tambahan
+            'product_keys' => [$item->id => ['AAAA-BBBB-CCCC', 'DDDD-EEEE-FFFF']],
+        ];
+
+        // 3. Tembak Endpoint Penerimaan
+        $response = $this->actingAs($this->sarpras)->post(route('requests.receive', $request), $payload);
+
+        // Pastikan tidak ada error validasi
+        $response->assertSessionHasNoErrors();
+        if (session('error')) {
+            $this->fail(session('error')); // Tampilkan error dari controller jika ada
+        }
+
+        // 4. Assert: Pastikan 4 field baru masuk ke database dengan nilai yang benar
+        $this->assertDatabaseHas('intangible_assets', [
+            'vendor' => 'Microsoft Indonesia',
+            'description' => 'Lisensi Windows untuk Lab Komputer Utama',
+            'acquisition_method' => 'Pembelian Langsung',
+            'billing_model' => 'Tahunan',
+            'quota' => '50 Users',
+        ]);
+
+        // 5. Assert: Cek via Model untuk memastikan tidak ada casting yang aneh
+        $asset = \App\Models\IntangibleAsset::first();
+        $this->assertEquals('Lisensi Windows untuk Lab Komputer Utama', $asset->description);
+        $this->assertEquals('Pembelian Langsung', $asset->acquisition_method);
+        $this->assertEquals('Tahunan', $asset->billing_model);
+        $this->assertEquals('50 Users', $asset->quota);
+    }
 }

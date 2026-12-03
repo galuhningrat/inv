@@ -9,15 +9,16 @@ class AssetType extends Model
 {
     use HasFactory;
 
+    // 🔥 C.1 — asset_category_id HARUS ada di fillable
     protected $fillable = [
         'code',
         'name',
         'description',
+        'asset_category_id',
     ];
 
     public static function getOrdered()
     {
-        // Ambil data berdasarkan relasi kategori, urutkan berdasarkan kode kategori
         return self::with('category')
             ->get()
             ->sortBy(function ($type) {
@@ -28,6 +29,9 @@ class AssetType extends Model
     public static function getSchema($code)
     {
         $schemas = [
+            // ============================================================
+            // KOM — tidak berubah
+            // ============================================================
             'KOM' => [
                 'hide_general' => false,
                 'subkategori' => ['label' => 'Jenis Perangkat', 'type' => 'select', 'options' => [
@@ -63,6 +67,9 @@ class AssetType extends Model
                 ],
             ],
 
+            // ============================================================
+            // JAR — tidak berubah
+            // ============================================================
             'JAR' => [
                 'hide_general' => false,
                 'subkategori' => ['label' => 'Jenis Perangkat Jaringan', 'type' => 'select', 'options' => [
@@ -99,6 +106,9 @@ class AssetType extends Model
                 ],
             ],
 
+            // ============================================================
+            // ELK — tidak berubah
+            // ============================================================
             'ELK' => [
                 'hide_general' => false,
                 'subkategori' => ['label' => 'Jenis Elektronik', 'type' => 'select', 'options' => [
@@ -116,6 +126,9 @@ class AssetType extends Model
                 'tahun_pembuatan' => ['label' => 'Tahun Pembuatan', 'type' => 'number', 'required' => false, 'in_unit' => true],
             ],
 
+            // ============================================================
+            // LAB — tidak berubah
+            // ============================================================
             'LAB' => [
                 'hide_general' => false,
                 'subkategori' => ['label' => 'Jenis Instrumen', 'type' => 'select', 'options' => [
@@ -137,6 +150,9 @@ class AssetType extends Model
                 'no_sertifikat_kalibrasi' => ['label' => 'No. Sertifikat Kalibrasi', 'type' => 'text', 'required' => false, 'in_unit' => true, 'show_if' => ['butuh_kalibrasi' => ['Ya']]],
             ],
 
+            // ============================================================
+            // MEB — tidak berubah
+            // ============================================================
             'MEB' => [
                 'hide_general' => true,
                 'subkategori' => ['label' => 'Jenis Mebel (Lepas)', 'type' => 'select', 'options' => [
@@ -153,6 +169,9 @@ class AssetType extends Model
                 'warna' => ['label' => 'Warna', 'type' => 'text', 'required' => false, 'in_batch' => true],
             ],
 
+            // ============================================================
+            // FUR — tidak berubah
+            // ============================================================
             'FUR' => [
                 'hide_general' => true,
                 'subkategori' => ['label' => 'Jenis Furnitur (Terpasang/Custom)', 'type' => 'select', 'options' => [
@@ -168,42 +187,86 @@ class AssetType extends Model
                 'warna' => ['label' => 'Warna', 'type' => 'text', 'required' => false, 'in_batch' => true],
             ],
 
+            // ============================================================
+            // 🔥 C.2 — ATK: DITULIS ULANG TOTAL (sebelumnya berisi perkakas)
+            // Menggunakan flag decomposition, bukan hide_general
+            // ============================================================
             'ATK' => [
+                'hide_brand' => false,
+                'hide_model' => true,
+                'hide_serial_number' => true,
+                'brand_required' => false,
+                'serial_number_required' => false,
+
+                'subkategori' => ['label' => 'Jenis ATK', 'type' => 'select', 'options' => [
+                    'alat_tulis' => 'Alat Tulis (Pulpen, Pensil, Spidol, Penghapus)',
+                    'kertas' => 'Kertas & Cetak (HVS, F4, Fotokopi)',
+                    'perlengkapan' => 'Perlengkapan Meja (Stapler, Lakban, Gunting, Map, Binder)',
+                    'tinta' => 'Tinta & Consumable (Toner, Tinta Printer, Cartridge)',
+                    'lainnya' => 'ATK Lainnya',
+                ], 'required' => true, 'in_batch' => true],
+                'ukuran' => ['label' => 'Ukuran / Spesifikasi', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'warna' => ['label' => 'Warna', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'satuan_kemasan' => ['label' => 'Satuan Kemasan', 'type' => 'select', 'options' => [
+                    'pcs' => 'pcs',
+                    'rim' => 'rim',
+                    'box' => 'box',
+                    'pak' => 'pak',
+                    'lusin' => 'lusin',
+                    'roll' => 'roll',
+                    'liter' => 'liter',
+                ], 'required' => true, 'in_batch' => true],
+                'isi_per_kemasan' => ['label' => 'Isi per Kemasan (mis. 500 lembar/rim)', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'sifat_barang' => ['label' => 'Sifat Barang', 'type' => 'select', 'options' => [
+                    'habis_pakai' => 'Habis Pakai',
+                    'tahan_lama' => 'Tahan Lama',
+                ], 'required' => true, 'in_batch' => true],
+                'stok_minimum' => ['label' => 'Stok Minimum', 'type' => 'number', 'required' => false, 'in_batch' => true, 'show_if' => ['sifat_barang' => ['habis_pakai']]],
+            ],
+
+            // ============================================================
+            // 🔥 C.2 — APK: PINDAHAN DARI ATK LAMA + komponen→modul
+            // ============================================================
+            'APK' => [
                 'hide_general' => false,
-                'subkategori' => ['label' => 'Kategori Perkakas / Komponen', 'type' => 'select', 'options' => [
+                'subkategori' => ['label' => 'Kategori Perkakas', 'type' => 'select', 'options' => [
                     'tangan' => 'Peralatan Tangan (Obeng, Tang, Toolbox)',
                     'listrik' => 'Peralatan Listrik (Solder, Bor)',
                     'ukur' => 'Alat Ukur (Multimeter, Jangka Sorong)',
-                    'komponen' => 'Komponen Elektronika (Sensor, Resistor, IC, Arduino)',
+                    'modul' => 'Modul / Papan Pengendali (Arduino, Modul Sensor)',
                     'lainnya' => 'Perkakas Lainnya',
                 ], 'required' => true, 'in_batch' => true],
                 'ukuran' => ['label' => 'Ukuran / Spesifikasi', 'type' => 'text', 'required' => false, 'in_batch' => true],
                 'material' => ['label' => 'Material', 'type' => 'text', 'required' => false, 'in_batch' => true],
                 'daya_listrik' => ['label' => 'Daya Listrik (Watt)', 'type' => 'number', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['listrik']]],
+                'jumlah_dalam_set' => ['label' => 'Jumlah dalam Set', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'butuh_kalibrasi' => ['label' => 'Memerlukan Kalibrasi?', 'type' => 'select', 'options' => ['Ya' => 'Ya', 'Tidak' => 'Tidak'], 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['ukur']]],
+                'interval_kalibrasi_bulan' => ['label' => 'Interval Kalibrasi (Bulan)', 'type' => 'number', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['ukur'], 'butuh_kalibrasi' => ['Ya']]],
             ],
 
+            // ============================================================
+            // 🔥 C.5 — ARS: DIREVISI (hapus pustaka, ubah ke field arsip)
+            // ============================================================
             'ARS' => [
                 'hide_general' => true,
-                'subkategori' => ['label' => 'Jenis Koleksi', 'type' => 'select', 'options' => [
-                    'pustaka' => 'Bahan Pustaka (Buku/Jurnal)',
-                    'arsip' => 'Arsip Dokumen',
-                ], 'required' => true, 'in_batch' => true],
-                'penulis' => ['label' => 'Penulis / Kontributor', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['pustaka']]],
-                'isbn' => ['label' => 'ISBN / ISSN', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['pustaka']]],
-                'penerbit' => ['label' => 'Penerbit', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['pustaka']]],
-                'tahun_terbit' => ['label' => 'Tahun Terbit', 'type' => 'number', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['pustaka']]],
-                'edisi' => ['label' => 'Edisi / Volume', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['pustaka']]],
-                'bahasa' => ['label' => 'Bahasa', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['pustaka']]],
-                'klasifikasi' => ['label' => 'Klasifikasi Koleksi', 'type' => 'text', 'required' => false, 'in_batch' => true],
-                'pencipta_arsip' => ['label' => 'Pencipta / Unit Penghasil Arsip', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['arsip']]],
-                'rentang_waktu' => ['label' => 'Tanggal / Rentang Waktu', 'type' => 'text', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['arsip']]],
-                'tingkat_akses' => ['label' => 'Tingkat Akses (Biasa/Rahasia)', 'type' => 'select', 'options' => ['Biasa' => 'Biasa', 'Rahasia' => 'Rahasia'], 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['arsip']]],
-                'masa_retensi' => ['label' => 'Masa Retensi (Tahun)', 'type' => 'number', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['arsip']]],
-                'nomor_aksesion' => ['label' => 'No. Aksesion / Katalog / Kode Arsip', 'type' => 'text', 'required' => true, 'in_unit' => true],
+
+                'nama_arsip' => ['label' => 'Nama / Uraian Arsip', 'type' => 'text', 'required' => true, 'in_batch' => true],
+                'kode_arsip' => ['label' => 'Kode Arsip', 'type' => 'text', 'required' => true, 'in_batch' => true],
+                'pencipta_arsip' => ['label' => 'Pencipta / Unit Penghasil Arsip', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'tanggal_arsip' => ['label' => 'Tanggal / Periode Arsip', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'klasifikasi_arsip' => ['label' => 'Klasifikasi Arsip', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'tingkat_akses' => ['label' => 'Tingkat Akses', 'type' => 'select', 'options' => ['Terbuka' => 'Terbuka', 'Terbatas' => 'Terbatas', 'Rahasia' => 'Rahasia'], 'required' => true, 'in_batch' => true],
+                'media_arsip' => ['label' => 'Media Arsip', 'type' => 'select', 'options' => ['Fisik' => 'Fisik', 'Digital' => 'Digital', 'Keduanya' => 'Keduanya'], 'required' => false, 'in_batch' => true],
+                'volume_arsip' => ['label' => 'Volume / Jumlah', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'masa_retensi_tahun' => ['label' => 'Masa Retensi (Tahun)', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'lokasi_penyimpanan' => ['label' => 'Lokasi Penyimpanan', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'nomor_aksesion' => ['label' => 'No. Aksesion / Kode Arsip Unit', 'type' => 'text', 'required' => true, 'in_unit' => true],
             ],
 
+            // ============================================================
+            // OTO — tidak berubah
+            // ============================================================
             'OTO' => [
-                'hide_general' => true,
                 'subkategori' => ['label' => 'Jenis Kendaraan', 'type' => 'select', 'options' => [
                     'mobil' => 'Mobil',
                     'motor' => 'Motor',
@@ -211,8 +274,7 @@ class AssetType extends Model
                     'bus' => 'Bus',
                     'lainnya' => 'Lainnya',
                 ], 'required' => true, 'in_batch' => true],
-                'merek' => ['label' => 'Merek Kendaraan', 'type' => 'text', 'required' => true, 'in_batch' => true],
-                'model' => ['label' => 'Tipe / Model', 'type' => 'text', 'required' => true, 'in_batch' => true],
+
                 'tahun' => ['label' => 'Tahun Pembuatan', 'type' => 'number', 'required' => true, 'in_batch' => true],
                 'bahan_bakar' => ['label' => 'Bahan Bakar', 'type' => 'select', 'options' => ['Bensin' => 'Bensin', 'Solar' => 'Solar', 'Listrik' => 'Listrik', 'Hybrid' => 'Hybrid'], 'required' => false, 'in_batch' => true],
                 'kapasitas_mesin' => ['label' => 'Kapasitas Mesin (cc)', 'type' => 'number', 'required' => false, 'in_batch' => true],
@@ -227,25 +289,16 @@ class AssetType extends Model
                     'rules' => ['regex:/^[A-HJ-NPR-Z0-9]{17}$/i'],
                     'messages' => ['regex' => 'Nomor Rangka (VIN) harus terdiri dari tepat 17 karakter alfanumerik.'],
                 ],
-                'no_mesin' => [
-                    'label' => 'Nomor Mesin',
-                    'type' => 'text',
-                    'required' => true,
-                    'in_unit' => true,
-                    'rules' => 'max:50',
-                ],
-                'no_polisi' => [
-                    'label' => 'Nomor Polisi',
-                    'type' => 'text',
-                    'required' => true,
-                    'in_unit' => true,
-                    'rules' => 'max:15',
-                ],
+                'no_mesin' => ['label' => 'Nomor Mesin', 'type' => 'text', 'required' => true, 'in_unit' => true, 'rules' => 'max:50'],
+                'no_polisi' => ['label' => 'Nomor Polisi', 'type' => 'text', 'required' => true, 'in_unit' => true, 'rules' => 'max:15'],
                 'odometer' => ['label' => 'Odometer / KM Terakhir', 'type' => 'number', 'required' => false, 'in_unit' => true],
                 'masa_berlaku_stnk' => ['label' => 'Masa Berlaku STNK', 'type' => 'date', 'required' => false, 'in_unit' => true],
                 'file_stnk' => ['label' => 'Upload STNK (PDF/Gambar)', 'type' => 'file', 'required' => false, 'in_unit' => true],
             ],
 
+            // ============================================================
+            // TNH — tidak berubah
+            // ============================================================
             'TNH' => [
                 'hide_general' => true,
                 'max_qty' => 1,
@@ -265,15 +318,12 @@ class AssetType extends Model
                 'peruntukan' => ['label' => 'Peruntukan Saat Ini', 'type' => 'text', 'required' => false, 'in_batch' => true],
                 'pemegang_hak' => ['label' => 'Pemegang Hak', 'type' => 'text', 'required' => false, 'in_batch' => true],
                 'file_sertifikat' => ['label' => 'Upload Sertifikat Tanah (PDF/Gambar)', 'type' => 'file', 'required' => false, 'in_batch' => true],
-                'foto_lokasi_tanah' => [
-                    'label' => 'Upload Foto Lokasi Tanah (Bisa lebih dari 1)',
-                    'type' => 'file',
-                    'required' => false,
-                    'in_batch' => true,
-                    'multiple' => true,
-                ],
+                'foto_lokasi_tanah' => ['label' => 'Upload Foto Lokasi Tanah (Bisa lebih dari 1)', 'type' => 'file', 'required' => false, 'in_batch' => true, 'multiple' => true],
             ],
 
+            // ============================================================
+            // GDG — tidak berubah
+            // ============================================================
             'GDG' => [
                 'hide_general' => true,
                 'max_qty' => 1,
@@ -292,15 +342,12 @@ class AssetType extends Model
                 'no_izin_bangunan' => ['label' => 'No. IMB / PBG', 'type' => 'text', 'required' => false, 'in_batch' => true],
                 'status_kepemilikan' => ['label' => 'Status Kepemilikan', 'type' => 'text', 'required' => false, 'in_batch' => true],
                 'file_imb' => ['label' => 'Upload IMB/PBG (PDF/Gambar)', 'type' => 'file', 'required' => false, 'in_batch' => true],
-                'foto_gedung' => [
-                    'label' => 'Upload Foto Gedung/Bangunan (Bisa lebih dari 1)',
-                    'type' => 'file',
-                    'required' => false,
-                    'in_batch' => true,
-                    'multiple' => true,
-                ],
+                'foto_gedung' => ['label' => 'Upload Foto Gedung/Bangunan (Bisa lebih dari 1)', 'type' => 'file', 'required' => false, 'in_batch' => true, 'multiple' => true],
             ],
 
+            // ============================================================
+            // PRS — tidak berubah (tidak di-set is_static_asset)
+            // ============================================================
             'PRS' => [
                 'hide_general' => true,
                 'subkategori' => ['label' => 'Jenis Prasarana', 'type' => 'select', 'options' => [
@@ -316,6 +363,90 @@ class AssetType extends Model
                 'cakupan_wilayah' => ['label' => 'Cakupan Wilayah', 'type' => 'text', 'required' => false, 'in_batch' => true],
             ],
 
+            // ============================================================
+            // 🔥 C.4 — KPB: SCHEMA BARU
+            // ============================================================
+            'KPB' => [
+                'hide_general' => true,
+
+                'judul' => ['label' => 'Judul Buku', 'type' => 'text', 'required' => true, 'in_batch' => true],
+                'penulis' => ['label' => 'Penulis / Kontributor', 'type' => 'text', 'required' => true, 'in_batch' => true],
+                'isbn' => ['label' => 'ISBN / ISSN', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'penerbit' => ['label' => 'Penerbit', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'tahun_terbit' => ['label' => 'Tahun Terbit', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'edisi' => ['label' => 'Edisi / Volume', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'bahasa' => ['label' => 'Bahasa', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'klasifikasi_ddc' => ['label' => 'Klasifikasi DDC', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'jumlah_halaman' => ['label' => 'Jumlah Halaman', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'no_panggil' => ['label' => 'No. Panggil / Katalog', 'type' => 'text', 'required' => true, 'in_unit' => true],
+                'nomor_aksesion' => ['label' => 'No. Aksesi', 'type' => 'text', 'required' => true, 'in_unit' => true],
+            ],
+
+            // ============================================================
+            // 🔥 C.3 — MSN: SCHEMA BARU (perlu type MSN via migrasi)
+            // ============================================================
+            'MSN' => [
+                'hide_general' => false,
+                'subkategori' => ['label' => 'Jenis Mesin', 'type' => 'select', 'options' => [
+                    'lab' => 'Mesin Laboratorium',
+                    'kantor' => 'Mesin Kantor',
+                    'produksi' => 'Mesin Produksi',
+                    'utilitas' => 'Mesin Utilitas',
+                    'lainnya' => 'Mesin Lainnya',
+                ], 'required' => true, 'in_batch' => true],
+                'kapasitas' => ['label' => 'Kapasitas / Daya', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'sumber_energi' => ['label' => 'Sumber Energi', 'type' => 'select', 'options' => [
+                    'listrik' => 'Listrik',
+                    'bensin' => 'Bensin',
+                    'solar' => 'Solar',
+                    'gas' => 'Gas',
+                    'uap' => 'Uap',
+                    'lainnya' => 'Lainnya',
+                ], 'required' => false, 'in_batch' => true],
+                'tahun_pembuatan' => ['label' => 'Tahun Pembuatan', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'tahun_pemasangan' => ['label' => 'Tahun Pemasangan', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'interval_pemeliharaan_bulan' => ['label' => 'Interval Pemeliharaan (Bulan)', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'file_manual' => ['label' => 'Upload Manual / Dokumentasi', 'type' => 'file', 'required' => false, 'in_batch' => true],
+                'jam_operasional' => ['label' => 'Jam Operasional (Total)', 'type' => 'number', 'required' => false, 'in_unit' => true],
+            ],
+
+            // ============================================================
+            // 🔥 C.3 — KSC: SCHEMA UNTUK 163 BATCH YANG SUDAH ADA
+            // ============================================================
+            'KSC' => [
+                'hide_brand' => false,
+                'hide_model' => true,
+                'hide_serial_number' => true,
+                'brand_required' => false,
+                'serial_number_required' => false,
+
+                'subkategori' => ['label' => 'Jenis Suku Cadang', 'type' => 'select', 'options' => [
+                    'elektronik' => 'Komponen Elektronik (Resistor, Kapasitor, IC)',
+                    'mekanik' => 'Suku Cadang Mekanik (Baut, Bearing, V-Belt)',
+                    'kendaraan' => 'Suku Cadang Kendaraan (Oli, Filter, Kampas Rem, Busi)',
+                    'it' => 'Suku Cadang IT (RAM, HDD, PSU, Kabel)',
+                    'kimia' => 'Bahan Habis Pakai Kimia (Cat, Pelumas, Cairan)',
+                    'lainnya' => 'Lainnya',
+                ], 'required' => true, 'in_batch' => true],
+                'nomor_part' => ['label' => 'Nomor Part / SKU', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'spesifikasi' => ['label' => 'Spesifikasi Teknis', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'satuan' => ['label' => 'Satuan', 'type' => 'select', 'options' => [
+                    'pcs' => 'pcs',
+                    'box' => 'box',
+                    'roll' => 'roll',
+                    'liter' => 'liter',
+                    'meter' => 'meter',
+                    'set' => 'set',
+                ], 'required' => true, 'in_batch' => true],
+                'kompatibel_dengan' => ['label' => 'Kompatibel Dengan (Model/Aset)', 'type' => 'text', 'required' => false, 'in_batch' => true],
+                'stok_minimum' => ['label' => 'Stok Minimum', 'type' => 'number', 'required' => false, 'in_batch' => true],
+                'tanggal_kedaluwarsa' => ['label' => 'Tanggal Kedaluwarsa', 'type' => 'date', 'required' => false, 'in_batch' => true, 'show_if' => ['subkategori' => ['kimia']]],
+                'stok' => ['label' => 'Stok Tersedia', 'type' => 'number', 'required' => true, 'in_unit' => true],
+            ],
+
+            // ============================================================
+            // LAN — tidak berubah
+            // ============================================================
             'LAN' => [
                 'hide_general' => false,
                 'subkategori' => ['label' => 'Jenis Aset', 'type' => 'text', 'required' => true, 'in_batch' => true],

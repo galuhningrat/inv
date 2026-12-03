@@ -44,10 +44,14 @@
 
                 @foreach ($batchData as $key => $value)
                 @if (isset($schema[$key]) && !empty($value))
-                {{-- Hanya tampilkan 2 field penting di atas agar tidak terlalu panjang --}}
-                @if (in_array($key, ['subkategori', 'penulis', 'luas_m2', 'no_polisi', 'processor']))
-                <p><strong>{{ $schema[$key]['label'] ?? $key }}:</strong> {{ $value }}</p>
-                @endif
+                <p style="margin-bottom: 0.25rem;">
+                    <strong>{{ $schema[$key]['label'] ?? ucfirst($key) }}:</strong>
+                    @if(is_array($value))
+                    {{ implode(', ', $value) }}
+                    @else
+                    {{ $value }}
+                    @endif
+                </p>
                 @endif
                 @endforeach
             </div>

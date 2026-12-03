@@ -147,6 +147,53 @@
             height: 48px;
         }
     }
+
+    /* ========================================== */
+    /* EFEK DYNAMIC FOCUS & BADGE NOMOR URUT      */
+    /* ========================================== */
+    .item-row {
+        position: relative;
+        transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Efek saat form lain meredup */
+    .item-row.dimmed {
+        opacity: 0.35;
+        filter: grayscale(30%);
+    }
+
+    /* Efek saat form sedang aktif */
+    .item-row.active-focus {
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.15);
+        border-color: var(--primary-color, #2563eb) !important;
+        transform: scale(1.01);
+        z-index: 10;
+    }
+
+    /* Styling Badge Nomor Urut */
+    .item-badge {
+        position: absolute;
+        top: -14px;
+        left: -14px;
+        width: 36px;
+        height: 36px;
+        background: var(--primary-color, #2563eb);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        z-index: 20;
+        border: 3px solid var(--card-background, #ffffff);
+        transition: all 0.3s ease;
+    }
+
+    .item-row.dimmed .item-badge {
+        background: #9ca3af;
+    }
 </style>
 
 {{-- ============================================================ --}}
@@ -246,6 +293,23 @@
         <form action="{{ route('requests.store') }}" method="POST" id="requestForm">
             @csrf
 
+            @if ($errors->any())
+            <div style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; color: #991b1b;">
+                <h4 style="margin-top: 0; margin-bottom: 0.5rem; font-size: 1rem;">Gagal Menyimpan Data:</h4>
+                <ul style="margin: 0; padding-left: 1.5rem;">
+                    @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
+            @if (session('error'))
+            <div style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; color: #991b1b;">
+                <strong>Error:</strong> {{ session('error') }}
+            </div>
+            @endif
+
             <h4 style="margin-bottom: 1rem;">Rincian Barang yang Diajukan</h4>
 
             <div id="itemsContainer">
@@ -266,6 +330,8 @@
                 @endphp
                 <div class="item-row"
                     style="border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+
+                    <span class="item-badge">{{ $index + 1 }}</span>
 
                     {{-- ===== PEMILIH JENIS ASET ===== --}}
                     <div class="item-type-picker">
@@ -328,7 +394,7 @@
                             <label>Jenis Aset <span style="color: red;">*</span></label>
                             <select name="items[{{ $index }}][asset_type_id]"
                                 class="form-control @error('items.' . $index . '.asset_type_id') error @enderror"
-                                {{ $showAssetType ? 'required' : '' }}>
+                                {{ $showAssetType ? 'required' : 'disabled' }}>
                                 <option value="">Pilih Jenis</option>
                                 @foreach ($assetTypes->groupBy('asset_category_id') as $categoryId => $types)
                                 <optgroup label="{{ $types->first()->category->name ?? 'Lainnya' }}">
@@ -351,7 +417,7 @@
                             <label>Kategori Habis Pakai <span style="color: red;">*</span></label>
                             <select name="items[{{ $index }}][category]"
                                 class="form-control @error('items.' . $index . '.category') error @enderror"
-                                {{ $showHabisPakaiCategory ? 'required' : '' }}>
+                                {{ $showHabisPakaiCategory ? 'required' : 'disabled' }}>
                                 <option value="">Pilih Kategori</option>
                                 @foreach (\App\Models\AssetRequestItem::HABIS_PAKAI_CATEGORIES as $val => $label)
                                 <option value="{{ $val }}"
@@ -369,7 +435,7 @@
                             <label>Kategori Non-Fisik <span style="color: red;">*</span></label>
                             <select name="items[{{ $index }}][category]"
                                 class="form-control @error('items.' . $index . '.category') error @enderror"
-                                {{ $showNonFisikCategory ? 'required' : '' }}>
+                                {{ $showNonFisikCategory ? 'required' : 'disabled' }}>
                                 <option value="">Pilih Kategori</option>
                                 @foreach ($nonFisikCategories as $val => $label)
                                 <option value="{{ $val }}"
@@ -431,7 +497,6 @@
                             @enderror
                         </div>
                         <div class="form-group">
-                            {{-- Label dinamis: JS akan mengubah teksnya mengikuti satuan yang dipilih --}}
                             <label id="price_label_{{ $index }}">Est. Harga Satuan (Rp)</label>
                             <input type="number" name="items[{{ $index }}][estimated_price_per_unit]"
                                 class="form-control" value="{{ $oldItem['estimated_price_per_unit'] ?? '' }}"
@@ -489,7 +554,6 @@
                             </div>
                         </div>
 
-                        {{-- FIELD ALASAN PENGAJUAN YANG SEMPAT HILANG --}}
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Alasan Pengajuan <span style="color: red;">*</span></label>
@@ -531,7 +595,7 @@
 
                     @if (count($oldItems) > 1)
                     <button type="button" class="btn btn-danger" style="margin-top: 1rem;"
-                        onclick="this.closest('.item-row').remove()">Hapus Item Ini</button>
+                        onclick="deleteItemRow(this)">Hapus Item Ini</button>
                     @endif
                 </div>
                 @endforeach
@@ -551,7 +615,26 @@
 
 @push('scripts')
 <script>
-        let itemIndex = {{ count($oldItems) }};
+    let itemIndex = {{ count($oldItems) }};
+
+    // ============================================================
+    //  FITUR RENUMBER BADGE & DELETE ROW
+    // ============================================================
+    function renumberBadges() {
+        document.querySelectorAll('.item-row').forEach((row, index) => {
+            const badge = row.querySelector('.item-badge');
+            if (badge) badge.textContent = index + 1;
+        });
+    }
+
+    function deleteItemRow(btn) {
+        const row = btn.closest('.item-row');
+        if (row) row.remove();
+        renumberBadges();
+        if (typeof saveDraft === 'function') {
+            saveDraft();
+        }
+    }
 
     // ============================================================
     //  FUNGSI SELECT ITEM TYPE
@@ -614,7 +697,7 @@
         select.value = 'Tidak Habis Pakai';
     }
 
-    function updateClassificationGroups(index) {
+    function updateClassificationGroups(index, preserveValue = false) {
         const itemType = document.getElementById(`item_type_hidden_${index}`)?.value || 'Fisik';
         const sifatSelect = document.getElementById(`sifat_barang_${index}`);
         const sifat = sifatSelect ? sifatSelect.value : 'Tidak Habis Pakai';
@@ -625,13 +708,17 @@
             nonFisik: document.getElementById(`nonFisikCategoryGroup_${index}`),
         };
 
+        // Sembunyikan semua grup, HAPUS required, DAN DISABLE select-nya
         Object.values(groups).forEach(g => {
             if (!g) return;
             g.style.display = 'none';
             const select = g.querySelector('select');
             if (select) {
                 select.required = false;
-                select.value = '';
+                select.disabled = true; // Mencegah duplicate name terkirim ke server
+                if (!preserveValue) {
+                    select.value = '';
+                }
             }
         });
 
@@ -647,7 +734,10 @@
         if (active) {
             active.style.display = 'block';
             const select = active.querySelector('select');
-            if (select) select.required = true;
+            if (select) {
+                select.required = true;
+                select.disabled = false; // Aktifkan kembali agar nilainya terkirim
+            }
         }
     }
 
@@ -681,7 +771,6 @@
         }
         select.disabled = false;
 
-        // Reset label harga ke default karena dropdown baru saja di-reset
         updatePriceLabel(index);
     }
 
@@ -705,11 +794,6 @@
         updatePriceLabel(index);
     }
 
-    // ============================================================
-    //  FUNGSI LABEL HARGA DINAMIS
-    //  Menyesuaikan teks label "Est. Harga/xxx (Rp)" mengikuti
-    //  satuan yang dipilih (dropdown atau input manual).
-    // ============================================================
     function updatePriceLabel(index) {
         const label = document.getElementById(`price_label_${index}`);
         if (!label) return;
@@ -719,15 +803,11 @@
 
         let unitText = '';
 
-        // Prioritas 1: input manual aktif & ada isinya
         if (manualInput && !manualInput.disabled && manualInput.value.trim() !== '') {
             unitText = manualInput.value.trim();
-        }
-        // Prioritas 2: dropdown dipilih & bukan "Lainnya"
-        else if (select && !select.disabled && select.value && select.value !== 'Lainnya') {
+        } else if (select && !select.disabled && select.value && select.value !== 'Lainnya') {
             unitText = select.value;
         }
-        // Fallback: label default
 
         label.textContent = unitText ?
             `Est. Harga/${unitText} (Rp)` :
@@ -774,131 +854,243 @@
             'border: 1px solid var(--border-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;';
 
         row.innerHTML = `
-                    <div class="item-type-picker">
-                        <div class="item-type-option active" data-index="${currentIndex}" data-value="Fisik"
-                            onclick="selectItemType(${currentIndex}, 'Fisik')">
-                            <span class="item-type-icon">📦</span>
-                            <span class="item-type-text">
-                                <strong>Aset Fisik</strong>
-                                <small>Barang berwujud: laptop, meja, mesin, peralatan lab</small>
-                            </span>
-                            <span class="item-type-check">✓</span>
-                        </div>
-                        <div class="item-type-option" data-index="${currentIndex}" data-value="Non-Fisik"
-                            onclick="selectItemType(${currentIndex}, 'Non-Fisik')">
-                            <span class="item-type-icon">💾</span>
-                            <span class="item-type-text">
-                                <strong>Aset Non-Fisik</strong>
-                                <small>Lisensi software, akun digital, sertifikat/garansi</small>
-                            </span>
-                            <span class="item-type-check">✓</span>
-                        </div>
-                        <input type="hidden" name="items[${currentIndex}][item_type]" value="Fisik" id="item_type_hidden_${currentIndex}">
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Sifat Barang <span style="color:red;">*</span></label>
-                            <select id="sifat_barang_${currentIndex}" name="items[${currentIndex}][sifat_barang]" class="form-control" onchange="updateClassificationGroups(${currentIndex})" required></select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Nama Barang <span style="color:red;">*</span></label>
-                            <input type="text" name="items[${currentIndex}][item_name]" class="form-control" required>
-                        </div>
-                        <div class="form-group" id="assetTypeGroup_${currentIndex}">
-                            <label>Jenis Aset <span style="color:red;">*</span></label>
-                            <select name="items[${currentIndex}][asset_type_id]" class="form-control" required>
-                                ${assetTypeOptionsHtml}
-                            </select>
-                        </div>
-                        <div class="form-group" id="habisPakaiCategoryGroup_${currentIndex}" style="display:none;">
-                            <label>Kategori Habis Pakai <span style="color:red;">*</span></label>
-                            <select name="items[${currentIndex}][category]" class="form-control">
-                                ${habisPakaiCategoryOptionsHtml}
-                            </select>
-                        </div>
-                        <div class="form-group" id="nonFisikCategoryGroup_${currentIndex}" style="display:none;">
-                            <label>Kategori Non-Fisik <span style="color:red;">*</span></label>
-                            <select name="items[${currentIndex}][category]" class="form-control">
-                                ${nonFisikCategoryOptionsHtml}
-                            </select>
-                        </div>
-                    </div>
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Spesifikasi</label>
-                            <input type="text" name="items[${currentIndex}][specification]" class="form-control">
-                        </div>
-                        <div class="form-group">
-                            <label>Jumlah <span style="color:red;">*</span></label>
-                            <input type="number" name="items[${currentIndex}][quantity]" class="form-control" value="1" min="1" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Satuan <span style="color:red;">*</span></label>
-                            <select id="unit_select_${currentIndex}" name="items[${currentIndex}][unit]" class="form-control" onchange="handleUnitChange(${currentIndex})" required></select>
-                            <input type="text" id="unit_manual_${currentIndex}" name="items[${currentIndex}][unit]" class="form-control" style="display:none; margin-top:0.5rem;" placeholder="Tulis satuan, contoh: Rim, Dus, Botol" oninput="updatePriceLabel(${currentIndex})" disabled>
-                        </div>
-                        <div class="form-group">
-                            <label id="price_label_${currentIndex}">Est. Harga Satuan (Rp)</label>
-                            <input type="number" name="items[${currentIndex}][estimated_price_per_unit]" class="form-control" min="0">
-                        </div>
-                    </div>
+            <span class="item-badge"></span>
+            <div class="item-type-picker">
+                <div class="item-type-option active" data-index="${currentIndex}" data-value="Fisik"
+                    onclick="selectItemType(${currentIndex}, 'Fisik')">
+                    <span class="item-type-icon">📦</span>
+                    <span class="item-type-text">
+                        <strong>Aset Fisik</strong>
+                        <small>Barang berwujud: laptop, meja, mesin, peralatan lab</small>
+                    </span>
+                    <span class="item-type-check">✓</span>
+                </div>
+                <div class="item-type-option" data-index="${currentIndex}" data-value="Non-Fisik"
+                    onclick="selectItemType(${currentIndex}, 'Non-Fisik')">
+                    <span class="item-type-icon">💾</span>
+                    <span class="item-type-text">
+                        <strong>Aset Non-Fisik</strong>
+                        <small>Lisensi software, akun digital, sertifikat/garansi</small>
+                    </span>
+                    <span class="item-type-check">✓</span>
+                </div>
+                <input type="hidden" name="items[${currentIndex}][item_type]" value="Fisik" id="item_type_hidden_${currentIndex}">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Sifat Barang <span style="color:red;">*</span></label>
+                    <select id="sifat_barang_${currentIndex}" name="items[${currentIndex}][sifat_barang]" class="form-control" onchange="updateClassificationGroups(${currentIndex})" required></select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nama Barang <span style="color:red;">*</span></label>
+                    <input type="text" name="items[${currentIndex}][item_name]" class="form-control" required>
+                </div>
+                <div class="form-group" id="assetTypeGroup_${currentIndex}">
+                    <label>Jenis Aset <span style="color:red;">*</span></label>
+                    <select name="items[${currentIndex}][asset_type_id]" class="form-control" required>
+                        ${assetTypeOptionsHtml}
+                    </select>
+                </div>
+                <div class="form-group" id="habisPakaiCategoryGroup_${currentIndex}" style="display:none;">
+                    <label>Kategori Habis Pakai <span style="color:red;">*</span></label>
+                    <select name="items[${currentIndex}][category]" class="form-control" disabled>
+                        ${habisPakaiCategoryOptionsHtml}
+                    </select>
+                </div>
+                <div class="form-group" id="nonFisikCategoryGroup_${currentIndex}" style="display:none;">
+                    <label>Kategori Non-Fisik <span style="color:red;">*</span></label>
+                    <select name="items[${currentIndex}][category]" class="form-control" disabled>
+                        ${nonFisikCategoryOptionsHtml}
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Spesifikasi</label>
+                    <input type="text" name="items[${currentIndex}][specification]" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Jumlah <span style="color:red;">*</span></label>
+                    <input type="number" name="items[${currentIndex}][quantity]" class="form-control" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Satuan <span style="color:red;">*</span></label>
+                    <select id="unit_select_${currentIndex}" name="items[${currentIndex}][unit]" class="form-control" onchange="handleUnitChange(${currentIndex})" required></select>
+                    <input type="text" id="unit_manual_${currentIndex}" name="items[${currentIndex}][unit]" class="form-control" style="display:none; margin-top:0.5rem;" placeholder="Tulis satuan, contoh: Rim, Dus, Botol" oninput="updatePriceLabel(${currentIndex})" disabled>
+                </div>
+                <div class="form-group">
+                    <label id="price_label_${currentIndex}">Est. Harga Satuan (Rp)</label>
+                    <input type="number" name="items[${currentIndex}][estimated_price_per_unit]" class="form-control" min="0">
+                </div>
+            </div>
 
-                    <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
-                        <p style="font-weight: 600; margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            📌 Detail Pengajuan Item Ini
-                        </p>
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
+                <p style="font-weight: 600; margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
+                    📌 Detail Pengajuan Item Ini
+                </p>
 
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Unit Pengaju <span style="color:red;">*</span></label>
-                                ${unitField}
-                            </div>
-                            <div class="form-group">
-                                <label>Prioritas <span style="color:red;">*</span></label>
-                                <select name="items[${currentIndex}][priority]" class="form-control" required>
-                                    ${priorityOptionsHtml}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label>Alasan Pengajuan <span style="color:red;">*</span></label>
-                                <select name="items[${currentIndex}][alasan_pengajuan]" class="form-control" required
-                                    onchange="toggleRelatedAssetForItem(${currentIndex}, this)">
-                                    ${alasanOptionsHtml}
-                                </select>
-                            </div>
-                            <div class="form-group" id="relatedAssetGroup_${currentIndex}" style="display: none;">
-                                <label>Aset yang Diganti</label>
-                                <select name="items[${currentIndex}][related_asset_id]" class="form-control">
-                                    ${relatedAssetOptionsHtml}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label>Alasan / Latar Belakang Item Ini <span style="color:red;">*</span></label>
-                            <textarea name="items[${currentIndex}][reason]" class="form-control" rows="2" placeholder="Jelaskan mengapa item ini diajukan..." required></textarea>
-                        </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Unit Pengaju <span style="color:red;">*</span></label>
+                        ${unitField}
                     </div>
+                    <div class="form-group">
+                        <label>Prioritas <span style="color:red;">*</span></label>
+                        <select name="items[${currentIndex}][priority]" class="form-control" required>
+                            ${priorityOptionsHtml}
+                        </select>
+                    </div>
+                </div>
 
-                    <button type="button" class="btn btn-danger" style="margin-top: 1rem;" onclick="this.closest('.item-row').remove()">Hapus Item Ini</button>
-                `;
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Alasan Pengajuan <span style="color:red;">*</span></label>
+                        <select name="items[${currentIndex}][alasan_pengajuan]" class="form-control" required
+                            onchange="toggleRelatedAssetForItem(${currentIndex}, this)">
+                            ${alasanOptionsHtml}
+                        </select>
+                    </div>
+                    <div class="form-group" id="relatedAssetGroup_${currentIndex}" style="display: none;">
+                        <label>Aset yang Diganti</label>
+                        <select name="items[${currentIndex}][related_asset_id]" class="form-control">
+                            ${relatedAssetOptionsHtml}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Alasan / Latar Belakang Item Ini <span style="color:red;">*</span></label>
+                    <textarea name="items[${currentIndex}][reason]" class="form-control" rows="2" placeholder="Jelaskan mengapa item ini diajukan..." required></textarea>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-danger" style="margin-top: 1rem;" onclick="deleteItemRow(this)">Hapus Item Ini</button>
+        `;
         container.appendChild(row);
         populateSifatBarangOptions(currentIndex, 'Fisik');
         updateClassificationGroups(currentIndex);
         populateUnitOptions(currentIndex, 'Fisik');
+        renumberBadges();
         itemIndex++;
     }
 
     // ============================================================
-    //  INISIALISASI
+    //  FITUR AUTOSAVE DRAFT (LOCALSTORAGE)
+    // ============================================================
+    const DRAFT_KEY = 'sinadas_asset_request_draft';
+    const hasOldInput = {{ old('items') ? 'true' : 'false' }};
+
+    function saveDraft() {
+        const form = document.getElementById('requestForm');
+        if (!form) return;
+
+        const formData = {};
+
+        form.querySelectorAll('input[name], select[name], textarea[name]').forEach(el => {
+            if (el.type === 'file' || el.disabled) return;
+
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                if (el.checked) formData[el.name] = el.value;
+            } else {
+                formData[el.name] = el.value;
+            }
+        });
+
+        formData['_item_count'] = document.querySelectorAll('.item-row').length;
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(formData));
+    }
+
+    function restoreDraft() {
+        if (hasOldInput) {
+            localStorage.removeItem(DRAFT_KEY);
+            return;
+        }
+
+        const saved = localStorage.getItem(DRAFT_KEY);
+        if (!saved) return;
+
+        try {
+            const data = JSON.parse(saved);
+            const itemCount = parseInt(data['_item_count'] || 1);
+            const container = document.getElementById('itemsContainer');
+            if (!container) return;
+
+            let currentRows = document.querySelectorAll('.item-row').length;
+            while (currentRows < itemCount) {
+                addItemRow();
+                currentRows++;
+            }
+
+            // 1. Pulihkan struktur tipe & sifat barang terlebih dahulu agar opsi dropdown terisi
+            document.querySelectorAll('.item-row').forEach((row) => {
+                const hidden = row.querySelector('input[name$="[item_type]"]');
+                if (!hidden) return;
+                const match = hidden.name.match(/items\[(\d+)\]/);
+                if (!match) return;
+                const idx = parseInt(match[1]);
+
+                const savedType = data[`items[${idx}][item_type]`];
+                if (savedType && typeof selectItemType === 'function') {
+                    selectItemType(idx, savedType);
+                }
+
+                const savedSifat = data[`items[${idx}][sifat_barang]`];
+                const sifatSelect = document.getElementById(`sifat_barang_${idx}`);
+                if (sifatSelect && savedSifat) {
+                    sifatSelect.value = savedSifat;
+                    updateClassificationGroups(idx);
+                }
+            });
+
+            // 2. Isi kembali semua nilai input
+            Object.keys(data).forEach(key => {
+                if (key === '_item_count') return;
+
+                const elements = document.querySelectorAll(`[name="${key}"]`);
+                elements.forEach(el => {
+                    if (el.type === 'file' || el.disabled) return;
+                    if (el.type === 'checkbox' || el.type === 'radio') {
+                        el.checked = (el.value === data[key]);
+                    } else {
+                        el.value = data[key];
+                    }
+                });
+            });
+
+            // 3. Sinkronkan tampilan UI (label harga & state disabled) tanpa menghapus nilai yang dipulihkan
+            document.querySelectorAll('.item-row').forEach((row) => {
+                const hidden = row.querySelector('input[name$="[item_type]"]');
+                if (hidden) {
+                    const match = hidden.name.match(/items\[(\d+)\]/);
+                    if (match) {
+                        const idx = parseInt(match[1]);
+                        updateClassificationGroups(idx, true);
+                        const unitSelect = document.getElementById(`unit_select_${idx}`);
+                        if (unitSelect && typeof handleUnitChange === 'function') {
+                            handleUnitChange(idx);
+                        }
+                    }
+                }
+            });
+
+            renumberBadges();
+
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:#10b981; color:white; padding:1rem; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:9999; font-size:0.9rem;';
+            toast.innerHTML = '📝 Draft formulir berhasil dipulihkan.';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        } catch (e) {
+            console.error('Gagal restore draft:', e);
+        }
+    }
+
+    // ============================================================
+    //  INISIALISASI, AUTOSAVE & DYNAMIC FOCUS OPACITY
     // ============================================================
     document.addEventListener('DOMContentLoaded', function() {
-        // Pastikan semua opsi picker punya data-index & data-value
         document.querySelectorAll('.item-type-option').forEach(el => {
             if (!el.hasAttribute('data-index')) {
                 const picker = el.closest('.item-type-picker');
@@ -910,8 +1102,7 @@
                             const idx = match[1];
                             el.setAttribute('data-index', idx);
                             if (el.classList.contains('active')) {
-                                const isFisik = el.querySelector('strong')?.textContent.includes(
-                                    'Aset Fisik');
+                                const isFisik = el.querySelector('strong')?.textContent.includes('Aset Fisik');
                                 el.setAttribute('data-value', isFisik ? 'Fisik' : 'Non-Fisik');
                             }
                         }
@@ -920,17 +1111,88 @@
             }
         });
 
-        // Inisialisasi label harga untuk semua baris yang sudah ada di DOM.
-        // Penting untuk kasus form di-submit → validasi gagal → old() reload,
-        // atau baris lama dengan satuan custom yang sudah diisi.
+        // Inisialisasi label harga & state disabled untuk semua baris yang sudah ada di DOM
         document.querySelectorAll('.item-row').forEach((row) => {
             const hidden = row.querySelector('input[name$="[item_type]"]');
             if (!hidden) return;
             const match = hidden.name.match(/items\[(\d+)\]/);
             if (match) {
-                updatePriceLabel(match[1]);
+                const idx = parseInt(match[1]);
+                updatePriceLabel(idx);
+                updateClassificationGroups(idx, true);
             }
         });
+
+        renumberBadges();
+
+        const form = document.getElementById('requestForm');
+        if (form) {
+            let saveTimeout;
+            const triggerSave = () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(saveDraft, 1000);
+            };
+
+            form.addEventListener('input', triggerSave);
+            form.addEventListener('change', triggerSave);
+
+            form.addEventListener('submit', () => {
+                localStorage.removeItem(DRAFT_KEY);
+            });
+
+            restoreDraft();
+        }
+
+        // ============================================================
+        //  LOGIKA DYNAMIC FOCUS OPACITY
+        // ============================================================
+        const itemsContainer = document.getElementById('itemsContainer');
+        if (itemsContainer) {
+            function setActiveRow(activeRow) {
+                document.querySelectorAll('.item-row').forEach(row => {
+                    if (row === activeRow) {
+                        row.classList.remove('dimmed');
+                        row.classList.add('active-focus');
+                    } else {
+                        row.classList.add('dimmed');
+                        row.classList.remove('active-focus');
+                    }
+                });
+            }
+
+            function resetActiveRow() {
+                document.querySelectorAll('.item-row').forEach(row => {
+                    row.classList.remove('dimmed', 'active-focus');
+                });
+            }
+
+            itemsContainer.addEventListener('mouseover', (e) => {
+                const row = e.target.closest('.item-row');
+                if (row) setActiveRow(row);
+            });
+
+            itemsContainer.addEventListener('mouseout', (e) => {
+                const row = e.target.closest('.item-row');
+                if (row && !row.contains(e.relatedTarget)) {
+                    resetActiveRow();
+                }
+            });
+
+            itemsContainer.addEventListener('focusin', (e) => {
+                const row = e.target.closest('.item-row');
+                if (row) setActiveRow(row);
+            });
+
+            itemsContainer.addEventListener('focusout', (e) => {
+                const row = e.target.closest('.item-row');
+                if (!row) return;
+                setTimeout(() => {
+                    if (!row.contains(document.activeElement)) {
+                        resetActiveRow();
+                    }
+                }, 50);
+            });
+        }
     });
 </script>
 @endpush

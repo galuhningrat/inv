@@ -270,33 +270,14 @@ class AssetController extends Controller
         return view('assets-inv.group-detail', compact('batch'));
     }
 
+    // 🔥 C.7 — hapus $orderedCodes, pakai getOrdered()
     public function editBatch(AssetBatch $batch)
     {
         if (! in_array(auth()->user()->level, ['Sarpras', 'Admin'])) {
             abort(403, 'Hanya Sarpras yang dapat mengedit batch.');
         }
 
-        $orderedCodes = [
-            'KOM',
-            'JAR',
-            'ELK',
-            'LAB',
-            'MEB',
-            'ARS',
-            'OTO',
-            'TNH',
-            'GDG',
-            'PRS',
-            'FUR',
-            'ATK',
-            'LAN',
-        ];
-        $assetTypes = AssetType::all()->sortBy(function ($type) use ($orderedCodes) {
-            $pos = array_search(strtoupper($type->code), $orderedCodes);
-
-            return $pos === false ? 999 : $pos;
-        });
-
+        $assetTypes = AssetType::getOrdered();
         $fundingSources = ['Dana Yayasan', 'Hibah/Bantuan Pemerintah (LLDIKTI)', 'Dana Mandiri/UKT Mahasiswa', 'Kerja Sama Industri'];
 
         return view('assets-inv.edit-batch', compact('batch', 'assetTypes', 'fundingSources'));
@@ -316,13 +297,19 @@ class AssetController extends Controller
         }
 
         $schema = AssetType::getSchema($batch->assetType->code);
+
+        // 🔥 dekomposisi hide_general
         $hideGeneral = $schema['hide_general'] ?? false;
+        $hideBrand = $schema['hide_brand'] ?? $hideGeneral;
+        $brandRequired = $schema['brand_required'] ?? ! $hideBrand;
         $isStaticAsset = $schema['is_static_asset'] ?? false;
 
         $rules = [
             'name' => 'required|string|max:255',
             'asset_type_id' => 'required|exists:asset_types,id',
-            'brand' => $hideGeneral ? 'nullable' : 'required|string|max:255',
+            'brand' => $hideBrand
+                ? 'nullable'
+                : ($brandRequired ? 'required|string|max:255' : 'nullable|string|max:255'),
             'model' => 'nullable|string|max:255',
             'price' => 'required|numeric|min:0',
             'purchase_date' => 'required|date',
@@ -413,12 +400,10 @@ class AssetController extends Controller
 
     public function create()
     {
-        // Ambil Kategori Utama beserta Subkategorinya (AssetType)
         $categories = \App\Models\AssetCategory::with(['types' => function ($q) {
             $q->orderBy('name');
         }])->orderBy('name')->get();
 
-        // Hapus $assetTypes lama karena sudah digantikan $categories
         $units = Unit::with('locations')->whereNotNull('category')->orderBy('category')->orderBy('name')->get();
         $usersByLevel = \App\Models\User::orderBy('name')->get()->groupBy('level');
         $fundingSources = ['Dana Yayasan', 'Hibah/Bantuan Pemerintah (LLDIKTI)', 'Dana Mandiri/UKT Mahasiswa', 'Kerja Sama Industri'];
@@ -439,7 +424,6 @@ class AssetController extends Controller
             ];
         })->values();
 
-        // Kirim $categories ke view
         return view('assets-inv.create', compact('categories', 'units', 'usersByLevel', 'unitsForJs', 'fundingSources', 'schemas'));
     }
 
@@ -465,7 +449,13 @@ class AssetController extends Controller
         }
 
         $schema = AssetType::getSchema($assetType->code);
+
+        // 🔥 dekomposisi hide_general
         $hideGeneral = $schema['hide_general'] ?? false;
+        $hideBrand = $schema['hide_brand'] ?? $hideGeneral;
+        $hideSerial = $schema['hide_serial_number'] ?? $hideGeneral;
+        $brandRequired = $schema['brand_required'] ?? ! $hideBrand;
+        $serialRequired = $schema['serial_number_required'] ?? ! $hideSerial;
         $isStaticAsset = $schema['is_static_asset'] ?? false;
 
         $unit = Unit::find($request->input('unit_id'));
@@ -476,7 +466,9 @@ class AssetController extends Controller
             'asset_type_id' => 'required|exists:asset_types,id',
             'price' => 'required|numeric|min:0',
             'purchase_date' => 'required|date',
-            'brand' => $hideGeneral ? 'nullable' : 'required|string|max:255',
+            'brand' => $hideBrand
+                ? 'nullable'
+                : ($brandRequired ? 'required|string|max:255' : 'nullable|string|max:255'),
             'model' => 'nullable|string|max:255',
             'unit_id' => $isStaticAsset ? 'nullable' : 'required|exists:units,id',
             'location_id' => ($isStaticAsset || ! $hasLocations) ? 'nullable|exists:locations,id' : 'required|exists:locations,id',
@@ -491,9 +483,13 @@ class AssetController extends Controller
             'penanggung_jawab_id' => 'nullable|exists:users,id',
         ];
 
-        if (! $hideGeneral) {
+        // 🔥 serial rule decomposition
+        if ($serialRequired) {
             $rules['serial_numbers'] = 'required|array|size:' . $request->input('quantity', 1);
             $rules['serial_numbers.*'] = ['required', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
+        } elseif (! $hideSerial) {
+            $rules['serial_numbers'] = 'nullable|array';
+            $rules['serial_numbers.*'] = ['nullable', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
         }
 
         $customMessages = [
@@ -670,28 +666,10 @@ class AssetController extends Controller
         return view('assets-inv.show', compact('asset'));
     }
 
+    // 🔥 C.7 — hapus $orderedCodes
     public function edit(Asset $asset)
     {
-        $orderedCodes = [
-            'KOM',
-            'JAR',
-            'ELK',
-            'LAB',
-            'MEB',
-            'ARS',
-            'OTO',
-            'TNH',
-            'GDG',
-            'PRS',
-            'FUR',
-            'ATK',
-            'LAN',
-        ];
-        $assetTypes = AssetType::all()->sortBy(function ($type) use ($orderedCodes) {
-            $pos = array_search(strtoupper($type->code), $orderedCodes);
-
-            return $pos === false ? 999 : $pos;
-        });
+        $assetTypes = AssetType::getOrdered();
 
         $units = Unit::with('locations')->whereNotNull('category')->orderBy('category')->orderBy('name')->get();
         $usersByLevel = \App\Models\User::orderBy('name')->get()->groupBy('level');
@@ -722,14 +700,22 @@ class AssetController extends Controller
 
         $assetType = $asset->batch->assetType;
         $schema = AssetType::getSchema($assetType->code);
+
+        // 🔥 dekomposisi hide_general
         $hideGeneral = $schema['hide_general'] ?? false;
+        $hideSerial = $schema['hide_serial_number'] ?? $hideGeneral;
+        $serialRequired = $schema['serial_number_required'] ?? ! $hideSerial;
         $isStaticAsset = $schema['is_static_asset'] ?? false;
 
         $rules = [
             'unit_id' => $isStaticAsset ? 'nullable' : 'required|exists:units,id',
             'location_id' => $isStaticAsset ? 'nullable|exists:locations,id' : 'nullable|exists:locations,id',
             'location_detail' => $isStaticAsset ? 'nullable|string|max:255' : 'nullable|string|max:255',
-            'serial_number' => $hideGeneral ? 'nullable' : ['required', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')],
+            'serial_number' => $hideSerial
+                ? 'nullable'
+                : ($serialRequired
+                    ? ['required', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')]
+                    : ['nullable', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')]),
             'condition' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
             'penanggung_jawab_id' => 'nullable|exists:users,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',

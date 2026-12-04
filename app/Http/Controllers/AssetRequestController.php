@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Asset;
 use App\Models\AssetBatch;
+use App\Models\ActivityLog;
 use App\Models\AssetRequest;
 use App\Models\AssetRequestDecisionEvent;
 use App\Models\AssetRequestItem;
@@ -192,6 +193,8 @@ class AssetRequestController extends Controller
 
             DB::commit();
 
+            ActivityLog::record('REQUEST_CREATED', "Membuat pengajuan jasa {$assetRequest->request_id}");
+
             return redirect()->route('requests.index')
                 ->with('success', 'Pengajuan jasa berhasil dikirim, menunggu verifikasi Tim Sarpras!');
         } catch (\Exception $e) {
@@ -352,6 +355,8 @@ class AssetRequestController extends Controller
 
             DB::commit();
 
+            ActivityLog::record('REQUEST_CREATED', "Membuat pengajuan aset {$assetRequest->request_id}");
+
             return redirect()->route('requests.index')
                 ->with('success', 'Pengajuan berhasil dikirim, menunggu verifikasi Tim Sarpras!')
                 ->with('draft_cleanup', true);
@@ -406,6 +411,8 @@ class AssetRequestController extends Controller
             $this->recordDecisionEvent($lockedRequest, 'verified', $before, 'Diverifikasi', $validated['verification_notes'] ?? null);
         });
 
+        ActivityLog::record('REQUEST_VERIFIED', "Memverifikasi pengajuan {$assetRequest->request_id}");
+
         return redirect()->route('requests.index')
             ->with('success', 'Pengajuan diverifikasi dan diteruskan ke Rektor untuk persetujuan final.');
     }
@@ -436,6 +443,8 @@ class AssetRequestController extends Controller
             $this->updateRequestStatus($lockedRequest);
         });
 
+        ActivityLog::record('REQUEST_APPROVED', "Menyetujui pengajuan {$assetRequest->request_id}");
+
         return redirect()->route('requests.index')
             ->with('success', 'Seluruh item yang masih menunggu telah disetujui.');
     }
@@ -458,6 +467,8 @@ class AssetRequestController extends Controller
             ]);
             $this->recordDecisionEvent($lockedRequest, 'disbursed', $before, 'Dana Cair', $validated['disbursement_notes'] ?? null);
         });
+
+        ActivityLog::record('REQUEST_DISBURSED', "Mencairkan dana untuk pengajuan {$assetRequest->request_id}");
 
         return redirect()->route('requests.index')
             ->with('success', 'Dana dikonfirmasi cair, diteruskan ke PJ Pengadaan untuk proses pembelian!');
@@ -488,6 +499,8 @@ class AssetRequestController extends Controller
 
             $this->updateRequestStatus($lockedRequest);
         });
+
+        ActivityLog::record('REQUEST_REJECTED', "Menolak pengajuan {$assetRequest->request_id}");
 
         return redirect()->route('requests.index')->with('success', 'Seluruh item yang masih menunggu telah ditolak.');
     }
@@ -836,6 +849,8 @@ class AssetRequestController extends Controller
                 return $nextStatus;
             }, 3);
 
+            ActivityLog::record('REQUEST_RECEIVED', "Menerima barang untuk pengajuan {$assetRequest->request_id} (Status: {$result})");
+
             return redirect()->route('requests.index')
                 ->with('success', $result === 'Diterima' ? 'Penerimaan selesai dan aset berhasil diregistrasi.' : 'Penerimaan tersimpan. Sisa kuantitas dapat diterima pada tahap berikutnya.')
                 ->with('draft_cleanup', true);
@@ -1081,6 +1096,8 @@ class AssetRequestController extends Controller
 
             DB::commit();
 
+            ActivityLog::record('SERVICE_COMPLETED', "Menyelesaikan pengajuan jasa {$assetRequest->request_id}");
+
             return redirect()->route('requests.index')
                 ->with('success', 'Jasa berhasil ditandai selesai! BAST telah tersimpan.');
         } catch (\Exception $e) {
@@ -1117,6 +1134,8 @@ class AssetRequestController extends Controller
             $this->recordDecisionEvent($lockedRequest, 'physically_confirmed', $before, 'Dikonfirmasi', $validated['confirmation_notes'] ?? null);
         });
 
+        ActivityLog::record('REQUEST_CONFIRMED', "Mengonfirmasi fisik barang untuk pengajuan {$assetRequest->request_id}");
+
         return redirect()->route('requests.index')
             ->with('success', 'Penerimaan fisik dikonfirmasi, diteruskan ke Sarpras untuk registrasi!');
     }
@@ -1135,6 +1154,8 @@ class AssetRequestController extends Controller
         );
 
         $units = \App\Models\Unit::pluck('name', 'id');
+
+        ActivityLog::record('ITEM_DECIDED', "Memutus item '{$item->item_name}' pada {$assetRequest->request_id}: {$message}");
 
         return view('requests.approval', compact('assetRequest', 'units'));
     }
@@ -1161,6 +1182,8 @@ class AssetRequestController extends Controller
         };
 
         $assetRequest->refresh();
+
+        ActivityLog::record('ITEM_DECIDED', "Memutus item jasa '{$item->service_name}' pada {$assetRequest->request_id}: {$message}");
 
         return ($assetRequest->status === 'Diverifikasi'
             ? redirect()->back()

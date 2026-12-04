@@ -60,7 +60,9 @@
                     <thead>
                         <tr>
                             <th style="width: 165px;">Waktu</th>
-                            @if ($activeModule === 'all')<th style="width: 180px;">Kontainer Modul</th>@endif
+                            @if ($activeModule === 'all')
+                                <th style="width: 195px;">Kontainer Modul</th>
+                            @endif
                             <th>Pengguna</th>
                             <th>Aksi</th>
                             <th>Deskripsi</th>
@@ -79,16 +81,37 @@
                                 };
                             @endphp
                             <tr>
-                                <td>{{ optional($log->created_at)->format('d M Y, H:i') }} WIB</td>
-                                <td>{!! $modMeta['icon'] !!} {{ $modMeta['label'] }}</td>
-                                <td>{{ $log->user->name ?? 'Sistem' }}</td>
-                                <td><span class="badge {{ $badgeClass }}">{{ $log->action }}</span></td>
-                                <td>{{ $log->description }}</td>
-                                <td>{{ $log->ip_address }}</td>
+                                <td style="font-size: 0.8rem; color: var(--text-secondary);">
+                                    {{ $log->created_at->format('d M Y, H:i') }} WIB
+                                </td>
+                                @if ($activeModule === 'all')
+                                    <td>
+                                        <span style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 6px; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; white-space: nowrap;">
+                                            {!! $modMeta['icon'] !!} {{ $modMeta['label'] }}
+                                        </span>
+                                    </td>
+                                @endif
+                                <td>
+                                    <strong>{{ $log->user->name ?? 'Sistem' }}</strong><br>
+                                    <small style="color: var(--text-secondary);">{{ $log->user->level ?? '-' }}</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge {{ $badgeClass }}">
+                                        {{ $log->action }}
+                                    </span>
+                                </td>
+                                <td style="font-size: 0.85rem;">
+                                    {{ $log->description }}
+                                </td>
+                                <td style="font-family: monospace; font-size: 0.8rem; color: var(--text-secondary);">
+                                    {{ $log->ip_address }}
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ $activeModule === 'all' ? 6 : 5 }}" style="text-align: center;">Belum ada aktivitas tercatat pada kontainer modul ini.</td>
+                                <td colspan="{{ $activeModule === 'all' ? 6 : 5 }}" style="text-align: center; padding: 2.5rem; color: var(--text-secondary);">
+                                    Belum ada aktivitas tercatat pada kontainer modul ini.
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>

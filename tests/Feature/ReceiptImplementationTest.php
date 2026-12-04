@@ -146,6 +146,73 @@ class ReceiptImplementationTest extends TestCase
             ->assertSee('request-receive', false);
     }
 
+    public function test_validation_errors_and_physical_dynamic_old_values_are_rendered_again(): void
+    {
+        [$request, $item] = $this->requestWithItem(quantity: 1);
+        $payload = [
+            'purchase_date' => now()->format('Y-m-d'),
+            'received_quantities' => [$item->id => 1],
+            'brand' => [$item->id => 'ASUS Lama'],
+            'prices' => [$item->id => 1250000],
+            'category_data' => [$item->id => ['subkategori' => 'laptop', 'garansi_berakhir' => '2028-08-01']],
+            'unit_names' => [$item->id => ['Unit Lama']],
+            'serial_numbers' => [$item->id => ['SN-LAMA-01']],
+            'conditions' => [$item->id => ['Rusak Ringan']],
+            'unit_data' => [$item->id => [0 => ['processor' => 'Ryzen Lama']]],
+            'placements' => [$item->id => [0 => ['unit_id' => $this->unitB->id, 'location_id' => $this->locationB->id, 'location_detail' => 'Rak Lama']]],
+        ];
+
+        $this->actingAs($this->sarpras)
+            ->from(route('requests.receive.form', $request))
+            ->post(route('requests.receive', $request), $payload)
+            ->assertRedirect(route('requests.receive.form', $request))
+            ->assertSessionHasErrors("images.{$item->id}.0");
+
+        $this->get(route('requests.receive.form', $request))
+            ->assertOk()
+            ->assertSee('Penerimaan belum tersimpan. Periksa kesalahan berikut:')
+            ->assertSee('value="laptop" selected', false)
+            ->assertSee('value="2028-08-01"', false)
+            ->assertSee('value="Unit Lama"', false)
+            ->assertSee('value="SN-LAMA-01"', false)
+            ->assertSee('value="Ryzen Lama"', false)
+            ->assertSee('value="' . $this->unitB->id . '" selected', false)
+            ->assertSee('value="' . $this->locationB->id . '" selected', false)
+            ->assertSee('value="Rak Lama"', false);
+    }
+
+    public function test_validation_errors_and_non_physical_dynamic_old_values_are_rendered_again(): void
+    {
+        [$request, $item] = $this->requestWithItem('Non-Fisik', 'Tidak Habis Pakai', 1);
+        $payload = [
+            'purchase_date' => now()->format('Y-m-d'),
+            'received_quantities' => [$item->id => 1],
+            'categories' => [$item->id => 'Software'],
+            'vendors' => [$item->id => 'Vendor Lama'],
+            'prices' => [$item->id => 1000000],
+            'license_types' => [$item->id => 'Perpetual'],
+            'billing_models' => [$item->id => 'Sekali Bayar'],
+            'category_data' => [$item->id => ['product_name' => 'Produk Lama', 'publisher' => 'Penerbit Lama', 'license_model' => 'Per User']],
+            'assigned_emails' => [$item->id => ['bukan-email']],
+        ];
+
+        $this->actingAs($this->sarpras)
+            ->from(route('requests.receive.form', $request))
+            ->post(route('requests.receive', $request), $payload)
+            ->assertRedirect(route('requests.receive.form', $request))
+            ->assertSessionHasErrors("assigned_emails.{$item->id}.0");
+
+        $this->get(route('requests.receive.form', $request))
+            ->assertOk()
+            ->assertSee('Penerimaan belum tersimpan. Periksa kesalahan berikut:')
+            ->assertSee('value="Software"', false)
+            ->assertSee('data-old-values=', false)
+            ->assertSee('Produk Lama', false)
+            ->assertSee('Penerbit Lama', false)
+            ->assertSee('value="Per User"', false)
+            ->assertSee('value="bukan-email"', false);
+    }
+
     public function test_receipt_proof_is_private_and_download_is_authorized(): void
     {
         [$request, $item] = $this->requestWithItem('Fisik', 'Habis Pakai', 2);

@@ -21,6 +21,17 @@
         <form action="{{ route('requests.receive', $assetRequest) }}" method="POST" enctype="multipart/form-data" id="receiveForm">
             @csrf
 
+            @if ($errors->any())
+                <div role="alert" aria-live="assertive" style="margin:0 0 1.5rem;padding:1rem 1.25rem;border:1px solid #dc2626;border-left:5px solid #b91c1c;border-radius:8px;background:#fef2f2;color:#7f1d1d;box-shadow:0 4px 12px rgba(127,29,29,.12);">
+                    <h4 style="margin:0 0 .5rem;color:#991b1b;font-size:1rem;">Penerimaan belum tersimpan. Periksa kesalahan berikut:</h4>
+                    <ul style="margin:0;padding-left:1.25rem;">
+                        @foreach ($errors->all() as $error)
+                            <li style="margin:.2rem 0;">{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <h4 style="margin-bottom: 1rem;">Data Umum</h4>
             @if ($assetRequest->alasan_pengajuan === 'Penggantian' && $assetRequest->relatedAsset)
             <div
@@ -82,7 +93,7 @@
                         <select id="kategori" data-autosave-key="placement_category" class="form-control" required onchange="updateUnitOptions()">
                             <option value="">Pilih Kategori</option>
                             @foreach ($units->pluck('category')->unique() as $cat)
-                            <option value="{{ $cat }}">{{ $cat }}</option>
+                            <option value="{{ $cat }}" {{ $units->firstWhere('id', old('unit_id'))?->category === $cat ? 'selected' : '' }}>{{ $cat }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -165,10 +176,13 @@
                                  Cukup jumlah yang diterima + catatan & bukti yang opsional. Tidak masuk
                                  tabel assets/intangible_assets — cuma disimpan di item pengajuan ini. --}}
                 @if ($canDistributeAcrossUnits)
+                @php
+                    $oldLightPlacementUnit = $units->firstWhere('id', old('light_placements.' . $item->id . '.unit_id', $assetRequest->unit_id)) ?? $assetRequest->unit;
+                @endphp
                 <div class="form-row">
-                    <div class="form-group"><label>Unit Penerima</label><select name="light_placements[{{ $item->id }}][unit_id]" class="form-control placement-unit" data-location-target="light-location-{{ $item->id }}"><option value="{{ $assetRequest->unit_id }}">{{ $assetRequest->unit->name ?? 'Unit Pengajuan' }}</option>@foreach ($units as $placeUnit)<option value="{{ $placeUnit->id }}">{{ $placeUnit->category }} — {{ $placeUnit->name }}</option>@endforeach</select></div>
-                    <div class="form-group"><label>Lokasi</label><select id="light-location-{{ $item->id }}" name="light_placements[{{ $item->id }}][location_id]" class="form-control placement-location">@foreach (($assetRequest->unit?->locations ?? collect()) as $location)<option value="{{ $location->id }}">{{ $location->name }}</option>@endforeach</select></div>
-                    <div class="form-group"><label>Detail Penempatan</label><input type="text" name="light_placements[{{ $item->id }}][location_detail]" class="form-control"></div>
+                    <div class="form-group"><label>Unit Penerima</label><select name="light_placements[{{ $item->id }}][unit_id]" class="form-control placement-unit" data-location-target="light-location-{{ $item->id }}">@foreach ($units as $placeUnit)<option value="{{ $placeUnit->id }}" {{ old('light_placements.' . $item->id . '.unit_id', $assetRequest->unit_id) == $placeUnit->id ? 'selected' : '' }}>{{ $placeUnit->category }} — {{ $placeUnit->name }}</option>@endforeach</select></div>
+                    <div class="form-group"><label>Lokasi</label><select id="light-location-{{ $item->id }}" name="light_placements[{{ $item->id }}][location_id]" class="form-control placement-location">@foreach (($oldLightPlacementUnit?->locations ?? collect()) as $location)<option value="{{ $location->id }}" {{ old('light_placements.' . $item->id . '.location_id') == $location->id ? 'selected' : '' }}>{{ $location->name }}</option>@endforeach</select></div>
+                    <div class="form-group"><label>Detail Penempatan</label><input type="text" name="light_placements[{{ $item->id }}][location_detail]" class="form-control" value="{{ old('light_placements.' . $item->id . '.location_detail') }}"></div>
                 </div>
                 @endif
                 <div class="form-row">
@@ -233,11 +247,11 @@
                     @if (is_array($field) && !empty($field['in_batch']) && ($field['type'] ?? '') !== 'hidden')
                     <div class="form-group"><label>{{ $field['label'] ?? $key }}</label>
                         @if (($field['type'] ?? '') === 'select')
-                        <select name="category_data[{{ $item->id }}][{{ $key }}]" class="form-control"><option value="">Pilih</option>@foreach (($field['options'] ?? []) as $option => $label)<option value="{{ $option }}">{{ $label }}</option>@endforeach</select>
+                        <select name="category_data[{{ $item->id }}][{{ $key }}]" class="form-control"><option value="">Pilih</option>@foreach (($field['options'] ?? []) as $option => $label)<option value="{{ $option }}" {{ old('category_data.' . $item->id . '.' . $key) == $option ? 'selected' : '' }}>{{ $label }}</option>@endforeach</select>
                         @elseif (($field['type'] ?? '') === 'textarea')
-                        <textarea name="category_data[{{ $item->id }}][{{ $key }}]" class="form-control"></textarea>
+                        <textarea name="category_data[{{ $item->id }}][{{ $key }}]" class="form-control">{{ old('category_data.' . $item->id . '.' . $key) }}</textarea>
                         @else
-                        <input type="{{ in_array($field['type'] ?? '', ['text','number','date','email','url','file'], true) ? $field['type'] : 'text' }}" name="category_data[{{ $item->id }}][{{ $key }}]" class="form-control" @if(($field['type'] ?? '') === 'file') accept=".pdf,.jpg,.jpeg,.png" @endif @if(!empty($field['required'])) required @endif>
+                        <input type="{{ in_array($field['type'] ?? '', ['text','number','date','email','url','file'], true) ? $field['type'] : 'text' }}" name="category_data[{{ $item->id }}][{{ $key }}]" class="form-control" @if(($field['type'] ?? '') !== 'file') value="{{ old('category_data.' . $item->id . '.' . $key) }}" @endif @if(($field['type'] ?? '') === 'file') accept=".pdf,.jpg,.jpeg,.png" @endif @if(!empty($field['required'])) required @endif>
                         @endif
                     </div>
                     @endif
@@ -246,6 +260,9 @@
                 <div class="form-group"><label>Jumlah Diterima Tahap Ini <span style="color:red;">*</span></label><input type="number" name="received_quantities[{{ $item->id }}]" class="form-control receipt-quantity" data-item="{{ $item->id }}" value="{{ old('received_quantities.' . $item->id, $item->receipt_remaining) }}" min="0" max="{{ $item->receipt_remaining }}" required><small>Sisa penerimaan: {{ $item->receipt_remaining }} {{ $item->unit }}.</small></div>
                 <p style="font-weight: 600; margin: 1rem 0 0.5rem;">Detail Per Unit:</p>
                 @for ($i = 0; $i < $item->receipt_remaining; $i++)
+                    @php
+                        $oldPlacementUnit = $units->firstWhere('id', old('placements.' . $item->id . '.' . $i . '.unit_id', $assetRequest->unit_id)) ?? $assetRequest->unit;
+                    @endphp
                     <div
                         class="receipt-unit-row" data-item="{{ $item->id }}" data-index="{{ $i }}" style="border: 1px dashed var(--border-color); border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
                         <p style="font-weight: 600; margin-bottom: 0.75rem;">Unit #{{ $i + 1 }}</p>
@@ -253,7 +270,7 @@
                             <div class="form-group">
                                 <label>Nama Unit <small style="font-weight: normal;">(opsional)</small></label>
                                 <input type="text" name="unit_names[{{ $item->id }}][]"
-                                    class="form-control" placeholder="{{ $item->item_name }}">
+                                    class="form-control" value="{{ old('unit_names.' . $item->id . '.' . $i) }}" placeholder="{{ $item->item_name }}">
                             </div>
                             <div class="form-group">
                                 <label>Foto Unit <span style="color:red;">*</span></label>
@@ -269,9 +286,9 @@
                             @if (is_array($field) && !empty($field['in_unit']) && ($field['type'] ?? '') !== 'hidden')
                             <div class="form-group"><label>{{ $field['label'] ?? $key }}</label>
                                 @if (($field['type'] ?? '') === 'select')
-                                <select name="unit_data[{{ $item->id }}][{{ $i }}][{{ $key }}]" class="form-control"><option value="">Pilih</option>@foreach (($field['options'] ?? []) as $option => $label)<option value="{{ $option }}">{{ $label }}</option>@endforeach</select>
+                                <select name="unit_data[{{ $item->id }}][{{ $i }}][{{ $key }}]" class="form-control"><option value="">Pilih</option>@foreach (($field['options'] ?? []) as $option => $label)<option value="{{ $option }}" {{ old('unit_data.' . $item->id . '.' . $i . '.' . $key) == $option ? 'selected' : '' }}>{{ $label }}</option>@endforeach</select>
                                 @else
-                                <input type="{{ in_array($field['type'] ?? '', ['text','number','date','email','url','file'], true) ? $field['type'] : 'text' }}" name="unit_data[{{ $item->id }}][{{ $i }}][{{ $key }}]" class="form-control" @if(($field['type'] ?? '') === 'file') accept=".pdf,.jpg,.jpeg,.png" @endif @if(!empty($field['required'])) required @endif>
+                                <input type="{{ in_array($field['type'] ?? '', ['text','number','date','email','url','file'], true) ? $field['type'] : 'text' }}" name="unit_data[{{ $item->id }}][{{ $i }}][{{ $key }}]" class="form-control" @if(($field['type'] ?? '') !== 'file') value="{{ old('unit_data.' . $item->id . '.' . $i . '.' . $key) }}" @endif @if(($field['type'] ?? '') === 'file') accept=".pdf,.jpg,.jpeg,.png" @endif @if(!empty($field['required'])) required @endif>
                                 @endif
                             </div>
                             @endif
@@ -281,7 +298,7 @@
                                 <label>Nomor Seri / Kode Unit <span style="color:red;">*</span></label>
                                 <input type="text" name="serial_numbers[{{ $item->id }}][]"
                                     class="form-control @error('serial_numbers.' . $item->id . '.' . $i) error @enderror"
-                                    required>
+                                    value="{{ old('serial_numbers.' . $item->id . '.' . $i) }}" required>
                                 @error('serial_numbers.' . $item->id . '.' . $i)
                                 <div class="error-message" style="display:block;">{{ $message }}</div>
                                 @enderror
@@ -290,26 +307,26 @@
                                 <label>Kondisi <span style="color:red;">*</span></label>
                                 <select name="conditions[{{ $item->id }}][]" class="form-control"
                                     required>
-                                    <option value="Baik">Baik</option>
-                                    <option value="Rusak Ringan">Rusak Ringan</option>
-                                    <option value="Rusak Berat">Rusak Berat</option>
+                                    <option value="Baik" {{ old('conditions.' . $item->id . '.' . $i, 'Baik') === 'Baik' ? 'selected' : '' }}>Baik</option>
+                                    <option value="Rusak Ringan" {{ old('conditions.' . $item->id . '.' . $i) === 'Rusak Ringan' ? 'selected' : '' }}>Rusak Ringan</option>
+                                    <option value="Rusak Berat" {{ old('conditions.' . $item->id . '.' . $i) === 'Rusak Berat' ? 'selected' : '' }}>Rusak Berat</option>
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label>Batas Akhir Masa/Expired <small
                                         style="font-weight: normal;">(opsional)</small></label>
                                 <input type="date" name="expired_dates[{{ $item->id }}][]"
-                                    class="form-control">
+                                    class="form-control" value="{{ old('expired_dates.' . $item->id . '.' . $i) }}">
                             </div>
                         </div>
                         <div class="form-row">
                             @if ($canDistributeAcrossUnits)
-                            <div class="form-group"><label>Unit Penempatan</label><select name="placements[{{ $item->id }}][{{ $i }}][unit_id]" class="form-control placement-unit" data-location-target="location-{{ $item->id }}-{{ $i }}"><option value="{{ $assetRequest->unit_id }}">{{ $assetRequest->unit->name ?? 'Unit Pengajuan' }}</option>@foreach ($units as $placeUnit)<option value="{{ $placeUnit->id }}">{{ $placeUnit->category }} — {{ $placeUnit->name }}</option>@endforeach</select></div>
+                            <div class="form-group"><label>Unit Penempatan</label><select name="placements[{{ $item->id }}][{{ $i }}][unit_id]" class="form-control placement-unit" data-location-target="location-{{ $item->id }}-{{ $i }}">@foreach ($units as $placeUnit)<option value="{{ $placeUnit->id }}" {{ old('placements.' . $item->id . '.' . $i . '.unit_id', $assetRequest->unit_id) == $placeUnit->id ? 'selected' : '' }}>{{ $placeUnit->category }} — {{ $placeUnit->name }}</option>@endforeach</select></div>
                             @else
                             <input type="hidden" name="placements[{{ $item->id }}][{{ $i }}][unit_id]" value="{{ $assetRequest->unit_id }}">
                             @endif
-                            <div class="form-group"><label>Lokasi</label><select id="location-{{ $item->id }}-{{ $i }}" name="placements[{{ $item->id }}][{{ $i }}][location_id]" class="form-control placement-location">@foreach (($assetRequest->unit?->locations ?? collect()) as $location)<option value="{{ $location->id }}">{{ $location->name }}</option>@endforeach</select></div>
-                            <div class="form-group"><label>Detail Penempatan</label><input type="text" name="placements[{{ $item->id }}][{{ $i }}][location_detail]" class="form-control"></div>
+                            <div class="form-group"><label>Lokasi</label><select id="location-{{ $item->id }}-{{ $i }}" name="placements[{{ $item->id }}][{{ $i }}][location_id]" class="form-control placement-location">@foreach (($oldPlacementUnit?->locations ?? collect()) as $location)<option value="{{ $location->id }}" {{ old('placements.' . $item->id . '.' . $i . '.location_id') == $location->id ? 'selected' : '' }}>{{ $location->name }}</option>@endforeach</select></div>
+                            <div class="form-group"><label>Detail Penempatan</label><input type="text" name="placements[{{ $item->id }}][{{ $i }}][location_detail]" class="form-control" value="{{ old('placements.' . $item->id . '.' . $i . '.location_detail') }}"></div>
                         </div>
                     </div>
                     @endfor
@@ -350,14 +367,29 @@
                     <div class="form-row">
                         <div class="form-group"><label>Unit Pemilik / Pengelola</label>
                             @if ($canDistributeAcrossUnits)
-                            <select name="intangible_units[{{ $item->id }}]" class="form-control"><option value="{{ $assetRequest->unit_id }}">{{ $assetRequest->unit->name ?? 'Unit Pengajuan' }}</option>@foreach ($units as $placeUnit)<option value="{{ $placeUnit->id }}">{{ $placeUnit->category }} — {{ $placeUnit->name }}</option>@endforeach</select>
+                            <select name="intangible_units[{{ $item->id }}]" class="form-control">@foreach ($units as $placeUnit)<option value="{{ $placeUnit->id }}" {{ old('intangible_units.' . $item->id, $assetRequest->unit_id) == $placeUnit->id ? 'selected' : '' }}>{{ $placeUnit->category }} — {{ $placeUnit->name }}</option>@endforeach</select>
                             @else
                             <input type="hidden" name="intangible_units[{{ $item->id }}]" value="{{ $assetRequest->unit_id }}"><input class="form-control" value="{{ $assetRequest->unit->name ?? 'Unit Pengajuan' }}" disabled>
                             @endif
                         </div>
                         <div class="form-group"><label>Bukti Nota / BAST (opsional, privat)</label><input type="file" name="receipt_proof_files[{{ $item->id }}]" class="form-control" accept=".pdf,.jpg,.jpeg,.png"></div>
                     </div>
-                    <div id="intangibleSchemaFields-{{ $item->id }}">
+                    @php
+                        $oldIntangibleCategoryData = old('category_data.' . $item->id, []);
+                        $safeOldIntangibleCategoryData = [];
+                        foreach (($intangibleSchemas[$item->id] ?? []) as $oldKey => $oldField) {
+                            if (!is_array($oldField) || empty($oldField['in_batch']) || in_array($oldKey, ['product_key', 'assigned_user_email'], true) || ($oldField['type'] ?? '') === 'file' || ($oldField['type'] ?? '') === 'hidden') {
+                                continue;
+                            }
+                            $oldValue = is_array($oldIntangibleCategoryData) ? ($oldIntangibleCategoryData[$oldKey] ?? null) : null;
+                            if (is_scalar($oldValue)) {
+                                $safeOldIntangibleCategoryData[$oldKey] = $oldValue;
+                            }
+                        }
+                    @endphp
+                    <div id="intangibleSchemaFields-{{ $item->id }}"
+                        data-old-category="{{ old('categories.' . $item->id) }}"
+                        data-old-values="{{ json_encode($safeOldIntangibleCategoryData, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}">
                     @foreach (($intangibleSchemas[$item->id] ?? []) as $key => $field)
                         @if (is_array($field) && !empty($field['in_batch']) && ($field['type'] ?? '') !== 'hidden' && !in_array($key, ['product_key', 'assigned_user_email'], true))
                         <div class="form-group"><label>{{ $field['label'] ?? $key }}</label>
@@ -420,7 +452,7 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label>Jenis Lisensi <span style="color:red;">*</span></label>
-                            <div id="licenseOptions-{{ $item->id }}" style="display: flex; gap: 1.5rem; margin-top: 0.5rem;">
+                            <div id="licenseOptions-{{ $item->id }}" data-old-value="{{ old('license_types.' . $item->id) }}" style="display: flex; gap: 1.5rem; margin-top: 0.5rem;">
                                 @foreach (($intangibleSchemas[$item->id]['license_types'] ?? []) as $license => $label)
                                 <label style="font-weight: normal;"><input type="radio" name="license_types[{{ $item->id }}]" value="{{ $license }}" onchange="toggleExpiry({{ $item->id }})" required {{ old('license_types.' . $item->id) === $license ? 'checked' : '' }}>{{ $label }}</label>
                                 @endforeach
@@ -432,7 +464,7 @@
                         <div class="form-group" id="expiryGroup_{{ $item->id }}" style="display: none;">
                             <label>Tanggal Kedaluwarsa</label>
                             <input type="date" name="expiry_dates[{{ $item->id }}]"
-                                class="form-control @error('expiry_dates.' . $item->id) error @enderror">
+                                class="form-control @error('expiry_dates.' . $item->id) error @enderror" value="{{ old('expiry_dates.' . $item->id) }}">
                             @error('expiry_dates.' . $item->id)
                             <div class="error-message" style="display:block;">{{ $message }}</div>
                             @enderror
@@ -488,7 +520,7 @@
                                     <label>Email Pengguna <small style="font-weight: normal;">(opsional, untuk
                                             lisensi named-user)</small></label>
                                     <input type="email" name="assigned_emails[{{ $item->id }}][]"
-                                        class="form-control">
+                                        class="form-control" value="{{ old('assigned_emails.' . $item->id . '.' . $i) }}">
                                 </div>
                             </div>
                         </div>
@@ -510,6 +542,8 @@
 <script>
     @if($hasPhysical || $canDistributeAcrossUnits)
     const allUnits = JSON.parse(document.getElementById('unitsData').textContent);
+    const receiveServerOldUnitId = @json(old('unit_id'));
+    const receiveServerOldLocationId = @json(old('location_id'));
 
     function updateUnitOptions() {
         const kategori = document.getElementById('kategori').value;
@@ -568,6 +602,7 @@
     function refreshPlacementLocation(unitSelect) {
         const target = document.getElementById(unitSelect.dataset.locationTarget);
         if (!target) return;
+        const selectedLocation = target.value;
         const unit = allUnits.find(entry => String(entry.id) === String(unitSelect.value));
         target.innerHTML = '<option value="">Pilih lokasi</option>';
         (unit?.locations || []).forEach(location => {
@@ -576,6 +611,9 @@
             option.textContent = location.name;
             target.appendChild(option);
         });
+        if ((unit?.locations || []).some(location => String(location.id) === String(selectedLocation))) {
+            target.value = selectedLocation;
+        }
     }
 
     function applyDefaultPlacement() {
@@ -642,6 +680,14 @@
                 input.name = `category_data[${itemId}][${key}]`;
                 input.className = 'form-control';
                 input.required = Boolean(field.required);
+                const oldValues = (() => {
+                    try { return JSON.parse(fields.dataset.oldValues || '{}'); } catch (_) { return {}; }
+                })();
+                const useServerOld = document.body.dataset.sinadasDraftFailure === '1'
+                    && fields.dataset.oldCategory === categorySelect?.value;
+                if (useServerOld && input.type !== 'file' && Object.prototype.hasOwnProperty.call(oldValues, key)) {
+                    input.value = oldValues[key];
+                }
                 group.appendChild(input); fields.appendChild(group);
             });
         }
@@ -651,6 +697,9 @@
             Object.entries(schema.license_types || {}).forEach(([value, text], index) => {
                 const label = document.createElement('label'); label.style.fontWeight = 'normal';
                 const radio = document.createElement('input'); radio.type = 'radio'; radio.name = `license_types[${itemId}]`; radio.value = value; radio.required = index === 0;
+                radio.checked = document.body.dataset.sinadasDraftFailure === '1'
+                    && fields?.dataset.oldCategory === categorySelect?.value
+                    && licenses.dataset.oldValue === value;
                 radio.addEventListener('change', () => toggleExpiry(itemId));
                 label.append(radio, document.createTextNode(` ${text}`)); licenses.appendChild(label);
             });
@@ -664,6 +713,7 @@
             vendor.required = !schema.hide_vendor;
             vendor.closest('.form-group').style.display = schema.hide_vendor ? 'none' : '';
         }
+        if (licenses) toggleExpiry(itemId);
     }
 
     document.querySelectorAll('[id^="intangible-category-"]').forEach(select => {
@@ -696,45 +746,75 @@
             documentId: @json((string) $assetRequest->id),
             schemaVersion: 2,
             successPath: @json(route('requests.index')),
+            allowRestoreOnValidation: true,
+            restoreEmptyOnly: true,
             captureStructure: () => ({
                 itemIds: Array.from(document.querySelectorAll('.receipt-quantity')).map(input => input.dataset.item),
                 unitRows: Array.from(document.querySelectorAll('.receipt-unit-row')).map(row => ({ itemId: row.dataset.item, index: row.dataset.index })),
             }),
-            prepareRestore: (snapshot) => {
+            prepareRestore: (snapshot, form, { restoreOnlyEmpty = false } = {}) => {
                 const fields = snapshot?.fields || [];
                 const valueFor = (name) => fields.find(field => field.name === name)?.value;
+                const setIfAllowed = (element, value) => {
+                    if (!element || value === undefined) return;
+                    if (!restoreOnlyEmpty || String(element.value || '').trim() === '') element.value = value;
+                };
                 const category = document.getElementById('kategori');
                 const unit = document.getElementById('unit_id');
                 const location = document.getElementById('location_id');
-                if (category && valueFor('placement_category')) {
-                    category.value = valueFor('placement_category');
+                const currentDefaultUnitId = unit?.value || '';
+                const currentDefaultLocationId = location?.value || '';
+                if (category) {
+                    setIfAllowed(category, valueFor('placement_category'));
                     updateUnitOptions();
                 }
-                if (unit && valueFor('unit_id')) {
-                    unit.value = valueFor('unit_id');
+                if (unit) {
+                    const unitValue = restoreOnlyEmpty && currentDefaultUnitId
+                        ? currentDefaultUnitId
+                        : valueFor('unit_id');
+                    setIfAllowed(unit, unitValue);
                     updateLocationOptions();
                 }
-                if (location && valueFor('location_id')) location.value = valueFor('location_id');
+                if (location) {
+                    const locationValue = restoreOnlyEmpty && currentDefaultLocationId
+                        ? currentDefaultLocationId
+                        : valueFor('location_id');
+                    setIfAllowed(location, locationValue);
+                }
 
                 document.querySelectorAll('.receipt-quantity').forEach(input => {
                     const value = valueFor(input.name);
-                    if (value !== undefined) {
+                    if (value !== undefined && (!restoreOnlyEmpty || String(input.value || '').trim() === '')) {
                         input.value = value;
                         input.dispatchEvent(new Event('input', { bubbles: true }));
                     }
                 });
                 document.querySelectorAll('.placement-unit').forEach(select => {
                     const value = valueFor(select.name);
-                    if (value !== undefined) select.value = value;
+                    setIfAllowed(select, value);
                     refreshPlacementLocation(select);
                 });
                 document.querySelectorAll('[id^="intangible-category-"]').forEach(select => {
                     const value = valueFor(select.name);
-                    if (value !== undefined) select.value = value;
+                    setIfAllowed(select, value);
                     renderIntangibleSchema(select.dataset.item);
                 });
             },
         });
+
+        @if($hasPhysical || $canDistributeAcrossUnits)
+        const kategori = document.getElementById('kategori');
+        if (kategori?.value) {
+            updateUnitOptions();
+            const unit = document.getElementById('unit_id');
+            const location = document.getElementById('location_id');
+            if (unit && receiveServerOldUnitId && Array.from(unit.options).some(option => option.value == receiveServerOldUnitId)) {
+                unit.value = receiveServerOldUnitId;
+                updateLocationOptions();
+                if (location && receiveServerOldLocationId) location.value = receiveServerOldLocationId;
+            }
+        }
+        @endif
     });
 </script>
 @endpush

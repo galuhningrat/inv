@@ -123,9 +123,15 @@ function waitForOption(element, values, timeoutMs = 5000) {
     });
 }
 
-function setControlValue(element, entry) {
+function setControlValue(element, entry, onlyIfEmpty = false) {
     if (isForbidden(element, entry.name)) return false;
     const type = String(element.type || "").toLowerCase();
+    if (onlyIfEmpty) {
+        if (type === "radio" && element.form && Array.from(element.form.elements).some((candidate) => candidate.type === "radio" && candidate.name === element.name && candidate.checked)) return false;
+        if (type === "checkbox" && element.checked) return false;
+        if (element.tagName === "SELECT" && element.multiple && element.selectedOptions.length > 0) return false;
+        if (type !== "radio" && type !== "checkbox" && !(element.tagName === "SELECT" && element.multiple) && String(element.value || "").trim() !== "") return false;
+    }
     if (type === "radio" || type === "checkbox") {
         element.checked = String(element.value) === String(entry.value);
     } else if (element.tagName === "SELECT" && element.multiple) {
@@ -143,8 +149,9 @@ function restoreFields(form, draft, config) {
     const dependencies = Array.isArray(config.dependencies) ? config.dependencies : [];
 
     const restore = async () => {
+        const restoreOnlyEmpty = config.restoreEmptyOnly === true && document.body?.dataset.sinadasDraftFailure === "1";
         const preparation = typeof config.prepareRestore === "function"
-            ? await config.prepareRestore(draft.form_data, form)
+            ? await config.prepareRestore(draft.form_data, form, { restoreOnlyEmpty })
             : null;
         const skipNames = new Set(preparation?.skipNames || []);
 
@@ -159,7 +166,7 @@ function restoreFields(form, draft, config) {
         });
         const restoreEntry = (entry) => {
             const element = lookup.get(entry.identity);
-            return element ? setControlValue(element, entry) : false;
+            return element ? setControlValue(element, entry, restoreOnlyEmpty) : false;
         };
         const resolvePairs = (dependency) => {
             if (typeof dependency.pairs === "function") return dependency.pairs(form) || [];
@@ -181,7 +188,7 @@ function restoreFields(form, draft, config) {
 
                 const parentEntry = (draft.form_data?.fields || []).find((entry) => lookup.get(entry.identity) === parent);
                 if (parentEntry) {
-                    setControlValue(parent, parentEntry);
+                    setControlValue(parent, parentEntry, restoreOnlyEmpty);
                     if (typeof dependency.waitForOptions === "function") {
                         await dependency.waitForOptions({ parent, child, value: childEntry.value, form });
                     } else {
@@ -224,26 +231,53 @@ function pendingStorageKey(userId, draftKey) {
 }
 
 function createWidget(form) {
+    if (!document.getElementById("sinadas-autosave-styles")) {
+        const styles = document.createElement("style");
+        styles.id = "sinadas-autosave-styles";
+        styles.textContent = `
+            .autosave-draft-status{display:flex;align-items:flex-start;gap:.75rem;margin:0 0 1rem;padding:.85rem 1rem;border:1px solid;border-left-width:4px;border-radius:.65rem;box-shadow:0 2px 8px rgba(15,23,42,.06);font-size:.92rem;line-height:1.45;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+            .autosave-draft-status[data-state="found"]{background:#fffbeb;border-color:#f59e0b;color:#92400e}
+            .autosave-draft-status[data-state="restored"]{background:#ecfdf5;border-color:#10b981;color:#065f46}
+            .autosave-draft-status[data-state="idle"],.autosave-draft-status[data-state="saved"]{background:#eff6ff;border-color:#3b82f6;color:#1e40af}
+            .autosave-draft-status__icon{display:grid;place-items:center;flex:0 0 1.75rem;width:1.75rem;height:1.75rem;border-radius:999px;background:rgba(255,255,255,.72);font-size:1rem}
+            .autosave-draft-status__content{min-width:0;flex:1}
+            .autosave-draft-status__message{font-weight:600}
+            .autosave-draft-status__actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.65rem}
+            .autosave-draft-button{min-height:2.35rem;padding:.45rem .85rem;border:1px solid transparent;border-radius:.45rem;font:inherit;font-size:.88rem;font-weight:700;line-height:1.2;cursor:pointer;transition:filter .15s ease,transform .15s ease}
+            .autosave-draft-button:hover{filter:brightness(.96);transform:translateY(-1px)}
+            .autosave-draft-button:focus-visible{outline:3px solid #0f172a;outline-offset:2px}
+            .autosave-draft-button--restore{background:#2563eb;color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.25)}
+            .autosave-draft-button--delete{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+            .autosave-draft-button--conflict{background:#fff;color:#1e40af;border-color:#93c5fd}
+            @media(max-width:520px){.autosave-draft-status{padding:.75rem;gap:.6rem}.autosave-draft-status__actions{display:grid;grid-template-columns:1fr}.autosave-draft-button{width:100%;min-height:2.6rem}}
+        `;
+        document.head.appendChild(styles);
+    }
     const widget = document.createElement("section");
     widget.className = "autosave-draft-status";
     widget.setAttribute("aria-live", "polite");
     widget.setAttribute("aria-atomic", "true");
-    widget.style.cssText = "margin:0 0 1rem;padding:.75rem 1rem;border:1px solid #cbd5e1;border-radius:.5rem;background:#f8fafc;color:#334155;font-size:.9rem;";
-    widget.innerHTML = `<div data-draft-message role="status">Draf tersimpan di perangkat ini.</div><div data-draft-actions style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem"></div>`;
+    widget.dataset.state = "idle";
+    widget.innerHTML = `<span class="autosave-draft-status__icon" data-draft-icon aria-hidden="true">💾</span><div class="autosave-draft-status__content"><div class="autosave-draft-status__message" data-draft-message role="status">Perubahan akan disimpan otomatis di perangkat ini.</div><div class="autosave-draft-status__actions" data-draft-actions></div></div>`;
     form.parentNode.insertBefore(widget, form);
     return widget;
 }
 
-function button(label, handler) {
+function button(label, handler, variant = "conflict") {
     const element = document.createElement("button");
     element.type = "button";
+    element.className = `autosave-draft-button autosave-draft-button--${variant}`;
     element.textContent = label;
-    element.style.cssText = "border:1px solid #94a3b8;border-radius:.35rem;padding:.3rem .65rem;background:white;color:#1e293b;cursor:pointer";
     element.addEventListener("click", handler);
     return element;
 }
 
-function setMessage(widget, text) {
+function setState(widget, state, text) {
+    widget.dataset.state = state;
+    const icon = widget.querySelector("[data-draft-icon]");
+    if (icon) {
+        icon.textContent = state === "found" ? "📝" : state === "restored" ? "✓" : state === "saved" ? "✓" : "💾";
+    }
     const message = widget.querySelector("[data-draft-message]");
     if (message) message.textContent = text;
 }
@@ -306,7 +340,7 @@ function init(form, options = {}) {
     const sessionStorage = browserStorage("sessionStorage");
     const widget = createWidget(form);
     if (!localStorage) {
-        setMessage(widget, "Penyimpanan draf tidak tersedia di browser ini.");
+        setState(widget, "idle", "Penyimpanan draf tidak tersedia di browser ini.");
         return { destroy() { widget.remove(); } };
     }
 
@@ -342,9 +376,9 @@ function init(form, options = {}) {
             localStorage.setItem(key, JSON.stringify(record));
             newestDraft = record;
             dirty = false;
-            setMessage(widget, `Draf tersimpan di perangkat ini · ${new Date(now).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}.`);
+            setState(widget, "saved", `Draf tersimpan di perangkat ini · ${new Date(now).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}.`);
         } catch (_) {
-            setMessage(widget, "Draf belum dapat disimpan. Ruang penyimpanan browser mungkin penuh.");
+            setState(widget, "idle", "Draf belum dapat disimpan. Ruang penyimpanan browser mungkin penuh.");
         }
     };
 
@@ -353,43 +387,53 @@ function init(form, options = {}) {
         dirty = true;
         if (timer) window.clearTimeout(timer);
         timer = window.setTimeout(save, debounceMs);
-        setMessage(widget, "Menyimpan draf…");
+        setState(widget, "idle", "Menyimpan draf…");
     };
 
     const showDraftActions = (draft, message = "Draf tersimpan ditemukan.") => {
         if (!draft) return;
-        setMessage(widget, message);
+        setState(widget, "found", message);
         const actions = clearActions(widget);
         if (!actions) return;
-        actions.appendChild(button("Pulihkan draf", async () => {
+        const restoreLabel = validationState && config.allowRestoreOnValidation
+            ? "Pulihkan dari draf tersimpan"
+            : "Pulihkan draf";
+        actions.appendChild(button(restoreLabel, async () => {
             restoring = true;
             try {
                 await restoreFields(form, draft, config);
                 dirty = false;
-                setMessage(widget, draft.form_data?.hasFileInputs
+                setState(widget, "restored", draft.form_data?.hasFileInputs
                     ? "Draf dipulihkan. Pilih ulang lampiran karena browser tidak menyimpan berkas."
                     : "Draf dipulihkan.");
+                const restoredActions = clearActions(widget);
+                if (restoredActions) restoredActions.appendChild(button("Hapus draf", deleteDraft, "delete"));
             } catch (_) {
-                setMessage(widget, "Draf tidak dapat dipulihkan seluruhnya. Periksa pilihan dropdown dan ulangi bila perlu.");
+                setState(widget, "found", "Draf tidak dapat dipulihkan seluruhnya. Periksa pilihan dropdown dan ulangi bila perlu.");
             } finally {
                 restoring = false;
             }
-        }));
-        actions.appendChild(button("Hapus draf", () => {
+        }, "restore"));
+        const deleteDraft = () => {
             if (!window.confirm("Hapus draf tersimpan di perangkat ini?")) return;
             localStorage.removeItem(key);
             newestDraft = null;
             clearActions(widget);
-            setMessage(widget, "Draf dihapus.");
-        }));
+            setState(widget, "idle", "Draf dihapus.");
+        };
+        actions.appendChild(button("Hapus draf", deleteDraft, "delete"));
     };
 
     if (validationState) {
-        setMessage(widget, "Validasi server dikembalikan. Nilai formulir ini dipertahankan; draf tersimpan tidak diubah. Buat perubahan baru untuk melanjutkan penyimpanan otomatis.");
+        if (newestDraft && config.allowRestoreOnValidation) {
+            showDraftActions(newestDraft, "Validasi server dikembalikan. Nilai lama tetap dipertahankan; pulihkan draf untuk mengisi field yang masih kosong.");
+        } else {
+            setState(widget, "idle", "Validasi server dikembalikan. Nilai formulir ini dipertahankan; draf tersimpan tidak diubah. Buat perubahan baru untuk melanjutkan penyimpanan otomatis.");
+        }
     } else if (newestDraft) {
         showDraftActions(newestDraft, `Draf tersimpan ditemukan · ${new Date(newestDraft.updated_at).toLocaleString("id-ID")}. Pulihkan atau hapus draf.`);
     } else {
-        setMessage(widget, "Perubahan akan disimpan otomatis di perangkat ini.");
+        setState(widget, "idle", "Perubahan akan disimpan otomatis di perangkat ini.");
     }
 
     form.addEventListener("input", queueSave);
@@ -414,20 +458,20 @@ function init(form, options = {}) {
     window.addEventListener("storage", (event) => {
         if (event.key !== key) return;
         if (!event.newValue) {
-            if (!dirty) setMessage(widget, "Draf dihapus dari tab lain.");
+            if (!dirty) setState(widget, "idle", "Draf dihapus dari tab lain.");
             return;
         }
         let changedDraft;
         try { changedDraft = JSON.parse(event.newValue); } catch (_) { return; }
         if (dirty) {
             conflict = true;
-            setMessage(widget, "Draf berubah di tab lain. Simpanan otomatis dijeda agar perubahan tab ini tidak menimpa draf tersebut.");
+            setState(widget, "found", "Draf berubah di tab lain. Simpanan otomatis dijeda agar perubahan tab ini tidak menimpa draf tersebut.");
             const actions = clearActions(widget);
             if (actions) actions.appendChild(button("Gunakan perubahan tab ini", () => {
                 conflict = false;
                 dirty = true;
                 save();
-            }));
+            }, "conflict"));
         } else {
             newestDraft = changedDraft;
             showDraftActions(changedDraft, "Draf diperbarui di tab lain. Pulihkan untuk memuat perubahan itu.");

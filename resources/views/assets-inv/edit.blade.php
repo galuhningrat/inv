@@ -11,7 +11,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
 <div class="data-table-container" style="margin-top: 2rem;">
     <div class="table-header">
         <h3 class="table-title">Formulir Edit Unit Aset</h3>
-        <a href="{{ $backUrl }}" class="btn btn-secondary">← Kembali</a>
+        <a href="{{ $backUrl }}" class="btn btn-secondary">â† Kembali</a>
     </div>
 
     @if ($errors->any())
@@ -52,7 +52,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
                     style="font-family: monospace; background: var(--light-bg);">
             </div>
 
-            {{-- 🔥 WADAH UNTUK FIELD DINAMIS UNIT 🔥 --}}
+            {{-- ðŸ”¥ WADAH UNTUK FIELD DINAMIS UNIT ðŸ”¥ --}}
             <div class="form-row">
                 <div class="form-group" id="serialNumberGroup">
                     <label for="serial_number">Nomor Seri Pabrik (S/N) <span style="color: red;">*</span></label>
@@ -76,7 +76,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
 
             <div class="form-row" id="dynamicUnitFields"
                 style="display: none; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h4 style="width: 100%; margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: #1e293b;">⚙️
+                <h4 style="width: 100%; margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: #1e293b;">âš™ï¸
                     Spesifikasi Tambahan</h4>
             </div>
 
@@ -167,13 +167,9 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
     window.assetSchemas = {
         !!json_encode($schemas) !!
     };
-    window.currentAssetTypeId = {
-        {
-            $asset - > batch - > asset_type_id
-        }
-    };
+    window.currentAssetTypeId = {{ $asset -> batch -> asset_type_id }};
     window.currentUnitData = {
-        !!json_encode($asset - > unit_data ?? (object)[]) !!
+        !!json_encode($asset -> unit_data ?? (object)[]) !!
     };
 </script>
 @endsection
@@ -181,17 +177,9 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
 @push('scripts')
 <script>
     const allUnits = JSON.parse(document.getElementById('unitsData').textContent);
-    const initialUnitId = {
-        {
-            $asset - > unit_id ?? 'null'
-        }
-    };
-    const initialLocationId = {
-        {
-            $asset - > location_id ?? 'null'
-        }
-    };
-    const initialCategory = @json($asset - > unit - > category ?? '');
+    const initialUnitId = {{ $asset -> unit_id ?? 'null' }};
+    const initialLocationId = {{ $asset -> location_id ?? 'null' }};
+    const initialCategory = @json($asset -> unit -> category ?? '');
 
     // --- LOGIKA LOKASI (SAMA SEPERTI SEBELUMNYA) ---
     function updateUnitOptions() {
@@ -323,7 +311,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
                         `<select name="unit_data[${key}]" class="form-control" ${field.required ? 'required' : ''}>${options}</select>`;
 
                 } else if (field.type === 'file') {
-                    // 🔥 LOGIKA BARU: TAMPILKAN FILE YANG SUDAH ADA 🔥
+                    // ðŸ”¥ LOGIKA BARU: TAMPILKAN FILE YANG SUDAH ADA ðŸ”¥
                     let existingFilesHtml = '';
                     if (val) {
                         existingFilesHtml +=
@@ -331,11 +319,11 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
                         if (Array.isArray(val)) {
                             val.forEach((filePath, idx) => {
                                 existingFilesHtml +=
-                                    `<a href="/storage/${filePath}" target="_blank" style="color: #0ea5e9; text-decoration: underline; display: inline-block; margin-right: 10px;">📄 File ${idx + 1}</a>`;
+                                    `<a href="/storage/${filePath}" target="_blank" style="color: #0ea5e9; text-decoration: underline; display: inline-block; margin-right: 10px;">ðŸ“„ File ${idx + 1}</a>`;
                             });
                         } else {
                             existingFilesHtml +=
-                                `<a href="/storage/${val}" target="_blank" style="color: #0ea5e9; text-decoration: underline;">📄 Lihat File</a>`;
+                                `<a href="/storage/${val}" target="_blank" style="color: #0ea5e9; text-decoration: underline;">ðŸ“„ Lihat File</a>`;
                         }
                         existingFilesHtml += '</div>';
                     }

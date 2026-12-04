@@ -17,9 +17,12 @@ class LocationSeeder extends Seeder
         }
 
         $map = [
-            'Teknik Mesin' => ['Ruang Dosen Prodi Teknik Mesin', 'Lab. Teknik Mesin', 'Perpustakaan Teknik Mesin', 'Ruang Kaprodi Teknik Mesin'],
-            'Teknik Elektro' => ['Ruang Dosen & Praktisi Prodi Teknik Elektro', 'Lab. Teknik Elektro', 'Lab. Teknik Elektro - Unit Workshop', 'Perpustakaan Teknik Elektro', 'Ruang Kaprodi Teknik Elektro'],
-            'Teknik Informatika' => ['Ruang Dosen Prodi Teknik Informatika', 'Lab. Komputer', 'Perpustakaan Teknik Informatika', 'Ruang Kaprodi Teknik Informatika'],
+            'Teknik Mesin' => ['Ruang Dosen Prodi Teknik Mesin', 'Perpustakaan Teknik Mesin', 'Ruang Kaprodi Teknik Mesin'],
+            'Teknik Elektro' => ['Ruang Dosen & Praktisi Prodi Teknik Elektro', 'Perpustakaan Teknik Elektro', 'Ruang Kaprodi Teknik Elektro'],
+            'Teknik Informatika' => ['Ruang Dosen Prodi Teknik Informatika', 'Perpustakaan Teknik Informatika', 'Ruang Kaprodi Teknik Informatika'],
+            'Laboratorium Mesin' => ['Lab. Teknik Mesin'],
+            'Laboratorium Elektro' => ['Lab. Teknik Elektro', 'Lab. Teknik Elektro - Unit Workshop'],
+            'Laboratorium Komputer' => ['Lab. Komputer'],
             'Rektorat' => ['Ruang Rektor', 'Toilet Rektor', 'Ruang Wakil Rektor', 'Gedung Rektorat'],
             'Unit IT & Jaringan' => ['Ruang Server & Jaringan'],
             'Fasilitas Umum' => ['Ruang Kelas 001', 'Ruang Kelas 002', 'Ruang Kelas 003', 'Ruang Kelas 004', 'Ruang Kelas 005', 'Perpustakaan Umum', 'Gudang', 'Toilet Umum 01', 'Toilet Umum 02'],

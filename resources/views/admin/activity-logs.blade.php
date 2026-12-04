@@ -60,7 +60,7 @@
                     <thead>
                         <tr>
                             <th style="width: 165px;">Waktu</th>
-                            <th style="width: 180px;">Kontainer Modul</th>
+                            @if ($activeModule === 'all')<th style="width: 180px;">Kontainer Modul</th>@endif
                             <th>Pengguna</th>
                             <th>Aksi</th>
                             <th>Deskripsi</th>
@@ -88,7 +88,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" style="text-align: center;">Belum ada aktivitas tercatat pada kontainer modul ini.</td>
+                                <td colspan="{{ $activeModule === 'all' ? 6 : 5 }}" style="text-align: center;">Belum ada aktivitas tercatat pada kontainer modul ini.</td>
                             </tr>
                         @endforelse
                     </tbody>

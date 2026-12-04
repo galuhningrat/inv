@@ -946,7 +946,7 @@ class AssetRequestController extends Controller
                     throw ValidationException::withMessages(["placements.{$id}.{$index}.unit_id" => 'Unit penempatan tidak valid.']);
                 }
 
-                $locationId = $placement['location_id'] ?? $request->input('location_id');
+                $locationId = ($item->item_type === 'Non-Fisik' && ! $item->isLightReceipt()) ? null : ($placement['location_id'] ?? $request->input('location_id'));
                 if ($locationId && ! Location::whereKey($locationId)->where('unit_id', $unitId)->exists()) {
                     throw ValidationException::withMessages(["placements.{$id}.{$index}.location_id" => 'Lokasi harus berasal dari unit penempatan yang dipilih.']);
                 }

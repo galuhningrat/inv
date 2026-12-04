@@ -147,7 +147,7 @@
     <div class="table-header">
         <h3 class="table-title">Manajemen Data Aset</h3>
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-            <div class="search-box">
+            @if ($view !== 'non-fisik')<div class="search-box">
                 <span class="search-icon">🔍</span>
                 <input type="text" class="search-input" id="assetSearch" placeholder="Cari aset..." value="{{ request('search') }}">
             </div>
@@ -176,6 +176,7 @@
                 @endforeach
             </select>
 
+            @endif
             <a href="{{ route('guides.index') }}" class="btn btn-secondary" style="background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb;">
                 📖 Panduan
             </a>
@@ -192,6 +193,15 @@
         </div>
     </div>
 
+    @if ($view === 'non-fisik')
+        @include('intangible-assets.partials.listing', [
+            'items' => $nonFisikItems ?? collect(),
+            'categories' => \App\Models\IntangibleAsset::CATEGORIES,
+            'formAction' => route('assets-inv.index'),
+            'resetUrl' => route('assets-inv.index', ['view' => 'non-fisik']),
+            'keepViewParam' => true,
+        ])
+    @else
     <div class="table-wrapper">
         <table class="data-table" id="assetsTable">
             <thead>
@@ -432,6 +442,8 @@
             </tbody>
         </table>
     </div>
+
+    @endif
 
     <div style="padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;">
         <div style="color: var(--text-secondary); font-size: 0.875rem;">

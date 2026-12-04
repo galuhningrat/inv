@@ -123,18 +123,24 @@ class AssetController extends Controller
             }
         }
 
-        $groupedNonFisik = $query->orderBy('created_at', 'desc')->get()
+        $nonFisikItems = $query->orderBy('created_at', 'desc')->get();
+        $groupedNonFisik = $nonFisikItems
             ->groupBy(fn($i) => $i->name . '|' . $i->category . '|' . $i->vendor)
             ->map(function ($group) {
                 $first = $group->first();
 
                 return (object) [
+                    'asset_code' => $first->asset_code,
                     'name' => $first->name,
                     'category' => $first->category,
                     'vendor' => $first->vendor,
                     'unit' => $first->unit,
                     'price' => $first->price,
                     'license_type' => $first->license_type,
+                    'expiry_date' => $first->expiry_date,
+                    'expiry_status_badge' => $first->expiry_status_badge,
+                    'status' => $first->status,
+                    'model' => $first,
                     'total_quantity' => $group->count(),
                     'kadaluarsa_count' => $group->where('status', 'Kadaluarsa')->count(),
                     'sample_id' => $first->id,
@@ -143,6 +149,7 @@ class AssetController extends Controller
 
         return view('assets-inv.index', [
             'groupedNonFisik' => $groupedNonFisik,
+            'nonFisikItems' => $nonFisikItems,
             'assetTypes' => $assetTypes,
             'units' => $units,
             'view' => $view,
@@ -280,7 +287,7 @@ class AssetController extends Controller
         return view('assets-inv.group-detail', compact('batch'));
     }
 
-    // 🔥 C.7 — hapus $orderedCodes, pakai getOrdered()
+    // ðŸ”¥ C.7 â€” hapus $orderedCodes, pakai getOrdered()
     public function editBatch(AssetBatch $batch)
     {
         Gate::authorize('manage-asset-batches');
@@ -304,7 +311,7 @@ class AssetController extends Controller
 
         $schema = AssetType::getSchema($batch->assetType->code);
 
-        // 🔥 dekomposisi hide_general
+        // ðŸ”¥ dekomposisi hide_general
         $hideGeneral = $schema['hide_general'] ?? false;
         $hideBrand = $schema['hide_brand'] ?? $hideGeneral;
         $brandRequired = $schema['brand_required'] ?? ! $hideBrand;
@@ -454,7 +461,7 @@ class AssetController extends Controller
 
         $schema = AssetType::getSchema($assetType->code);
 
-        // 🔥 dekomposisi hide_general
+        // ðŸ”¥ dekomposisi hide_general
         $hideGeneral = $schema['hide_general'] ?? false;
         $hideBrand = $schema['hide_brand'] ?? $hideGeneral;
         $hideSerial = $schema['hide_serial_number'] ?? $hideGeneral;
@@ -487,7 +494,7 @@ class AssetController extends Controller
             'penanggung_jawab_id' => 'nullable|exists:users,id',
         ];
 
-        // 🔥 serial rule decomposition
+        // ðŸ”¥ serial rule decomposition
         if ($serialRequired) {
             $rules['serial_numbers'] = 'required|array|size:' . $request->input('quantity', 1);
             $rules['serial_numbers.*'] = ['required', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
@@ -675,7 +682,7 @@ class AssetController extends Controller
         return view('assets-inv.show', compact('asset'));
     }
 
-    // 🔥 C.7 — hapus $orderedCodes
+    // ðŸ”¥ C.7 â€” hapus $orderedCodes
     public function edit(Asset $asset)
     {
         $this->authorize('update', $asset);
@@ -712,7 +719,7 @@ class AssetController extends Controller
         $assetType = $asset->batch->assetType;
         $schema = AssetType::getSchema($assetType->code);
 
-        // 🔥 dekomposisi hide_general
+        // ðŸ”¥ dekomposisi hide_general
         $hideGeneral = $schema['hide_general'] ?? false;
         $hideSerial = $schema['hide_serial_number'] ?? $hideGeneral;
         $serialRequired = $schema['serial_number_required'] ?? ! $hideSerial;

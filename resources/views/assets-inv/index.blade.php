@@ -118,8 +118,8 @@
 <div class="bulk-action-bar" id="bulkActionBar">
     <p><span id="selectedCount">0</span> aset terpilih</p>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <button class="btn btn-secondary" onclick="exportSelected('pdf')">📄 Export PDF</button>
-        <button class="btn btn-success" onclick="exportSelected('excel')">📊 Export Excel</button>
+        <button class="btn btn-secondary" onclick="exportSelected('pdf')">ðŸ“„ Export PDF</button>
+        <button class="btn btn-success" onclick="exportSelected('excel')">ðŸ“Š Export Excel</button>
         <button class="btn" onclick="toggleBulkMode()">Batal</button>
         <button class="btn btn-danger" onclick="bulkDelete()">Hapus Terpilih</button>
     </div>
@@ -130,15 +130,15 @@
     <div class="view-toggle-wrapper">
         <div class="view-toggle">
             <a href="{{ route('assets-inv.index') }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua">
-                <span class="view-toggle-icon">📋</span>
+                <span class="view-toggle-icon">ðŸ“‹</span>
                 <span class="view-toggle-label">Semua Aset</span>
             </a>
             <a href="{{ route('assets-inv.index', ['view' => 'fisik']) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik">
-                <span class="view-toggle-icon">📦</span>
+                <span class="view-toggle-icon">ðŸ“¦</span>
                 <span class="view-toggle-label">Aset Fisik</span>
             </a>
             <a href="{{ route('assets-inv.index', ['view' => 'non-fisik']) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik">
-                <span class="view-toggle-icon">💾</span>
+                <span class="view-toggle-icon">ðŸ’¾</span>
                 <span class="view-toggle-label">Aset Non-Fisik</span>
             </a>
         </div>
@@ -148,7 +148,7 @@
         <h3 class="table-title">Manajemen Data Aset</h3>
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
             <div class="search-box">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon">ðŸ”</span>
                 <input type="text" class="search-input" id="assetSearch" placeholder="Cari aset..." value="{{ request('search') }}">
             </div>
             <select class="form-control" id="filterUnit" style="width: auto; min-width: 180px;">
@@ -177,12 +177,18 @@
             </select>
 
             <a href="{{ route('guides.index') }}" class="btn btn-secondary" style="background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb;">
-                📖 Panduan
+                ðŸ“– Panduan
             </a>
 
-            @can('create', App\Models\Asset::class)
-            <a href="{{ route('assets-inv.create') }}" class="btn btn-primary">+ Tambah Aset</a>
-            @endcan
+            @if ($view === 'non-fisik')
+                @can('create', App\Models\IntangibleAsset::class)
+                <a href="{{ route('intangible-assets.create') }}" class="btn btn-primary">+ Tambah Aset Non-Fisik</a>
+                @endcan
+            @else
+                @can('create', App\Models\Asset::class)
+                <a href="{{ route('assets-inv.create') }}" class="btn btn-primary">+ Tambah Aset</a>
+                @endcan
+            @endif
         </div>
     </div>
 
@@ -205,13 +211,13 @@
                 </tr>
                 @elseif($view === 'non-fisik')
                 <tr>
-                    <th>Nama</th>
+                    <th>Kode Aset</th>
+                    <th>Nama Aset</th>
                     <th>Kategori</th>
-                    <th>Vendor</th>
-                    <th>Unit</th>
-                    <th>Kuantitas</th>
-                    <th>Jenis Lisensi</th>
-                    <th>Harga/Unit</th>
+                    <th>Vendor / Penyedia</th>
+                    <th>Hak / Lisensi</th>
+                    <th>Masa Berlaku</th>
+                    <th>Status</th>
                     <th>Aksi</th>
                 </tr>
                 @else
@@ -230,7 +236,7 @@
                 @if ($view === 'semua')
                 @forelse($combined as $row)
                 <tr>
-                    <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type === 'Fisik' ? '📦 Fisik' : '💾 Non-Fisik' }}</span></td>
+                    <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type === 'Fisik' ? 'ðŸ“¦ Fisik' : 'ðŸ’¾ Non-Fisik' }}</span></td>
                     <td>{{ $row->name }}</td>
                     <td>{{ $row->category_label }}</td>
                     <td>{{ $row->unit_label }}</td>
@@ -244,21 +250,58 @@
                 </tr>
                 @endforelse
                 @elseif($view === 'non-fisik')
-                @forelse($groupedNonFisik as $group)
+                @forelse($nonFisikItems ?? [] as $item)
                 <tr>
-                    <td>{{ $group->name }}</td>
-                    <td>{{ $group->category }}</td>
-                    <td>{{ $group->vendor }}</td>
-                    <td>{{ $group->unit->name ?? '-' }}</td>
+                    <td><strong>{{ $item->asset_code }}</strong></td>
+                    <td>{{ $item->name }}</td>
                     <td>
-                        <span class="status-badge available">{{ $group->total_quantity }} unit</span>
-                        @if ($group->kadaluarsa_count > 0)
-                        <br><small style="color:#dc3545;">{{ $group->kadaluarsa_count }} kadaluarsa</small>
+                        <span style="font-size: 0.85rem; background: var(--light-bg); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--border-color);">
+                            {{ \App\Models\IntangibleAsset::CATEGORIES[$item->category] ?? $item->category }}
+                        </span>
+                    </td>
+                    <td>{{ $item->vendor ?? '-' }}</td>
+                    <td>{{ $item->license_type ?? '-' }}</td>
+                    <td>
+                        @if ($item->expiry_date)
+                            <div>{{ $item->expiry_date->format('d M Y') }}</div>
+                            @if ($item->expiry_status_badge)
+                                <span style="display: inline-block; margin-top: 0.25rem; padding: 0.15rem 0.5rem; font-size: 0.7rem; font-weight: 600; border-radius: 4px; background: {{ $item->expiry_status_badge['color'] }}20; color: {{ $item->expiry_status_badge['color'] }}; border: 1px solid {{ $item->expiry_status_badge['color'] }}40;">
+                                    {{ $item->expiry_status_badge['label'] }}
+                                </span>
+                            @endif
+                        @else
+                            <span style="color: var(--text-secondary); font-style: italic;">Selamanya</span>
                         @endif
                     </td>
-                    <td>{{ $group->license_type }}</td>
-                    <td>Rp {{ number_format($group->price, 0, ',', '.') }}</td>
-                    <td><a href="{{ route('intangible-assets.show', $group->sample_id) }}" class="btn btn-secondary">Detail</a></td>
+                    <td>
+                        @php
+                            $statusColor = match ($item->status) {
+                                'Aktif' => '#10b981',
+                                'Kadaluarsa' => '#ef4444',
+                                'Ditangguhkan' => '#f59e0b',
+                                'Dihentikan' => '#6b7280',
+                                'Belum Aktif' => '#3b82f6',
+                                default => '#6b7280',
+                            };
+                        @endphp
+                        <span style="background: {{ $statusColor }}; color: white; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;">
+                            {{ $item->status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 0.25rem;">
+                            @can('view', $item)
+                                <a href="{{ route('intangible-assets.show', $item) }}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Detail</a>
+                            @endcan
+                            @can('delete', $item)
+                                <form action="{{ route('intangible-assets.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus aset {{ $item->name }}?');" style="margin: 0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background-color: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">Hapus</button>
+                                </form>
+                            @endcan
+                        </div>
+                    </td>
                 </tr>
                 @empty
                 <tr>
@@ -272,7 +315,7 @@
                     <td class="col-checkbox">
                         <input type="checkbox" class="asset-checkbox" value="{{ $batch->id }}" data-type="batch" onchange="updateSelectedCount()">
                     </td>
-                    <td><span style="color: var(--text-secondary);">—</span></td>
+                    <td><span style="color: var(--text-secondary);">â€”</span></td>
                     <td>
                         <img src="{{ $batch->assets->first()->image_url ?? asset('assets/logo-stti.png') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>
@@ -301,7 +344,7 @@
                 <tr>
                     <td colspan="11" style="text-align: center; padding: 2rem;">
                         <div style="color: var(--text-secondary);">
-                            <p style="font-size: 3rem; margin-bottom: 1rem;">📦</p>
+                            <p style="font-size: 3rem; margin-bottom: 1rem;">ðŸ“¦</p>
                             <p>Tidak ada data aset.</p>
                             @can('create', App\Models\Asset::class)
                             <a href="{{ route('assets-inv.create') }}" class="btn btn-primary" style="margin-top: 1rem;">+ Tambah Aset Pertama</a>
@@ -375,7 +418,7 @@
                 <tr>
                     <td colspan="11" style="text-align: center; padding: 2rem;">
                         <div style="color: var(--text-secondary);">
-                            <p style="font-size: 3rem; margin-bottom: 1rem;">📦</p>
+                            <p style="font-size: 3rem; margin-bottom: 1rem;">ðŸ“¦</p>
                             <p>Tidak ada data aset.</p>
                             @can('create', App\Models\Asset::class)
                             <a href="{{ route('assets-inv.create') }}" class="btn btn-primary" style="margin-top: 1rem;">+ Tambah Aset Pertama</a>
@@ -407,7 +450,7 @@
     </div>
 </div>
 
-{{-- 🔥 FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
+{{-- ðŸ”¥ FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
 <div class="easy-touch-button snap-right" id="easyTouchBtn">
     <img src="{{ asset('assets/logo-stti.png') }}" alt="Quick Menu">
 </div>
@@ -415,19 +458,19 @@
 <div class="easy-touch-menu" id="easyTouchMenu">
     @if ($view === 'fisik')
     <div class="menu-item" onclick="toggleBulkMode()" title="Mode Pilih">
-        <span class="icon">☑️</span>
+        <span class="icon">â˜‘ï¸</span>
     </div>
     @endif
     @can('create', App\Models\Asset::class)
     <div class="menu-item" onclick="window.location.href='{{ route('assets-inv.create') }}'" title="Tambah Aset">
-        <span class="icon">➕</span>
+        <span class="icon">âž•</span>
     </div>
     @endcan
     <div class="menu-item" onclick="exportAssets()" title="Export">
-        <span class="icon">📥</span>
+        <span class="icon">ðŸ“¥</span>
     </div>
     <div class="menu-item" onclick="scrollToTop()" title="Scroll ke Atas">
-        <span class="icon">⬆️</span>
+        <span class="icon">â¬†ï¸</span>
     </div>
 </div>
 
@@ -435,7 +478,7 @@
     <div class="modal-content" style="max-width: 800px;">
         <div class="modal-header">
             <h3 class="modal-title">Detail Aset</h3>
-            <button class="close-modal" onclick="closeAssetModal()">×</button>
+            <button class="close-modal" onclick="closeAssetModal()">Ã—</button>
         </div>
         <div class="modal-body" id="assetDetailContent">
             <p style="text-align: center; padding: 2rem;">Loading...</p>
@@ -559,7 +602,7 @@
         padding-bottom: 100px !important;
     }
 
-    /* 🔥 FIX #2: touch-action: none ditambahkan agar drag konsisten di semua device */
+    /* ðŸ”¥ FIX #2: touch-action: none ditambahkan agar drag konsisten di semua device */
     .easy-touch-button {
         position: fixed;
         width: 60px;
@@ -605,7 +648,7 @@
         left: auto;
     }
 
-    /* 🔥 FIX #3: CSS LENGKAP untuk menu (sebelumnya cuma z-index, jadi menu tak terlihat) */
+    /* ðŸ”¥ FIX #3: CSS LENGKAP untuk menu (sebelumnya cuma z-index, jadi menu tak terlihat) */
     .easy-touch-menu {
         position: fixed;
         bottom: 160px;
@@ -663,7 +706,7 @@
 
 @push('scripts')
 <script>
-    // Route disimpan di variabel — anti formatter-break
+    // Route disimpan di variabel â€” anti formatter-break
     const urlIndex = "{{ route('assets-inv.index') }}";
     const urlBulkDelete = "{{ route('assets.bulk-delete') }}";
     const urlExportPdf = "{{ route('reports.export.pdf') }}";
@@ -732,7 +775,7 @@
                     easyTouchBtn.releasePointerCapture(e.pointerId);
                 } catch (err) {}
 
-                // 🔥 FIX #3: Kalau bukan drag → berarti KLIK → toggle menu DI SINI
+                // ðŸ”¥ FIX #3: Kalau bukan drag â†’ berarti KLIK â†’ toggle menu DI SINI
                 if (!hasDragged) {
                     if (easyTouchMenu) easyTouchMenu.classList.toggle('active');
                     return;

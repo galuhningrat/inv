@@ -118,8 +118,8 @@
 <div class="bulk-action-bar" id="bulkActionBar">
     <p><span id="selectedCount">0</span> aset terpilih</p>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <button class="btn btn-secondary" onclick="exportSelected('pdf')">ðŸ“„ Export PDF</button>
-        <button class="btn btn-success" onclick="exportSelected('excel')">ðŸ“Š Export Excel</button>
+        <button class="btn btn-secondary" onclick="exportSelected('pdf')">📄 Export PDF</button>
+        <button class="btn btn-success" onclick="exportSelected('excel')">📊 Export Excel</button>
         <button class="btn" onclick="toggleBulkMode()">Batal</button>
         <button class="btn btn-danger" onclick="bulkDelete()">Hapus Terpilih</button>
     </div>
@@ -130,15 +130,15 @@
     <div class="view-toggle-wrapper">
         <div class="view-toggle">
             <a href="{{ route('assets-inv.index') }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua">
-                <span class="view-toggle-icon">ðŸ“‹</span>
+                <span class="view-toggle-icon">📋</span>
                 <span class="view-toggle-label">Semua Aset</span>
             </a>
             <a href="{{ route('assets-inv.index', ['view' => 'fisik']) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik">
-                <span class="view-toggle-icon">ðŸ“¦</span>
+                <span class="view-toggle-icon">📦</span>
                 <span class="view-toggle-label">Aset Fisik</span>
             </a>
             <a href="{{ route('assets-inv.index', ['view' => 'non-fisik']) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik">
-                <span class="view-toggle-icon">ðŸ’¾</span>
+                <span class="view-toggle-icon">💾</span>
                 <span class="view-toggle-label">Aset Non-Fisik</span>
             </a>
         </div>
@@ -148,7 +148,7 @@
         <h3 class="table-title">Manajemen Data Aset</h3>
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
             <div class="search-box">
-                <span class="search-icon">ðŸ”</span>
+                <span class="search-icon">🔍</span>
                 <input type="text" class="search-input" id="assetSearch" placeholder="Cari aset..." value="{{ request('search') }}">
             </div>
             <select class="form-control" id="filterUnit" style="width: auto; min-width: 180px;">
@@ -177,7 +177,7 @@
             </select>
 
             <a href="{{ route('guides.index') }}" class="btn btn-secondary" style="background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb;">
-                ðŸ“– Panduan
+                📖 Panduan
             </a>
 
             @if ($view === 'non-fisik')
@@ -236,7 +236,7 @@
                 @if ($view === 'semua')
                 @forelse($combined as $row)
                 <tr>
-                    <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type === 'Fisik' ? 'ðŸ“¦ Fisik' : 'ðŸ’¾ Non-Fisik' }}</span></td>
+                    <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type === 'Fisik' ? '📦 Fisik' : '💾 Non-Fisik' }}</span></td>
                     <td>{{ $row->name }}</td>
                     <td>{{ $row->category_label }}</td>
                     <td>{{ $row->unit_label }}</td>
@@ -315,7 +315,7 @@
                     <td class="col-checkbox">
                         <input type="checkbox" class="asset-checkbox" value="{{ $batch->id }}" data-type="batch" onchange="updateSelectedCount()">
                     </td>
-                    <td><span style="color: var(--text-secondary);">â€”</span></td>
+                    <td><span style="color: var(--text-secondary);">—</span></td>
                     <td>
                         <img src="{{ $batch->assets->first()->image_url ?? asset('assets/logo-stti.png') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>
@@ -344,7 +344,7 @@
                 <tr>
                     <td colspan="11" style="text-align: center; padding: 2rem;">
                         <div style="color: var(--text-secondary);">
-                            <p style="font-size: 3rem; margin-bottom: 1rem;">ðŸ“¦</p>
+                            <p style="font-size: 3rem; margin-bottom: 1rem;">📦</p>
                             <p>Tidak ada data aset.</p>
                             @can('create', App\Models\Asset::class)
                             <a href="{{ route('assets-inv.create') }}" class="btn btn-primary" style="margin-top: 1rem;">+ Tambah Aset Pertama</a>
@@ -418,7 +418,7 @@
                 <tr>
                     <td colspan="11" style="text-align: center; padding: 2rem;">
                         <div style="color: var(--text-secondary);">
-                            <p style="font-size: 3rem; margin-bottom: 1rem;">ðŸ“¦</p>
+                            <p style="font-size: 3rem; margin-bottom: 1rem;">📦</p>
                             <p>Tidak ada data aset.</p>
                             @can('create', App\Models\Asset::class)
                             <a href="{{ route('assets-inv.create') }}" class="btn btn-primary" style="margin-top: 1rem;">+ Tambah Aset Pertama</a>
@@ -450,7 +450,7 @@
     </div>
 </div>
 
-{{-- ðŸ”¥ FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
+{{-- 🔥 FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
 <div class="easy-touch-button snap-right" id="easyTouchBtn">
     <img src="{{ asset('assets/logo-stti.png') }}" alt="Quick Menu">
 </div>
@@ -458,19 +458,19 @@
 <div class="easy-touch-menu" id="easyTouchMenu">
     @if ($view === 'fisik')
     <div class="menu-item" onclick="toggleBulkMode()" title="Mode Pilih">
-        <span class="icon">â˜‘ï¸</span>
+        <span class="icon">☑️</span>
     </div>
     @endif
     @can('create', App\Models\Asset::class)
     <div class="menu-item" onclick="window.location.href='{{ route('assets-inv.create') }}'" title="Tambah Aset">
-        <span class="icon">âž•</span>
+        <span class="icon">➕</span>
     </div>
     @endcan
     <div class="menu-item" onclick="exportAssets()" title="Export">
-        <span class="icon">ðŸ“¥</span>
+        <span class="icon">📥</span>
     </div>
     <div class="menu-item" onclick="scrollToTop()" title="Scroll ke Atas">
-        <span class="icon">â¬†ï¸</span>
+        <span class="icon">⬆️</span>
     </div>
 </div>
 
@@ -478,7 +478,7 @@
     <div class="modal-content" style="max-width: 800px;">
         <div class="modal-header">
             <h3 class="modal-title">Detail Aset</h3>
-            <button class="close-modal" onclick="closeAssetModal()">Ã—</button>
+            <button class="close-modal" onclick="closeAssetModal()">×</button>
         </div>
         <div class="modal-body" id="assetDetailContent">
             <p style="text-align: center; padding: 2rem;">Loading...</p>
@@ -602,7 +602,7 @@
         padding-bottom: 100px !important;
     }
 
-    /* ðŸ”¥ FIX #2: touch-action: none ditambahkan agar drag konsisten di semua device */
+    /* 🔥 FIX #2: touch-action: none ditambahkan agar drag konsisten di semua device */
     .easy-touch-button {
         position: fixed;
         width: 60px;
@@ -648,7 +648,7 @@
         left: auto;
     }
 
-    /* ðŸ”¥ FIX #3: CSS LENGKAP untuk menu (sebelumnya cuma z-index, jadi menu tak terlihat) */
+    /* 🔥 FIX #3: CSS LENGKAP untuk menu (sebelumnya cuma z-index, jadi menu tak terlihat) */
     .easy-touch-menu {
         position: fixed;
         bottom: 160px;
@@ -706,7 +706,7 @@
 
 @push('scripts')
 <script>
-    // Route disimpan di variabel â€” anti formatter-break
+    // Route disimpan di variabel — anti formatter-break
     const urlIndex = "{{ route('assets-inv.index') }}";
     const urlBulkDelete = "{{ route('assets.bulk-delete') }}";
     const urlExportPdf = "{{ route('reports.export.pdf') }}";
@@ -775,7 +775,7 @@
                     easyTouchBtn.releasePointerCapture(e.pointerId);
                 } catch (err) {}
 
-                // ðŸ”¥ FIX #3: Kalau bukan drag â†’ berarti KLIK â†’ toggle menu DI SINI
+                // 🔥 FIX #3: Kalau bukan drag → berarti KLIK → toggle menu DI SINI
                 if (!hasDragged) {
                     if (easyTouchMenu) easyTouchMenu.classList.toggle('active');
                     return;

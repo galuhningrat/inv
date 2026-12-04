@@ -551,6 +551,7 @@
         const locationSelect = document.getElementById('location_id');
         unitSelect.innerHTML = '<option value="">Pilih Unit</option>';
         locationSelect.innerHTML = '<option value="">-- Pilih Unit dulu --</option>';
+        locationSelect.value = '';
         locationSelect.disabled = true;
         if (!kategori) {
             unitSelect.disabled = true;
@@ -572,6 +573,7 @@
         const locationDetail = document.getElementById('location_detail');
         const detailLabel = document.getElementById('location_detail_label');
         locationSelect.innerHTML = '<option value="">Pilih Lokasi</option>';
+        locationSelect.value = '';
         if (!unitId) {
             locationSelect.disabled = true;
             locationSelect.required = false;
@@ -599,10 +601,10 @@
         }
     }
 
-    function refreshPlacementLocation(unitSelect) {
+    function refreshPlacementLocation(unitSelect, preserveLocationId = null) {
         const target = document.getElementById(unitSelect.dataset.locationTarget);
         if (!target) return;
-        const selectedLocation = target.value;
+        target.value = '';
         const unit = allUnits.find(entry => String(entry.id) === String(unitSelect.value));
         target.innerHTML = '<option value="">Pilih lokasi</option>';
         (unit?.locations || []).forEach(location => {
@@ -611,8 +613,8 @@
             option.textContent = location.name;
             target.appendChild(option);
         });
-        if ((unit?.locations || []).some(location => String(location.id) === String(selectedLocation))) {
-            target.value = selectedLocation;
+        if (preserveLocationId !== null && (unit?.locations || []).some(location => String(location.id) === String(preserveLocationId))) {
+            target.value = preserveLocationId;
         }
     }
 
@@ -792,7 +794,9 @@
                 document.querySelectorAll('.placement-unit').forEach(select => {
                     const value = valueFor(select.name);
                     setIfAllowed(select, value);
-                    refreshPlacementLocation(select);
+                    const target = document.getElementById(select.dataset.locationTarget);
+                    const oldLocationId = restoreOnlyEmpty ? target?.value : null;
+                    refreshPlacementLocation(select, oldLocationId);
                 });
                 document.querySelectorAll('[id^="intangible-category-"]').forEach(select => {
                     const value = valueFor(select.name);

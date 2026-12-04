@@ -503,6 +503,7 @@
 
         unitSelect.innerHTML = '<option value="">Pilih Unit</option>';
         locationSelect.innerHTML = '<option value="">-- Pilih Unit dulu --</option>';
+        locationSelect.value = '';
         locationSelect.disabled = true;
 
         if (!kategori) {
@@ -535,6 +536,7 @@
         const detailLabel = document.getElementById('location_detail_label');
 
         locationSelect.innerHTML = '<option value="">Pilih Lokasi</option>';
+        locationSelect.value = '';
 
         if (!unitId) {
             locationSelect.disabled = true;

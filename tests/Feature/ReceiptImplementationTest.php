@@ -146,6 +146,41 @@ class ReceiptImplementationTest extends TestCase
             ->assertSee('request-receive', false);
     }
 
+    public function test_lab_computer_room_belongs_to_lab_unit_and_can_be_selected_for_receipt(): void
+    {
+        $laboratory = Unit::where('name', 'Laboratorium Komputer')->firstOrFail();
+        $room = Location::where('name', 'Lab. Komputer')->firstOrFail();
+
+        $this->assertSame('Laboratorium Komputer', $room->unit->name);
+        $this->assertSame('Laboratorium', $room->unit->category);
+        $this->assertNotSame('Teknik Informatika', $room->unit->name);
+
+        [$request, $item] = $this->requestWithItem(quantity: 1);
+        $payload = $this->physicalPayload($item, 1, ['SN-LAB-KOMPUTER'], [
+            0 => [
+                'unit_id' => $laboratory->id,
+                'location_id' => $room->id,
+                'location_detail' => 'Meja Praktikum',
+            ],
+        ]);
+
+        $this->actingAs($this->sarpras)
+            ->get(route('requests.receive.form', $request))
+            ->assertOk()
+            ->assertSee('Laboratorium Komputer')
+            ->assertSee('Lab. Komputer');
+
+        $this->actingAs($this->sarpras)
+            ->post(route('requests.receive', $request), $payload)
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('assets', [
+            'serial_number' => 'SN-LAB-KOMPUTER',
+            'unit_id' => $laboratory->id,
+            'location_id' => $room->id,
+        ]);
+    }
+
     public function test_validation_errors_and_physical_dynamic_old_values_are_rendered_again(): void
     {
         [$request, $item] = $this->requestWithItem(quantity: 1);

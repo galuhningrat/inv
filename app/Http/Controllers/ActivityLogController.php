@@ -23,7 +23,7 @@ class ActivityLogController extends Controller
 
         $totalAll = array_sum($counts);
 
-        $query = ActivityLog::with('user')->latest();
+        $query = ActivityLog::with('user')->orderByDesc('created_at')->orderByDesc('id');
 
         if ($activeModule !== 'all') {
             $query->where('module', $activeModule);

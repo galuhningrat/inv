@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Asset;
 use App\Models\AssetBatch;
 use App\Models\ActivityLog;
+use App\Models\AssetReceipt;
 use App\Models\AssetRequest;
 use App\Models\AssetRequestDecisionEvent;
 use App\Models\AssetRequestItem;
@@ -586,6 +587,7 @@ class AssetRequestController extends Controller
 
                 $rules = [
                     'purchase_date' => 'required|date',
+            'receipt_notes' => 'nullable|string|max:2000',
                     'penanggung_jawab_id' => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
                     'unit_id' => 'nullable|integer|exists:units,id',
                     'location_id' => 'nullable|integer|exists:locations,id',
@@ -845,6 +847,61 @@ class AssetRequestController extends Controller
                 $nextStatus = $allItemsFull ? 'Diterima' : 'Diterima Sebagian';
                 $lockedRequest->update(['status' => $nextStatus]);
                 $this->recordDecisionEvent($lockedRequest, 'assets_received', $previousStatus, $nextStatus);
+
+                $snapshotItems = [];
+                $recipientUnits = [];
+                foreach ($items as $item) {
+                    $qtyReceived = (int) ($validated['quantities'][$item->id] ?? 0);
+                    if ($qtyReceived <= 0) {
+                        continue;
+                    }
+                    $snapshotItems[] = [
+                        'name'          => $item->item_name,
+                        'specification' => $item->specification ?? '-',
+                        'quantity'      => $qtyReceived,
+                        'unit'          => $item->unit ?? 'Unit',
+                    ];
+                    if ($item->item_type === 'Non-Fisik' && ! $item->isLightReceipt()) {
+                        $uId = $canDistribute ? ($validated['intangible_units'][$item->id] ?? $assetRequest->unit_id) : $assetRequest->unit_id;
+                        $uName = Unit::find($uId)?->name;
+                        if ($uName) {
+                            $recipientUnits[] = $uName;
+                        }
+                    } elseif ($item->isLightReceipt()) {
+                        $uId = $canDistribute ? ($validated['light_units'][$item->id] ?? $assetRequest->unit_id) : $assetRequest->unit_id;
+                        $uName = Unit::find($uId)?->name;
+                        if ($uName) {
+                            $recipientUnits[] = $uName;
+                        }
+                    } else {
+                        foreach (($validated['placements'][$item->id] ?? []) as $pl) {
+                            $uId = $canDistribute ? ($pl['unit_id'] ?? $assetRequest->unit_id) : $assetRequest->unit_id;
+                            $uName = Unit::find($uId)?->name;
+                            if ($uName) {
+                                $recipientUnits[] = $uName;
+                            }
+                        }
+                    }
+                }
+                $recipientUnits = array_values(array_unique($recipientUnits));
+                $deptLabel = count($recipientUnits) > 0
+                    ? implode(', ', $recipientUnits)
+                    : ($assetRequest->unit->name ?? 'Unit Penerima');
+                $procurementHead = $lockedRequest->confirmedBy?->name
+                    ?? \App\Models\User::where('level', 'Pengadaan')->value('name')
+                    ?? 'Khaerul Rizal';
+
+                AssetReceipt::create([
+                    'receipt_number'        => AssetReceipt::generateNumber($validated['purchase_date']),
+                    'asset_request_id'      => $lockedRequest->id,
+                    'received_date'         => $validated['purchase_date'],
+                    'received_by'           => Auth::id(),
+                    'receiver_name'         => Auth::user()->name ?? 'Staf Sarpras',
+                    'procurement_head_name' => $procurementHead,
+                    'recipient_department'  => $deptLabel,
+                    'notes'                 => $validated['receipt_notes'] ?? null,
+                    'items_snapshot'        => $snapshotItems,
+                ]);
 
                 return $nextStatus;
             }, 3);

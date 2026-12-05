@@ -3,6 +3,7 @@
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\Api\AssetDetailController;
 use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetReceiptController;
 use App\Http\Controllers\AssetRequestController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BorrowingController;
@@ -126,6 +127,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/requests/{assetRequest}/receive', [AssetRequestController::class, 'showReceiveForm'])->name('requests.receive.form');
         Route::post('/requests/{assetRequest}/receive', [AssetRequestController::class, 'receive'])->name('requests.receive');
         Route::get('/request-items/{item}/receipt-proof', [AssetRequestController::class, 'downloadReceiptProof'])->name('requests.receipt-proof.download');
+        Route::get('/asset-receipts/{assetReceipt}/pdf', [AssetReceiptController::class, 'pdf'])->name('asset-receipts.pdf');
+        Route::post('/asset-receipts/{assetReceipt}/upload-signed', [AssetReceiptController::class, 'uploadSigned'])->name('asset-receipts.upload-signed');
+        Route::get('/asset-receipts/{assetReceipt}/download-signed', [AssetReceiptController::class, 'downloadSigned'])->name('asset-receipts.download-signed');
         Route::post('/requests/{assetRequest}/confirm', [AssetRequestController::class, 'confirmPhysical'])->name('requests.confirm');
         Route::post('/requests/{assetRequest}/disburse', [AssetRequestController::class, 'disburseFund'])->name('requests.disburse');
         Route::get('/requests/{assetRequest}/approval', [AssetRequestController::class, 'approval'])->name('requests.approval');

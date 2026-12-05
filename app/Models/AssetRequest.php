@@ -285,4 +285,9 @@ class AssetRequest extends Model
             default => $this->status,
         };
     }
+
+    public function receipts()
+    {
+        return $this->hasMany(AssetReceipt::class)->orderBy('id');
+    }
 }

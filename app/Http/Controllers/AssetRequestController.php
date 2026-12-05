@@ -887,8 +887,7 @@ class AssetRequestController extends Controller
                 $deptLabel = count($recipientUnits) > 0
                     ? implode(', ', $recipientUnits)
                     : ($assetRequest->unit->name ?? 'Unit Penerima');
-                $procurementHead = $lockedRequest->confirmedBy?->name
-                    ?? \App\Models\User::where('level', 'Pengadaan')->value('name')
+                $procurementHead = \App\Models\User::where('level', 'Pengadaan')->value('name')
                     ?? 'Khaerul Rizal';
 
                 AssetReceipt::create([

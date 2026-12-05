@@ -5,7 +5,7 @@
     <title>Form Penerimaan Barang - {{ $receipt->receipt_number }}</title>
     <style>
         @page {
-            margin: 18mm 18mm 18mm 18mm;
+            margin: 15mm 18mm 18mm 18mm;
         }
         body {
             font-family: "Times New Roman", Times, serif;
@@ -17,48 +17,51 @@
             width: 100%;
             border-collapse: collapse;
             border-bottom: 2.5px solid #2b6cb0;
-            padding-bottom: 6px;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
         .kop-table td {
             border: none;
             vertical-align: middle;
+            padding: 0 0 6px 0;
         }
         .kop-logo {
-            width: 72px;
+            width: 78px;
             text-align: left;
+            padding-right: 10px !important;
         }
         .kop-logo img {
-            width: 64px;
+            width: 72px;
             height: auto;
+            display: block;
         }
         .kop-text {
-            text-align: center;
-            padding-right: 40px;
+            text-align: left;
         }
         .kop-title {
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 13.5pt;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 14.2pt;
             font-weight: 700;
-            color: #1e4e8c;
-            letter-spacing: 0.3px;
-            margin: 0;
+            color: #1b4f9c;
+            letter-spacing: -0.45px;
+            margin: 0 0 3px 0;
+            white-space: nowrap;
         }
         .kop-sub {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 8.5pt;
-            color: #334155;
-            margin: 2px 0 0;
+            font-size: 8.6pt;
+            color: #1f4e79;
+            margin: 1px 0 0 0;
+            line-height: 1.25;
         }
         .doc-title-wrap {
             text-align: center;
-            margin: 10px 0 16px;
+            margin: 8px 0 14px;
         }
         .doc-title-wrap p {
             margin: 2px 0;
             font-weight: 700;
             font-size: 11.5pt;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
         .meta-line {
             margin-bottom: 10px;
@@ -134,10 +137,16 @@
 </head>
 <body>
     @php
-        $logoPath = public_path('assets/logo.png');
+        $logoCandidates = [
+            public_path('assets/logo-stti.png'),
+            public_path('assets/logo-stti-01.png'),
+        ];
         $logoBase64 = null;
-        if (file_exists($logoPath)) {
-            $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+        foreach ($logoCandidates as $candidate) {
+            if (file_exists($candidate)) {
+                $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($candidate));
+                break;
+            }
         }
         $items = $receipt->items_snapshot ?? [];
         $minRows = max(6, count($items));
@@ -153,7 +162,7 @@
             <td class="kop-text">
                 <p class="kop-title">SEKOLAH TINGGI TEKNOLOGI INDONESIA (STT INDONESIA)</p>
                 <p class="kop-sub">Jalan Raya Cirebon Kuningan Desa Kondangsari RT/RW 04/12 Kec. Beber Kab. Cirebon - Jawa Barat</p>
-                <p class="kop-sub">Telp: 0813 9263 7640 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; E-mail: <span style="color:#1d4ed8; text-decoration:underline;">akademik@stti.ac.id</span></p>
+                <p class="kop-sub">Telp: 0813 9263 7640 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; E-mail: <span style="text-decoration: underline;">akademik@stti.ac.id</span></p>
             </td>
         </tr>
     </table>
@@ -223,16 +232,15 @@
 
     <table class="sign-table">
         <tr>
-            <td>
-                <div>Penerima,</div>
+            <td style="padding-left: 16px;">
+                <div>DITERIMA OLEH</div>
                 <div class="sign-space"></div>
-                <div class="sign-name">{{ $receipt->receiver_name }}</div>
+                <div class="sign-name">{{ $receipt->receiver_name ?: '........................' }}</div>
             </td>
-            <td>
-                <div>Mengetahui,</div>
-                <div>Kepala Bagian Pengadaan,</div>
+            <td style="padding-left: 48px;">
+                <div>KEPALA BAGIAN PENGADAAN</div>
                 <div class="sign-space"></div>
-                <div class="sign-name">{{ $receipt->procurement_head_name ?? 'Khaerul Rizal' }}</div>
+                <div class="sign-name">{{ $receipt->procurement_head_name ?: 'Khaerul Rizal' }}</div>
             </td>
         </tr>
     </table>

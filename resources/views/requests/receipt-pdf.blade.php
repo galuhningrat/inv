@@ -5,7 +5,7 @@
     <title>Form Penerimaan Barang - {{ $receipt->receipt_number }}</title>
     <style>
         @page {
-            margin: 15mm 18mm 18mm 18mm;
+            margin: 3mm 16mm 15mm 16mm;
         }
         body {
             font-family: "Times New Roman", Times, serif;
@@ -25,12 +25,12 @@
             padding: 0 0 6px 0;
         }
         .kop-logo {
-            width: 78px;
+            width: 86px;
             text-align: left;
             padding-right: 10px !important;
         }
         .kop-logo img {
-            width: 72px;
+            width: 82px;
             height: auto;
             display: block;
         }
@@ -39,11 +39,13 @@
         }
         .kop-title {
             font-family: "Times New Roman", Times, serif;
-            font-size: 14.2pt;
+            font-size: 16.4pt;
             font-weight: 700;
             color: #1b4f9c;
-            letter-spacing: -0.45px;
-            margin: 0 0 3px 0;
+            display: inline-block;
+            transform: scale(0.84, 1.38);
+            transform-origin: left center;
+            margin: 2px 0 6px 0;
             white-space: nowrap;
         }
         .kop-sub {

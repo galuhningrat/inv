@@ -5,59 +5,32 @@
     <title>Form Penerimaan Barang - {{ $receipt->receipt_number }}</title>
     <style>
         @page {
-            margin: 3mm 16mm 15mm 16mm;
+            size: letter portrait;
+            margin: 21mm 30.55mm 18mm 30.55mm;
         }
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 11pt;
             color: #000000;
             line-height: 1.35;
+            margin: 0;
+            padding: 0;
         }
-        .kop-table {
-            width: 100%;
-            border-collapse: collapse;
-            border-bottom: 2.5px solid #2b6cb0;
-            margin-bottom: 10px;
+        .kop-banner {
+            position: fixed;
+            top: -20.65mm;
+            left: 0;
+            width: 152.56mm;
+            height: 17.39mm;
         }
-        .kop-table td {
-            border: none;
-            vertical-align: middle;
-            padding: 0 0 6px 0;
-        }
-        .kop-logo {
-            width: 86px;
-            text-align: left;
-            padding-right: 10px !important;
-        }
-        .kop-logo img {
-            width: 82px;
-            height: auto;
+        .kop-banner img {
+            width: 152.56mm;
+            height: 17.39mm;
             display: block;
-        }
-        .kop-text {
-            text-align: left;
-        }
-        .kop-title {
-            font-family: "Times New Roman", Times, serif;
-            font-size: 16.4pt;
-            font-weight: 700;
-            color: #1b4f9c;
-            display: inline-block;
-            transform: scale(0.84, 1.38);
-            transform-origin: left center;
-            margin: 2px 0 6px 0;
-            white-space: nowrap;
-        }
-        .kop-sub {
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 8.6pt;
-            color: #1f4e79;
-            margin: 1px 0 0 0;
-            line-height: 1.25;
         }
         .doc-title-wrap {
             text-align: center;
-            margin: 8px 0 14px;
+            margin: 2px 0 14px;
         }
         .doc-title-wrap p {
             margin: 2px 0;
@@ -139,35 +112,19 @@
 </head>
 <body>
     @php
-        $logoCandidates = [
-            public_path('assets/logo-stti.png'),
-            public_path('assets/logo-stti-01.png'),
-        ];
-        $logoBase64 = null;
-        foreach ($logoCandidates as $candidate) {
-            if (file_exists($candidate)) {
-                $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($candidate));
-                break;
-            }
-        }
+        $kopPath = public_path('assets/kop-surat-stti-asli.jpg');
+        $kopBase64 = file_exists($kopPath)
+            ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($kopPath))
+            : null;
         $items = $receipt->items_snapshot ?? [];
         $minRows = max(6, count($items));
     @endphp
 
-    <table class="kop-table">
-        <tr>
-            <td class="kop-logo">
-                @if ($logoBase64)
-                    <img src="{{ $logoBase64 }}" alt="Logo STTI">
-                @endif
-            </td>
-            <td class="kop-text">
-                <p class="kop-title">SEKOLAH TINGGI TEKNOLOGI INDONESIA (STT INDONESIA)</p>
-                <p class="kop-sub">Jalan Raya Cirebon Kuningan Desa Kondangsari RT/RW 04/12 Kec. Beber Kab. Cirebon - Jawa Barat</p>
-                <p class="kop-sub">Telp: 0813 9263 7640 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; E-mail: <span style="text-decoration: underline;">akademik@stti.ac.id</span></p>
-            </td>
-        </tr>
-    </table>
+    @if ($kopBase64)
+        <div class="kop-banner">
+            <img src="{{ $kopBase64 }}" alt="Kop Surat STTI">
+        </div>
+    @endif
 
     <div class="doc-title-wrap">
         <p>FORM</p>

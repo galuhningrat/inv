@@ -22,7 +22,7 @@ class AssetReceiptController extends Controller
 
         return Pdf::loadView('requests.receipt-pdf', [
             'receipt' => $assetReceipt,
-        ])->setPaper('a4', 'portrait')->stream($safeFileName);
+        ])->setPaper('letter', 'portrait')->stream($safeFileName);
     }
 
     public function uploadSigned(Request $request, AssetReceipt $assetReceipt)

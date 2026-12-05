@@ -1155,8 +1155,6 @@ class AssetRequestController extends Controller
 
         $units = \App\Models\Unit::pluck('name', 'id');
 
-        ActivityLog::record('ITEM_DECIDED', "Memutus item '{$item->item_name}' pada {$assetRequest->request_id}: {$message}");
-
         return view('requests.approval', compact('assetRequest', 'units'));
     }
 
@@ -1183,7 +1181,7 @@ class AssetRequestController extends Controller
 
         $assetRequest->refresh();
 
-        ActivityLog::record('ITEM_DECIDED', "Memutus item jasa '{$item->service_name}' pada {$assetRequest->request_id}: {$message}");
+        ActivityLog::record('ITEM_DECIDED', "Memutus item '{$item->item_name}' pada {$assetRequest->request_id}: {$message}");
 
         return ($assetRequest->status === 'Diverifikasi'
             ? redirect()->back()
@@ -1214,12 +1212,14 @@ class AssetRequestController extends Controller
 
         $assetRequest->refresh();
 
+        ActivityLog::record('ITEM_DECIDED', "Memutus item jasa '{$item->item_name}' pada {$assetRequest->request_id}: {$message}");
+
         return ($assetRequest->status === 'Diverifikasi'
             ? redirect()->back()
             : redirect()->route('requests.show', $assetRequest))
             ->with('success', $message);
     }
-
+    
     private function decideItem(AssetRequest $assetRequest, AssetRequestItem $item, string $action, ?string $notes): void
     {
         abort_unless((int) $item->asset_request_id === (int) $assetRequest->id, 404);

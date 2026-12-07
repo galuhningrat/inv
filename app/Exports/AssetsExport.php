@@ -2,129 +2,102 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\ReportExportSupport;
 use App\Models\Asset;
 use App\Models\AssetType;
 use App\Support\AssetSensitiveData;
 use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Concerns\WithStyles;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithStyles
+class AssetsExport implements FromCollection, WithHeadings, WithMapping, WithEvents, WithCustomStartCell, WithColumnFormatting
 {
-    protected $assets;
+    use ReportExportSupport;
 
-    public function __construct($assets = null)
+    public function __construct(private $assets = null, array $metadata = [])
     {
-        $this->assets = $assets;
+        $this->metadata = $metadata;
     }
 
     public function collection()
     {
-        if ($this->assets) {
-            return AssetSensitiveData::maskCollection($this->assets, Auth::user());
-        }
+        $assets = $this->assets ?: Asset::with(['batch.assetType'])->get();
+        $assets = AssetSensitiveData::maskCollection($assets, Auth::user());
 
-        return AssetSensitiveData::maskCollection(Asset::with(['batch.assetType'])->get(), Auth::user());
+        return $assets->values()->map(function ($asset, $index) {
+            $asset->setAttribute('report_row_number', $index + 1);
+
+            return $asset;
+        });
     }
 
     public function headings(): array
     {
-        return [
-            'No',
-            'ID Aset',
-            'Nama Aset',
-            'Jenis',
-            'Merek',
-            'Nomor Seri',
-            'Harga',
-            'Tanggal Pembelian',
-            'Lokasi',
-            'Kondisi',
-            'Status',
-            'Spesifikasi Batch (Kategori)',
-            'Spesifikasi Unit (Kategori)',
-        ];
+        return ['No', 'ID Aset', 'Nama Aset', 'Jenis', 'Merek', 'Nomor Seri', 'Nilai Perolehan per Unit (Rp)', 'Tanggal Pembelian', 'Lokasi', 'Kondisi', 'Status', 'Spesifikasi Batch', 'Spesifikasi Unit'];
     }
 
     public function map($asset): array
     {
-        static $no = 0;
-        $no++;
+        $batch = $asset->batch;
+        $type = $batch?->assetType;
+        $batchSpecs = $this->safeSpecs((array) $batch?->category_data, $type);
+        $unitSpecs = $this->safeSpecs((array) $asset->unit_data, $type);
 
-        $name = $asset->name ?? $asset->batch->name ?? '-';
-        $brand = $asset->brand ?? $asset->batch->brand ?? '-';
-        $price = $asset->batch->price;
-        $purchaseDate = $asset->purchase_date ?? $asset->batch->purchase_date ?? null;
-        $assetTypeName = $asset->assetType->name ?? $asset->batch->assetType->name ?? '-';
-
-        // 🔥 AMBIL SPESIFIKASI DINAMIS (JSON) 🔥
-        $batchSpecs = '-';
-        $unitSpecs = '-';
-
-        if ($asset->batch && $asset->batch->assetType) {
-            $schema = AssetType::getSchema($asset->batch->assetType->code);
-
-            // Format Data Batch
-            if (!empty($asset->batch->category_data) && is_array($asset->batch->category_data)) {
-                $specs = [];
-                foreach ($asset->batch->category_data as $key => $val) {
-                    if (!empty($val) && isset($schema[$key]['label'])) {
-                        $label = $schema[$key]['label'];
-                        if (($schema[$key]['type'] ?? null) === 'file') {
-                            continue;
-                        }
-                        $value = is_array($val) ? implode(', ', $val) : $val;
-                        $specs[] = "{$label}: {$value}";
-                    }
-                }
-                if (count($specs) > 0) {
-                    $batchSpecs = implode(' | ', $specs);
-                }
-            }
-
-            // Format Data Unit
-            if (!empty($asset->unit_data) && is_array($asset->unit_data)) {
-                $specs = [];
-                foreach ($asset->unit_data as $key => $val) {
-                    if (!empty($val) && isset($schema[$key]['label'])) {
-                        $label = $schema[$key]['label'];
-                        if (($schema[$key]['type'] ?? null) === 'file') {
-                            continue;
-                        }
-                        $value = is_array($val) ? implode(', ', $val) : $val;
-                        $specs[] = "{$label}: {$value}";
-                    }
-                }
-                if (count($specs) > 0) {
-                    $unitSpecs = implode(' | ', $specs);
-                }
-            }
-        }
-
-        return [
-            $no,
+        return $this->safeRow([
+            (int) $asset->report_row_number,
             $asset->asset_id ?? '-',
-            $name,
-            $assetTypeName,
-            $brand,
+            $batch?->name ?? $asset->name ?? '-',
+            $type?->name ?? '-',
+            $batch?->brand ?? $asset->brand ?? '-',
             $asset->serial_number ?? 'Terbatas',
-            $price === null ? 'Terbatas' : 'Rp ' . number_format($price, 0, ',', '.'),
-            $purchaseDate ? $purchaseDate->format('d/m/Y') : ($price === null ? 'Terbatas' : '-'),
+            $batch?->price === null ? 'Terbatas' : (float) $batch->price,
+            $batch?->purchase_date?->format('d/m/Y') ?? '-',
             $asset->location ?? '-',
             $asset->condition ?? '-',
             $asset->status ?? '-',
             $batchSpecs,
             $unitSpecs,
-        ];
+        ]);
     }
 
-    public function styles(Worksheet $sheet)
+    protected function summaryRows(): array
     {
-        return [
-            1 => ['font' => ['bold' => true, 'size' => 12]],
-        ];
+        $collection = $this->collection();
+        $sum = $collection->contains(fn ($asset) => $asset->batch?->price === null)
+            ? 'Sebagian informasi dibatasi'
+            : ($collection->isEmpty() ? 0 : '=SUM(G5:G'.(4 + $collection->count()).')');
+
+        return [[
+            'A' => 'Total nilai perolehan inventaris (Rp)',
+            'G' => $sum,
+        ]];
+    }
+
+    public function columnFormats(): array
+    {
+        return ['G' => '#,##0.00;[Red](#,##0.00)', 'H' => NumberFormat::FORMAT_TEXT];
+    }
+
+    private function safeSpecs(array $values, $type): string
+    {
+        if (! $type) {
+            return '-';
+        }
+        $schema = AssetType::getSchema($type->code);
+        $items = [];
+        foreach ($values as $key => $value) {
+            $field = $schema[$key] ?? null;
+            if (! $field || ($field['type'] ?? null) === 'file' || preg_match('/password|token|secret|credential|key|access|url/i', $key.' '.($field['label'] ?? ''))) {
+                continue;
+            }
+            $items[] = ($field['label'] ?? $key).': '.(is_array($value) ? implode(', ', $value) : (string) $value);
+        }
+
+        return implode(' | ', $items) ?: '-';
     }
 }

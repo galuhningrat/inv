@@ -113,6 +113,7 @@ return [
     // Keep report Gate rules explicit by report type.
     'reports' => [
         'assets' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi', 'PJ Pengadaan'],
+        'intangible' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi', 'PJ Pengadaan'],
         'borrowing' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi'],
         'maintenance' => ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Kaprodi', 'Tim Pemeliharaan', 'Keuangan'],
         'financial' => ['Admin', 'Sarpras', 'Rektor', 'Keuangan'],

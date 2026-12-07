@@ -220,13 +220,18 @@ class StageThreeAuthorizationBoundariesTest extends TestCase
         $kalab = User::factory()->create(['level' => 'Kalab', 'unit_id' => $this->unitA->id]);
 
         $this->actingAs($kalab)->post(route('reports.generate'), [
-            'type' => 'assets', 'unit_id' => $this->unitB->id,
+            'type' => 'assets',
         ])->assertOk()->assertSee('Report Visible Unit A')->assertDontSee('Report Hidden Unit B');
+        $this->actingAs($kalab)->post(route('reports.generate'), [
+            'type' => 'assets', 'unit_id' => $this->unitB->id,
+        ])->assertForbidden();
 
         Excel::fake();
-        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'assets', 'unit_id' => $this->unitB->id]))->assertOk();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'assets', 'unit_id' => $this->unitB->id]))->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertOk();
         Excel::assertDownloaded('laporan-aset.xlsx');
-        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitB->id]))->assertDownload('laporan-assets.pdf');
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitB->id]))->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-assets.pdf');
 
         $assetB = Asset::where('unit_id', $this->unitB->id)->firstOrFail();
         $borrowA = Borrowing::create([
@@ -240,11 +245,14 @@ class StageThreeAuthorizationBoundariesTest extends TestCase
             'purpose' => 'Praktikum', 'status' => 'Aktif',
         ]);
         $this->actingAs($kalab)->post(route('reports.generate'), [
-            'type' => 'borrowing', 'unit_id' => $this->unitB->id,
+            'type' => 'borrowing',
         ])->assertOk()->assertSee('Borrower Unit A')->assertDontSee('Borrower Unit B Secret');
-        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'borrowing', 'unit_id' => $this->unitB->id]))->assertOk();
+        $this->actingAs($kalab)->post(route('reports.generate'), ['type' => 'borrowing', 'unit_id' => $this->unitB->id])->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'borrowing', 'unit_id' => $this->unitB->id]))->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'borrowing', 'unit_id' => $this->unitA->id]))->assertOk();
         Excel::assertDownloaded('laporan-peminjaman.xlsx');
-        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'borrowing', 'unit_id' => $this->unitB->id]))->assertDownload('laporan-borrowing.pdf');
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'borrowing', 'unit_id' => $this->unitB->id]))->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'borrowing', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-borrowing.pdf');
 
         $maintenance = Maintenance::create([
             'asset_id' => $assetA->id, 'type' => 'Kuratif', 'maintenance_date' => now()->toDateString(),
@@ -257,11 +265,14 @@ class StageThreeAuthorizationBoundariesTest extends TestCase
             'status' => 'Selesai', 'recorded_by' => $kalab->id,
         ]);
         $this->actingAs($kalab)->post(route('reports.generate'), [
-            'type' => 'maintenance', 'unit_id' => $this->unitB->id,
+            'type' => 'maintenance',
         ])->assertOk()->assertSee($maintenance->maintenance_id)->assertDontSee('Detail internal unit B');
-        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'maintenance', 'unit_id' => $this->unitB->id]))->assertOk();
+        $this->actingAs($kalab)->post(route('reports.generate'), ['type' => 'maintenance', 'unit_id' => $this->unitB->id])->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'maintenance', 'unit_id' => $this->unitB->id]))->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'maintenance', 'unit_id' => $this->unitA->id]))->assertOk();
         Excel::assertDownloaded('laporan-pemeliharaan.xlsx');
-        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'maintenance', 'unit_id' => $this->unitB->id]))->assertDownload('laporan-maintenance.pdf');
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'maintenance', 'unit_id' => $this->unitB->id]))->assertForbidden();
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'maintenance', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-maintenance.pdf');
         $finance = User::factory()->create(['level' => 'Keuangan', 'unit_id' => $this->unitA->id]);
         $this->actingAs($finance)->post(route('reports.generate'), ['type' => 'assets'])->assertForbidden();
         $this->actingAs($finance)->post(route('reports.generate'), ['type' => 'borrowing'])->assertForbidden();

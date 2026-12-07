@@ -121,6 +121,19 @@ class Borrowing extends Model
             && $this->return_date->lt(now('Asia/Jakarta')->startOfDay());
     }
 
+    /**
+     * Report indicator includes both currently overdue and actually late returns.
+     * It is computed at read time and never changes the stored transaction status.
+     */
+    public function isLateForReport(): bool
+    {
+        if ($this->actual_return_date) {
+            return $this->return_date !== null && $this->actual_return_date->gt($this->return_date);
+        }
+
+        return $this->isOverdue();
+    }
+
     public function isDueSoon(): bool
     {
         return in_array($this->status, ['Dipinjam', 'Aktif', 'Terlambat', 'Proses Pengembalian'], true)

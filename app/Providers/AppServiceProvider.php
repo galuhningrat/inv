@@ -50,7 +50,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('view-report', function ($user, string $type) {
-            return in_array($user->level, config('permissions.reports.' . $type, []), true);
+            return in_array($type, ['assets', 'intangible', 'borrowing', 'maintenance', 'financial'], true)
+                && in_array($user->level, config('permissions.reports.' . $type, []), true);
         });
 
         Gate::define('view-activity-logs', fn ($user): bool =>

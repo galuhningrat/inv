@@ -2,44 +2,72 @@
 
 namespace App\Exports;
 
+use App\Exports\Concerns\ReportExportSupport;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 
-class MaintenancesExport implements FromCollection, WithHeadings, WithMapping
+class MaintenancesExport implements FromCollection, WithHeadings, WithMapping, WithEvents, WithCustomStartCell, WithColumnFormatting
 {
-    public function __construct(private Collection $maintenances) {}
+    use ReportExportSupport;
 
-    public function collection()
+    public function __construct(private Collection $maintenances, array $metadata = [])
     {
-        return $this->maintenances;
+        $this->metadata = $metadata;
+    }
+
+    public function collection(): Collection
+    {
+        return $this->maintenances->values()->map(function ($maintenance, $index) {
+            $maintenance->setAttribute('report_row_number', $index + 1);
+
+            return $maintenance;
+        });
     }
 
     public function headings(): array
     {
-        return [
-            'No', 'ID Maintenance', 'Nama Aset', 'Jenis Pemeliharaan',
-            'Tanggal', 'Biaya', 'Deskripsi', 'Teknisi', 'Status', 'Dicatat Oleh',
-        ];
+        return ['No', 'ID Pemeliharaan', 'ID Aset', 'Nama Aset', 'Unit', 'Jenis', 'Tanggal', 'Biaya Aktual (Rp)', 'Deskripsi', 'Jenis Pelaksana', 'Teknisi/Vendor', 'Status', 'Rekomendasi Emergency', 'Keputusan Ketua STTI', 'Catatan Keputusan', 'Kondisi Akhir'];
     }
 
     public function map($maintenance): array
     {
-        static $no = 0;
-        $no++;
+        $incident = $maintenance->incident;
+        $asset = $maintenance->asset;
 
-        return [
-            $no,
+        return $this->safeRow([
+            (int) $maintenance->report_row_number,
             $maintenance->maintenance_id,
-            $maintenance->asset->batch->name ?? '-',
+            $asset?->asset_id ?? '-',
+            $asset?->batch?->name ?? $asset?->name ?? '-',
+            $asset?->unit?->name ?? '-',
             $maintenance->type,
-            $maintenance->maintenance_date ? $maintenance->maintenance_date->format('d/m/Y') : '-',
-            'Rp '.number_format($maintenance->cost, 0, ',', '.'),
+            $maintenance->maintenance_date?->format('d/m/Y') ?? '-',
+            (float) $maintenance->cost,
             $maintenance->description,
-            $maintenance->technician,
+            $incident?->technician_type ?? ($maintenance->technician ? 'Internal/Legacy' : '-'),
+            $incident?->vendor_name ?? $incident?->technician_name ?? $maintenance->technician ?? '-',
             $maintenance->status,
-            $maintenance->recorder->name ?? '-',
-        ];
+            $incident?->recommendation ?? '-',
+            $incident?->rector_decision ?? 'Belum diputuskan',
+            $incident?->rector_notes ?? '-',
+            $maintenance->completion_condition ?? '-',
+        ]);
+    }
+
+    protected function summaryRows(): array
+    {
+        $lastDataRow = 4 + $this->maintenances->count();
+        return [['A' => 'Total biaya pemeliharaan aktual (Rp)', 'H' => $this->maintenances->isEmpty() ? 0 : '=SUM(H5:H'.$lastDataRow.')']];
+    }
+
+    public function columnFormats(): array
+    {
+        return ['H' => '#,##0.00;[Red](#,##0.00)'];
     }
 }

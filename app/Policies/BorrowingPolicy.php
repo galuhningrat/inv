@@ -2,56 +2,101 @@
 
 namespace App\Policies;
 
-use App\Models\User;
 use App\Models\Borrowing;
+use App\Models\User;
 
 class BorrowingPolicy
 {
+    private function has(User $user, string $ability): bool
+    {
+        return in_array($user->level, config("permissions.abilities.borrowings.{$ability}", []), true);
+    }
+
     public function viewAny(User $user): bool
     {
-        return true; // semua peran boleh akses menu Peminjaman, discoping di query
+        return true;
+    }
+
+    public function create(User $user): bool
+    {
+        return true;
     }
 
     public function view(User $user, Borrowing $borrowing): bool
     {
-        if (in_array($user->level, config('permissions.abilities.borrowings.manageAll', []), true))
+        if ($this->has($user, 'manageAll') || $this->has($user, 'approve') || $this->has($user, 'review')) {
             return true;
-
-        if (in_array($user->level, config('permissions.abilities.borrowings.viewUnit', []), true)) {
-            return $user->unit_id !== null
-                && $borrowing->asset?->unit_id !== null
-                && $borrowing->asset->unit_id === $user->unit_id;
+        }
+        if ($this->has($user, 'viewUnit')) {
+            return $user->unit_id && $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists();
+        }
+        if ($this->has($user, 'academicSanction')) {
+            return $user->unit_id && $borrowing->requester_unit_id === $user->unit_id;
         }
 
         return $borrowing->borrower_user_id === $user->id;
     }
 
-    public function create(User $user): bool
-    {
-        return true; // semua peran boleh ajukan peminjaman
-    }
-
     public function update(User $user, Borrowing $borrowing): bool
     {
-        return in_array($user->level, config('permissions.abilities.borrowings.manageAll', []), true); // approve/return cuma Sarpras
+        return $this->has($user, 'manageAll');
     }
 
     public function delete(User $user, Borrowing $borrowing): bool
     {
-        return in_array($user->level, config('permissions.abilities.borrowings.manageAll', []), true);
+        return $this->has($user, 'manageAll');
+    }
+
+    public function review(User $user, Borrowing $borrowing): bool
+    {
+        return $this->has($user, 'review') && in_array($borrowing->status, ['Menunggu Pemeriksaan Sarpras', 'Diajukan Kembali'], true);
+    }
+
+    public function approve(User $user, Borrowing $borrowing): bool
+    {
+        return $this->has($user, 'approve') && $borrowing->status === 'Menunggu Persetujuan Rektor';
     }
 
     public function approveCrossUnit(User $user, Borrowing $borrowing): bool
     {
-        return in_array($user->level, config('permissions.abilities.borrowings.approveCrossUnit', []), true)
-            && $user->unit_id !== null
-            && $borrowing->asset?->unit_id !== null
-            && $borrowing->asset->unit_id === $user->unit_id
+        return $this->has($user, 'approveCrossUnit') && $user->unit_id
+            && $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists()
             && $borrowing->status === 'Menunggu Persetujuan Kalab';
     }
 
     public function rejectCrossUnit(User $user, Borrowing $borrowing): bool
     {
-        return $this->approveCrossUnit($user, $borrowing); // syarat sama persis
+        return $this->approveCrossUnit($user, $borrowing);
+    }
+
+    public function handover(User $user, Borrowing $borrowing): bool
+    {
+        return $this->has($user, 'review') && in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima'], true);
+    }
+
+    public function receiveReturn(User $user, Borrowing $borrowing): bool
+    {
+        return $this->has($user, 'review') && in_array($borrowing->status, ['Dipinjam', 'Aktif', 'Terlambat', 'Proses Pengembalian'], true);
+    }
+
+    public function compensation(User $user, Borrowing $borrowing): bool
+    {
+        return $this->has($user, 'approve') && $borrowing->status === 'Perlu Tindak Lanjut';
+    }
+
+    public function academicSanction(User $user, Borrowing $borrowing): bool
+    {
+        return $this->has($user, 'academicSanction') && ($user->level === 'Admin' || ($user->unit_id && $borrowing->requester_unit_id === $user->unit_id)) && $borrowing->borrower_role === 'Mahasiswa' && $borrowing->status === 'Perlu Tindak Lanjut';
+    }
+
+    public function cancel(User $user, Borrowing $borrowing): bool
+    {
+        return $borrowing->borrower_user_id === $user->id
+            && in_array($borrowing->status, ['Menunggu Pemeriksaan Sarpras', 'Perlu Perbaikan', 'Diajukan Kembali', 'Menunggu Persetujuan Kalab', 'Menunggu Persetujuan Rektor'], true);
+    }
+
+    public function revise(User $user, Borrowing $borrowing): bool
+    {
+        return $borrowing->borrower_user_id === $user->id && $borrowing->status === 'Perlu Perbaikan';
     }
 }

@@ -1,169 +1,20 @@
 @extends('layouts.app')
-
-@section('title', 'Detail Peminjaman')
-@section('page-title', 'Detail Peminjaman')
-
+@section('title','Detail Peminjaman')
+@section('page-title','Detail Peminjaman')
 @section('content')
-    <div class="data-table-container">
-        <div class="table-header">
-            <h3 class="table-title">Detail Peminjaman: {{ $borrowing->borrowing_id }}</h3>
-            <a href="{{ route('borrowings.index') }}" class="btn btn-secondary">← Kembali</a>
-        </div>
-
-        <div style="padding: 2rem;">
-            <div class="detail-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
-                <div>
-                    <h4 style="margin-bottom: 1rem;">Informasi Peminjaman</h4>
-                    <p><strong>ID Peminjaman:</strong> {{ $borrowing->borrowing_id }}</p>
-                    <p><strong>Peminjam:</strong> {{ $borrowing->borrower_name }}</p>
-                    <p><strong>Jabatan:</strong> {{ $borrowing->borrower_role }}</p>
-                    <p><strong>Tanggal Pinjam:</strong> {{ $borrowing->borrow_date->format('d F Y') }}</p>
-                    <p><strong>Tanggal Kembali:</strong> {{ $borrowing->return_date->format('d F Y') }}</p>
-                    <p><strong>Status:</strong>
-                        @php
-                            $statusClass = match ($borrowing->status) {
-                                'Aktif' => 'borrowed',
-                                'Selesai' => 'available',
-                                'Menunggu Persetujuan Kalab' => 'pending',
-                                'Ditolak' => 'maintenance',
-                                default => 'maintenance',
-                            };
-                        @endphp
-                        <span class="status-badge {{ $statusClass }}">{{ $borrowing->status }}</span>
-                    </p>
-                </div>
-
-                <div>
-                    <h4 style="margin-bottom: 1rem;">Informasi Aset</h4>
-                    <p><strong>Nama Aset:</strong> {{ $borrowing->asset->batch->name ?? '-' }}</p>
-                    <p><strong>ID Aset:</strong> {{ $borrowing->asset->asset_id }}</p>
-                    <p><strong>Jenis:</strong> {{ $borrowing->asset->batch->assetType->name ?? '-' }}</p>
-                    <p><strong>Lokasi:</strong> {{ $borrowing->asset->location }}</p>
-                    <p><strong>Unit Pemilik:</strong> {{ $borrowing->asset->unit->name ?? '-' }}</p>
-                </div>
-            </div>
-
-            <div class="purpose-section">
-                <h4 style="margin-bottom: 1rem;">Tujuan Peminjaman</h4>
-                <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                    {{ $borrowing->purpose }}
-                </div>
-            </div>
-
-            @if ($borrowing->kalab_approved_by)
-                <div style="margin-top: 1.5rem;">
-                    <h4 style="margin-bottom: 1rem;">
-                        {{ $borrowing->status === 'Ditolak' ? 'Penolakan Kalab (Lintas-Unit)' : 'Persetujuan Kalab (Lintas-Unit)' }}
-                    </h4>
-                    <div style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <p><strong>{{ $borrowing->status === 'Ditolak' ? 'Ditolak oleh' : 'Disetujui oleh' }}:</strong>
-                            {{ optional($borrowing->kalabApprover)->name ?? '-' }}</p>
-                        <p><strong>Tanggal:</strong>
-                            {{ $borrowing->kalab_approved_at ? $borrowing->kalab_approved_at->format('d F Y H:i') : '-' }}
-                        </p>
-                        @if ($borrowing->kalab_rejection_notes)
-                            <p style="margin-top: 0.5rem;"><strong>Alasan Penolakan:</strong>
-                                {{ $borrowing->kalab_rejection_notes }}</p>
-                        @endif
-                    </div>
-                </div>
-            @endif
-
-            @if ($borrowing->actual_return_date)
-                <div style="margin-top: 1.5rem;">
-                    <p><strong>Tanggal Pengembalian Aktual:</strong> {{ $borrowing->actual_return_date->format('d F Y') }}
-                    </p>
-                </div>
-            @endif
-
-            <div class="btn-group" style="margin-top: 2rem; justify-content: center;">
-                @can('approveCrossUnit', $borrowing)
-                    <form action="{{ route('borrowings.approve-cross-unit', $borrowing) }}" method="POST"
-                        style="display: inline;">
-                        @csrf
-                        <button type="submit" class="btn btn-success"
-                            onclick="return confirm('Setujui peminjaman lintas-unit ini?')">
-                            ✔ Setujui Peminjaman
-                        </button>
-                    </form>
-                @endcan
-
-                @can('rejectCrossUnit', $borrowing)
-                    <button type="button" class="btn btn-danger" onclick="showRejectModal()">
-                        ✗ Tolak Peminjaman
-                    </button>
-                @endcan
-
-                @if ($borrowing->status === 'Aktif')
-                    @can('update', $borrowing)
-                        <form action="{{ route('borrowings.return', $borrowing) }}" method="POST" style="display: inline;">
-                            @csrf
-                            <button type="submit" class="btn btn-success"
-                                onclick="return confirm('Konfirmasi pengembalian aset?')">
-                                ✔ Kembalikan Aset
-                            </button>
-                        </form>
-                    @endcan
-                @endif
-
-                <a href="{{ route('borrowings.index') }}" class="btn btn-secondary">Kembali ke Daftar</a>
-            </div>
-        </div>
-    </div>
-
-    @can('rejectCrossUnit', $borrowing)
-        <div id="rejectModal" class="modal">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 class="modal-title">Tolak Peminjaman Lintas-Unit</h3>
-                    <button class="close-modal" onclick="closeRejectModal()">×</button>
-                </div>
-                <form action="{{ route('borrowings.reject-cross-unit', $borrowing) }}" method="POST">
-                    @csrf
-                    <div class="modal-body">
-                        <div class="form-group">
-                            <label for="kalab_rejection_notes">Alasan Penolakan</label>
-                            <textarea id="kalab_rejection_notes" name="kalab_rejection_notes" class="form-control" rows="4"
-                                placeholder="Alasan penolakan (opsional)"></textarea>
-                        </div>
-                    </div>
-                    <div class="btn-group"
-                        style="justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color);">
-                        <button type="button" class="btn btn-secondary" onclick="closeRejectModal()">Batal</button>
-                        <button type="submit" class="btn btn-danger">Tolak</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endcan
-
-    <style>
-        @media (max-width: 768px) {
-            .detail-grid {
-                grid-template-columns: 1fr !important;
-                gap: 1rem !important;
-            }
-
-            .btn-group {
-                flex-direction: column;
-            }
-
-            .btn-group .btn {
-                width: 100%;
-                margin-bottom: 0.5rem;
-            }
-        }
-    </style>
+<div class="data-table-container" style="max-width:1150px;margin:auto"><div class="table-header"><h3>{{ $borrowing->borrowing_id }} — {{ $borrowing->isOverdue()?'Terlambat':$borrowing->status }}</h3><a href="{{ route('borrowings.index') }}" class="btn btn-secondary">Kembali</a></div>
+<div style="padding:24px"><div class="form-row"><p><b>Peminjam:</b> {{ $borrowing->borrower_name }} ({{ $borrowing->borrower_role }})</p><p><b>Organisasi/unit:</b> {{ $borrowing->organization_name }} / {{ $borrowing->requester_unit_snapshot }}</p><p><b>Kontak:</b> {{ $borrowing->borrower_phone }}</p><p><b>Tanggal:</b> {{ $borrowing->borrow_date->format('d/m/Y') }} – {{ $borrowing->return_date->format('d/m/Y') }}</p><p><b>Lokasi:</b> {{ $borrowing->usage_location }}</p></div><p><b>Keperluan:</b> {{ $borrowing->purpose }}</p>
+<div class="table-wrapper"><table class="data-table"><thead><tr><th>Aset</th><th>Kode</th><th>Unit Pemilik</th><th>Jumlah</th><th>Kondisi Awal</th><th>Kembali</th></tr></thead><tbody>@foreach($borrowing->items as $item)<tr><td>{{ $item->asset_name_snapshot }}</td><td>{{ $item->asset_code_snapshot }}</td><td>{{ $item->owner_unit_snapshot }}</td><td>{{ $item->handed_over_quantity ?: $item->requested_quantity }} {{ $item->unit }}</td><td>{{ $item->handover_condition }}</td><td>{{ $item->returned_quantity }}/{{ $item->handed_over_quantity }}</td></tr>@endforeach</tbody></table></div>
+<div style="margin:18px 0">Buat PDF: <a class="btn btn-secondary" href="{{ route('borrowings.document',[$borrowing,'form']) }}">Formulir</a> <a class="btn btn-secondary" href="{{ route('borrowings.document',[$borrowing,'handover']) }}">BA Serah Terima</a> <a class="btn btn-secondary" href="{{ route('borrowings.document',[$borrowing,'return']) }}">BA Pengembalian</a></div>
+@if($borrowing->documents->isNotEmpty())<h3>Arsip Dokumen</h3><ul>@foreach($borrowing->documents as $doc)<li><a href="{{ route('borrowings.document.download',$doc) }}">{{ strtoupper($doc->document_type) }} — {{ $doc->generated_at->format('d/m/Y H:i') }}</a></li>@endforeach</ul>@endif
+@can('cancel',$borrowing)<form method="POST" action="{{ route('borrowings.cancel',$borrowing) }}">@csrf<button class="btn btn-danger">Batalkan Pengajuan</button></form>@endcan
+@can('revise',$borrowing)<form method="POST" action="{{ route('borrowings.update-request',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf @method('PUT')<h3>Perbaiki Pengajuan</h3><div class="form-row"><input class="form-control" name="organization_name" value="{{ old('organization_name',$borrowing->organization_name) }}" required placeholder="Nama Unit / Organisasi"><input class="form-control" name="borrower_name" value="{{ old('borrower_name',$borrowing->borrower_name) }}" required placeholder="Nama Peminjam"><input class="form-control" name="borrower_phone" value="{{ old('borrower_phone',$borrowing->borrower_phone) }}" required placeholder="No. HP / WhatsApp"><input class="form-control" name="usage_location" value="{{ old('usage_location',$borrowing->usage_location) }}" required placeholder="Lokasi Penggunaan"><input type="date" class="form-control" name="borrow_date" value="{{ old('borrow_date',$borrowing->borrow_date->toDateString()) }}" required><input type="date" class="form-control" name="return_date" value="{{ old('return_date',$borrowing->return_date->toDateString()) }}" required></div><textarea class="form-control" name="purpose" required>{{ old('purpose',$borrowing->purpose) }}</textarea><div id="revision-items">@foreach($borrowing->items as $i=>$item)<div class="form-row revision-item"><select class="form-control" name="items[{{ $i }}][asset_id]" required>@foreach($availableAssets as $asset)<option value="{{ $asset->id }}" @selected($asset->id===$item->asset_id)>{{ $asset->batch?->name ?? $asset->name }} — {{ $asset->asset_id }} ({{ $asset->unit?->name }})</option>@endforeach</select><input type="hidden" name="items[{{ $i }}][quantity]" value="1"><input class="form-control" name="items[{{ $i }}][unit]" value="{{ $item->unit }}" required><input class="form-control" name="items[{{ $i }}][note]" value="{{ $item->item_note }}" placeholder="Keterangan"><button type="button" class="btn btn-danger" onclick="if(document.querySelectorAll('.revision-item').length>1)this.closest('.revision-item').remove()">Hapus</button></div>@endforeach</div><button class="btn btn-secondary" type="button" onclick="const root=document.getElementById('revision-items'),n=root.querySelectorAll('.revision-item').length,clone=root.querySelector('.revision-item').cloneNode(true);clone.querySelectorAll('select,input').forEach(e=>{e.name=e.name.replace(/items\[\d+\]/,`items[${n}]`);if(e.tagName==='SELECT')e.selectedIndex=0;else if(e.name.endsWith('[note]'))e.value='';});root.append(clone)">+ Tambah Aset</button><button class="btn btn-primary">Kirim Perbaikan</button></form>@endcan
+@can('review',$borrowing)<form method="POST" action="{{ route('borrowings.review',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf<h3>Pemeriksaan Sarpras</h3><textarea class="form-control" name="notes" placeholder="Catatan pemeriksaan / kekurangan"></textarea><button class="btn btn-warning" name="decision" value="revise">Kembalikan untuk Perbaikan</button> <button class="btn btn-primary" name="decision" value="forward">Teruskan</button></form>@endcan
+@can('approve',$borrowing)<form method="POST" action="{{ route('borrowings.approve',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf<h3>Keputusan Ketua STTI / Rektor</h3><textarea class="form-control" name="notes" placeholder="Catatan; wajib bila menolak"></textarea><button class="btn btn-success" name="decision" value="approve">Setujui</button> <button class="btn btn-danger" name="decision" value="reject">Tolak</button></form>@endcan
+@can('handover',$borrowing)<form method="POST" action="{{ route('borrowings.handover',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf<h3>Serah Terima Fisik Sarpras</h3>@foreach($borrowing->items as $item)<div class="form-row"><input type="hidden" name="items[{{ $item->id }}][quantity]" value="1"><label>{{ $item->asset_name_snapshot }} ({{ $item->asset_code_snapshot }})</label><select name="items[{{ $item->id }}][condition]" required class="form-control"><option value="B">B — Baik</option><option value="RR">RR — Rusak Ringan</option><option value="RB">RB — Rusak Berat</option></select><input name="items[{{ $item->id }}][note]" class="form-control" placeholder="Keterangan"></div>@endforeach<label>Deskripsi Jaminan (opsional)</label><input name="guarantee_description" class="form-control" placeholder="Mis. KTM / KTP"><button class="btn btn-primary">Catat Serah Terima</button></form>@endcan
+@can('receiveReturn',$borrowing)<form method="POST" action="{{ route('borrowings.return',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf<h3>Pemeriksaan Pengembalian oleh Sarpras</h3>@foreach($borrowing->items as $item)@php($remaining=max(0,$item->handed_over_quantity-$item->returned_quantity-$item->lost_quantity))@if($remaining)<div class="form-row"><label>{{ $item->asset_name_snapshot }} — sisa {{ $remaining }}</label><select class="form-control" onchange="this.nextElementSibling.value=this.value==='lost'?0:this.value;this.nextElementSibling.nextElementSibling.value=this.value==='lost'?1:0"><option value="1">Dikembalikan</option><option value="0">Belum dikembalikan pada tahap ini</option><option value="lost">Hilang</option></select><input type="hidden" name="items[{{ $item->id }}][quantity]" value="1"><input type="hidden" name="items[{{ $item->id }}][lost]" value="0"><select class="form-control" name="items[{{ $item->id }}][condition]" required><option value="B">B — Baik</option><option value="RR">RR — Rusak Ringan</option><option value="RB">RB — Rusak Berat</option></select><input class="form-control" name="items[{{ $item->id }}][notes]" placeholder="Catatan kondisi"></div>@endif @endforeach<select name="overall_status" class="form-control"><option>Baik dan Lengkap</option><option>Terdapat Kerusakan</option><option>Terdapat Kehilangan</option></select><textarea name="condition_notes" class="form-control" placeholder="Wajib bila rusak / hilang"></textarea>@if($borrowing->guarantee_description)<label>Jaminan dikembalikan?</label><select name="guarantee_returned" class="form-control"><option value="1">Ya</option><option value="0">Tidak</option></select>@endif<button class="btn btn-primary">Simpan Pengembalian</button></form>@endcan
+@can('compensation',$borrowing)<form method="POST" action="{{ route('borrowings.compensation',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf<h3>Penetapan Ganti Rugi (Rektor)</h3><select name="required" class="form-control"><option value="1">Dikenakan</option><option value="0">Tidak dikenakan</option></select><input name="amount" type="number" min="0" step="100" class="form-control" placeholder="Nilai Rupiah"><select name="status" class="form-control"><option>Belum Dibayar</option><option>Dibayar</option><option>Tidak Dikenakan</option></select><button class="btn btn-primary">Simpan Keputusan</button></form>@endcan
+@can('academicSanction',$borrowing)<form method="POST" action="{{ route('borrowings.sanction',$borrowing) }}" style="border:1px solid #ddd;padding:16px;margin-top:16px">@csrf<h3>Penanganan Sanksi Akademik</h3><select name="required" class="form-control"><option value="1">Dikenakan</option><option value="0">Tidak dikenakan</option></select><textarea name="notes" class="form-control" placeholder="Catatan sanksi"></textarea><select name="status" class="form-control"><option>Menunggu</option><option>Diproses</option><option>Selesai</option><option>Tidak Dikenakan</option></select><button class="btn btn-primary">Simpan Catatan</button></form>@endcan
+<h3 style="margin-top:24px">Histori</h3><ol>@forelse($borrowing->events as $event)<li><b>{{ $event->created_at?->format('d/m/Y H:i') }} — {{ $event->event }}</b> ({{ $event->from_status }} → {{ $event->to_status }}) {{ $event->notes }}</li>@empty<li>Belum ada histori.</li>@endforelse</ol>
+</div></div>
 @endsection
-
-@push('scripts')
-    <script>
-        function showRejectModal() {
-            document.getElementById('rejectModal').classList.add('active');
-        }
-
-        function closeRejectModal() {
-            document.getElementById('rejectModal').classList.remove('active');
-        }
-    </script>
-@endpush

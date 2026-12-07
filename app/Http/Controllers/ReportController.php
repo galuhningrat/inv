@@ -5,16 +5,15 @@ namespace App\Http\Controllers;
 use App\Exports\AssetsExport;
 use App\Exports\BorrowingsExport;
 use App\Exports\FinancialExport;
-use App\Exports\MaintenancesExport;
 use App\Exports\MaintenanceCostSummaryExport;
+use App\Exports\MaintenancesExport;
+use App\Models\ActivityLog;
 use App\Models\Asset;
 use App\Models\Borrowing;
 use App\Models\Maintenance;
 use App\Models\Unit;
-use App\Models\ActivityLog;
 use App\Support\AssetSensitiveData;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +66,7 @@ class ReportController extends Controller
             'maintenance' => 'reports.pdf.maintenance',
             'financial' => 'reports.pdf.financial',
         ];
+
         return Pdf::loadView($viewMap[$type], compact('data', 'title', 'user'))
             ->setPaper('a4', 'portrait')
             ->download("laporan-{$type}.pdf");
@@ -132,13 +132,19 @@ class ReportController extends Controller
                 }
                 $query->where(fn ($q) => $q->whereIn('id', $assetIds)->orWhereIn('asset_batch_id', $batchIds));
             }
+
             return [AssetSensitiveData::maskCollection($query->get(), $user), 'LAPORAN INVENTARIS ASET'];
         }
 
         if ($type === 'borrowing') {
-            $query = Borrowing::with(['asset.batch.assetType', 'asset.unit', 'approver']);
+            $query = Borrowing::with(['asset.batch.assetType', 'asset.unit', 'items.asset.batch.assetType', 'items.asset.unit', 'approver']);
             if ($unitId !== null) {
-                $query->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+                if ($user->level === 'Kaprodi') {
+                    $query->where('requester_unit_id', $unitId);
+                } else {
+                    $query->where(fn ($q) => $q->whereHas('items', fn ($items) => $items->where('owner_unit_id', $unitId))
+                        ->orWhereHas('asset', fn ($asset) => $asset->where('unit_id', $unitId)));
+                }
             }
             if (! empty($filters['start_date'])) {
                 $query->whereDate('borrow_date', '>=', $filters['start_date']);
@@ -149,6 +155,7 @@ class ReportController extends Controller
             if ($ids->isNotEmpty()) {
                 $query->whereIn('id', $ids);
             }
+
             return [$query->get(), 'LAPORAN PEMINJAMAN ASET'];
         }
 
@@ -186,6 +193,7 @@ class ReportController extends Controller
                 }
                 $data = $summaryQuery->select('assets.unit_id', 'units.name as unit_name', DB::raw('COUNT(maintenances.id) as record_count'), DB::raw('SUM(maintenances.cost) as total_cost'))
                     ->groupBy('assets.unit_id', 'units.name')->orderBy('units.name')->get();
+
                 return [[
                     'rows' => $data,
                     'total_records' => (int) $data->sum('record_count'),

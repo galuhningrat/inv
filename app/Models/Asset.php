@@ -88,7 +88,7 @@ class Asset extends Model
                 $newNumber = 1;
             }
 
-            return $prefix . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
+            return $prefix.str_pad($newNumber, 4, '0', STR_PAD_LEFT);
         });
     }
 
@@ -109,8 +109,8 @@ class Asset extends Model
                 }
 
                 $filename = basename($this->image);
-                if (file_exists(public_path('assets/products/' . $filename))) {
-                    return asset('assets/products/' . $filename);
+                if (file_exists(public_path('assets/products/'.$filename))) {
+                    return asset('assets/products/'.$filename);
                 }
 
                 return asset('assets/logo-stti.png');
@@ -133,30 +133,42 @@ class Asset extends Model
     {
         return $this->belongsTo(AssetType::class);
     }
+
     public function batch()
     {
         return $this->belongsTo(AssetBatch::class, 'asset_batch_id');
     }
+
     public function borrowings()
     {
-        return $this->hasMany(Borrowing::class);
+        return $this->hasManyThrough(Borrowing::class, BorrowingItem::class, 'asset_id', 'id', 'id', 'borrowing_id');
     }
+
+    public function borrowingItems()
+    {
+        return $this->hasMany(BorrowingItem::class);
+    }
+
     public function maintenances()
     {
         return $this->hasMany(Maintenance::class);
     }
+
     public function qrCode()
     {
         return $this->hasOne(QrCode::class);
     }
+
     public function qrCodes()
     {
         return $this->hasMany(QrCode::class, 'asset_id');
     }
+
     public function penanggungJawab()
     {
         return $this->belongsTo(User::class, 'penanggung_jawab_id');
     }
+
     public function assetRequest()
     {
         return $this->belongsTo(AssetRequest::class);
@@ -166,18 +178,22 @@ class Asset extends Model
     {
         return $this->belongsTo(AssetRequestItem::class);
     }
+
     public function unit()
     {
         return $this->belongsTo(Unit::class);
     }
+
     public function location_ref()
     {
         return $this->belongsTo(Location::class, 'location_id');
     }
+
     public function replaces()
     {
         return $this->belongsTo(Asset::class, 'replaces_asset_id');
     }
+
     public function replacement()
     {
         return $this->hasOne(Asset::class, 'replaces_asset_id');
@@ -187,6 +203,7 @@ class Asset extends Model
     {
         return $query->where('status', '!=', 'Diganti');
     }
+
     public function scopeReplaced($query)
     {
         return $query->where('status', 'Diganti');

@@ -32,8 +32,8 @@ return [
     'roles' => [
         'Admin' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
         'Sarpras' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
-        'Rektor' => ['dashboard', 'requests', 'maintenance', 'reports'],
-        'Kaprodi' => ['dashboard', 'requests', 'reports'],
+        'Rektor' => ['dashboard', 'requests', 'maintenance', 'reports', 'borrowing'],
+        'Kaprodi' => ['dashboard', 'requests', 'reports', 'borrowing'],
         'Kalab' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'reports', 'requests'],
         'Keuangan' => ['dashboard', 'requests', 'reports'],
         'PJ Pengadaan' => ['dashboard', 'requests', 'assets-inv', 'reports'],
@@ -59,9 +59,12 @@ return [
             'manageAll' => ['Admin', 'Sarpras'],
         ],
         'borrowings' => [
-            'manageAll' => ['Admin', 'Sarpras'],
+            'manageAll' => ['Admin', 'Sarpras', 'Rektor'],
+            'review' => ['Admin', 'Sarpras'],
+            'approve' => ['Admin', 'Rektor'],
             'viewUnit' => ['Kalab'],
             'approveCrossUnit' => ['Kalab'],
+            'academicSanction' => ['Admin', 'Kaprodi'],
         ],
         'maintenances' => [
             'viewAny' => ['Sarpras', 'Admin', 'Kalab', 'Aslab', 'Tim Pemeliharaan', 'Rektor', 'Karyawan', 'Mahasiswa'],

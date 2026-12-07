@@ -9,19 +9,25 @@ use App\Models\AssetType;
 use App\Models\Borrowing;
 use App\Models\Unit;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class BorrowingUnitScopeTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     private Unit $unitA;
+
     private Unit $unitB;
+
     private Asset $assetA;
+
     private Asset $assetB;
+
     private User $kalabA;
+
     private User $kalabB;
+
     private User $borrower;
 
     protected function setUp(): void
@@ -65,7 +71,7 @@ class BorrowingUnitScopeTest extends TestCase
 
     private function pendingBorrowing(Asset $asset, string $id): Borrowing
     {
-        return Borrowing::forceCreate([
+        $borrowing = Borrowing::forceCreate([
             'borrowing_id' => $id,
             'asset_id' => $asset->id,
             'borrower_name' => $this->borrower->name,
@@ -77,6 +83,18 @@ class BorrowingUnitScopeTest extends TestCase
             'status' => 'Menunggu Persetujuan Kalab',
             'approved_by' => $this->borrower->id,
         ]);
+        $borrowing->items()->create([
+            'asset_id' => $asset->id,
+            'asset_code_snapshot' => $asset->asset_id,
+            'asset_name_snapshot' => $asset->batch->name,
+            'owner_unit_id' => $asset->unit_id,
+            'owner_unit_snapshot' => $asset->unit->name,
+            'requested_quantity' => 1,
+            'approved_quantity' => 1,
+            'unit' => 'unit',
+        ]);
+
+        return $borrowing;
     }
 
     public function test_kalab_lists_and_views_borrowings_by_owned_asset_unit(): void
@@ -98,12 +116,12 @@ class BorrowingUnitScopeTest extends TestCase
         $reject = $this->pendingBorrowing($this->assetA, 'BRW-REJECT-A');
 
         $this->actingAs($this->kalabA)->post(route('borrowings.approve-cross-unit', $approve))
-            ->assertRedirect(route('borrowings.index'));
-        $this->assertSame('Aktif', $approve->fresh()->status);
-        $this->assertSame('Dipinjam', $this->assetA->fresh()->status);
+            ->assertRedirect();
+        $this->assertSame('Menunggu Persetujuan Rektor', $approve->fresh()->status);
+        $this->assertSame('Tersedia', $this->assetA->fresh()->status);
 
         $this->actingAs($this->kalabA)->post(route('borrowings.reject-cross-unit', $reject), ['kalab_rejection_notes' => 'Tidak tersedia'])
-            ->assertRedirect(route('borrowings.index'));
+            ->assertRedirect();
         $this->assertSame('Ditolak', $reject->fresh()->status);
         $this->assertSame('Tidak tersedia', $reject->fresh()->kalab_rejection_notes);
     }

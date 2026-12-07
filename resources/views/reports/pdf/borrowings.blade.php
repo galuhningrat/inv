@@ -86,7 +86,7 @@
                 <tr>
                     <td>{{ $index + 1 }}</td>
                     <td>{{ $borrowing->borrowing_id }}</td>
-                    <td>{{ $borrowing->asset->batch->name ?? '-' }}</td>
+                    <td>{{ $borrowing->items->map(fn ($item) => $item->asset_name_snapshot ?? $item->asset?->batch?->name ?? '-')->join(', ') ?: ($borrowing->asset->batch->name ?? '-') }}</td>
                     <td>{{ $borrowing->borrower_name }}</td>
                     <td>{{ $borrowing->borrower_role }}</td>
                     <td>{{ $borrowing->borrow_date->format('d/m/Y') }}</td>

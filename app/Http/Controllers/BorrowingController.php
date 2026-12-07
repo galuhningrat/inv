@@ -2,143 +2,462 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Borrowing;
+use App\Models\ActivityLog;
 use App\Models\Asset;
+use App\Models\Borrowing;
+use App\Models\BorrowingEvent;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class BorrowingController extends Controller
 {
+    private const ACTIVE_STATUSES = ['Menunggu Pemeriksaan Sarpras', 'Perlu Perbaikan', 'Diajukan Kembali', 'Menunggu Persetujuan Kalab', 'Menunggu Persetujuan Rektor', 'Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Proses Pengembalian', 'Perlu Tindak Lanjut', 'Aktif', 'Terlambat'];
+
     public function index(Request $request)
     {
-        $query = Borrowing::with('asset');
-        $user = auth()->user();
-
-        if (in_array($user->level, ['Sarpras', 'Admin'])) {
-            // lihat semua, tidak difilter
-        } elseif (in_array($user->level, config('permissions.abilities.borrowings.viewUnit', []), true)) {
-            if ($user->unit_id === null) {
-                $query->whereRaw('1 = 0');
-            } else {
-                $query->whereHas('asset', fn ($assetQuery) => $assetQuery->where('unit_id', $user->unit_id));
-            }
+        $user = $request->user();
+        $query = Borrowing::with(['items.asset.batch.assetType', 'requesterUnit']);
+        if (in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true)) {
+            // institution wide operational/reviewer scope
+        } elseif ($user->level === 'Kalab') {
+            $query->whereHas('items', fn ($q) => $q->where('owner_unit_id', $user->unit_id ?? -1));
+        } elseif ($user->level === 'Kaprodi') {
+            $query->where('requester_unit_id', $user->unit_id ?? -1);
         } else {
             $query->where('borrower_user_id', $user->id);
         }
+        if ($request->filled('q')) {
+            $query->where(fn ($q) => $q->where('borrowing_id', 'ilike', '%'.$request->q.'%')->orWhere('borrower_name', 'ilike', '%'.$request->q.'%'));
+        }
+        if ($request->filled('status')) {
+            if ($request->string('status')->value() === 'Terlambat') {
+                $query->whereNull('actual_return_date')->whereDate('return_date', '<', now('Asia/Jakarta')->toDateString())
+                    ->whereIn('status', ['Aktif', 'Dipinjam', 'Terlambat', 'Proses Pengembalian', 'Perlu Tindak Lanjut']);
+            } else {
+                $query->where('status', $request->string('status'));
+            }
+        }
+        if ($request->filled('unit_id') && in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true)) {
+            $query->where('requester_unit_id', $request->integer('unit_id'));
+        }
+        $borrowings = $query->latest()->paginate(15)->withQueryString();
 
-        $borrowings = $query->latest()->paginate(10);
         return view('borrowings.index', compact('borrowings'));
     }
 
     public function create()
     {
-        $availableAssets = Asset::with('assetType')
-            ->where('status', 'Tersedia')
-            ->orderBy('name')
-            ->get()
-            ->groupBy('assetType.name');
+        Gate::authorize('create', Borrowing::class);
+        $availableAssets = Asset::with(['batch.assetType', 'unit'])->where('status', 'Tersedia')->orderBy('asset_id')->get();
 
-        $borrowerRoles = ['Dosen', 'Mahasiswa', 'Staff', 'Karyawan'];
-
-        return view('borrowings.create', compact('availableAssets', 'borrowerRoles'));
+        return view('borrowings.create', compact('availableAssets'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'asset_id' => 'required|exists:assets,id',
-            'borrower_name' => 'required|string|max:255',
-            'borrower_role' => 'required|in:Dosen,Mahasiswa,Staff,Karyawan',
-            'borrow_date' => 'required|date',
-            'return_date' => 'required|date|after:borrow_date',
-            'purpose' => 'required|string',
+        Gate::authorize('create', Borrowing::class);
+        $data = $request->validate([
+            'organization_name' => 'required|string|max:255', 'borrower_name' => 'required|string|max:255', 'borrower_phone' => 'required|string|max:40',
+            'usage_location' => 'required|string|max:255', 'purpose' => 'required|string|max:5000', 'borrow_date' => 'required|date',
+            'return_date' => 'required|date|after:borrow_date', 'borrower_role' => 'required|in:Dosen,Mahasiswa,Staff,Karyawan',
+            'items' => 'required|array|min:1', 'items.*.asset_id' => 'required|integer|distinct|exists:assets,id',
+            'items.*.quantity' => 'required|integer|in:1', 'items.*.unit' => 'required|string|max:50', 'items.*.note' => 'nullable|string|max:1000',
         ]);
+        $borrowing = DB::transaction(function () use ($request, $data) {
+            $ids = collect($data['items'])->pluck('asset_id')->map(fn ($id) => (int) $id)->sort()->values();
+            $assets = Asset::with(['batch.assetType', 'unit'])->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            if ($assets->count() !== $ids->count()) {
+                throw ValidationException::withMessages(['items' => 'Satu atau lebih aset tidak valid.']);
+            }
+            foreach ($assets as $asset) {
+                if ($asset->status !== 'Tersedia' || $this->hasOverlappingRequest($asset->id, $data['borrow_date'], $data['return_date'])) {
+                    throw ValidationException::withMessages(['items' => 'Satu atau lebih aset sudah tidak tersedia pada rentang tanggal tersebut.']);
+                }
+            }
+            $user = $request->user();
+            $borrowing = Borrowing::create([
+                'borrower_name' => $data['borrower_name'], 'borrower_role' => $data['borrower_role'], 'borrower_user_id' => $user->id,
+                'requester_unit_id' => $user->unit_id, 'requester_unit_snapshot' => $user->unit?->name, 'organization_name' => $data['organization_name'],
+                'borrower_phone' => $data['borrower_phone'], 'usage_location' => $data['usage_location'], 'borrow_date' => $data['borrow_date'],
+                'return_date' => $data['return_date'], 'purpose' => $data['purpose'], 'status' => 'Menunggu Pemeriksaan Sarpras',
+                // Keep old non-null FK for modules not yet migrated; first item is a compatibility pointer only.
+                'asset_id' => $ids->first(),
+            ]);
+            foreach ($data['items'] as $row) {
+                $asset = $assets[(int) $row['asset_id']];
+                $borrowing->items()->create([
+                    'asset_id' => $asset->id, 'asset_code_snapshot' => $asset->asset_id, 'asset_name_snapshot' => $asset->batch?->name ?? $asset->name,
+                    'owner_unit_id' => $asset->unit_id, 'owner_unit_snapshot' => $asset->unit?->name, 'requested_quantity' => 1, 'approved_quantity' => 1,
+                    'handed_over_quantity' => 0, 'returned_quantity' => 0, 'unit' => $row['unit'], 'item_note' => $row['note'] ?? null,
+                ]);
+            }
+            $this->event($borrowing, 'REQUESTED', null, 'Menunggu Pemeriksaan Sarpras');
+            ActivityLog::record('BORROWING_REQUESTED', "Mengajukan peminjaman {$borrowing->borrowing_id}", 'borrowings');
 
-        $asset = Asset::findOrFail($validated['asset_id']);
-        $user = Auth::user();
+            return $borrowing;
+        });
 
-        // Sarpras/Admin selalu dianggap "unit sendiri" (override, tidak pernah butuh approval Kalab)
-        $isCrossUnit = !in_array($user->level, ['Sarpras', 'Admin']) && $asset->unit_id !== $user->unit_id;
-
-        $validated['borrower_user_id'] = $user->id;
-        $validated['borrower_name'] = $validated['borrower_name'] ?? $user->name;
-        $validated['approved_by'] = $user->id;
-        $validated['status'] = $isCrossUnit ? 'Menunggu Persetujuan Kalab' : 'Aktif';
-
-        $borrowing = Borrowing::create($validated);
-
-        if (!$isCrossUnit) {
-            $asset->update(['status' => 'Dipinjam']); // sama seperti sebelumnya
-        }
-        // Lintas-unit: aset TETAP "Tersedia" — jangan dikunci sebelum Kalab approve
-
-        return redirect()->route('borrowings.index')->with(
-            'success',
-            $isCrossUnit
-            ? 'Peminjaman lintas-unit diajukan, menunggu persetujuan Kalab pemilik aset!'
-            : 'Peminjaman berhasil dicatat!'
-        );
+        return redirect()->route('borrowings.show', $borrowing)->with('success', "Pengajuan {$borrowing->borrowing_id} berhasil dikirim.");
     }
 
-    public function approveCrossUnit(Borrowing $borrowing)
+    private function hasOverlappingRequest(int $assetId, string $from, string $to, ?int $excludeBorrowingId = null): bool
+    {
+        $query = DB::table('borrowing_items')->join('borrowings', 'borrowings.id', '=', 'borrowing_items.borrowing_id')
+            ->where('borrowing_items.asset_id', $assetId)->whereNull('borrowings.deleted_at')
+            ->whereIn('borrowings.status', self::ACTIVE_STATUSES)->whereDate('borrowings.borrow_date', '<=', $to)
+            ->whereDate('borrowings.return_date', '>=', $from);
+        if ($excludeBorrowingId) {
+            $query->where('borrowings.id', '<>', $excludeBorrowingId);
+        }
+
+        return $query->exists();
+    }
+
+    public function review(Request $request, Borrowing $borrowing)
+    {
+        Gate::authorize('review', $borrowing);
+        $data = $request->validate(['decision' => 'required|in:revise,forward', 'notes' => 'required_if:decision,revise|nullable|string|max:3000']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($b->status, ['Menunggu Pemeriksaan Sarpras', 'Diajukan Kembali'], true)) {
+                abort(409);
+            }
+            $from = $b->status;
+            if ($data['decision'] === 'revise') {
+                $b->status = 'Perlu Perbaikan';
+                $b->sarpras_notes = $data['notes'];
+                $event = 'RETURNED_FOR_REVISION';
+                $to = 'Perlu Perbaikan';
+            } else {
+                // Null requester unit is treated as cross-unit and requires owner-unit clearance.
+                $cross = $b->requester_unit_id === null || $b->items()->where(fn ($q) => $q->whereNull('owner_unit_id')->orWhere('owner_unit_id', '<>', $b->requester_unit_id))->exists();
+                $to = $cross ? 'Menunggu Persetujuan Kalab' : 'Menunggu Persetujuan Rektor';
+                $b->status = $to;
+                $b->sarpras_notes = $data['notes'] ?? null;
+                $event = 'SARPRAS_FORWARDED';
+            }
+            $b->sarpras_reviewed_by = $request->user()->id;
+            $b->sarpras_reviewed_at = now();
+            $b->save();
+            $this->event($b, $event, $from, $b->status, $data['notes'] ?? null);
+            ActivityLog::record('BORROWING_REVIEWED', "Sarpras meninjau {$b->borrowing_id}: {$b->status}", 'borrowings');
+        });
+
+        return back()->with('success', 'Pemeriksaan Sarpras tersimpan.');
+    }
+
+    public function updateRequest(Request $request, Borrowing $borrowing)
+    {
+        $this->authorize('revise', $borrowing);
+        $data = $request->validate(['organization_name' => 'required|string|max:255', 'borrower_name' => 'required|string|max:255', 'borrower_phone' => 'required|string|max:40', 'usage_location' => 'required|string|max:255', 'purpose' => 'required|string|max:5000', 'borrow_date' => 'required|date', 'return_date' => 'required|date|after:borrow_date', 'items' => 'required|array|min:1', 'items.*.asset_id' => 'required|integer|distinct|exists:assets,id', 'items.*.quantity' => 'required|integer|in:1', 'items.*.unit' => 'required|string|max:50', 'items.*.note' => 'nullable|string|max:1000']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            $old = $b->status;
+            $ids = collect($data['items'])->pluck('asset_id')->map(fn ($id) => (int) $id)->sort()->values();
+            $assets = Asset::with(['batch', 'unit'])->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            foreach ($assets as $asset) {
+                if ($asset->status !== 'Tersedia' || $this->hasOverlappingRequest($asset->id, $data['borrow_date'], $data['return_date'], $b->id)) {
+                    throw ValidationException::withMessages(['items' => 'Aset tidak tersedia.']);
+                }
+            }
+            $b->fill(collect($data)->except('items')->all());
+            $b->asset_id = $ids->first();
+            $b->requester_unit_id = $request->user()->unit_id;
+            $b->requester_unit_snapshot = $request->user()->unit?->name;
+            $b->status = 'Diajukan Kembali';
+            $b->save();
+            $b->items()->delete();
+            foreach ($data['items'] as $row) {
+                $a = $assets[(int) $row['asset_id']];
+                $b->items()->create(['asset_id' => $a->id, 'asset_code_snapshot' => $a->asset_id, 'asset_name_snapshot' => $a->batch?->name ?? $a->name, 'owner_unit_id' => $a->unit_id, 'owner_unit_snapshot' => $a->unit?->name, 'requested_quantity' => 1, 'approved_quantity' => 1, 'unit' => $row['unit'], 'item_note' => $row['note'] ?? null]);
+            }
+            $this->event($b, 'RESUBMITTED', $old, $b->status);
+            ActivityLog::record('BORROWING_RESUBMITTED', "Memperbaiki pengajuan {$b->borrowing_id}", 'borrowings');
+        });
+
+        return redirect()->route('borrowings.show', $borrowing)->with('success', 'Perbaikan pengajuan berhasil dikirim.');
+    }
+
+    public function approveCrossUnit(Request $request, Borrowing $borrowing)
     {
         $this->authorize('approveCrossUnit', $borrowing);
+        DB::transaction(function () use ($request, $borrowing) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            if ($b->status !== 'Menunggu Persetujuan Kalab') {
+                abort(409);
+            }$old = $b->status;
+            $b->status = 'Menunggu Persetujuan Rektor';
+            $b->kalab_approved_by = $request->user()->id;
+            $b->kalab_approved_at = now();
+            $b->save();
+            $this->event($b, 'KALAB_CLEARED', $old, $b->status);
+            ActivityLog::record('BORROWING_KALAB_CLEARED', "Kalab memberi clearance {$b->borrowing_id}", 'borrowings');
+        });
 
-        $borrowing->update([
-            'status' => 'Aktif',
-            'kalab_approved_by' => Auth::id(),
-            'kalab_approved_at' => now(),
-        ]);
-
-        $borrowing->asset->update(['status' => 'Dipinjam']); // dikunci sekarang, setelah disetujui
-
-        return redirect()->route('borrowings.index')->with('success', 'Peminjaman lintas-unit disetujui!');
+        return back()->with('success', 'Clearance Kalab tersimpan; pengajuan diteruskan kepada Rektor.');
     }
 
     public function rejectCrossUnit(Request $request, Borrowing $borrowing)
     {
         $this->authorize('rejectCrossUnit', $borrowing);
+        $data = $request->validate(['kalab_rejection_notes' => 'required|string|max:2000']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            $from = $b->status;
+            $b->status = 'Ditolak';
+            $b->kalab_approved_by = $request->user()->id;
+            $b->kalab_approved_at = now();
+            $b->kalab_rejection_notes = $data['kalab_rejection_notes'];
+            $b->save();
+            $this->event($b, 'KALAB_REJECTED', $from, $b->status, $data['kalab_rejection_notes']);
+            ActivityLog::record('BORROWING_KALAB_REJECTED', "Kalab menolak {$b->borrowing_id}", 'borrowings');
+        });
 
-        $validated = $request->validate(['kalab_rejection_notes' => 'nullable|string']);
+        return back()->with('success', 'Pengajuan lintas-unit ditolak.');
+    }
 
-        $borrowing->update([
-            'status' => 'Ditolak', // otomatis batal, sesuai keputusan Anda
-            'kalab_approved_by' => Auth::id(),
-            'kalab_approved_at' => now(),
-            'kalab_rejection_notes' => $validated['kalab_rejection_notes'] ?? null,
-        ]);
-        // Aset tidak pernah dikunci sejak awal, jadi tidak perlu direvert
+    public function approve(Request $request, Borrowing $borrowing)
+    {
+        $this->authorize('approve', $borrowing);
+        $data = $request->validate(['decision' => 'required|in:approve,reject', 'notes' => 'required_if:decision,reject|nullable|string|max:2000']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            if ($b->status !== 'Menunggu Persetujuan Rektor') {
+                abort(409);
+            }$from = $b->status;
+            $b->rektor_approved_by = $request->user()->id;
+            $b->rektor_approved_at = now();
+            $b->rektor_rejection_notes = $data['notes'] ?? null;
+            $b->status = $data['decision'] === 'approve' ? 'Disetujui' : 'Ditolak';
+            $b->save();
+            $this->event($b, $data['decision'] === 'approve' ? 'REKTOR_APPROVED' : 'REKTOR_REJECTED', $from, $b->status, $data['notes'] ?? null);
+            ActivityLog::record($data['decision'] === 'approve' ? 'BORROWING_APPROVED' : 'BORROWING_REJECTED', "Rektor {$data['decision']} {$b->borrowing_id}", 'borrowings');
+        });
 
-        return redirect()->route('borrowings.index')->with('success', 'Peminjaman lintas-unit ditolak.');
+        return back()->with('success', 'Keputusan Rektor tersimpan.');
+    }
+
+    public function handover(Request $request, Borrowing $borrowing)
+    {
+        $this->authorize('handover', $borrowing);
+        $data = $request->validate(['items' => 'required|array|min:1', 'items.*.condition' => 'required|in:B,RR,RB', 'items.*.note' => 'nullable|string|max:1000', 'guarantee_description' => 'nullable|string|max:255']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::with('items')->whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($b->status, ['Disetujui', 'Menunggu Serah Terima'], true)) {
+                abort(409);
+            }$expected = $b->items->pluck('id')->map(fn ($id) => (string) $id)->sort()->values()->all();
+            $submitted = collect(array_keys($data['items']))->map(fn ($id) => (string) $id)->sort()->values()->all();
+            if ($expected !== $submitted) {
+                throw ValidationException::withMessages(['items' => 'Daftar aset serah terima harus sama persis dengan pengajuan.']);
+            }$assetIds = $b->items->pluck('asset_id')->sort()->values();
+            $assets = Asset::whereIn('id', $assetIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            foreach ($b->items as $item) {
+                $a = $assets[$item->asset_id] ?? null;
+                if (! $a || $a->status !== 'Tersedia' || $this->hasOverlappingRequest($a->id, $b->borrow_date->toDateString(), $b->return_date->toDateString(), $b->id)) {
+                    throw ValidationException::withMessages(['items' => 'Aset tidak lagi tersedia untuk diserahterimakan.']);
+                }$row = $data['items'][$item->id] ?? null;
+                if (! $row) {
+                    throw ValidationException::withMessages(['items' => 'Kondisi wajib diisi untuk setiap aset.']);
+                }$item->update(['handed_over_quantity' => 1, 'handover_condition' => $row['condition'], 'handover_note' => $row['note'] ?? null]);
+                $a->update(['status' => 'Dipinjam']);
+            }
+            $from = $b->status;
+            $b->status = 'Dipinjam';
+            $b->handed_over_by = $request->user()->id;
+            $b->handed_over_at = now();
+            $b->guarantee_description = $data['guarantee_description'] ?? null;
+            $b->save();
+            $this->event($b, 'HANDED_OVER', $from, $b->status);
+            ActivityLog::record('BORROWING_HANDED_OVER', "Serah terima aset {$b->borrowing_id}", 'borrowings');
+        });
+
+        return back()->with('success', 'Serah terima fisik tercatat.');
+    }
+
+    public function returnAsset(Request $request, Borrowing $borrowing)
+    {
+        $this->authorize('receiveReturn', $borrowing);
+        $data = $request->validate(['items' => 'required|array|min:1', 'items.*.quantity' => 'required|integer|min:0|max:1', 'items.*.lost' => 'nullable|boolean', 'items.*.condition' => 'required|in:B,RR,RB', 'items.*.notes' => 'nullable|string|max:1000', 'overall_status' => 'required|in:Baik dan Lengkap,Terdapat Kerusakan,Terdapat Kehilangan', 'condition_notes' => 'required_if:overall_status,Terdapat Kerusakan|required_if:overall_status,Terdapat Kehilangan|nullable|string|max:3000', 'guarantee_returned' => 'nullable|boolean']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::with('items')->whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            $knownIds = $b->items->pluck('id')->map(fn ($id) => (string) $id)->all();
+            $submittedIds = collect(array_keys($data['items']))->map(fn ($id) => (string) $id)->all();
+            if (array_diff($submittedIds, $knownIds)) {
+                throw ValidationException::withMessages(['items' => 'Item pengembalian tidak termasuk dalam peminjaman ini.']);
+            }$assetIds = $b->items->pluck('asset_id')->sort()->values();
+            $assets = Asset::whereIn('id', $assetIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $ret = $b->returns()->create(['received_by' => $request->user()->id, 'returned_at' => now(), 'overall_status' => $data['overall_status'], 'condition_notes' => $data['condition_notes'] ?? null, 'guarantee_returned' => $data['guarantee_returned'] ?? null]);
+            foreach ($b->items as $item) {
+                $row = $data['items'][$item->id] ?? null;
+                if (! $row) {
+                    continue;
+                }$qty = (int) $row['quantity'];
+                $lost = ! empty($row['lost']) ? 1 : 0;
+                $remaining = max(0, $item->handed_over_quantity - $item->returned_quantity - $item->lost_quantity);
+                if ($qty + $lost > $remaining) {
+                    throw ValidationException::withMessages(["items.{$item->id}.quantity" => 'Jumlah kembali/hilang melebihi jumlah yang diserahkan.']);
+                }if ($lost && $data['overall_status'] !== 'Terdapat Kehilangan') {
+                    throw ValidationException::withMessages(['overall_status' => 'Pilih status kehilangan untuk aset yang tidak ditemukan.']);
+                }if (! $qty && ! $lost) {
+                    continue;
+                }$ret->items()->create(['borrowing_item_id' => $item->id, 'quantity_returned' => $qty, 'quantity_lost' => $lost, 'condition' => $row['condition'], 'notes' => $row['notes'] ?? null]);
+                $item->increment('returned_quantity', $qty);
+                $item->increment('lost_quantity', $lost);
+                $a = $assets[$item->asset_id];
+                if ($item->fresh()->returned_quantity + $item->fresh()->lost_quantity >= $item->handed_over_quantity) {
+                    $a->update(['status' => $lost ? 'Maintenance' : ($row['condition'] === 'B' ? 'Tersedia' : 'Maintenance'), 'condition' => match ($row['condition']) {
+                        'B' => 'Baik','RR' => 'Rusak Ringan','RB' => 'Rusak Berat'
+                    }]);
+                }
+            }
+            $allAccounted = $b->items()->whereRaw('(returned_quantity + lost_quantity) < handed_over_quantity')->doesntExist();
+            $hasReturnIssue = $b->returns()->whereIn('overall_status', ['Terdapat Kerusakan', 'Terdapat Kehilangan'])->exists();
+            $old = $b->status;
+            $b->actual_return_date = $allAccounted ? now()->toDateString() : null;
+            $b->guarantee_returned = $data['guarantee_returned'] ?? $b->guarantee_returned;
+            if ($hasReturnIssue && $b->borrower_role !== 'Mahasiswa') {
+                $b->academic_sanction_required = false;
+            }if (! $allAccounted) {
+                $b->status = 'Proses Pengembalian';
+            } elseif ($hasReturnIssue) {
+                $b->status = 'Perlu Tindak Lanjut';
+            } else {
+                $b->status = 'Selesai';
+            }$b->save();
+            $this->event($b, 'ASSETS_RETURNED', $old, $b->status, $data['condition_notes'] ?? null);
+            ActivityLog::record('BORROWING_RETURNED', "Pengembalian aset {$b->borrowing_id}: {$b->status}", 'borrowings');
+        });
+
+        return back()->with('success', 'Pengembalian aset tercatat.');
+    }
+
+    public function recordCompensation(Request $request, Borrowing $borrowing)
+    {
+        $data = $request->validate(['required' => 'required|boolean', 'amount' => 'nullable|numeric|min:0|max:999999999999.99', 'status' => 'required|in:Belum Dibayar,Dibayar,Tidak Dikenakan']);
+        if ($data['required'] && $data['amount'] === null) {
+            throw ValidationException::withMessages(['amount' => 'Nilai ganti rugi wajib diisi.']);
+        }
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            Gate::authorize('compensation', $b);
+            $update = ['compensation_required' => $data['required'], 'compensation_amount' => $data['required'] ? $data['amount'] : 0, 'compensation_set_by' => $request->user()->id, 'compensation_set_at' => now(), 'compensation_status' => $data['required'] ? $data['status'] : 'Tidak Dikenakan'];
+            if ($b->borrower_role !== 'Mahasiswa') {
+                $update['academic_sanction_required'] = false;
+            }$old = $b->status;
+            $b->update($update);
+            $this->event($b, 'COMPENSATION_DECIDED', $old, $b->status);
+            ActivityLog::record('BORROWING_COMPENSATION_DECIDED', "Keputusan ganti rugi {$b->borrowing_id}", 'borrowings');
+            $this->tryComplete($b);
+        });
+
+        return back()->with('success', 'Keputusan ganti rugi dicatat.');
+    }
+
+    public function recordSanction(Request $request, Borrowing $borrowing)
+    {
+        $data = $request->validate(['required' => 'required|boolean', 'notes' => 'nullable|string|max:3000', 'status' => 'required|in:Menunggu,Diproses,Selesai,Tidak Dikenakan']);
+        DB::transaction(function () use ($request, $borrowing, $data) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            Gate::authorize('academicSanction', $b);
+            $old = $b->status;
+            $b->update(['academic_sanction_required' => $data['required'], 'academic_sanction_notes' => $data['notes'] ?? null, 'academic_sanction_recorded_by' => $request->user()->id, 'academic_sanction_recorded_at' => now(), 'academic_sanction_status' => $data['required'] ? $data['status'] : 'Tidak Dikenakan']);
+            $this->event($b, 'ACADEMIC_SANCTION_UPDATED', $old, $b->status);
+            ActivityLog::record('BORROWING_SANCTION_UPDATED', "Pembaruan sanksi akademik {$b->borrowing_id}", 'borrowings');
+            $this->tryComplete($b);
+        });
+
+        return back()->with('success', 'Catatan sanksi akademik disimpan.');
+    }
+
+    private function tryComplete(Borrowing $b): void
+    {
+        $b->refresh();
+        if ($b->status !== 'Perlu Tindak Lanjut') {
+            return;
+        }
+        $compDone = $b->compensation_required === false || $b->compensation_status === 'Dibayar' || $b->compensation_status === 'Tidak Dikenakan';
+        $sanctionDone = $b->academic_sanction_required === false || $b->academic_sanction_status === 'Selesai' || $b->academic_sanction_status === 'Tidak Dikenakan';
+        if ($compDone && $sanctionDone && $b->items()->whereRaw('(returned_quantity + lost_quantity) < handed_over_quantity')->doesntExist()) {
+            $old = $b->status;
+            $b->update(['status' => 'Selesai']);
+            $this->event($b, 'CLOSED', $old, 'Selesai');
+            ActivityLog::record('BORROWING_CLOSED', "Menyelesaikan peminjaman {$b->borrowing_id}", 'borrowings');
+        }
+    }
+
+    public function cancel(Borrowing $borrowing)
+    {
+        DB::transaction(function () use ($borrowing) {
+            $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
+            Gate::authorize('cancel', $b);
+            $old = $b->status;
+            $b->update(['status' => 'Dibatalkan']);
+            $this->event($b, 'CANCELLED', $old, 'Dibatalkan');
+            ActivityLog::record('BORROWING_CANCELLED', "Pemohon membatalkan {$b->borrowing_id}", 'borrowings');
+        });
+
+        return back()->with('success', 'Pengajuan dibatalkan.');
+    }
+
+    public function document(Borrowing $borrowing, string $type)
+    {
+        $this->authorize('view', $borrowing);
+        abort_unless(in_array($type, ['form', 'handover', 'return'], true), 404);
+        $borrowing->load(['items.asset.batch.assetType', 'items.asset.unit', 'requesterUnit', 'returns.items', 'rektorApprover', 'events']);
+        $view = 'borrowings.pdf.'.$type;
+        $kopPath = public_path('assets/kop-surat-stti-asli.jpg');
+        abort_unless(is_file($kopPath), 500, 'Kop surat STTI tidak tersedia.');
+        $kop = 'data:image/jpeg;base64,'.base64_encode(file_get_contents($kopPath));
+        $contents = Pdf::loadView($view, ['borrowing' => $borrowing, 'kop' => $kop])->setPaper('a4', 'portrait')->output();
+        $generatedAt = now();
+        $safeBorrowingId = preg_replace('/[^A-Za-z0-9._-]/', '_', $borrowing->borrowing_id);
+        $fileName = $safeBorrowingId.'-'.$type.'-'.$generatedAt->format('YmdHis').'-'.Str::random(6).'.pdf';
+        $path = 'borrowings/'.$borrowing->id.'/'.$fileName;
+        abort_unless(Storage::disk('local')->put($path, $contents), 500, 'PDF tidak dapat diarsipkan.');
+        $borrowing->documents()->create(['generated_by' => auth()->id(), 'document_type' => $type, 'storage_path' => $path, 'sha256' => hash('sha256', $contents), 'generated_at' => $generatedAt]);
+        $this->event($borrowing, 'DOCUMENT_GENERATED', $borrowing->status, $borrowing->status, $type);
+        ActivityLog::record('BORROWING_DOCUMENT_GENERATED', "Membuat dokumen {$type} {$borrowing->borrowing_id}", 'borrowings');
+
+        return response($contents, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="'.$fileName.'"']);
+    }
+
+    public function downloadDocument(\App\Models\BorrowingDocument $borrowingDocument)
+    {
+        $borrowingDocument->loadMissing('borrowing');
+        abort_unless($borrowingDocument->borrowing, 404);
+        $this->authorize('view', $borrowingDocument->borrowing);
+        abort_unless(Str::startsWith($borrowingDocument->storage_path, 'borrowings/'.$borrowingDocument->borrowing_id.'/'), 404);
+        abort_unless(Storage::disk('local')->exists($borrowingDocument->storage_path), 404);
+
+        return Storage::disk('local')->download($borrowingDocument->storage_path, basename($borrowingDocument->storage_path), ['Content-Type' => 'application/pdf']);
     }
 
     public function show(Borrowing $borrowing)
     {
         $this->authorize('view', $borrowing);
+        $borrowing->load(['asset.batch.assetType', 'asset.unit', 'items.asset.batch.assetType', 'items.asset.unit', 'approver', 'kalabApprover', 'rektorApprover', 'events.actor', 'returns.items.borrowingItem', 'requesterUnit', 'requester', 'documents']);
+        $availableAssets = Asset::with(['batch', 'unit'])->where('status', 'Tersedia')->orderBy('asset_id')->get();
 
-        $borrowing->load('asset', 'approver');
-        return view('borrowings.show', compact('borrowing'));
-    }
-
-    public function returnAsset(Borrowing $borrowing)
-    {
-        $this->authorize('update', $borrowing);
-
-        $borrowing->update(['status' => 'Selesai', 'actual_return_date' => now()]);
-        $borrowing->asset->update(['status' => 'Tersedia']);
-
-        return redirect()->route('borrowings.index')->with('success', 'Aset berhasil dikembalikan!');
+        return view('borrowings.show', compact('borrowing', 'availableAssets'));
     }
 
     public function destroy(Borrowing $borrowing)
     {
         $this->authorize('delete', $borrowing);
-
-        if ($borrowing->status === 'Aktif') {
-            $borrowing->asset->update(['status' => 'Tersedia']);
-        }
+        abort_unless(in_array($borrowing->status, ['Dibatalkan', 'Ditolak'], true), 409);
         $borrowing->delete();
+        ActivityLog::record('BORROWING_ARCHIVED', "Mengarsipkan pengajuan {$borrowing->borrowing_id}", 'borrowings');
 
-        return redirect()->route('borrowings.index')->with('success', 'Data peminjaman berhasil dihapus!');
+        return redirect()->route('borrowings.index')->with('success', 'Peminjaman diarsipkan.');
+    }
+
+    private function event(Borrowing $b, string $event, ?string $from, ?string $to, ?string $notes = null): void
+    {
+        BorrowingEvent::create(['borrowing_id' => $b->id, 'actor_id' => auth()->id(), 'event' => $event, 'from_status' => $from, 'to_status' => $to, 'notes' => $notes, 'created_at' => now()]);
     }
 }

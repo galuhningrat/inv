@@ -85,7 +85,16 @@ Route::middleware(['auth'])->group(function () {
 
     // Borrowing Management
     Route::middleware(['level:borrowing'])->group(function () {
+        Route::get('/borrowings/documents/{borrowingDocument}/download', [BorrowingController::class, 'downloadDocument'])->name('borrowings.document.download');
+        Route::get('/borrowings/{borrowing}/documents/{type}', [BorrowingController::class, 'document'])->where('type', 'form|handover|return')->name('borrowings.document');
         Route::resource('borrowings', BorrowingController::class)->except(['edit', 'update']);
+        Route::post('/borrowings/{borrowing}/cancel', [BorrowingController::class, 'cancel'])->name('borrowings.cancel');
+        Route::put('/borrowings/{borrowing}/request', [BorrowingController::class, 'updateRequest'])->name('borrowings.update-request');
+        Route::post('/borrowings/{borrowing}/review', [BorrowingController::class, 'review'])->name('borrowings.review');
+        Route::post('/borrowings/{borrowing}/approve', [BorrowingController::class, 'approve'])->name('borrowings.approve');
+        Route::post('/borrowings/{borrowing}/handover', [BorrowingController::class, 'handover'])->name('borrowings.handover');
+        Route::post('/borrowings/{borrowing}/compensation', [BorrowingController::class, 'recordCompensation'])->name('borrowings.compensation');
+        Route::post('/borrowings/{borrowing}/sanction', [BorrowingController::class, 'recordSanction'])->name('borrowings.sanction');
         Route::post('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnAsset'])->name('borrowings.return');
         Route::post('/borrowings/{borrowing}/approve-cross-unit', [BorrowingController::class, 'approveCrossUnit'])->name('borrowings.approve-cross-unit');
         Route::post('/borrowings/{borrowing}/reject-cross-unit', [BorrowingController::class, 'rejectCrossUnit'])->name('borrowings.reject-cross-unit');

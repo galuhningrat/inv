@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asset;
-use App\Models\AssetRequest;
 use App\Models\AssetBatch;
+use App\Models\AssetRequest;
 use App\Models\Borrowing;
 use App\Models\Maintenance;
 use App\Models\User;
@@ -64,7 +64,7 @@ class DashboardController extends Controller
         if (! $assetVisibility) {
             // Preserve a stable numeric API field without disclosing institution-wide totals.
             $data['total_asset_value'] = 0;
-            $data['my_active_borrowings'] = Borrowing::where('borrower_user_id', $user->id)->where('status', 'Aktif')->count();
+            $data['my_active_borrowings'] = Borrowing::where('borrower_user_id', $user->id)->whereIn('status', ['Aktif', 'Dipinjam', 'Terlambat', 'Proses Pengembalian', 'Perlu Tindak Lanjut'])->count();
             $data['my_maintenance_reports'] = Maintenance::where('recorded_by', $user->id)->count();
         }
 
@@ -116,9 +116,10 @@ class DashboardController extends Controller
 
         if ($user->level === 'Keuangan') {
             $summary = $this->financialSummary();
+
             return [
-                ['label' => 'Nilai aset', 'value' => 'Rp ' . number_format($summary['asset_value'], 0, ',', '.')],
-                ['label' => 'Biaya pemeliharaan', 'value' => 'Rp ' . number_format($summary['maintenance_cost'], 0, ',', '.')],
+                ['label' => 'Nilai aset', 'value' => 'Rp '.number_format($summary['asset_value'], 0, ',', '.')],
+                ['label' => 'Biaya pemeliharaan', 'value' => 'Rp '.number_format($summary['maintenance_cost'], 0, ',', '.')],
                 ['label' => 'Pengadaan disetujui', 'value' => $summary['approved_disbursements']],
             ];
         }
@@ -139,8 +140,9 @@ class DashboardController extends Controller
             ];
         }
 
-        $activeBorrowings = Borrowing::where('borrower_user_id', $user->id)->where('status', 'Aktif')->count();
+        $activeBorrowings = Borrowing::where('borrower_user_id', $user->id)->whereIn('status', ['Aktif', 'Dipinjam', 'Terlambat', 'Proses Pengembalian', 'Perlu Tindak Lanjut'])->count();
         $tickets = Maintenance::where('recorded_by', $user->id);
+
         return [
             ['label' => 'Peminjaman aktif Anda', 'value' => $activeBorrowings],
             ['label' => 'Laporan pemeliharaan Anda', 'value' => (clone $tickets)->count()],

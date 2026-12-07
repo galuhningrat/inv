@@ -105,6 +105,12 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('maintenances', MaintenanceController::class)->except(['edit']); // update diaktifkan lagi
         Route::get('/maintenances/asset/{id}', [MaintenanceController::class, 'showAssetDetail'])->name('maintenances.asset.detail');
         Route::post('/maintenances/{maintenance}/verify', [MaintenanceController::class, 'verify'])->name('maintenances.verify');
+        Route::post('/maintenances/{maintenance}/confirm-emergency', [MaintenanceController::class, 'confirmEmergency'])->name('maintenances.confirm-emergency');
+        Route::post('/maintenances/{maintenance}/activate-emergency', [MaintenanceController::class, 'activateEmergency'])->name('maintenances.activate-emergency');
+        Route::post('/maintenances/{maintenance}/emergency-decision', [MaintenanceController::class, 'decideEmergency'])->name('maintenances.emergency-decision');
+        Route::post('/maintenances/{maintenance}/attachments', [MaintenanceController::class, 'uploadAttachment'])->name('maintenances.attachments.store');
+        Route::get('/maintenances/{maintenance}/attachments/{attachment}', [MaintenanceController::class, 'downloadAttachment'])->name('maintenances.attachments.download');
+        Route::get('/maintenances/{maintenance}/pdf/{document}', [MaintenanceController::class, 'downloadPdf'])->name('maintenances.pdf');
     });
 
     // User Management

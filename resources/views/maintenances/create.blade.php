@@ -68,9 +68,9 @@
                     @enderror
                 </div>
                 <div class="form-group">
-                    <label for="technician">Nama Pelapor <span style="color: red;">*</span></label>
+                    <label for="technician">Nama Pelapor</label>
                     <input type="text" id="technician" name="technician"
-                        class="form-control @error('technician') error @enderror" value="{{ old('technician', Auth::user()->name) }}" required>
+                        class="form-control @error('technician') error @enderror" value="{{ old('technician', Auth::user()->name) }}">
                     @error('technician')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
                     @enderror
@@ -86,6 +86,17 @@
                 @enderror
             </div>
 
+            <fieldset id="emergency-fields" style="display:none; border:1px solid #f59e0b; padding:1rem; margin:1rem 0;">
+                <legend>Data Insiden Emergency</legend>
+                <div class="form-row">
+                    <div class="form-group"><label>Waktu Deteksi *</label><input type="datetime-local" name="incident[detected_at]" class="form-control" value="{{ old('incident.detected_at', now()->format('Y-m-d\\TH:i')) }}"></div>
+                    <div class="form-group"><label>Lokasi Kejadian</label><input name="incident[location]" class="form-control" value="{{ old('incident.location') }}"></div>
+                    <div class="form-group"><label>Urgensi *</label><select name="incident[urgency]" class="form-control"><option>Sedang</option><option>Rendah</option><option>Tinggi</option><option>Kritis</option></select></div>
+                </div>
+                <div class="form-group"><label>Kronologi Insiden *</label><textarea name="incident[chronology]" class="form-control" rows="3">{{ old('incident.chronology') }}</textarea></div>
+                <div class="form-group"><label>Kondisi dan Dampak Operasional</label><input name="incident[condition]" class="form-control" placeholder="Kondisi aset"><textarea name="incident[operational_impact]" class="form-control" rows="2" placeholder="Dampak operasional">{{ old('incident.operational_impact') }}</textarea></div>
+            </fieldset>
+
             <div class="btn-group">
                 <a href="{{ route('maintenances.index') }}" class="btn btn-secondary">Batal</a>
                 <button type="submit" class="btn btn-success">Kirim Laporan</button>
@@ -94,3 +105,17 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    const maintenanceType = document.getElementById('type');
+    const emergencyFields = document.getElementById('emergency-fields');
+    const updateEmergencyFields = () => {
+        const isEmergency = maintenanceType.value === 'Emergensi';
+        emergencyFields.style.display = isEmergency ? 'block' : 'none';
+        emergencyFields.querySelectorAll('input,textarea,select').forEach(field => field.required = isEmergency && ['incident[detected_at]','incident[chronology]','incident[urgency]'].includes(field.name));
+    };
+    maintenanceType.addEventListener('change', updateEmergencyFields);
+    updateEmergencyFields();
+</script>
+@endpush

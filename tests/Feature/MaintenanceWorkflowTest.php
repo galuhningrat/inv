@@ -10,6 +10,8 @@ use App\Models\Maintenance;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MaintenanceWorkflowTest extends TestCase
@@ -272,9 +274,9 @@ class MaintenanceWorkflowTest extends TestCase
             route('maintenances.update', $ticket),
             [
                 'status' => 'Dalam Proses',
-                'cost' => 500000,
                 'technician' => 'Teknisi A',
                 'description' => 'Sedang diganti motherboard',
+                'cost_items' => [['category' => 'Komponen', 'description' => 'Motherboard', 'quantity' => 1, 'unit_price' => 500000]],
             ]
         );
 
@@ -300,13 +302,15 @@ class MaintenanceWorkflowTest extends TestCase
         );
         $this->assertEquals('Maintenance', $this->assetTI->fresh()->status);
 
-        // Selesaikan
+        // Tiket harus melewati proses pengerjaan sebelum diselesaikan.
+        $this->actingAs($this->teknisi)->put(route('maintenances.update', $ticket), ['status' => 'Dalam Proses'])
+            ->assertSessionHasNoErrors();
         $response = $this->actingAs($this->teknisi)->put(
             route('maintenances.update', $ticket),
             [
                 'status' => 'Selesai',
-                'cost' => 500000,
-                'technician' => 'Teknisi A',
+                'completion_condition' => 'Baik',
+                'completion_notes' => 'Pengujian fungsi selesai.',
             ]
         );
 
@@ -316,6 +320,8 @@ class MaintenanceWorkflowTest extends TestCase
         // Asset kembali ke Tersedia + kondisi Baik
         $this->assertEquals('Tersedia', $this->assetTI->fresh()->status);
         $this->assertEquals('Baik', $this->assetTI->fresh()->condition);
+        $this->actingAs($this->teknisi)->get(route('maintenances.pdf', [$ticket, 'record']))
+            ->assertDownload('record-pemeliharaan-'.$ticket->maintenance_id.'.pdf');
     }
 
     // ============================================================
@@ -387,7 +393,8 @@ class MaintenanceWorkflowTest extends TestCase
     public function test_kalab_sees_and_opens_only_tickets_for_own_unit_assets(): void
     {
         $ownUnit = $this->createTicket($this->mahasiswaLain, $this->assetTI);
-        $otherUnit = $this->createTicket($this->mahasiswa, $this->assetTE);
+        $otherUnitReporter = User::factory()->create(['level' => 'Mahasiswa', 'unit_id' => $this->unitTE->id]);
+        $otherUnit = $this->createTicket($otherUnitReporter, $this->assetTE);
 
         $this->actingAs($this->kalabTI)->get(route('maintenances.index'))
             ->assertOk()
@@ -395,5 +402,187 @@ class MaintenanceWorkflowTest extends TestCase
             ->assertDontSee($otherUnit->maintenance_id);
         $this->actingAs($this->kalabTI)->get(route('maintenances.show', $ownUnit))->assertOk();
         $this->actingAs($this->kalabTI)->get(route('maintenances.show', $otherUnit))->assertForbidden();
+    }
+
+    public function test_reporter_is_scoped_to_own_unit_and_admin_can_report_cross_unit(): void
+    {
+        $this->actingAs($this->mahasiswa)->post(route('maintenances.store'), [
+            'asset_id' => $this->assetTE->id, 'type' => 'Kuratif', 'maintenance_date' => now()->toDateString(),
+            'description' => 'Lintas unit',
+        ])->assertForbidden();
+
+        $admin = User::factory()->create(['level' => 'Admin']);
+        $this->actingAs($admin)->post(route('maintenances.store'), [
+            'asset_id' => $this->assetTE->id, 'type' => 'Kuratif', 'maintenance_date' => now()->toDateString(),
+            'description' => 'Laporan oleh admin',
+        ])->assertRedirect();
+        $this->assertDatabaseHas('maintenances', ['asset_id' => $this->assetTE->id, 'recorded_by' => $admin->id]);
+    }
+
+    public function test_borrowed_asset_is_never_overwritten_when_routine_ticket_is_verified(): void
+    {
+        $ticket = $this->createTicket($this->mahasiswa, $this->assetTI);
+        $this->assetTI->update(['status' => 'Dipinjam']);
+
+        $this->actingAs($this->kalabTI)->post(route('maintenances.verify', $ticket), ['decision' => 'Diterima'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame('Menunggu Verifikasi', $ticket->fresh()->status);
+        $this->assertSame('Dipinjam', $this->assetTI->fresh()->status);
+    }
+
+    public function test_routine_ticket_can_be_rejected_without_changing_asset_state(): void
+    {
+        $ticket = $this->createTicket($this->mahasiswa, $this->assetTI);
+        $this->actingAs($this->kalabTI)->post(route('maintenances.verify', $ticket), [
+            'decision' => 'Ditolak', 'verification_notes' => 'Tidak cukup informasi.',
+        ])->assertRedirect();
+        $this->assertSame('Ditolak', $ticket->fresh()->status);
+        $this->assertSame('Tersedia', $this->assetTI->fresh()->status);
+    }
+
+    public function test_emergency_workflow_scopes_confirmation_records_durations_costs_and_rector_decision(): void
+    {
+        $ticket = $this->createEmergency($this->mahasiswa, $this->assetTI);
+        $this->assertSame('Menunggu Konfirmasi Unit', $ticket->status);
+
+        $this->actingAs($this->kalabTE)->post(route('maintenances.confirm-emergency', $ticket), ['secure_area' => 1])
+            ->assertForbidden();
+        $this->actingAs($this->kalabTI)->post(route('maintenances.confirm-emergency', $ticket), ['secure_area' => 1, 'notes' => 'Area aman'])
+            ->assertRedirect();
+        $this->actingAs($this->sarpras)->post(route('maintenances.activate-emergency', $ticket), ['priority' => 'Tinggi'])
+            ->assertRedirect();
+        $this->assertSame('Maintenance', $this->assetTI->fresh()->status);
+        $this->assertNotNull($ticket->fresh()->incident->detected_at);
+        $this->assertNotNull($ticket->fresh()->incident->unit_confirmed_at);
+        $this->assertTrue($ticket->fresh()->incident->area_secured);
+        $this->assertNotNull($ticket->fresh()->incident->emergency_activated_at);
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_id' => $this->teknisi->id,
+            'type' => \App\Notifications\MaintenanceEmergencyActivated::class,
+        ]);
+
+        $this->actingAs($this->teknisi)->put(route('maintenances.update', $ticket), [
+            'status' => 'Dalam Penanganan',
+            'incident' => ['technician_type' => 'Internal', 'technician_user_id' => $this->teknisi->id, 'emergency_actions' => 'Daya diputus'],
+            'cost_items' => [['category' => 'Jasa', 'description' => 'Pemeriksaan', 'quantity' => 2, 'unit_price' => 125000]],
+        ])->assertSessionHasNoErrors();
+        $this->actingAs($this->teknisi)->put(route('maintenances.update', $ticket), [
+            'status' => 'Laporan Menunggu Review Ketua STTI', 'completion_condition' => 'Baik',
+            'incident' => ['technician_type' => 'Internal', 'technician_user_id' => $this->teknisi->id, 'emergency_actions' => 'Daya diputus', 'recommendation' => 'Kembali Beroperasi'],
+            'cost_items' => [['category' => 'Jasa', 'description' => '', 'quantity' => '', 'unit_price' => '']],
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Maintenance', $this->assetTI->fresh()->status, 'Aset belum dilepas sebelum keputusan Rektor.');
+        $this->assertSame('250000.00', $ticket->fresh()->cost);
+        $this->assertSame(1, $ticket->costItems()->count());
+
+        $this->actingAs($this->mahasiswa)->post(route('maintenances.emergency-decision', $ticket), [
+            'decision' => 'Disetujui', 'notes' => 'Tidak berwenang.',
+        ])->assertForbidden();
+
+        $rektor = User::factory()->create(['level' => 'Rektor']);
+        $this->actingAs($rektor)->get(route('maintenances.show', $ticket))->assertOk();
+        $this->actingAs($rektor)->post(route('maintenances.emergency-decision', $ticket), [
+            'decision' => 'Disetujui', 'notes' => 'Dapat digunakan kembali.',
+        ])->assertRedirect();
+        $ticket->refresh();
+        $this->assertSame('Selesai', $ticket->status);
+        $this->assertSame('250000.00', $ticket->cost);
+        $this->assertSame('Tersedia', $this->assetTI->fresh()->status);
+        $this->assertSame('Disetujui', $ticket->incident->rector_decision);
+        $this->assertDatabaseHas('activity_logs', ['module' => 'maintenance', 'action' => 'MAINTENANCE_EMERGENCY_DECIDED']);
+        $this->actingAs($rektor)->get(route('maintenances.pdf', [$ticket, 'emergency']))
+            ->assertDownload('emergency-pemeliharaan-'.$ticket->maintenance_id.'.pdf');
+    }
+
+    public function test_emergency_response_does_not_overwrite_borrowed_asset(): void
+    {
+        $ticket = $this->createEmergency($this->mahasiswa, $this->assetTI);
+        $this->assetTI->update(['status' => 'Dipinjam']);
+        $this->actingAs($this->kalabTI)->post(route('maintenances.confirm-emergency', $ticket), ['secure_area' => 1])->assertRedirect();
+        $this->actingAs($this->sarpras)->post(route('maintenances.activate-emergency', $ticket), ['priority' => 'Kritis'])->assertRedirect();
+        $this->assertSame('Dipinjam', $this->assetTI->fresh()->status);
+    }
+
+    public function test_emergency_vendor_can_be_recorded_without_an_application_user(): void
+    {
+        $ticket = $this->createEmergency($this->mahasiswa, $this->assetTI);
+        $this->actingAs($this->kalabTI)->post(route('maintenances.confirm-emergency', $ticket), ['secure_area' => 1]);
+        $this->actingAs($this->sarpras)->post(route('maintenances.activate-emergency', $ticket), [
+            'priority' => 'Tinggi', 'vendor_name' => 'Servis Listrik Cirebon', 'vendor_contact' => '0231-555555',
+        ])->assertRedirect();
+        $ticket->refresh();
+        $this->assertSame('Servis Listrik Cirebon', $ticket->incident->vendor_name);
+        $this->assertSame('0231-555555', $ticket->incident->vendor_contact);
+    }
+
+    public function test_preventive_report_is_supported_and_invalid_status_jump_is_rejected(): void
+    {
+        $ticket = $this->createTicket($this->mahasiswa, $this->assetTI, ['type' => 'Preventif', 'description' => 'Pemeriksaan berkala']);
+        $this->actingAs($this->kalabTI)->post(route('maintenances.verify', $ticket), ['decision' => 'Diterima']);
+        $this->actingAs($this->teknisi)->put(route('maintenances.update', $ticket), [
+            'status' => 'Selesai', 'completion_condition' => 'Baik',
+        ])->assertSessionHasErrors('status');
+        $this->assertSame('Diterima', $ticket->fresh()->status);
+    }
+
+    public function test_emergency_rector_cannot_access_routine_ticket_or_update_it(): void
+    {
+        $ticket = $this->createTicket($this->mahasiswa, $this->assetTI);
+        $rektor = User::factory()->create(['level' => 'Rektor']);
+        $this->actingAs($rektor)->get(route('maintenances.show', $ticket))->assertForbidden();
+        $this->actingAs($rektor)->put(route('maintenances.update', $ticket), ['status' => 'Dalam Proses'])->assertForbidden();
+    }
+
+    public function test_completion_never_returns_damaged_asset_to_available(): void
+    {
+        $ticket = $this->createTicket($this->mahasiswa, $this->assetTI);
+        $this->actingAs($this->kalabTI)->post(route('maintenances.verify', $ticket), ['decision' => 'Diterima']);
+        $this->actingAs($this->teknisi)->put(route('maintenances.update', $ticket), ['status' => 'Dalam Proses']);
+        $this->actingAs($this->teknisi)->put(route('maintenances.update', $ticket), [
+            'status' => 'Selesai', 'completion_condition' => 'Rusak Berat',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Maintenance', $this->assetTI->fresh()->status);
+        $this->assertSame('Rusak Berat', $this->assetTI->fresh()->condition);
+    }
+
+    public function test_attachment_is_stored_on_private_local_disk_and_download_is_authorized(): void
+    {
+        Storage::fake('local');
+        $ticket = $this->createTicket($this->mahasiswa, $this->assetTI);
+        $response = $this->actingAs($this->mahasiswa)->post(route('maintenances.attachments.store', $ticket), [
+            'category' => 'Invoice', 'file' => UploadedFile::fake()->create('invoice.pdf', 20, 'application/pdf'),
+        ]);
+        $response->assertRedirect();
+        $attachment = $ticket->attachments()->firstOrFail();
+        Storage::disk('local')->assertExists($attachment->storage_path);
+        $this->actingAs($this->mahasiswa)->get(route('maintenances.attachments.download', [$ticket, $attachment]))->assertDownload('invoice.pdf');
+        $this->actingAs($this->mahasiswaLain)->get(route('maintenances.attachments.download', [$ticket, $attachment]))->assertForbidden();
+        $this->actingAs($this->mahasiswa)->post(route('maintenances.attachments.store', $ticket), [
+            'category' => 'Invoice', 'file' => UploadedFile::fake()->create('unsafe.exe', 10, 'application/x-msdownload'),
+        ])->assertSessionHasErrors('file');
+    }
+
+    public function test_maintenance_log_uses_null_actor_instead_of_a_fake_user(): void
+    {
+        $ticket = Maintenance::create([
+            'asset_id' => $this->assetTI->id, 'type' => 'Preventif', 'maintenance_date' => now()->toDateString(),
+            'description' => 'scheduled', 'technician' => 'Teknisi', 'recorded_by' => $this->mahasiswa->id,
+            'status' => 'Menunggu Verifikasi', 'cost' => 0,
+        ]);
+        $this->assertDatabaseHas('maintenance_logs', ['maintenance_id' => $ticket->id, 'user_id' => null]);
+    }
+
+    private function createEmergency(User $reporter, Asset $asset): Maintenance
+    {
+        $response = $this->actingAs($reporter)->post(route('maintenances.store'), [
+            'asset_id' => $asset->id, 'type' => 'Emergensi', 'maintenance_date' => now()->toDateString(),
+            'description' => 'Korsleting terdeteksi', 'incident' => [
+                'detected_at' => now()->subMinutes(5)->format('Y-m-d H:i:s'),
+                'location' => $asset->location, 'chronology' => 'Asap terlihat pada perangkat.',
+                'condition' => 'Berbau terbakar', 'operational_impact' => 'Ruang ditutup', 'urgency' => 'Tinggi',
+            ],
+        ]);
+        $response->assertSessionHasNoErrors();
+        return Maintenance::latest('id')->firstOrFail();
     }
 }

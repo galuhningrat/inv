@@ -1,178 +1,144 @@
 @extends('layouts.app')
-
-@section('title', 'Detail Tiket Pemeliharaan')
-@section('page-title', 'Detail Tiket Pemeliharaan')
-
+@section('title', 'Tiket Pemeliharaan')
+@section('page-title', 'Tiket Pemeliharaan')
 @section('content')
-<div class="data-table-container">
-    <div class="table-header">
-        <h3 class="table-title">Tiket {{ $maintenance->maintenance_id }}</h3>
-        <a href="{{ route('maintenances.index') }}" class="btn btn-secondary">← Kembali</a>
-    </div>
+<div class="data-table-container" style="max-width:1100px;margin:auto">
+    <div class="table-header"><h3 class="table-title">{{ $maintenance->maintenance_id }} · {{ $maintenance->type }}</h3><a href="{{ route('maintenances.index') }}" class="btn btn-secondary">Kembali</a></div>
+    <div style="padding:1.25rem">
+        @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+        @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+        <h3>{{ $maintenance->asset->name }} ({{ $maintenance->asset->asset_id }})</h3>
+        <p>Unit: {{ $maintenance->asset->unit?->name ?? '-' }} · Lokasi: {{ $maintenance->asset->location_detail ?? $maintenance->asset->location ?? '-' }}</p>
+        <p>Status: <span class="status-badge {{ $maintenance->status_badge_class }}">{{ $maintenance->status }}</span> · Dilaporkan oleh {{ $maintenance->recorder?->name ?? '-' }} pada {{ $maintenance->created_at?->format('d/m/Y H:i') }}</p>
+        <p>{{ $maintenance->description }}</p>
 
-    <div style="padding: 2rem;">
-        {{-- Status Banner --}}
-        <div style="margin-bottom: 1.5rem; padding: 1rem 1.5rem; border-radius: 8px;
-            background: {{ $maintenance->status === 'Menunggu Verifikasi' ? '#fef3c7' : ($maintenance->status === 'Selesai' ? '#d1fae5' : '#dbeafe') }};
-            border: 1px solid {{ $maintenance->status === 'Menunggu Verifikasi' ? '#f59e0b' : ($maintenance->status === 'Selesai' ? '#10b981' : '#3b82f6') }};">
-            <p style="margin: 0; font-weight: 600;">
-                Status:
-                <span class="status-badge {{ $maintenance->status_badge_class }}">{{ $maintenance->status }}</span>
-            </p>
-            @if($maintenance->isAwaitingVerification())
-            <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: #78350f;">
-                ⏳ Tiket ini menunggu verifikasi Kalab/PJ sebelum dapat diproses Tim Pemeliharaan.
-            </p>
-            @endif
-        </div>
-
-        {{-- Info Aset --}}
-        <div class="detail-row" style="display: flex; gap: 1.5rem; margin-bottom: 1.5rem;">
-            <div class="detail-image" style="flex: 0 0 200px;">
-                <img src="{{ $maintenance->asset->image_url }}" alt="{{ $maintenance->asset->batch->name ?? 'Aset' }}"
-                    style="width: 100%; border-radius: 8px; object-fit: cover;">
-            </div>
-            <div class="detail-info" style="flex: 1;">
-                <p><strong>Aset:</strong> {{ $maintenance->asset->batch->name ?? '-' }} ({{ $maintenance->asset->asset_id }})</p>
-                <p><strong>Jenis Pemeliharaan:</strong> {{ $maintenance->type }}</p>
-                <p><strong>Tanggal Dibuat:</strong> {{ $maintenance->maintenance_date->format('d F Y') }}</p>
-                <p><strong>Dilaporkan oleh:</strong> {{ $maintenance->recorder->name ?? '-' }}</p>
-                <p><strong>Keterangan Awal:</strong> {{ $maintenance->description }}</p>
-            </div>
-        </div>
-
-        <hr style="margin: 1.5rem 0;">
-
-        {{-- ===== BLOK VERIFIKASI (muncul hanya jika belum diverifikasi) ===== --}}
-        @if($maintenance->isAwaitingVerification())
-        @can('verify', $maintenance)
-        <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;">
-            <h4 style="margin: 0 0 1rem; color: #92400e;">🔍 Verifikasi Laporan</h4>
-            <p style="margin: 0 0 1rem; font-size: 0.9rem; color: #78350f;">
-                Anda ({!! Auth::user()->level !!}) berwenang memverifikasi laporan ini.
-                Setelah diverifikasi, tiket akan diteruskan ke Tim Pemeliharaan.
-            </p>
-
-            <form action="{{ route('maintenances.verify', $maintenance) }}" method="POST">
-                @csrf
-                <div class="form-group">
-                    <label for="verification_notes">Catatan Verifikasi <small style="font-weight: normal;">(opsional)</small></label>
-                    <textarea id="verification_notes" name="verification_notes" class="form-control" rows="2"
-                        placeholder="Misal: Kerusakan sesuai laporan, silakan proses.">{{ old('verification_notes') }}</textarea>
-                </div>
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-success"
-                        onclick="return confirm('Verifikasi laporan ini dan teruskan ke Tim Pemeliharaan?')">
-                        ✅ Verifikasi & Teruskan
-                    </button>
-                </div>
-            </form>
-        </div>
-        @else
-        <div style="background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;">
-            <p style="margin: 0; font-size: 0.9rem; color: #6b7280;">
-                ⏳ Menunggu verifikasi dari Kalab/PJ Sarpras. Anda tidak memiliki wewenang untuk memverifikasi tiket ini.
-            </p>
-        </div>
-        @endcan
-        @endif
-
-        {{-- ===== BLOK INFO VERIFIKASI (jika sudah diverifikasi) ===== --}}
-        @if($maintenance->verified_at)
-        <div style="background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;">
-            <h4 style="margin: 0 0 0.5rem; color: #065f46;">✅ Sudah Diverifikasi</h4>
-            <p style="margin: 0; font-size: 0.9rem; color: #065f46;">
-                <strong>Oleh:</strong> {{ $maintenance->verifier->name ?? '-' }} ({{ $maintenance->verifier->level ?? '-' }})<br>
-                <strong>Tanggal:</strong> {{ $maintenance->verified_at->format('d F Y H:i') }}<br>
-                @if($maintenance->verification_notes)
-                <strong>Catatan:</strong> {{ $maintenance->verification_notes }}
+        @php $incident = $maintenance->incident; @endphp
+        @if($maintenance->type === 'Emergensi' && $incident)
+            @php
+                $detectedMinutes = $incident->created_at ? $incident->detected_at->diffInMinutes($incident->created_at) : null;
+                $activationMinutes = $incident->detected_at && $incident->emergency_activated_at ? $incident->detected_at->diffInMinutes($incident->emergency_activated_at) : null;
+            @endphp
+            <section style="padding:1rem;background:#fff7ed;border-radius:8px;margin:1rem 0">
+                <h4>Laporan Insiden Emergency</h4>
+                <p>Deteksi: {{ $incident->detected_at?->format('d/m/Y H:i') }} · {{ $incident->location }} · Urgensi {{ $incident->urgency }}</p>
+                <p>Kronologi: {{ $incident->chronology }}</p>
+                <p>Kondisi: {{ $incident->incident_condition ?? '-' }} · Dampak: {{ $incident->operational_impact ?? '-' }}</p>
+                <p>Konfirmasi unit: {{ $incident->unit_confirmed_at?->format('d/m/Y H:i') ?? 'Belum' }} · Aktivasi Sarpras: {{ $incident->emergency_activated_at?->format('d/m/Y H:i') ?? 'Belum' }}</p>
+                @if($incident->emergency_activated_at)
+                    <p>Indikator audit: deteksi {{ $detectedMinutes !== null && $detectedMinutes < 15 ? 'di bawah 15 menit' : 'di atas/tepat 15 menit' }}; aktivasi {{ $activationMinutes < 30 ? 'di bawah 30 menit' : 'di atas/tepat 30 menit' }}. Indikator ini tidak menjamin SLA otomatis.</p>
                 @endif
-            </p>
-        </div>
+                <p>Pelaksana: {{ $incident->technician_type ?? '-' }} · {{ $incident->technician?->name ?? $incident->technician_name ?? $incident->vendor_name ?? '-' }} {{ $incident->technician_contact ?? $incident->vendor_contact }}</p>
+                <p>Tindakan darurat: {{ $incident->emergency_actions ?? '-' }}</p>
+                <p>Rekomendasi: {{ $incident->recommendation ?? '-' }} · Keputusan Rektor: {{ $incident->rector_decision ?? 'Menunggu review' }}</p>
+                @if($incident->rector_notes)<p>Catatan Rektor: {{ $incident->rector_notes }}</p>@endif
+            </section>
         @endif
 
-        {{-- ===== FORM UPDATE STATUS (hanya jika sudah diverifikasi) ===== --}}
-        @if(!$maintenance->isAwaitingVerification())
+        @if($maintenance->type !== 'Emergensi' && $maintenance->status === 'Menunggu Verifikasi')
+            @can('verify', $maintenance)
+                <form method="POST" action="{{ route('maintenances.verify', $maintenance) }}" class="form-row">@csrf
+                    <select name="decision" required class="form-control"><option value="Diterima">Terima</option><option value="Ditolak">Tolak</option></select>
+                    <input name="verification_notes" class="form-control" placeholder="Catatan pemeriksaan">
+                    <button class="btn btn-primary">Simpan keputusan</button>
+                </form>
+            @endcan
+        @endif
+
+        @if($maintenance->type === 'Emergensi' && $maintenance->status === 'Menunggu Konfirmasi Unit')
+            @can('confirmEmergency', $maintenance)
+                <form method="POST" action="{{ route('maintenances.confirm-emergency', $maintenance) }}" style="margin:1rem 0">@csrf
+                    <label><input type="checkbox" name="secure_area" value="1" required> Area kejadian telah ditinjau/diamankan</label>
+                    <input name="notes" class="form-control" placeholder="Catatan pemeriksaan lapangan">
+                    <button class="btn btn-primary">Konfirmasi insiden</button>
+                </form>
+            @endcan
+        @endif
+
+        @if($maintenance->type === 'Emergensi' && $maintenance->status === 'Terkonfirmasi')
+            @can('activateEmergency', $maintenance)
+                <form method="POST" action="{{ route('maintenances.activate-emergency', $maintenance) }}" class="form-row">@csrf
+                    <select name="priority" class="form-control"><option>Rendah</option><option>Sedang</option><option>Tinggi</option><option>Kritis</option></select>
+                    <input name="vendor_name" class="form-control" placeholder="Vendor eksternal (opsional)">
+                    <input name="vendor_contact" class="form-control" placeholder="Kontak vendor">
+                    <button class="btn btn-warning">Aktifkan respons darurat</button>
+                </form>
+            @endcan
+        @endif
+
         @can('update', $maintenance)
-        <h4 style="margin-bottom: 1rem;">Update Progres Pemeliharaan</h4>
-
-        <form action="{{ route('maintenances.update', $maintenance) }}" method="POST">
-            @csrf
-            @method('PUT')
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="status">Status <span style="color: red;">*</span></label>
-                    <select id="status" name="status" class="form-control @error('status') error @enderror" required>
-                        @foreach(['Diterima', 'Dalam Proses', 'Menunggu Komponen', 'Selesai'] as $statusOption)
-                        <option value="{{ $statusOption }}" {{ old('status', $maintenance->status) === $statusOption ? 'selected' : '' }}>
-                            {{ $statusOption }}
-                        </option>
+            <form method="POST" action="{{ route('maintenances.update', $maintenance) }}" style="margin:1.25rem 0">@csrf @method('PUT')
+                <h4>{{ $maintenance->type === 'Emergensi' ? 'Catatan Penanganan' : 'Progres Pemeliharaan' }}</h4>
+                <div class="form-row">
+                    <select name="status" class="form-control" required>
+                        @foreach(($maintenance->type === 'Emergensi' ? ['Dalam Penanganan','Menunggu Komponen','Laporan Menunggu Review Ketua STTI'] : ['Diterima','Dalam Proses','Menunggu Komponen','Selesai']) as $status)
+                            @if($status === $maintenance->status || in_array($status, ($maintenance->type === 'Emergensi' ? ['Dalam Penanganan','Menunggu Komponen','Laporan Menunggu Review Ketua STTI'] : ['Diterima','Dalam Proses','Menunggu Komponen','Selesai']), true))<option value="{{ $status }}" @selected($maintenance->status === $status)>{{ $status }}</option>@endif
                         @endforeach
                     </select>
-                    @error('status')
-                    <div class="error-message" style="display: block;">{{ $message }}</div>
-                    @enderror
+                    <input name="completion_condition" class="form-control" list="conditions" placeholder="Kondisi akhir (wajib saat selesai/laporan)">
+                    @if($maintenance->type !== 'Emergensi')<input name="technician" class="form-control" value="{{ old('technician', $maintenance->technician) }}" placeholder="Teknisi / pelaksana">@endif
+                    <datalist id="conditions"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option><option>Tidak Layak Pakai</option></datalist>
                 </div>
-                <div class="form-group">
-                    <label for="cost">Biaya (Rp)</label>
-                    <input type="number" id="cost" name="cost" class="form-control @error('cost') error @enderror"
-                        value="{{ old('cost', $maintenance->cost) }}" min="0">
-                    @error('cost')
-                    <div class="error-message" style="display: block;">{{ $message }}</div>
-                    @enderror
+                <div class="form-row">
+                    <select name="incident[technician_type]" class="form-control"><option value="">Pelaksana</option><option>Internal</option><option>Eksternal</option></select>
+                    <select name="incident[technician_user_id]" class="form-control"><option value="">Pilih teknisi internal</option>@foreach($technicians as $technician)<option value="{{ $technician->id }}">{{ $technician->name }}</option>@endforeach</select>
+                    <input name="incident[technician_name]" class="form-control" placeholder="Nama teknisi/vendor">
+                    <input name="incident[technician_contact]" class="form-control" placeholder="Kontak teknisi/vendor">
                 </div>
-                <div class="form-group">
-                    <label for="technician">Nama Teknisi / Pelaksana</label>
-                    <input type="text" id="technician" name="technician" class="form-control"
-                        value="{{ old('technician', $maintenance->technician) }}">
+                <input name="incident[emergency_actions]" class="form-control" placeholder="Tindakan darurat / pekerjaan">
+                @if($maintenance->type === 'Emergensi')
+                    <select name="incident[recommendation]" class="form-control"><option value="">Pilih rekomendasi (wajib untuk review)</option><option>Kembali Beroperasi</option><option>Perlu Penggantian Aset Baru</option><option>Rekomendasi Penghapusan Aset</option></select>
+                @endif
+                <div class="form-group"><label>Rincian biaya</label>
+                    <div id="cost-items"><div class="form-row cost-item"><select name="cost_items[0][category]" class="form-control"><option>Jasa</option><option>Komponen</option><option>Lainnya</option></select><input name="cost_items[0][description]" class="form-control" placeholder="Deskripsi item"><input name="cost_items[0][quantity]" type="number" step="0.01" min="0.01" class="form-control" placeholder="Jumlah"><input name="cost_items[0][unit_price]" type="number" step="0.01" min="0" class="form-control" placeholder="Harga satuan"></div></div>
+                    <button type="button" class="btn btn-secondary" id="add-cost-item">Tambah rincian biaya</button>
+                    <small>Total dihitung di server dari rincian item.</small>
                 </div>
-            </div>
-
-            <div class="form-group">
-                <label for="description">Catatan Pengerjaan</label>
-                <textarea id="description" name="description" class="form-control" rows="3">{{ old('description', $maintenance->description) }}</textarea>
-            </div>
-
-            <div class="btn-group">
-                <button type="submit" class="btn btn-success">Update Status</button>
-            </div>
-        </form>
+                <textarea name="completion_notes" class="form-control" placeholder="Catatan penyelesaian/tindakan"></textarea>
+                <button class="btn btn-success">Simpan progres</button>
+            </form>
         @endcan
+
+        @if($maintenance->status === 'Laporan Menunggu Review Ketua STTI')
+            @can('decideEmergency', $maintenance)
+                <form method="POST" action="{{ route('maintenances.emergency-decision', $maintenance) }}" class="form-row">@csrf
+                    <select name="decision" class="form-control"><option>Disetujui</option><option>Perlu Tindak Lanjut</option></select>
+                    <input name="notes" class="form-control" required placeholder="Keputusan/catatan Ketua STTI">
+                    <button class="btn btn-primary">Catat keputusan</button>
+                </form>
+            @endcan
         @endif
-    </div>
 
-    {{-- ===== BAGIAN AUDIT TRAIL (CELAH 4) ===== --}}
-    <hr style="margin: 2rem 0;">
-    <h4 style="margin-bottom: 1rem;">📜 Riwayat Aktivitas (Audit Trail)</h4>
-    <div style="background: #f8fafc; border-radius: 8px; padding: 1.5rem;">
-        <div style="position: relative; padding-left: 2rem; border-left: 2px solid #cbd5e1;">
-            @forelse($maintenance->logs as $log)
-            <div style="margin-bottom: 1.5rem; position: relative;">
-                {{-- Titik penanda --}}
-                <div style="position: absolute; left: -2.4rem; top: 0.25rem; width: 12px; height: 12px; border-radius: 50%; background: #3b82f6;"></div>
-
-                <p style="margin: 0; font-weight: 600; color: #1e293b;">
-                    {{ $log->user->name ?? 'Sistem' }} <span style="font-weight: normal; color: #64748b;">({{ $log->user->level ?? '-' }})</span>
-                </p>
-                <p style="margin: 0; font-size: 0.85rem; color: #64748b;">
-                    {{ $log->created_at->format('d F Y H:i') }}
-                </p>
-                <p style="margin: 0.5rem 0 0; font-size: 0.9rem;">
-                    @if($log->action === 'created')
-                    Membuat laporan pemeliharaan.
-                    @else
-                    Mengubah status dari <strong>{{ $log->old_status }}</strong> menjadi <strong>{{ $log->new_status }}</strong>.
-                    @endif
-                    @if($log->notes)
-                    <br><em style="color: #475569;">"{{ $log->notes }}"</em>
-                    @endif
-                </p>
-            </div>
-            @empty
-            <p style="color: var(--text-secondary);">Belum ada riwayat aktivitas.</p>
-            @endforelse
+        <section style="margin:1.25rem 0"><h4>Lampiran Privat</h4>
+            @can('attach', $maintenance)
+                <form method="POST" enctype="multipart/form-data" action="{{ route('maintenances.attachments.store', $maintenance) }}" class="form-row">@csrf
+                    <select name="category" class="form-control"><option>Foto Insiden</option><option>Foto Perbaikan</option><option>Invoice</option><option>Bukti Transaksi</option><option>Dokumen Lain</option></select>
+                    <input type="file" name="file" accept="image/jpeg,image/png,application/pdf" required class="form-control">
+                    <button class="btn btn-secondary">Unggah</button>
+                </form>
+            @endcan
+            @foreach($maintenance->attachments as $attachment)
+                <p>{{ $attachment->category }} — <a href="{{ route('maintenances.attachments.download', [$maintenance, $attachment]) }}">{{ $attachment->original_name }}</a></p>
+            @endforeach
+        </section>
+        <section><h4>Rincian biaya</h4><ul>@forelse($maintenance->costItems as $item)<li>{{ $item->category }}: {{ $item->description }} × {{ $item->quantity }} — Rp {{ number_format($item->subtotal,0,',','.') }}</li>@empty<li>Belum ada rincian biaya.</li>@endforelse</ul><strong>Total: Rp {{ number_format($maintenance->cost,0,',','.') }}</strong></section>
+        <section><h4>Riwayat</h4>@foreach($maintenance->logs as $log)<p>{{ $log->created_at?->format('d/m/Y H:i') }} · {{ $log->user?->name ?? 'Sistem' }} · {{ $log->old_status }} → {{ $log->new_status }} · {{ $log->notes }}</p>@endforeach</section>
+        <div class="btn-group">
+            @if($maintenance->status === 'Selesai')<a class="btn btn-secondary" href="{{ route('maintenances.pdf', [$maintenance, 'record']) }}">Berita Acara PDF</a>@endif
+            @if($maintenance->type === 'Emergensi' && $maintenance->incident?->rector_decided_at)<a class="btn btn-secondary" href="{{ route('maintenances.pdf', [$maintenance, 'emergency']) }}">Laporan Insiden PDF</a>@endif
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.getElementById('add-cost-item')?.addEventListener('click', () => {
+        const container = document.getElementById('cost-items');
+        const index = container.querySelectorAll('.cost-item').length;
+        const row = document.createElement('div');
+        row.className = 'form-row cost-item';
+        row.innerHTML = `<select name="cost_items[${index}][category]" class="form-control"><option>Jasa</option><option>Komponen</option><option>Lainnya</option></select><input name="cost_items[${index}][description]" class="form-control" placeholder="Deskripsi item"><input name="cost_items[${index}][quantity]" type="number" step="0.01" min="0.01" class="form-control" placeholder="Jumlah"><input name="cost_items[${index}][unit_price]" type="number" step="0.01" min="0" class="form-control" placeholder="Harga satuan">`;
+        container.appendChild(row);
+    });
+</script>
+@endpush

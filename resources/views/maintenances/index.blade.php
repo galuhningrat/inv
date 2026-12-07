@@ -28,6 +28,15 @@
         </div>
     </div>
 
+    @if(($emergencyNotifications ?? collect())->isNotEmpty())
+        <section style="margin:0 2rem 1rem;padding:1rem;background:#fff7ed;border-left:4px solid #f97316;border-radius:6px">
+            <strong>Notifikasi respons emergency untuk Teknisi</strong>
+            @foreach($emergencyNotifications as $notification)
+                <p style="margin:.5rem 0"><a href="{{ $notification->data['url'] }}">{{ $notification->data['ticket_number'] }} — {{ $notification->data['message'] }}</a></p>
+            @endforeach
+        </section>
+    @endif
+
     {{-- Filter Status --}}
     <div style="padding: 0 2rem 1rem 2rem;">
         <form method="GET" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">

@@ -23,6 +23,8 @@ class Maintenance extends Model
         'verified_by',
         'verified_at',
         'verification_notes',
+        'completion_condition',
+        'completion_notes',
     ];
 
     protected $casts = [
@@ -76,6 +78,9 @@ class Maintenance extends Model
     {
         return match ($this->status) {
             'Menunggu Verifikasi' => 'pending',
+            'Menunggu Konfirmasi Unit', 'Laporan Menunggu Review Ketua STTI' => 'pending',
+            'Ditolak' => 'maintenance',
+            'Terkonfirmasi', 'Respons Diaktifkan', 'Dalam Penanganan' => 'borrowed',
             'Diterima' => 'borrowed',
             'Dalam Proses' => 'borrowed',
             'Menunggu Komponen' => 'maintenance',
@@ -95,7 +100,7 @@ class Maintenance extends Model
         static::created(function ($maintenance) {
             MaintenanceLog::create([
                 'maintenance_id' => $maintenance->id,
-                'user_id' => auth()->id() ?? 1,
+                'user_id' => auth()->id(),
                 'action' => 'created',
                 'new_status' => $maintenance->status,
                 'notes' => 'Laporan kerusakan dibuat.',
@@ -104,10 +109,10 @@ class Maintenance extends Model
 
         // 2. Log saat status berubah (verifikasi / proses / selesai)
         static::updated(function ($maintenance) {
-            if ($maintenance->isDirty('status')) {
+            if ($maintenance->wasChanged('status')) {
                 MaintenanceLog::create([
                     'maintenance_id' => $maintenance->id,
-                    'user_id' => auth()->id() ?? 1,
+                    'user_id' => auth()->id(),
                     'action' => 'status_changed',
                     'old_status' => $maintenance->getOriginal('status'),
                     'new_status' => $maintenance->status,
@@ -121,5 +126,20 @@ class Maintenance extends Model
     public function logs()
     {
         return $this->hasMany(MaintenanceLog::class)->latest();
+    }
+
+    public function incident()
+    {
+        return $this->hasOne(MaintenanceIncident::class);
+    }
+
+    public function costItems()
+    {
+        return $this->hasMany(MaintenanceCostItem::class);
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(MaintenanceAttachment::class);
     }
 }

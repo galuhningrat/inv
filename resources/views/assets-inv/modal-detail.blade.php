@@ -112,23 +112,27 @@
     </div>
     @endif
 
+    @can('viewScan', $asset)
     <div style="text-align: center; margin: 2rem 0; padding: 1.5rem; background: var(--light-bg); border-radius: 12px;">
         <h5 style="margin-bottom: 1rem;">QR Code</h5>
         <div id="qr-detail-{{ $asset->id }}" style="display: inline-block;"></div>
-        @if ($asset->qrCodes->count() > 0)
+        @if ($asset->qrCodes->firstWhere('status', 'Aktif'))
         <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem; font-family: monospace;">
-            {{ $asset->qrCodes->first()->code_content }}
+            {{ $asset->qrCodes->firstWhere('status', 'Aktif')->qr_code_id }}
         </p>
         @endif
     </div>
+    @endcan
 
     <div class="btn-group" style="margin-top: 2rem; justify-content: center;">
         <button class="btn btn-secondary" onclick="closeAssetModal()">Tutup</button>
-        @if ($asset->qrCodes->count() > 0)
-        <a href="{{ route('qrcodes.print', $asset->qrCodes->first()->id) }}" class="btn btn-primary" target="_blank">
+        @can('manage-qr-codes')
+        @if ($asset->qrCodes->firstWhere('status', 'Aktif'))
+        <a href="{{ route('qrcodes.print', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-primary" target="_blank">
             📄 Cetak QR
         </a>
         @endif
+        @endcan
         <a href="{{ route('assets-inv.edit', $asset->id) }}" class="btn btn-warning">
             ✏️ Edit
         </a>
@@ -137,15 +141,17 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        @if($asset - > qrCodes - > count() > 0)
+        @can('viewScan', $asset)
+        @if($asset->qrCodes->firstWhere('status', 'Aktif'))
         if (typeof QRCode !== 'undefined') {
             new QRCode(document.getElementById("qr-detail-{{ $asset->id }}"), {
-                text: "{{ route('asset.detail', ['qrcode' => $asset->qrCodes->first()->code_content]) }}",
+                text: @json(\App\Support\QrScanToken::url($asset->qrCodes->firstWhere('status', 'Aktif'))),
                 width: 150,
                 height: 150,
                 correctLevel: QRCode.CorrectLevel.H
             });
         }
         @endif
+        @endcan
     });
 </script>

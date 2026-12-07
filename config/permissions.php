@@ -49,6 +49,8 @@ return [
     'abilities' => [
         'assets' => [
             'viewAny' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab', 'Keuangan', 'Karyawan', 'Mahasiswa', 'Rektor', 'PJ Pengadaan', 'Tim Pemeliharaan', 'Administrasi', 'Dosen'],
+            'scanAll' => ['Admin', 'Sarpras', 'Rektor', 'PJ Pengadaan', 'Keuangan'],
+            'scanUnit' => ['Kalab', 'Kaprodi', 'Aslab', 'Dosen', 'Karyawan', 'Mahasiswa', 'Tim Pemeliharaan'],
             'create' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab'],
             'manageAll' => ['Admin', 'Sarpras'],
             'manageUnit' => ['Kalab', 'Kaprodi', 'Aslab'],

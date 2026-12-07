@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
-use App\Http\Controllers\Api\AssetDetailController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssetReceiptController;
 use App\Http\Controllers\AssetRequestController;
@@ -11,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IntangibleAssetController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\QrCodeController;
+use App\Http\Controllers\QrCodeScanController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -24,10 +24,12 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-// Public asset detail (QR Code scanning)
-Route::get('/detail', [AssetDetailController::class, 'show'])->name('asset.detail');
-
 // Authenticated routes
+Route::get('/scan/{token}', [QrCodeScanController::class, 'show'])
+    ->where('token', '[A-Za-z0-9_-]{43}')
+    ->middleware(['throttle:30,1', 'auth'])
+    ->name('qrcodes.scan');
+
 Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -162,6 +164,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/qrcodes/{qrCode}', [QrCodeController::class, 'show'])->name('qrcodes.show');
         Route::delete('/qrcodes/{qrCode}', [QrCodeController::class, 'destroy'])->name('qrcodes.destroy');
         Route::post('/qrcodes/{qrCode}/toggle-status', [QrCodeController::class, 'toggleStatus'])->name('qrcodes.toggle-status');
+        Route::post('/qrcodes/{qrCode}/regenerate-token', [QrCodeController::class, 'regenerateToken'])->name('qrcodes.regenerate-token');
         Route::get('/qrcodes/{qrCode}/print', [QrCodeController::class, 'print'])->name('qrcodes.print');
     });
 });

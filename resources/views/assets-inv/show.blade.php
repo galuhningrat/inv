@@ -68,12 +68,12 @@ $unitData = $asset->unit_data ?? [];
 
                     {{-- 🔥 TOMBOL CETAK & EXPORT PDF SINGLE 🔥 --}}
                     @can('manage-qr-codes')
-                    @if ($asset->qrCodes->count() > 0)
+                    @if ($asset->qrCodes->firstWhere('status', 'Aktif'))
                     {{-- Cetak via Browser --}}
-                    <a href="{{ route('qrcodes.print', $asset->qrCodes->first()->id) }}" class="btn btn-secondary" target="_blank">🖨️ Cetak QR</a>
+                    <a href="{{ route('qrcodes.print', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-secondary" target="_blank">🖨️ Cetak QR</a>
 
                     {{-- Export PDF --}}
-                    <a href="{{ route('qrcodes.pdf', $asset->qrCodes->first()->id) }}" class="btn btn-danger">📄 Export pdf Qr</a>
+                    <a href="{{ route('qrcodes.pdf', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-danger">📄 Export pdf Qr</a>
                     @else
                     <button class="btn btn-secondary" disabled>QR Belum Tersedia</button>
                     @endif
@@ -181,12 +181,13 @@ $unitData = $asset->unit_data ?? [];
 @endsection
 
 @push('scripts')
+@can('viewScan', $asset)
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const qrContainer = document.getElementById('qrCodeContainer');
-        const qrUrl = "{{ route('asset.detail', ['qrcode' => $asset->qr_code]) }}";
+        const qrUrl = @json($asset->qrCodes->firstWhere('status', 'Aktif') ? \App\Support\QrScanToken::url($asset->qrCodes->firstWhere('status', 'Aktif')) : null);
 
-        if (qrContainer && typeof QRCode !== 'undefined') {
+        if (qrContainer && qrUrl && typeof QRCode !== 'undefined') {
             new QRCode(qrContainer, {
                 text: qrUrl,
                 width: 150,
@@ -197,4 +198,5 @@ $unitData = $asset->unit_data ?? [];
     });
 
 </script>
+@endcan
 @endpush

@@ -565,6 +565,63 @@
         </form>
     </div>
 </div>
+        {{-- DOKUMEN FORM PENERIMAAN BARANG (FPB) --}}
+        @if ($assetRequest->receipts && $assetRequest->receipts->count() > 0)
+            <div style="margin-top: 2rem; background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #1d4ed8; border-radius: 10px; padding: 1.25rem 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                    <div>
+                        <h4 style="margin: 0; color: #1e293b; font-size: 1.05rem;">&#128196; Dokumen Form Penerimaan Barang (FPB &mdash; STTI)</h4>
+                        <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: #64748b;">
+                            Cetak bukti penerimaan resmi untuk ditandatangani, lalu unggah hasil pindaian bertandatangan sebagai arsip audit.
+                        </p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                    @foreach ($assetRequest->receipts as $rcp)
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                    <strong style="font-family: monospace; font-size: 0.95rem; color: #0f172a;">{{ $rcp->receipt_number }}</strong>
+                                    <span style="font-size: 0.8rem; color: #64748b;">&bull; Tanggal Terima: {{ $rcp->received_date->format('d M Y') }}</span>
+                                    @if ($rcp->signed_file_path)
+                                        <span style="background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px;">&#9989; Arsip Bertandatangan Tersimpan</span>
+                                    @else
+                                        <span style="background: #fef3c7; color: #92400e; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px;">Menunggu Scan Bertandatangan</span>
+                                    @endif
+                                </div>
+                                <div style="font-size: 0.83rem; color: #475569; margin-top: 0.3rem;">
+                                    Penerima: <strong>{{ $rcp->receiver_name }}</strong> ({{ $rcp->recipient_department }}) &bull; Kabag Pengadaan: <strong>{{ $rcp->procurement_head_name }}</strong>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                <a href="{{ route('asset-receipts.pdf', $rcp) }}" target="_blank" class="btn btn-primary" style="font-size: 0.85rem; padding: 0.45rem 0.9rem;">
+                                    &#128424;&#65039; Cetak Form PDF
+                                </a>
+
+                                @if ($rcp->signed_file_path)
+                                    <a href="{{ route('asset-receipts.download-signed', $rcp) }}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.45rem 0.9rem;">
+                                        &#11015;&#65039; Unduh Scan Bertandatangan
+                                    </a>
+                                @endif
+
+                                @can('receive', $assetRequest)
+                                    <form action="{{ route('asset-receipts.upload-signed', $rcp) }}" method="POST" enctype="multipart/form-data" style="display: flex; gap: 0.4rem; align-items: center; margin: 0;">
+                                        @csrf
+                                        <input type="file" name="signed_receipt_file" accept=".pdf,.jpg,.jpeg,.png" required style="font-size: 0.78rem; max-width: 195px;">
+                                        <button type="submit" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.42rem 0.75rem;">
+                                            &#128228; {{ $rcp->signed_file_path ? 'Ganti Scan' : 'Unggah Scan' }}
+                                        </button>
+                                    </form>
+                                @endcan
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
 @endsection
 
 @push('scripts')

@@ -35,9 +35,9 @@
                                 {{ $qr->asset->name ?? 'N/A' }}</h4>
                             <p style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 0.5rem;">
                                 {{ $qr->qr_code_id }}</p>
-                            <p
+                                <p
                                 style="font-family: monospace; font-size: 0.7rem; color: var(--text-secondary); word-break: break-all; margin-bottom: 1rem;">
-                                {{ $qr->code_content }}</p>
+                                {{ $qr->qr_code_id }}</p>
 
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
@@ -95,7 +95,7 @@
                             <td>
                                 <code
                                     style="background: var(--light-bg); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem;">
-                                        {{ Str::limit($qr->code_content, 20) }}
+                                        {{ $qr->qr_code_id }}
                                     </code>
                             </td>
                             <td>
@@ -141,12 +141,14 @@
         document.addEventListener('DOMContentLoaded', function () {
             // Generate QR Codes for each card
             @foreach($qrCodes as $qr)
+                @if($qr->status === 'Aktif' && $qr->scan_token_ciphertext)
                 new QRCode(document.getElementById("qrcode-{{ $qr->id }}"), {
-                    text: "{{ route('asset.detail', ['qrcode' => $qr->code_content]) }}",
+                    text: @json(\App\Support\QrScanToken::url($qr)),
                     width: 100,
                     height: 100,
                     correctLevel: QRCode.CorrectLevel.M
                 });
+                @endif
             @endforeach
 
         // Search functionality

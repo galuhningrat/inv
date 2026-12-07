@@ -128,6 +128,14 @@
                 </button>
             </form>
 
+            @if($qrCode->status === 'Aktif')
+            <form action="{{ route('qrcodes.regenerate-token', $qrCode) }}" method="POST" style="display: inline;"
+                onsubmit="return confirm('Token lama akan langsung tidak berlaku. Lanjutkan regenerasi?')">
+                @csrf
+                <button type="submit" class="btn btn-warning">Regenerasi Token</button>
+            </form>
+            @endif
+
             {{-- Tombol Cetak via Browser --}}
             <a href="{{ route('qrcodes.print', $qrCode->id) }}" class="btn btn-primary" target="_blank">🖨️ Cetak QR Code</a>
 
@@ -146,10 +154,11 @@
 @endsection
 
 @push('scripts')
+@if($qrCode->status === 'Aktif' && $qrCode->scan_token_ciphertext)
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const qrContainer = document.getElementById('qrCodeContainer');
-        const qrUrl = "{{ route('asset.detail', ['qrcode' => $qrCode->code_content]) }}";
+        const qrUrl = @json(\App\Support\QrScanToken::url($qrCode));
 
         if (qrContainer && typeof QRCode !== 'undefined') {
             new QRCode(qrContainer, {
@@ -162,4 +171,5 @@
     });
 
 </script>
+@endif
 @endpush

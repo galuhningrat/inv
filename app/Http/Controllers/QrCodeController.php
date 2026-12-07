@@ -7,7 +7,9 @@ use App\Models\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 use App\Models\ActivityLog;
+use App\Support\QrScanToken;
 use SimpleSoftwareIO\QrCode\Facades\QrCode as QrCodeGenerator;
 
 class QrCodeController extends Controller
@@ -57,7 +59,7 @@ class QrCodeController extends Controller
         $svg = QrCodeGenerator::size(300)
             ->format('svg')
             ->errorCorrection('H')
-            ->generate(route('asset.detail', ['qrcode' => $qrCode->code_content]));
+            ->generate(QrScanToken::url($qrCode));
 
         // Bungkus dalam array agar view-nya bisa sama dengan printBatch
         $qrCodesData = [
@@ -80,13 +82,16 @@ class QrCodeController extends Controller
 
         foreach ($batch->assets as $asset) {
             foreach ($asset->qrCodes as $qrCode) {
+                if ($qrCode->status !== 'Aktif') {
+                    continue;
+                }
                 // Pastikan relasi dimuat untuk view
                 $qrCode->setRelation('asset', $asset);
 
                 $svg = QrCodeGenerator::size(300)
                     ->format('svg')
                     ->errorCorrection('H')
-                    ->generate(route('asset.detail', ['qrcode' => $qrCode->code_content]));
+                    ->generate(QrScanToken::url($qrCode));
 
                 $qrCodesData[] = [
                     'qrCode' => $qrCode,
@@ -104,12 +109,32 @@ class QrCodeController extends Controller
     public function toggleStatus(QrCode $qrCode)
     {
         Gate::authorize('manage-qr-codes');
-        $qrCode->update([
-            'status' => $qrCode->status === 'Aktif' ? 'Nonaktif' : 'Aktif'
-        ]);
+        DB::transaction(function () use ($qrCode): void {
+            $locked = QrCode::lockForUpdate()->findOrFail($qrCode->id);
+            if ($locked->status === 'Aktif') {
+                $locked->status = 'Nonaktif';
+                $locked->scan_token_hash = null;
+                $locked->scan_token_ciphertext = null;
+                $locked->token_rotated_at = now();
+            } else {
+                $locked->status = 'Aktif';
+                QrScanToken::assign($locked);
+            }
+            $locked->save();
+        });
+        $qrCode->refresh();
         ActivityLog::record('QR_STATUS_UPDATED', "Mengubah status QR Code {$qrCode->qr_code_id}");
 
         return redirect()->back()->with('success', 'Status QR Code berhasil diubah.');
+    }
+
+    public function regenerateToken(QrCode $qrCode)
+    {
+        Gate::authorize('manage-qr-codes');
+        QrScanToken::rotate($qrCode);
+        ActivityLog::record('QR_TOKEN_REGENERATED', "Meregenerasi token QR Code {$qrCode->qr_code_id}");
+
+        return redirect()->back()->with('success', 'Token QR Code berhasil diregenerasi. QR cetak lama tidak lagi berlaku.');
     }
 
     /**
@@ -119,6 +144,7 @@ class QrCodeController extends Controller
     {
         Gate::authorize('manage-qr-codes');
         ActivityLog::record('QR_DELETED', "Menghapus QR Code {$qrCode->qr_code_id}");
+        QrScanToken::revoke($qrCode);
         $qrCode->delete();
         return redirect()->back()->with('success', 'QR Code berhasil dihapus.');
     }
@@ -132,7 +158,7 @@ class QrCodeController extends Controller
         $svg = QrCodeGenerator::size(300)
             ->format('svg')
             ->errorCorrection('H')
-            ->generate(route('asset.detail', ['qrcode' => $qrCode->code_content]));
+            ->generate(QrScanToken::url($qrCode));
 
         $qrCodesData = [
             // 🔥 ENCODE SVG KE BASE64 AGAR DOMBDF BISA MERENDERNYA 🔥
@@ -152,11 +178,16 @@ class QrCodeController extends Controller
     {
         Gate::authorize('manage-qr-codes');
 
-        $qrCodesData = QrCode::with('asset.batch.assetType')->latest()->get()->map(function ($qrCode) {
+        $qrCodesData = QrCode::with('asset.batch.assetType')
+            ->where('status', 'Aktif')
+            ->whereHas('asset')
+            ->latest()
+            ->get()
+            ->map(function ($qrCode) {
             $svg = QrCodeGenerator::size(300)
                 ->format('svg')
                 ->errorCorrection('H')
-                ->generate(route('asset.detail', ['qrcode' => $qrCode->code_content]));
+                ->generate(QrScanToken::url($qrCode));
 
             return [
                 'qrCode' => $qrCode,
@@ -180,13 +211,16 @@ class QrCodeController extends Controller
 
         foreach ($batch->assets as $asset) {
             foreach ($asset->qrCodes as $qrCode) {
+                if ($qrCode->status !== 'Aktif') {
+                    continue;
+                }
                 $qrCode->setRelation('asset', $asset);
 
                 // 🔥 KEMBALIKAN KE FORMAT SVG 🔥
                 $svg = QrCodeGenerator::size(300)
                     ->format('svg')
                     ->errorCorrection('H')
-                    ->generate(route('asset.detail', ['qrcode' => $qrCode->code_content]));
+                    ->generate(QrScanToken::url($qrCode));
 
                 $qrCodesData[] = [
                     'qrCode' => $qrCode,

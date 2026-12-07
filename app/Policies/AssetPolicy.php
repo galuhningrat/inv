@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\Asset;
 use App\Support\AssetSensitiveData;
+use Illuminate\Database\Eloquent\Builder;
 
 class AssetPolicy
 {
@@ -23,6 +24,35 @@ class AssetPolicy
     public function viewSensitive(User $user, Asset $asset): bool
     {
         return AssetSensitiveData::canView($user, $asset);
+    }
+
+    public function viewScan(User $user, Asset $asset): bool
+    {
+        $abilities = config('permissions.abilities.assets');
+
+        if (in_array($user->level, $abilities['scanAll'] ?? [], true)) {
+            return true;
+        }
+
+        return in_array($user->level, $abilities['scanUnit'] ?? [], true)
+            && $user->unit_id !== null
+            && $asset->unit_id !== null
+            && (int) $user->unit_id === (int) $asset->unit_id;
+    }
+
+    public function scopeScanQuery(Builder $query, User $user): Builder
+    {
+        $abilities = config('permissions.abilities.assets');
+
+        if (in_array($user->level, $abilities['scanAll'] ?? [], true)) {
+            return $query;
+        }
+
+        if (in_array($user->level, $abilities['scanUnit'] ?? [], true) && $user->unit_id !== null) {
+            return $query->where('unit_id', $user->unit_id);
+        }
+
+        return $query->whereRaw('1 = 0');
     }
 
     // CREATE: hanya role tertentu

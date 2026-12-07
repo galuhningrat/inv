@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use App\Support\QrScanToken;
 
 
 class QrCode extends Model
@@ -26,6 +27,10 @@ class QrCode extends Model
         static::creating(function ($qrCode) {
             if (empty($qrCode->qr_code_id)) {
                 $qrCode->qr_code_id = self::generateQrCodeId();
+            }
+
+            if (($qrCode->status ?? 'Aktif') === 'Aktif' && empty($qrCode->scan_token_hash)) {
+                QrScanToken::assign($qrCode);
             }
         });
     }

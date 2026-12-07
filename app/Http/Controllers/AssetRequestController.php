@@ -587,7 +587,7 @@ class AssetRequestController extends Controller
 
                 $rules = [
                     'purchase_date' => 'required|date',
-            'receipt_notes' => 'nullable|string|max:2000',
+            'receipt_global_notes' => 'nullable|string|max:2000',
                     'penanggung_jawab_id' => ['nullable', Rule::exists('users', 'id')->whereNull('deleted_at')],
                     'unit_id' => 'nullable|integer|exists:units,id',
                     'location_id' => 'nullable|integer|exists:locations,id',
@@ -898,7 +898,7 @@ class AssetRequestController extends Controller
                     'receiver_name'         => Auth::user()->name ?? 'Staf Sarpras',
                     'procurement_head_name' => $procurementHead,
                     'recipient_department'  => $deptLabel,
-                    'notes'                 => $validated['receipt_notes'] ?? null,
+                    'notes'                 => $validated['receipt_global_notes'] ?? null,
                     'items_snapshot'        => $snapshotItems,
                 ]);
 

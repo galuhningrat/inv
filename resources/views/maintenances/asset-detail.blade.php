@@ -32,14 +32,15 @@
         {{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : ($asset->batch->price === null ? 'Terbatas' : '-') }}
     </p>
 
-    @if($asset->qrCodes && $asset->qrCodes->count() > 0)
+    @can('viewScan', $asset)
+    @if($asset->qrCodes && $asset->qrCodes->firstWhere('status', 'Aktif'))
     <div style="text-align: center; margin: 1.5rem 0;">
         <h5>QR Code</h5>
         <div style="display: inline-block; padding: 10px; background: white; border-radius: 8px;">
             <div id="qr-modal-{{ $asset->id }}"></div>
         </div>
         <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">
-            {{ $asset->qrCodes->first()->code_content }}
+            {{ $asset->qrCodes->firstWhere('status', 'Aktif')->qr_code_id }}
         </p>
     </div>
 
@@ -47,7 +48,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             if (typeof QRCode !== 'undefined') {
                 new QRCode(document.getElementById("qr-modal-{{ $asset->id }}"), {
-                    text: "{{ route('asset.detail', ['qrcode' => $asset->qrCodes->first()->code_content]) }}",
+                    text: @json(\App\Support\QrScanToken::url($asset->qrCodes->firstWhere('status', 'Aktif'))),
                     width: 120,
                     height: 120,
                     correctLevel: QRCode.CorrectLevel.H
@@ -56,12 +57,13 @@
         });
     </script>
     @endif
+    @endcan
 
     <div class="btn-group" style="margin-top: 1.5rem;">
         <button class="btn btn-primary" onclick="closeModal('assetDetailModal')">Tutup</button>
         @can('manage-qr-codes')
-        @if($asset->qrCodes && $asset->qrCodes->count() > 0)
-        <a href="{{ route('qrcodes.print', $asset->qrCodes->first()->id) }}" class="btn btn-secondary"
+        @if($asset->qrCodes && $asset->qrCodes->firstWhere('status', 'Aktif'))
+        <a href="{{ route('qrcodes.print', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-secondary"
             target="_blank">Cetak QR Code</a>
         @endif
         @endcan

@@ -853,6 +853,12 @@ class AssetController extends Controller
                 Storage::disk('public')->delete($asset->image);
             }
 
+            $asset->qrCodes()->update([
+                'status' => 'Nonaktif',
+                'scan_token_hash' => null,
+                'scan_token_ciphertext' => null,
+                'token_rotated_at' => now(),
+            ]);
             $asset->qrCodes()->delete();
             $asset->delete();
 
@@ -918,6 +924,12 @@ class AssetController extends Controller
                             if ($asset->image && Storage::disk('public')->exists($asset->image)) {
                                 Storage::disk('public')->delete($asset->image);
                             }
+                            $asset->qrCodes()->update([
+                                'status' => 'Nonaktif',
+                                'scan_token_hash' => null,
+                                'scan_token_ciphertext' => null,
+                                'token_rotated_at' => now(),
+                            ]);
                             $asset->qrCodes()->delete();
                             $asset->delete();
                             $deleted++;
@@ -930,6 +942,12 @@ class AssetController extends Controller
                         if ($asset->image && Storage::disk('public')->exists($asset->image)) {
                             Storage::disk('public')->delete($asset->image);
                         }
+                        $asset->qrCodes()->update([
+                            'status' => 'Nonaktif',
+                            'scan_token_hash' => null,
+                            'scan_token_ciphertext' => null,
+                            'token_rotated_at' => now(),
+                        ]);
                         $asset->qrCodes()->delete();
                         $asset->delete();
                         $deleted++;

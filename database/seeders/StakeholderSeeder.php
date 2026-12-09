@@ -14,9 +14,9 @@ class StakeholderSeeder extends Seeder
         // 1. Cari Unit yang sudah ada (menggunakan LIKE agar fleksibel)
         $unitRektorat = Unit::where('name', 'LIKE', '%Rektorat%')->first() ?? Unit::create(['name' => 'Rektorat', 'category' => 'Pimpinan', 'type' => 'biro']);
         $unitSarpras = Unit::where('name', 'LIKE', '%Fasilitas Umum%')->first() ?? Unit::create(['name' => 'Fasilitas Umum', 'category' => 'Sarpras', 'type' => 'biro']);
-        $unitTI = Unit::where('name', 'LIKE', '%Informatika%')->first() ?? Unit::create(['name' => 'Teknik Informatika', 'category' => 'Akademik', 'type' => 'prodi']);
-        $unitTE = Unit::where('name', 'LIKE', '%Elektro%')->first() ?? Unit::create(['name' => 'Teknik Elektro', 'category' => 'Akademik', 'type' => 'prodi']);
-        $unitTM = Unit::where('name', 'LIKE', '%Mesin%')->first() ?? Unit::create(['name' => 'Teknik Mesin', 'category' => 'Akademik', 'type' => 'prodi']);
+        $unitTI = Unit::where('name', 'LIKE', '%Informatika%')->first() ?? Unit::create(['name' => 'Teknik Informatika', 'category' => 'Akademik', 'type' => 'prodi', 'asset_id_code' => 'TI']);
+        $unitTE = Unit::where('name', 'LIKE', '%Elektro%')->first() ?? Unit::create(['name' => 'Teknik Elektro', 'category' => 'Akademik', 'type' => 'prodi', 'asset_id_code' => 'TE']);
+        $unitTM = Unit::where('name', 'LIKE', '%Mesin%')->first() ?? Unit::create(['name' => 'Teknik Mesin', 'category' => 'Akademik', 'type' => 'prodi', 'asset_id_code' => 'TM']);
         $unitUPA = Unit::where('name', 'LIKE', '%Administratif%')->first() ?? Unit::create(['name' => 'Unit Kerja Administratif', 'category' => 'Administrasi', 'type' => 'biro']);
 
         // 2. Daftar Stakeholder (Level disesuaikan dengan permissions.php & Controller)

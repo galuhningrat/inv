@@ -183,16 +183,24 @@ class QrCodeController extends Controller
         $limit = min(max((int) $request->query('limit', 250), 1), 500);
         $offset = max((int) $request->query('offset', 0), 0);
 
-        $query = QrCode::with('asset.batch.assetType')
-            ->where('status', 'Aktif')
-            ->whereHas('asset');
+        $query = QrCode::query()
+            ->select('qr_codes.*')
+            ->join('assets', 'assets.id', '=', 'qr_codes.asset_id')
+            ->leftJoin('units', 'units.id', '=', 'assets.unit_id')
+            ->leftJoin('asset_batches', 'asset_batches.id', '=', 'assets.asset_batch_id')
+            ->leftJoin('asset_types', 'asset_types.id', '=', 'asset_batches.asset_type_id')
+            ->with(['asset.batch.assetType', 'asset.unit'])
+            ->where('qr_codes.status', 'Aktif')
+            ->whereNull('assets.deleted_at');
 
         if ($request->filled('unit_id')) {
-            $unitId = (int) $request->query('unit_id');
-            $query->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+            $query->where('assets.unit_id', (int) $request->query('unit_id'));
         }
 
-        $qrCodesData = $query->latest()
+        $qrCodesData = $query
+            ->orderByRaw('COALESCE(units.name, \'ZZZ\') ASC')
+            ->orderByRaw('COALESCE(asset_types.name, \'ZZZ\') ASC')
+            ->orderBy('assets.asset_id', 'ASC')
             ->skip($offset)
             ->take($limit)
             ->get()

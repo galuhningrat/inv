@@ -9,6 +9,7 @@ use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IntangibleAssetController;
 use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\NotificationInboxController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\QrCodeScanController;
 use App\Http\Controllers\ReportController;
@@ -31,6 +32,9 @@ Route::get('/scan/{token}', [QrCodeScanController::class, 'show'])
     ->name('qrcodes.scan');
 
 Route::middleware(['auth'])->group(function () {
+    Route::post('/notifications/{id}/read', [NotificationInboxController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationInboxController::class, 'markAllAsRead'])->name('notifications.read-all');
+
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/api/stats', [DashboardController::class, 'getStats'])->name('api.stats');

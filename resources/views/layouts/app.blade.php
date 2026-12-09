@@ -56,6 +56,21 @@
             font-weight: bold;
             border-bottom: 2px solid #0f172a;
         }
+
+        .notification-menu { position: relative; }
+        .notification-bell { position: relative; display: grid; place-items: center; width: 40px; height: 40px; list-style: none; cursor: pointer; border-radius: 8px; background: var(--secondary-color, #f1f5f9); }
+        .notification-bell::-webkit-details-marker { display: none; }
+        .notification-count { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 1px 4px; border-radius: 999px; background: #dc2626; color: #fff; text-align: center; font-size: 10px; font-weight: 700; }
+        .notification-dropdown { position: absolute; z-index: 1000; top: calc(100% + 8px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #1f2937; box-shadow: 0 12px 30px #0f172a24; }
+        .notification-dropdown-heading, .notification-entry { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .notification-dropdown-heading { padding: 6px 8px 10px; border-bottom: 1px solid #e5e7eb; }
+        .notification-entry { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
+        .notification-entry.is-unread { background: #eff6ff; }
+        .notification-entry-link { display: grid; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
+        .notification-entry-link span { font-size: 13px; }
+        .notification-entry-link small { color: #64748b; font-size: 11px; }
+        .notification-action { padding: 0; border: 0; background: none; color: #2563eb; cursor: pointer; white-space: nowrap; font-size: 11px; }
+        .notification-empty { margin: 12px 8px; color: #64748b; font-size: 13px; }
     </style>
     @stack('styles')
 </head>
@@ -216,6 +231,55 @@
                     <span class="navbar-brand" id="pageTitle">@yield('page-title', 'Dashboard')</span>
                 </div>
                 <div class="navbar-nav">
+                    @php
+                        $headerNotifications = auth()->user()->notifications()->latest()->limit(8)->get();
+                        $headerUnreadCount = auth()->user()->unreadNotifications()->count();
+                    @endphp
+                    <details class="notification-menu">
+                        <summary class="notification-bell" aria-label="Notifikasi" title="Notifikasi">
+                            <span aria-hidden="true">🔔</span>
+                            @if ($headerUnreadCount > 0)
+                                <span class="notification-count">{{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}</span>
+                            @endif
+                        </summary>
+                        <div class="notification-dropdown">
+                            <div class="notification-dropdown-heading">
+                                <strong>Notifikasi</strong>
+                                @if ($headerUnreadCount > 0)
+                                    <form method="POST" action="{{ route('notifications.read-all') }}">
+                                        @csrf
+                                        <button type="submit" class="notification-action">Tandai semua dibaca</button>
+                                    </form>
+                                @endif
+                            </div>
+                            @forelse ($headerNotifications as $notification)
+                                @php $notificationData = $notification->data ?? []; @endphp
+                                <div class="notification-entry {{ $notification->read_at ? '' : 'is-unread' }}">
+                                    @if (!empty($notificationData['url']))
+                                        <a href="{{ $notificationData['url'] }}" class="notification-entry-link">
+                                            <strong>{{ $notificationData['title'] ?? $notificationData['ticket_number'] ?? 'Notifikasi SINADAS' }}</strong>
+                                            <span>{{ $notificationData['message'] ?? 'Ada informasi baru.' }}</span>
+                                            <small>{{ $notification->created_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</small>
+                                        </a>
+                                    @else
+                                        <div class="notification-entry-link">
+                                            <strong>{{ $notificationData['title'] ?? 'Notifikasi SINADAS' }}</strong>
+                                            <span>{{ $notificationData['message'] ?? 'Ada informasi baru.' }}</span>
+                                            <small>{{ $notification->created_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</small>
+                                        </div>
+                                    @endif
+                                    @if (!$notification->read_at)
+                                        <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
+                                            @csrf
+                                            <button type="submit" class="notification-action">Tandai dibaca</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="notification-empty">Belum ada notifikasi.</p>
+                            @endforelse
+                        </div>
+                    </details>
                     <button class="btn btn-secondary" onclick="toggleDarkMode()" id="darkModeBtn"
                         aria-label="Toggle Dark Mode">
                         <span id="darkModeToggleIcon">🌙</span>

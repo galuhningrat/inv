@@ -174,31 +174,45 @@ class QrCodeController extends Controller
         return $pdf->download($fileName);
     }
 
-    public function exportAllPdf()
+    public function exportAllPdf(Request $request)
     {
         Gate::authorize('manage-qr-codes');
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
 
-        $qrCodesData = QrCode::with('asset.batch.assetType')
+        $limit = min(max((int) $request->query('limit', 250), 1), 500);
+        $offset = max((int) $request->query('offset', 0), 0);
+
+        $query = QrCode::with('asset.batch.assetType')
             ->where('status', 'Aktif')
-            ->whereHas('asset')
-            ->latest()
+            ->whereHas('asset');
+
+        if ($request->filled('unit_id')) {
+            $unitId = (int) $request->query('unit_id');
+            $query->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+        }
+
+        $qrCodesData = $query->latest()
+            ->skip($offset)
+            ->take($limit)
             ->get()
             ->map(function ($qrCode) {
-            $svg = QrCodeGenerator::size(300)
-                ->format('svg')
-                ->errorCorrection('H')
-                ->generate(QrScanToken::url($qrCode));
+                $svg = QrCodeGenerator::size(160)
+                    ->format('svg')
+                    ->errorCorrection('M')
+                    ->generate(QrScanToken::url($qrCode));
 
-            return [
-                'qrCode' => $qrCode,
-                'qrCodeBase64' => 'data:image/svg+xml;base64,' . base64_encode($svg),
-            ];
-        })->all();
+                return [
+                    'qrCode' => $qrCode,
+                    'qrCodeBase64' => 'data:image/svg+xml;base64,' . base64_encode($svg),
+                ];
+            })->all();
 
         $pdf = Pdf::loadView('qrcodes.pdf', compact('qrCodesData'));
         $pdf->setPaper('A4', 'portrait');
 
-        return $pdf->download('daftar-qrcode.pdf');
+        $suffix = $offset > 0 ? "-bagian-" . ((int) floor($offset / $limit) + 1) : '';
+        return $pdf->download("daftar-qrcode{$suffix}.pdf");
     }
 
     public function exportBatchPdf(Request $request)

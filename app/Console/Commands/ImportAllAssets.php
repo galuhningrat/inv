@@ -102,7 +102,7 @@ class ImportAllAssets extends Command
 
                 $kondisiRaw = strtolower(trim((string) ($data[11] ?? 'baik')));
                 $kondisi = match (true) {
-                    str_contains($kondisiRaw, 'berat') => 'Rusak Berat',
+                    str_contains($kondisiRaw, 'berat') || str_contains($kondisiRaw, 'hilang') => 'Rusak Berat',
                     str_contains($kondisiRaw, 'ringan') => 'Rusak Ringan',
                     default => 'Baik',
                 };
@@ -110,7 +110,7 @@ class ImportAllAssets extends Command
                 $statusRaw = strtolower(trim((string) ($data[12] ?? 'aktif')));
                 $statusAset = match (true) {
                     str_contains($statusRaw, 'perbaikan') => 'Maintenance',
-                    str_contains($statusRaw, 'hilang') || str_contains($kondisiRaw, 'hilang') => 'Hilang',
+                    str_contains($statusRaw, 'hilang') || str_contains($kondisiRaw, 'hilang') => 'Rusak',
                     default => 'Tersedia',
                 };
 

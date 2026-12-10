@@ -44,7 +44,7 @@ class DemoPresentationSeeder extends Seeder
         // A. Aset Non-Fisik (1 Aktif Panjang, 1 Mendekati Kedaluwarsa H-7, 1 Kedaluwarsa H+2)
         $iaActive = IntangibleAsset::create([
             'name'                => 'Google Workspace for Education Plus',
-            'category'            => 'Cloud & SaaS',
+            'category'            => 'Cloud Subscription',
             'vendor'              => 'Google Asia Pacific',
             'billing_model'       => 'Langganan Tahunan',
             'license_type'        => 'Subscription',

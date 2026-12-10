@@ -170,6 +170,8 @@ class ImportAllAssets extends Command
 
                         for ($u = 1; $u <= $jumlah; $u++) {
                             $sn = $kode !== '' ? "{$kode}-{$u}" : null;
+                            $unitCode = Unit::find($targetUnitId)?->asset_id_code ?: 'UM';
+                            $qrContent = $assetType->code . '-' . $unitCode . '-' . strtoupper(base_convert((string) time(), 10, 36)) . '-' . strtoupper(\Illuminate\Support\Str::random(6));
                             $asset = Asset::create([
                                 'asset_batch_id' => $batch->id,
                                 'unit_id'        => $targetUnitId,
@@ -178,6 +180,7 @@ class ImportAllAssets extends Command
                                 'status'         => $statusAset,
                                 'pic_id'         => $picId,
                                 'serial_number'  => $sn,
+                                'qr_code'        => $qrContent,
                                 'unit_data'      => $unitData,
                             ]);
 

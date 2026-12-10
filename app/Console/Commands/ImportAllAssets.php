@@ -175,7 +175,7 @@ class ImportAllAssets extends Command
                             $asset = Asset::create([
                                 'asset_batch_id' => $batch->id,
                                 'unit_id'        => $targetUnitId,
-                                'location'       => $lokasiStr !== '' ? $lokasiStr : null,
+                                'location'       => $lokasiStr !== '' ? $lokasiStr : 'Gudang / Ruang Unit',
                                 'condition'      => $kondisi,
                                 'status'         => $statusAset,
                                 'pic_id'         => $picId,

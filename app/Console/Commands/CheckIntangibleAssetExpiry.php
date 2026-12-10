@@ -110,12 +110,12 @@ class CheckIntangibleAssetExpiry extends Command
                     $stats[$result === 'sent' ? 'sent' : 'duplicates']++;
                 } catch (Throwable $exception) {
                     $stats['failures']++;
-                    Log::error('Failed to send intangible expiry reminder.', [
+                    $this->logSafely(fn () => Log::error('Failed to send intangible expiry reminder.', [
                         'asset_id' => $asset->id,
                         'recipient_id' => $recipient->id,
                         'event_type' => $eventType,
                         'exception' => $exception->getMessage(),
-                    ]);
+                    ]));
                 }
             }
         }
@@ -128,8 +128,17 @@ class CheckIntangibleAssetExpiry extends Command
         );
 
         $this->info($summary);
-        Log::info($summary, $stats + ['dry_run' => $dryRun]);
+        $this->logSafely(fn () => Log::info($summary, $stats + ['dry_run' => $dryRun]));
 
         return $stats['failures'] > 0 ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    private function logSafely(callable $write): void
+    {
+        try {
+            $write();
+        } catch (Throwable) {
+            $this->warn('Ringkasan command tampil di output; channel log tidak tersedia pada sesi ini.');
+        }
     }
 }

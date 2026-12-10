@@ -88,11 +88,11 @@ class RemindOverdueBorrowings extends Command
                     $stats[$result === 'sent' ? 'sent' : 'duplicates']++;
                 } catch (Throwable $exception) {
                     $stats['failures']++;
-                    Log::error('Failed to send overdue borrowing reminder.', [
+                    $this->logSafely(fn () => Log::error('Failed to send overdue borrowing reminder.', [
                         'borrowing_id' => $borrowing->id,
                         'recipient_id' => $recipient->id,
                         'exception' => $exception->getMessage(),
-                    ]);
+                    ]));
                 }
             }
         }
@@ -103,9 +103,18 @@ class RemindOverdueBorrowings extends Command
             $stats['without_recipients'], $stats['failures'], $dryRun ? ' (dry-run)' : '',
         );
         $this->info($summary);
-        Log::info($summary, $stats + ['dry_run' => $dryRun]);
+        $this->logSafely(fn () => Log::info($summary, $stats + ['dry_run' => $dryRun]));
 
         return $stats['failures'] > 0 ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    private function logSafely(callable $write): void
+    {
+        try {
+            $write();
+        } catch (Throwable) {
+            $this->warn('Ringkasan command tampil di output; channel log tidak tersedia pada sesi ini.');
+        }
     }
 
     /** @return array<int, array{name:string, quantity:int}> */

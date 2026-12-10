@@ -29,6 +29,13 @@ class DemoPresentationSeeder extends Seeder
             throw new RuntimeException('DemoPresentationSeeder dilarang dijalankan pada environment production.');
         }
 
+        if ($this->demoDataAlreadySeeded()) {
+            $this->runReminderCommands();
+            $this->command?->info('✅ Data demo sudah tersedia; pengingat operasional diperiksa tanpa membuat duplikasi.');
+
+            return;
+        }
+
         $sarpras   = User::where('username', 'harry')->first() ?? User::where('level', 'Sarpras')->first() ?? User::first();
         $pengadaan = User::where('username', 'rizal')->first() ?? User::where('level', 'PJ Pengadaan')->first() ?? $sarpras;
         $keuangan  = User::where('username', 'nazilah')->first() ?? User::where('level', 'Keuangan')->first() ?? $sarpras;
@@ -44,7 +51,7 @@ class DemoPresentationSeeder extends Seeder
         // A. Aset Non-Fisik (1 Aktif Panjang, 1 Mendekati Kedaluwarsa H-7, 1 Kedaluwarsa H+2)
         $iaActive = IntangibleAsset::create([
             'name'                => 'Google Workspace for Education Plus',
-            'category'            => 'Cloud Subscription',
+            'category'            => 'Software',
             'vendor'              => 'Google Asia Pacific',
             'billing_model'       => 'Langganan Tahunan',
             'license_type'        => 'Subscription',
@@ -181,25 +188,30 @@ class DemoPresentationSeeder extends Seeder
                 'purpose'              => 'Seminar Nasional Teknologi Informasi & Workshop IoT',
                 'status'               => 'Dipinjam',
                 'approved_by'          => $rektor->id,
-                'sarpras_checked_by'   => $sarpras->id,
-                'sarpras_checked_at'   => now('Asia/Jakarta')->subDay(),
+                'sarpras_reviewed_by'  => $sarpras->id,
+                'sarpras_reviewed_at'  => now('Asia/Jakarta')->subDay(),
                 'rektor_approved_by'   => $rektor->id,
                 'rektor_approved_at'   => now('Asia/Jakarta')->subDay(),
                 'handed_over_by'       => $sarpras->id,
                 'handed_over_at'       => now('Asia/Jakarta')->subDay(),
-                'collateral_description' => 'Kartu Tanda Pegawai / Aslab STTI',
+                'guarantee_description' => 'Kartu Tanda Pegawai / Aslab STTI',
             ]);
 
             foreach ([$availAssets[0], $availAssets[1]] as $ast) {
                 BorrowingItem::create([
                     'borrowing_id'         => $brwActive->id,
                     'asset_id'             => $ast->id,
+                    'asset_code_snapshot'  => $ast->asset_id,
+                    'asset_name_snapshot'  => $ast->batch?->name,
                     'owner_unit_id'        => $ast->unit_id,
-                    'quantity'             => 1,
+                    'owner_unit_snapshot'  => $ast->unit?->name,
+                    'requested_quantity'   => 1,
+                    'approved_quantity'    => 1,
                     'handed_over_quantity' => 1,
                     'returned_quantity'    => 0,
-                    'initial_condition'    => 'B',
-                    'status'               => 'Dipinjam',
+                    'lost_quantity'        => 0,
+                    'unit'                 => 'Unit',
+                    'handover_condition'   => 'B',
                 ]);
                 $ast->update(['status' => 'Dipinjam']);
             }
@@ -207,7 +219,7 @@ class DemoPresentationSeeder extends Seeder
             BorrowingEvent::create([
                 'borrowing_id' => $brwActive->id,
                 'actor_id'     => $sarpras->id,
-                'action'       => 'handed_over',
+                'event'        => 'handed_over',
                 'from_status'  => 'Disetujui',
                 'to_status'    => 'Dipinjam',
                 'notes'        => 'Serah terima 2 unit perangkat untuk kegiatan seminar.',
@@ -227,8 +239,8 @@ class DemoPresentationSeeder extends Seeder
                 'purpose'            => 'Praktikum Jaringan Komputer & Presentasi Kelas',
                 'status'             => 'Dipinjam',
                 'approved_by'        => $rektor->id,
-                'sarpras_checked_by' => $sarpras->id,
-                'sarpras_checked_at' => now('Asia/Jakarta')->subDays(6),
+                'sarpras_reviewed_by' => $sarpras->id,
+                'sarpras_reviewed_at' => now('Asia/Jakarta')->subDays(6),
                 'rektor_approved_by' => $rektor->id,
                 'rektor_approved_at' => now('Asia/Jakarta')->subDays(6),
                 'handed_over_by'     => $sarpras->id,
@@ -238,12 +250,17 @@ class DemoPresentationSeeder extends Seeder
             BorrowingItem::create([
                 'borrowing_id'         => $brwOverdue->id,
                 'asset_id'             => $availAssets[2]->id,
+                'asset_code_snapshot'  => $availAssets[2]->asset_id,
+                'asset_name_snapshot'  => $availAssets[2]->batch?->name,
                 'owner_unit_id'        => $availAssets[2]->unit_id,
-                'quantity'             => 1,
+                'owner_unit_snapshot'  => $availAssets[2]->unit?->name,
+                'requested_quantity'   => 1,
+                'approved_quantity'    => 1,
                 'handed_over_quantity' => 1,
                 'returned_quantity'    => 0,
-                'initial_condition'    => 'B',
-                'status'               => 'Dipinjam',
+                'lost_quantity'        => 0,
+                'unit'                 => 'Unit',
+                'handover_condition'   => 'B',
             ]);
             $availAssets[2]->update(['status' => 'Dipinjam']);
         }
@@ -258,21 +275,20 @@ class DemoPresentationSeeder extends Seeder
                 'cost'                 => 350000,
                 'description'          => 'Pembersihan berkala, penggantian thermal paste, dan pengecekan kesehatan SSD.',
                 'technician'           => $teknisi->name,
-                'executor_type'        => 'Internal',
                 'status'               => 'Selesai',
                 'recorded_by'          => $sarpras->id,
                 'verified_by'          => $kalabTI->id,
                 'verified_at'          => now('Asia/Jakarta')->subDays(4),
                 'verification_notes'   => 'Disetujui untuk pemeliharaan rutin semester.',
                 'completion_condition' => 'Baik',
-                'completed_at'         => now('Asia/Jakarta')->subDays(3),
             ]);
 
             MaintenanceCostItem::create([
                 'maintenance_id' => $mntRoutine->id,
+                'category'       => 'Suku Cadang dan Bahan',
                 'description'    => 'Thermal Paste Arctic MX-4 & Pembersih Kontak Elektrik',
                 'quantity'       => 2,
-                'unit_cost'      => 175000,
+                'unit_price'     => 175000,
                 'subtotal'       => 350000,
             ]);
 
@@ -283,9 +299,6 @@ class DemoPresentationSeeder extends Seeder
                 'cost'                 => 1450000,
                 'description'          => 'Terjadi korsleting pada modul power supply saat praktikum sehingga perangkat mati mendadak dan mengeluarkan bau hangus.',
                 'technician'           => 'CV Cirebon Tech Solution',
-                'executor_type'        => 'Eksternal',
-                'vendor_name'          => 'CV Cirebon Tech Solution',
-                'vendor_contact'       => '081223344556',
                 'status'               => 'Laporan Menunggu Review Ketua STTI',
                 'recorded_by'          => $aslab->id,
                 'verified_by'          => $kalabTI->id,
@@ -295,24 +308,36 @@ class DemoPresentationSeeder extends Seeder
             ]);
 
             MaintenanceIncident::create([
-                'maintenance_id'         => $mntEmergency->id,
-                'incident_chronology'    => 'Pada pukul 09.15 WIB saat praktikum berlangsung, PSU mengalami lonjakan arus dan mati total.',
-                'impact_description'     => '1 unit workstation tidak dapat beroperasi; MCB lab sempat turun.',
-                'emergency_action'       => 'Memutus aliran listrik meja praktikum, mengamankan area, dan mengganti unit PSU.',
-                'area_secured'           => true,
-                'detected_at'            => now('Asia/Jakarta')->subHours(4),
-                'unit_confirmed_at'      => now('Asia/Jakarta')->subHours(3)->subMinutes(50),
-                'emergency_activated_at' => now('Asia/Jakarta')->subHours(3)->subMinutes(35),
-                'activated_by'           => $sarpras->id,
-                'recommendation'         => 'Perlu penggantian unit power supply baru dan pemasangan stabilizer tegangan pada jalur meja praktikum.',
-                'recommendation_type'    => 'Perbaikan Komponen Utama',
+                'maintenance_id'          => $mntEmergency->id,
+                'detected_at'             => now('Asia/Jakarta')->subHours(4),
+                'location'                => 'Laboratorium Komputer',
+                'chronology'              => 'Pada pukul 09.15 WIB saat praktikum berlangsung, PSU mengalami lonjakan arus dan mati total.',
+                'incident_condition'      => 'Modul power supply mengeluarkan bau hangus.',
+                'operational_impact'      => '1 unit workstation tidak dapat beroperasi; MCB lab sempat turun.',
+                'urgency'                 => 'Tinggi',
+                'unit_confirmed_by'       => $kalabTI->id,
+                'unit_confirmed_at'       => now('Asia/Jakarta')->subHours(3)->subMinutes(50),
+                'unit_confirmation_notes' => 'Kondisi dan dampak insiden dikonfirmasi oleh koordinator unit.',
+                'emergency_activated_by'  => $sarpras->id,
+                'emergency_activated_at'  => now('Asia/Jakarta')->subHours(3)->subMinutes(35),
+                'priority'                => 'Kritis',
+                'vendor_name'             => 'CV Cirebon Tech Solution',
+                'vendor_contact'          => '081223344556',
+                'technician_type'         => 'Eksternal',
+                'technician_name'         => 'CV Cirebon Tech Solution',
+                'technician_contact'      => '081223344556',
+                'response_started_at'     => now('Asia/Jakarta')->subHours(3)->subMinutes(30),
+                'area_secured'            => true,
+                'emergency_actions'       => 'Memutus aliran listrik meja praktikum dan mengamankan area.',
+                'recommendation'          => 'Perlu penggantian unit power supply baru dan pemasangan stabilizer tegangan pada jalur meja praktikum.',
             ]);
 
             MaintenanceCostItem::create([
                 'maintenance_id' => $mntEmergency->id,
+                'category'       => 'Suku Cadang dan Jasa Vendor',
                 'description'    => 'Penggantian Power Supply 650W 80+ Bronze & Jasa Teknisi Eksternal',
                 'quantity'       => 1,
-                'unit_cost'      => 1450000,
+                'unit_price'     => 1450000,
                 'subtotal'       => 1450000,
             ]);
 
@@ -360,9 +385,33 @@ class DemoPresentationSeeder extends Seeder
         ]);
 
         // F. Jalankan pengingat otomatis agar lonceng notifikasi di header langsung terisi
-        Artisan::call('intangible:check-expiry');
-        Artisan::call('borrowings:remind-overdue');
+        $this->runReminderCommands();
 
         $this->command?->info('✅ DemoPresentationSeeder selesai: seluruh 9 modul, notifikasi pengingat, dan log aktivitas siap digunakan!');
+    }
+
+    private function demoDataAlreadySeeded(): bool
+    {
+        $borrowingPurposes = [
+            'Seminar Nasional Teknologi Informasi & Workshop IoT',
+            'Praktikum Jaringan Komputer & Presentasi Kelas',
+        ];
+        $maintenanceDescriptions = [
+            'Pembersihan berkala, penggantian thermal paste, dan pengecekan kesehatan SSD.',
+            'Terjadi korsleting pada modul power supply saat praktikum sehingga perangkat mati mendadak dan mengeluarkan bau hangus.',
+        ];
+
+        return Borrowing::query()->whereIn('purpose', $borrowingPurposes)->count() === 2
+            && Maintenance::query()->whereIn('description', $maintenanceDescriptions)->count() === 2
+            && MaintenanceIncident::query()->whereHas('maintenance', fn ($query) => $query->where('description', $maintenanceDescriptions[1]))->exists();
+    }
+
+    private function runReminderCommands(): void
+    {
+        foreach (['intangible:check-expiry', 'borrowings:remind-overdue'] as $command) {
+            if (Artisan::call($command) !== 0) {
+                throw new RuntimeException("Command pengingat gagal: {$command}");
+            }
+        }
     }
 }

@@ -110,7 +110,7 @@ class ImportAllAssets extends Command
                 $statusRaw = strtolower(trim((string) ($data[12] ?? 'aktif')));
                 $statusAset = match (true) {
                     str_contains($statusRaw, 'perbaikan') => 'Maintenance',
-                    str_contains($statusRaw, 'hilang') || str_contains($kondisiRaw, 'hilang') => 'Rusak',
+                    str_contains($statusRaw, 'hilang') || str_contains($kondisiRaw, 'hilang') => 'Maintenance',
                     default => 'Tersedia',
                 };
 
@@ -152,7 +152,7 @@ class ImportAllAssets extends Command
                 if (! $dryRun) {
                     DB::transaction(function () use (
                         $assetType, $nama, $merk, $spek, $tahun, $price, $jumlah, $targetUnitId,
-                        $lokasiStr, $batchData, $unitData, $kondisi, $statusAset, $picId, $kode,
+                        $lokasiStr, $batchData, $unitData, $kondisi, $statusAset, $picId, $kode, $rowIdx,
                         &$secImported, &$secUnits
                     ) {
                         $batch = AssetBatch::create([
@@ -169,7 +169,7 @@ class ImportAllAssets extends Command
                         ]);
 
                         for ($u = 1; $u <= $jumlah; $u++) {
-                            $sn = $kode !== '' ? "{$kode}-{$u}" : null;
+                            $sn = $kode !== '' ? "{$kode}-B".($rowIdx + 1)."-U{$targetUnitId}-{$u}" : null;
                             $unitCode = Unit::find($targetUnitId)?->asset_id_code ?: 'UM';
                             $qrContent = $assetType->code . '-' . $unitCode . '-' . strtoupper(base_convert((string) time(), 10, 36)) . '-' . strtoupper(\Illuminate\Support\Str::random(6));
                             $asset = Asset::create([

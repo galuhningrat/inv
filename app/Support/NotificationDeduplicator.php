@@ -13,7 +13,7 @@ class NotificationDeduplicator
     /** @return 'sent'|'duplicate' */
     public function send(Model $recipient, Notification $notification, string $dedupeKey): string
     {
-        $lock = Cache::lock('notification-dedupe:'.hash('sha256', $dedupeKey), 120);
+        $lock = Cache::store('database')->lock('notification-dedupe:'.hash('sha256', $dedupeKey), 120);
 
         return $lock->block(10, function () use ($recipient, $notification, $dedupeKey): string {
             if ($this->alreadySent($recipient, $dedupeKey)) {

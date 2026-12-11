@@ -58,6 +58,7 @@ class ReportController extends Controller
     {
         @set_time_limit(300);
         @ini_set('memory_limit', '2048M');
+        DB::disableQueryLog();
         $filters = $this->validatedFilters($request);
         $type = $filters['type'];
         Gate::authorize('view-report', $type);
@@ -90,6 +91,7 @@ class ReportController extends Controller
     {
         @set_time_limit(300);
         @ini_set('memory_limit', '2048M');
+        DB::disableQueryLog();
         $filters = $this->validatedFilters($request);
         $type = $filters['type'];
         Gate::authorize('view-report', $type);

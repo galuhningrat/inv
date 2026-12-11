@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AssetClassifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class ImportAllAssets extends Command
@@ -21,7 +22,7 @@ class ImportAllAssets extends Command
         {--fresh-assets : Hapus data aset/batch/qr lama sebelum impor ulang}
         {--dry-run : Uji coba tanpa menulis ke DB}';
 
-    protected $description = 'Import seluruh Master Data Aset STTI (TI, TE, TM, dan Umum) dari XLSX/CSV ke SINADAS';
+    protected $description = 'Import seluruh Master Data Aset STTI (TI, TE, TM, Umum, dan Bangunan/Ruang) dari XLSX/CSV ke SINADAS';
 
     public function handle(AssetClassifier $classifier): int
     {
@@ -40,13 +41,11 @@ class ImportAllAssets extends Command
 
         if (! file_exists($fullPath)) {
             $this->error("File tidak ditemukan: {$fullPath}");
-            $this->line("Simpan file Excel (.xlsx) atau CSV master data ke path tersebut lalu jalankan ulang.");
             return self::FAILURE;
         }
 
         $dryRun = (bool) $this->option('dry-run');
 
-        // Siapkan unit & kode ID resminya
         $units = [
             'TI'     => Unit::firstOrCreate(['name' => 'Teknik Informatika'], ['category' => 'Akademik', 'type' => 'prodi', 'asset_id_code' => 'TI']),
             'LAB_TI' => Unit::firstOrCreate(['name' => 'Laboratorium Komputer'], ['category' => 'Laboratorium', 'type' => 'laboratorium', 'asset_id_code' => 'TI']),
@@ -73,19 +72,18 @@ class ImportAllAssets extends Command
         $totalImported = 0;
         $totalUnitsCreated = 0;
 
-        foreach ($rowsBySection as $sectionCode => $rows) {
+        // 1. Proses 4 sheet barang inventaris (TI, TE, TM, UM)
+        foreach (['TI', 'TE', 'TM', 'UM'] as $sectionCode) {
+            $rows = $rowsBySection[$sectionCode] ?? [];
             $secImported = 0;
             $secUnits = 0;
 
             foreach ($rows as $rowIdx => $data) {
-                $noVal   = trim((string) ($data[0] ?? ''));
-                $kode    = trim((string) ($data[1] ?? ''));
-                $nama    = trim((string) ($data[2] ?? ''));
+                $noVal = trim((string) ($data[0] ?? ''));
+                $kode  = trim((string) ($data[1] ?? ''));
+                $nama  = trim((string) ($data[2] ?? ''));
 
-                if ($nama === '' || strcasecmp($nama, 'Nama Barang') === 0) {
-                    continue;
-                }
-                if ($noVal === '' && $kode === '') {
+                if ($nama === '' || strcasecmp($nama, 'Nama Barang') === 0 || ($noVal === '' && $kode === '')) {
                     continue;
                 }
 
@@ -97,7 +95,6 @@ class ImportAllAssets extends Command
 
                 preg_match('/\b(20\d{2}|19\d{2})\b/', trim((string) ($data[8] ?? '')), $ym);
                 $tahun = $ym[1] ?? date('Y');
-
                 $price = (int) preg_replace('/[^0-9]/', '', (string) ($data[9] ?? '0'));
 
                 $kondisiRaw = strtolower(trim((string) ($data[11] ?? 'baik')));
@@ -109,8 +106,7 @@ class ImportAllAssets extends Command
 
                 $statusRaw = strtolower(trim((string) ($data[12] ?? 'aktif')));
                 $statusAset = match (true) {
-                    str_contains($statusRaw, 'perbaikan') => 'Maintenance',
-                    str_contains($statusRaw, 'hilang') || str_contains($kondisiRaw, 'hilang') => 'Maintenance',
+                    str_contains($statusRaw, 'perbaikan') || str_contains($statusRaw, 'hilang') => 'Maintenance',
                     default => 'Tersedia',
                 };
 
@@ -119,12 +115,8 @@ class ImportAllAssets extends Command
                 $ket       = trim((string) ($data[15] ?? ''));
 
                 $class = $classifier->classify([
-                    'kode'           => $kode,
-                    'nama'           => $nama,
-                    'merk'           => $merk,
-                    'spesifikasi'    => $spek,
-                    'kategori_excel' => $katExcel,
-                    'lokasi'         => $lokasiStr,
+                    'kode' => $kode, 'nama' => $nama, 'merk' => $merk,
+                    'spesifikasi' => $spek, 'kategori_excel' => $katExcel, 'lokasi' => $lokasiStr,
                 ]);
 
                 $assetType = AssetType::where('code', $class['type_code'])->first()
@@ -164,14 +156,20 @@ class ImportAllAssets extends Command
                             'price'         => $price,
                             'quantity'      => $jumlah,
                             'unit_id'       => $targetUnitId,
-                            'location'      => $lokasiStr !== '' ? $lokasiStr : null,
+                            'location'      => $lokasiStr !== '' ? $lokasiStr : 'Gudang / Ruang Unit',
                             'category_data' => $batchData,
                         ]);
 
+                        $unitCode = Unit::find($targetUnitId)?->asset_id_code ?: 'UM';
                         for ($u = 1; $u <= $jumlah; $u++) {
-                            $sn = $kode !== '' ? "{$kode}-B".($rowIdx + 1)."-U{$targetUnitId}-{$u}" : null;
-                            $unitCode = Unit::find($targetUnitId)?->asset_id_code ?: 'UM';
-                            $qrContent = $assetType->code . '-' . $unitCode . '-' . strtoupper(base_convert((string) time(), 10, 36)) . '-' . strtoupper(\Illuminate\Support\Str::random(6));
+                            // Jika jumlah=1 pakai kode asli persis; jika >1 tambah nomor urut -1, -2 dst.
+                            $baseSn = $kode !== '' ? ($jumlah === 1 ? $kode : "{$kode}-{$u}") : null;
+                            $sn = $baseSn;
+                            if ($sn !== null && Asset::where('serial_number', $sn)->exists()) {
+                                $sn = "{$kode}-R" . ($rowIdx + 1) . "-{$u}";
+                            }
+
+                            $qrContent = $assetType->code . '-' . $unitCode . '-' . strtoupper(base_convert((string) time(), 10, 36)) . '-' . strtoupper(Str::random(6));
                             $asset = Asset::create([
                                 'asset_batch_id' => $batch->id,
                                 'unit_id'        => $targetUnitId,
@@ -203,15 +201,96 @@ class ImportAllAssets extends Command
             $totalUnitsCreated += $secUnits;
         }
 
+        // 2. Proses Sheet Khusus: Bangun dan Ruang -> Kategori Bangunan (GDG)
+        $bngRows = $rowsBySection['BNG'] ?? [];
+        $bngCount = 0;
+        $typeGdg = AssetType::where('code', 'GDG')->first() ?? $this->ensureAssetType('GDG');
+
+        foreach ($bngRows as $idx => $data) {
+            $noVal   = trim((string) ($data[0] ?? ''));
+            $ruangan = trim((string) ($data[1] ?? ''));
+
+            if ($ruangan === '' || strcasecmp($ruangan, 'Sarana Prasarana') === 0 || ! ctype_digit($noVal)) {
+                continue;
+            }
+
+            $dayaTampung = trim((string) ($data[2] ?? ''));
+            $luasRuang   = trim((string) ($data[3] ?? ''));
+            $layanan     = trim((string) ($data[4] ?? ''));
+            $jamLayanan  = trim((string) ($data[5] ?? ''));
+            $perangkat   = trim((string) ($data[6] ?? ''));
+
+            $spekParts = array_filter([
+                $luasRuang !== '' ? "Luas: {$luasRuang}" : null,
+                $dayaTampung !== '' ? "Daya Tampung: {$dayaTampung}" : null,
+                $layanan !== '' ? "Kapasitas Layanan: {$layanan}" : null,
+                $jamLayanan !== '' ? "Jam Layanan: {$jamLayanan}" : null,
+                $perangkat !== '' ? "Perangkat: {$perangkat}" : null,
+            ]);
+            $spekText = implode(' | ', $spekParts);
+
+            $targetUnitId = $this->resolveUnitId('UM', $ruangan, $units);
+            if (str_contains(strtolower($ruangan), 'mesin')) {
+                $targetUnitId = $units['LAB_TM']->id;
+            } elseif (str_contains(strtolower($ruangan), 'elektro')) {
+                $targetUnitId = $units['LAB_TE']->id;
+            }
+
+            if (! $dryRun) {
+                DB::transaction(function () use ($typeGdg, $ruangan, $spekText, $luasRuang, $dayaTampung, $targetUnitId, $noVal, &$bngCount) {
+                    $unitCode = Unit::find($targetUnitId)?->asset_id_code ?: 'UM';
+                    $batch = AssetBatch::create([
+                        'asset_type_id' => $typeGdg->id,
+                        'name'          => ucfirst($ruangan),
+                        'specification' => $spekText !== '' ? $spekText : null,
+                        'purchase_date' => '2024-01-01',
+                        'price'         => 0,
+                        'quantity'      => 1,
+                        'unit_id'       => $targetUnitId,
+                        'location'      => ucfirst($ruangan),
+                        'category_data' => [
+                            'jenis_bangunan' => 'Gedung Pendidikan / Laboratorium',
+                            'luas_bangunan'  => $luasRuang,
+                            'daya_tampung'   => $dayaTampung,
+                        ],
+                    ]);
+
+                    $qrContent = 'GDG-' . $unitCode . '-' . strtoupper(base_convert((string) time(), 10, 36)) . '-' . strtoupper(Str::random(6));
+                    $asset = Asset::create([
+                        'asset_batch_id' => $batch->id,
+                        'unit_id'        => $targetUnitId,
+                        'location'       => ucfirst($ruangan),
+                        'condition'      => 'Baik',
+                        'status'         => 'Tersedia',
+                        'serial_number'  => "2024/{$unitCode}/RUANG/" . str_pad($noVal, 3, '0', STR_PAD_LEFT),
+                        'qr_code'        => $qrContent,
+                        'unit_data'      => [],
+                    ]);
+
+                    QrCode::firstOrCreate(
+                        ['asset_id' => $asset->id],
+                        ['code_content' => $asset->qr_code, 'status' => 'Aktif']
+                    );
+                    $bngCount++;
+                });
+            } else {
+                $bngCount++;
+            }
+        }
+
+        $this->info("Blok [BNG - Bangun & Ruang]: {$bngCount} ruangan/fasilitas diproses.");
+        $totalImported += $bngCount;
+        $totalUnitsCreated += $bngCount;
+
         $this->newLine();
-        $this->info("TOTAL SELESAI: {$totalImported} batch ({$totalUnitsCreated} unit aset fisik & QR Code) berhasil diimpor!");
+        $this->info("TOTAL SELESAI: {$totalImported} batch ({$totalUnitsCreated} unit aset & ruangan) berhasil diimpor!");
         return self::SUCCESS;
     }
 
     private function loadRows(string $path): array
     {
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-        $grouped = ['TI' => [], 'TE' => [], 'TM' => [], 'UM' => []];
+        $grouped = ['TI' => [], 'TE' => [], 'TM' => [], 'UM' => [], 'BNG' => []];
 
         if (in_array($ext, ['xlsx', 'xls'])) {
             $spreadsheet = IOFactory::load($path);
@@ -221,6 +300,7 @@ class ImportAllAssets extends Command
                     continue;
                 }
                 $sec = match (true) {
+                    str_contains($title, 'bangun') || str_contains($title, 'ruang') => 'BNG',
                     str_contains($title, 'ti') || str_contains($title, 'informatika') => 'TI',
                     str_contains($title, 'te') || str_contains($title, 'elektro') => 'TE',
                     str_contains($title, 'tm') || str_contains($title, 'mesin') => 'TM',
@@ -233,32 +313,6 @@ class ImportAllAssets extends Command
             return $grouped;
         }
 
-        $handle = fopen($path, 'r');
-        $currentSec = 'TI';
-        while (($row = fgetcsv($handle, 20000, ',')) !== false) {
-            $joined = strtoupper(implode(' ', array_slice($row, 0, 4)));
-            if (str_contains($joined, 'PRODI TEKNIK INFORMATIKA') || str_contains($joined, 'ASET TI')) {
-                $currentSec = 'TI';
-                continue;
-            }
-            if (str_contains($joined, 'PRODI TEKNIK ELEKTRO') || str_contains($joined, 'ASET TE')) {
-                $currentSec = 'TE';
-                continue;
-            }
-            if (str_contains($joined, 'PRODI TEKNIK MESIN') || str_contains($joined, 'ASET TM')) {
-                $currentSec = 'TM';
-                continue;
-            }
-            if (str_contains($joined, 'MASTER DATA ASET UMUM') || str_contains($joined, 'ASET UMUM')) {
-                $currentSec = 'UM';
-                continue;
-            }
-            if (str_contains($joined, 'PANDUAN PENGISIAN') || str_contains($joined, 'DASHBOARD RINGKASAN')) {
-                break;
-            }
-            $grouped[$currentSec][] = $row;
-        }
-        fclose($handle);
         return $grouped;
     }
 
@@ -267,30 +321,17 @@ class ImportAllAssets extends Command
         $low = strtolower($lokasi);
         $isLab = str_contains($low, 'lab') || str_contains($low, 'gudang elektro') || str_contains($low, 'mesin');
 
-        if ($section === 'TI') {
-            return $isLab ? $units['LAB_TI']->id : $units['TI']->id;
-        }
-        if ($section === 'TE') {
-            return $isLab ? $units['LAB_TE']->id : $units['TE']->id;
-        }
-        if ($section === 'TM') {
-            return $isLab ? $units['LAB_TM']->id : $units['TM']->id;
-        }
-        if (str_contains($low, 'rektor')) {
-            return $units['REK']->id;
-        }
-        if (str_contains($low, 'administrasi')) {
-            return $units['ADM']->id;
-        }
+        if ($section === 'TI') return $isLab ? $units['LAB_TI']->id : $units['TI']->id;
+        if ($section === 'TE') return $isLab ? $units['LAB_TE']->id : $units['TE']->id;
+        if ($section === 'TM') return $isLab ? $units['LAB_TM']->id : $units['TM']->id;
+        if (str_contains($low, 'rektor')) return $units['REK']->id;
+        if (str_contains($low, 'administrasi')) return $units['ADM']->id;
         return $units['UM']->id;
     }
 
     private function ensureAssetType(string $code): AssetType
     {
         $cat = AssetCategory::firstOrCreate(['name' => 'Umum'], ['description' => 'Kategori umum']);
-        return AssetType::firstOrCreate(
-            ['code' => $code],
-            ['name' => $code, 'asset_category_id' => $cat->id]
-        );
+        return AssetType::firstOrCreate(['code' => $code], ['name' => $code, 'asset_category_id' => $cat->id]);
     }
 }

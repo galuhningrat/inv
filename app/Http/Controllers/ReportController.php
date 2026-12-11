@@ -56,6 +56,8 @@ class ReportController extends Controller
 
     public function exportPdf(Request $request)
     {
+        @set_time_limit(300);
+        @ini_set('memory_limit', '1024M');
         $filters = $this->validatedFilters($request);
         $type = $filters['type'];
         Gate::authorize('view-report', $type);

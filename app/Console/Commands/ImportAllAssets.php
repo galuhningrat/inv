@@ -22,7 +22,7 @@ class ImportAllAssets extends Command
         {--fresh-assets : Hapus data aset/batch/qr lama sebelum impor ulang}
         {--dry-run : Uji coba tanpa menulis ke DB}';
 
-    protected $description = 'Import seluruh Master Data Aset STTI (TI, TE, TM, Umum, dan Bangunan/Ruang) dari XLSX/CSV ke SINADAS';
+    protected $description = 'Import seluruh Master Data Aset STTI (TI, TE, TM, Umum, dan Bangunan/Ruang) dengan penomoran urut murni tanpa akhiran -1/-2';
 
     public function handle(AssetClassifier $classifier): int
     {
@@ -72,13 +72,15 @@ class ImportAllAssets extends Command
         $totalImported = 0;
         $totalUnitsCreated = 0;
 
-        // 1. Proses 4 sheet barang inventaris (TI, TE, TM, UM)
+        // 1. Proses 4 sheet barang inventaris (TI, TE, TM, UM) dengan nomor urut murni 001, 002, 003...
         foreach (['TI', 'TE', 'TM', 'UM'] as $sectionCode) {
             $rows = $rowsBySection[$sectionCode] ?? [];
             $secImported = 0;
             $secUnits = 0;
+            $seqCounter = 1;
+            $usedSerials = [];
 
-            foreach ($rows as $rowIdx => $data) {
+            foreach ($rows as $data) {
                 $noVal = trim((string) ($data[0] ?? ''));
                 $kode  = trim((string) ($data[1] ?? ''));
                 $nama  = trim((string) ($data[2] ?? ''));
@@ -141,11 +143,23 @@ class ImportAllAssets extends Command
                 $targetUnitId = $this->resolveUnitId($sectionCode, $lokasiStr, $units);
                 $picId = $picName !== '' ? User::where('name', 'LIKE', "%{$picName}%")->value('id') : null;
 
+                // Ekstrak prefix kode & nomor awal (contoh: "2024/UM/KIPAS-ANGI/079" -> prefix "2024/UM/KIPAS-ANGI/", start 79, pad 3)
+                $prefix = "{$tahun}/{$sectionCode}/" . Str::upper(Str::slug(Str::limit($nama, 10, ''), '')) . "/";
+                $padLen = 3;
+                if (preg_match('/^(.*\/)(\d+)$/', $kode, $km)) {
+                    $prefix = $km[1];
+                    $padLen = max(3, strlen($km[2]));
+                    $excelNum = (int) $km[2];
+                    if ($excelNum > $seqCounter) {
+                        $seqCounter = $excelNum;
+                    }
+                }
+
                 if (! $dryRun) {
                     DB::transaction(function () use (
                         $assetType, $nama, $merk, $spek, $tahun, $price, $jumlah, $targetUnitId,
-                        $lokasiStr, $batchData, $unitData, $kondisi, $statusAset, $picId, $kode, $rowIdx,
-                        &$secImported, &$secUnits
+                        $lokasiStr, $batchData, $unitData, $kondisi, $statusAset, $picId,
+                        $prefix, $padLen, &$seqCounter, &$usedSerials, &$secImported, &$secUnits
                     ) {
                         $batch = AssetBatch::create([
                             'asset_type_id' => $assetType->id,
@@ -162,12 +176,12 @@ class ImportAllAssets extends Command
 
                         $unitCode = Unit::find($targetUnitId)?->asset_id_code ?: 'UM';
                         for ($u = 1; $u <= $jumlah; $u++) {
-                            // Jika jumlah=1 pakai kode asli persis; jika >1 tambah nomor urut -1, -2 dst.
-                            $baseSn = $kode !== '' ? ($jumlah === 1 ? $kode : "{$kode}-{$u}") : null;
-                            $sn = $baseSn;
-                            if ($sn !== null && Asset::where('serial_number', $sn)->exists()) {
-                                $sn = "{$kode}-R" . ($rowIdx + 1) . "-{$u}";
-                            }
+                            do {
+                                $candidate = $prefix . str_pad((string) $seqCounter, $padLen, '0', STR_PAD_LEFT);
+                                $seqCounter++;
+                            } while (isset($usedSerials[$candidate]) || Asset::where('serial_number', $candidate)->exists());
+
+                            $usedSerials[$candidate] = true;
 
                             $qrContent = $assetType->code . '-' . $unitCode . '-' . strtoupper(base_convert((string) time(), 10, 36)) . '-' . strtoupper(Str::random(6));
                             $asset = Asset::create([
@@ -177,7 +191,7 @@ class ImportAllAssets extends Command
                                 'condition'      => $kondisi,
                                 'status'         => $statusAset,
                                 'pic_id'         => $picId,
-                                'serial_number'  => $sn,
+                                'serial_number'  => $candidate,
                                 'qr_code'        => $qrContent,
                                 'unit_data'      => $unitData,
                             ]);
@@ -193,6 +207,7 @@ class ImportAllAssets extends Command
                 } else {
                     $secImported++;
                     $secUnits += $jumlah;
+                    $seqCounter += $jumlah;
                 }
             }
 
@@ -206,7 +221,7 @@ class ImportAllAssets extends Command
         $bngCount = 0;
         $typeGdg = AssetType::where('code', 'GDG')->first() ?? $this->ensureAssetType('GDG');
 
-        foreach ($bngRows as $idx => $data) {
+        foreach ($bngRows as $data) {
             $noVal   = trim((string) ($data[0] ?? ''));
             $ruangan = trim((string) ($data[1] ?? ''));
 

@@ -231,7 +231,7 @@ class StageThreeAuthorizationBoundariesTest extends TestCase
         $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertOk();
         Excel::assertDownloaded('laporan-aset.xlsx');
         $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitB->id]))->assertForbidden();
-        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-assets.pdf');
+        $this->actingAs($kalab)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-assets-rincian-bagian-1-dari-1.pdf');
 
         $assetB = Asset::where('unit_id', $this->unitB->id)->firstOrFail();
         $borrowA = Borrowing::create([

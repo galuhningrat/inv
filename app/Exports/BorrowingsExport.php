@@ -4,26 +4,34 @@ namespace App\Exports;
 
 use App\Exports\Concerns\ReportExportSupport;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\FromCollection;
+use Illuminate\Database\Eloquent\Builder;
+use App\Models\Borrowing;
+use App\Models\BorrowingItem;
+use Generator;
+use Maatwebsite\Excel\Concerns\FromGenerator;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
-class BorrowingsExport implements FromCollection, WithHeadings, WithMapping, WithEvents, WithCustomStartCell, WithColumnFormatting
+class BorrowingsExport implements FromGenerator, WithHeadings, WithMapping, WithEvents, WithCustomStartCell, WithColumnFormatting, WithColumnWidths
 {
     use ReportExportSupport;
 
-    public function __construct(private Collection $borrowings, array $metadata = [])
+    private int $totalTransactions = 0;
+
+    public function __construct(private $borrowings, array $metadata = [])
     {
         $this->metadata = $metadata;
+        $this->totalTransactions = (int) ($metadata['totalRows'] ?? ($borrowings instanceof Collection ? $borrowings->count() : 0));
     }
 
-    public function collection(): Collection
+    public function generator(): Generator
     {
-        $rows = collect();
-        foreach ($this->borrowings as $borrowing) {
+        $borrowings = $this->borrowings instanceof Builder ? (clone $this->borrowings)->lazyById(200, 'id', 'id') : ($this->borrowings instanceof Collection ? $this->borrowings : collect());
+        foreach ($borrowings as $borrowing) {
             $items = $borrowing->items;
             if ($items->isEmpty() && $borrowing->asset) {
                 $items = collect([(object) [
@@ -39,11 +47,14 @@ class BorrowingsExport implements FromCollection, WithHeadings, WithMapping, Wit
                 $items = collect([null]);
             }
             foreach ($items as $index => $item) {
-                $rows->push((object) ['borrowing' => $borrowing, 'item' => $item, 'first_item' => $index === 0]);
+                yield (object) ['borrowing' => $borrowing, 'item' => $item, 'first_item' => $index === 0];
             }
         }
+    }
 
-        return $rows->values();
+    public function collection(): Collection
+    {
+        return collect(iterator_to_array($this->generator(), false));
     }
 
     public function headings(): array
@@ -81,16 +92,29 @@ class BorrowingsExport implements FromCollection, WithHeadings, WithMapping, Wit
 
     protected function summaryRows(): array
     {
+        if ($this->borrowings instanceof Builder) {
+            $ids = (clone $this->borrowings)->select('borrowings.id');
+            $itemCount = BorrowingItem::query()->whereIn('borrowing_id', $ids)->count();
+            $noItemCount = Borrowing::query()->whereIn('id', $ids)->doesntHave('items')->count();
+            $itemRows = $itemCount + $noItemCount;
+        } else {
+            $itemRows = $this->collection()->count();
+        }
         return [[
             'A' => 'Total transaksi',
-            'B' => $this->borrowings->count(),
+            'B' => $this->totalTransactions,
             'C' => 'Total baris item',
-            'D' => $this->collection()->count(),
+            'D' => $itemRows,
         ]];
     }
 
     public function columnFormats(): array
     {
-        return ['P' => '#,##0.00;[Red](#,##0.00)'];
+        return ['E' => \PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT, 'F' => \PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT, 'G' => \PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT, 'P' => '"Rp" #,##0;[Red]("Rp" #,##0)'];
+    }
+
+    public function columnWidths(): array
+    {
+        return ['A' => 23, 'B' => 28, 'C' => 20, 'D' => 30, 'E' => 18, 'F' => 18, 'G' => 18, 'H' => 21, 'I' => 18, 'J' => 24, 'K' => 36, 'L' => 16, 'M' => 16, 'N' => 17, 'O' => 44, 'P' => 26, 'Q' => 22, 'R' => 24, 'S' => 48];
     }
 }

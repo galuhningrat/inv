@@ -28,6 +28,9 @@ trait ReportExportSupport
                 $event->sheet->setCellValue('D1', $this->safeRow([$filters['category']])[0]);
             }
             $event->sheet->getStyle('A4:Z4')->getFont()->setBold(true);
+            $lastColumn = $event->sheet->getHighestColumn();
+            $event->sheet->getStyle('A4:'.$lastColumn.'4')->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)->getStartColor()->setARGB('FF1F3A5F');
+            $event->sheet->getStyle('A4:'.$lastColumn.'4')->getFont()->getColor()->setARGB('FFFFFFFF');
             $event->sheet->freezePane('A5');
             $event->sheet->setAutoFilter('A4:'.$event->sheet->getHighestColumn().'4');
             $row = $event->sheet->getHighestRow() + 1;
@@ -37,6 +40,11 @@ trait ReportExportSupport
                 }
                 $row++;
             }
+            $lastRow = $event->sheet->getHighestRow();
+            if ($lastRow >= 5) {
+                $event->sheet->getStyle('A5:'.$lastColumn.$lastRow)->getAlignment()->setWrapText(true)->setVertical(\PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP);
+            }
+            $event->sheet->getStyle('A4:'.$lastColumn.$lastRow)->getBorders()->getAllBorders()->setBorderStyle(\PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN)->getColor()->setARGB('FFD1D5DB');
             $this->formatExtraCells($event->sheet);
         }];
     }

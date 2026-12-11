@@ -17,6 +17,8 @@ use App\Models\AssetRequest;
 use App\Models\AssetRequestItem;
 use App\Models\Borrowing;
 use App\Models\BorrowingItem;
+use App\Models\BorrowingReturn;
+use App\Models\BorrowingReturnItem;
 use App\Models\IntangibleAsset;
 use App\Models\Maintenance;
 use App\Models\MaintenanceCostItem;
@@ -136,7 +138,7 @@ class ReportModuleTest extends TestCase
         $this->actingAs($reporter)->get(route('reports.export.excel', ['type' => 'assets', 'unit_id' => $this->unitB->id]))->assertForbidden();
         $this->actingAs($reporter)->get(route('reports.export.excel', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertOk();
         Excel::assertDownloaded('laporan-aset.xlsx');
-        $this->actingAs($reporter)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-assets.pdf');
+        $this->actingAs($reporter)->get(route('reports.export.pdf', ['type' => 'assets', 'unit_id' => $this->unitA->id]))->assertDownload('laporan-assets-rincian-bagian-1-dari-1.pdf');
 
         $admin = User::factory()->create(['level' => 'Admin']);
         $this->actingAs($admin)->post(route('reports.generate'), [
@@ -150,6 +152,42 @@ class ReportModuleTest extends TestCase
         $this->actingAs($student)->get(route('reports.export.pdf', ['type' => 'assets']))->assertForbidden();
         $this->actingAs($student)->get(route('reports.export.excel', ['type' => 'assets']))->assertForbidden();
         $this->assertDatabaseMissing('activity_logs', ['user_id' => $student->id, 'action' => 'EXPORT']);
+    }
+
+    public function test_scoped_borrowing_report_only_exposes_items_and_returns_owned_by_the_users_unit(): void
+    {
+        $assetA = $this->asset($this->unitA, 'Scoped Item A');
+        $assetB = $this->asset($this->unitB, 'Hidden Scoped Item B');
+        $borrower = User::factory()->create(['level' => 'Admin', 'unit_id' => $this->unitB->id]);
+        $borrowing = $this->borrowing($borrower, $assetA, ['requester_unit_id' => $this->unitB->id]);
+        $itemA = BorrowingItem::create([
+            'borrowing_id' => $borrowing->id, 'asset_id' => $assetA->id, 'asset_code_snapshot' => $assetA->asset_id,
+            'asset_name_snapshot' => 'Scoped Item A', 'owner_unit_id' => $this->unitA->id,
+            'approved_quantity' => 1, 'handed_over_quantity' => 1,
+        ]);
+        $itemB = BorrowingItem::create([
+            'borrowing_id' => $borrowing->id, 'asset_id' => $assetB->id, 'asset_code_snapshot' => $assetB->asset_id,
+            'asset_name_snapshot' => 'Hidden Scoped Item B', 'owner_unit_id' => $this->unitB->id,
+            'approved_quantity' => 1, 'handed_over_quantity' => 1,
+        ]);
+        $return = BorrowingReturn::create([
+            'borrowing_id' => $borrowing->id, 'returned_at' => now(), 'overall_status' => 'Sebagian',
+        ]);
+        BorrowingReturnItem::create(['borrowing_return_id' => $return->id, 'borrowing_item_id' => $itemA->id, 'quantity_returned' => 1, 'quantity_lost' => 0, 'condition' => 'B']);
+        BorrowingReturnItem::create(['borrowing_return_id' => $return->id, 'borrowing_item_id' => $itemB->id, 'quantity_returned' => 1, 'quantity_lost' => 0, 'condition' => 'B']);
+
+        $kalab = User::factory()->create(['level' => 'Kalab', 'unit_id' => $this->unitA->id]);
+        $response = $this->actingAs($kalab)->post(route('reports.generate'), ['type' => 'borrowing'])
+            ->assertOk()->assertSee('Scoped Item A')->assertDontSee('Hidden Scoped Item B');
+        $reported = $response->viewData('data')->firstWhere('id', $borrowing->id);
+        $this->assertCount(1, $reported->items);
+        $this->assertSame($itemA->id, $reported->items->first()->id);
+        $this->assertCount(1, $reported->returns->first()->items);
+        $this->assertSame($itemA->id, $reported->returns->first()->items->first()->borrowing_item_id);
+
+        Excel::fake();
+        $this->actingAs($kalab)->get(route('reports.export.excel', ['type' => 'borrowing']))->assertOk();
+        Excel::assertDownloaded('laporan-peminjaman.xlsx');
     }
 
     public function test_report_filter_ids_and_types_are_strict_and_limited(): void
@@ -245,11 +283,17 @@ class ReportModuleTest extends TestCase
             'quantity' => 2, 'unit' => 'Unit', 'estimated_price_per_unit' => 60000,
             'approval_status' => 'approved', 'priority' => 'Normal', 'alasan_pengajuan' => 'Pengadaan Baru', 'reason' => 'Approved',
         ]);
+        AssetRequestItem::forceCreate([
+            'asset_request_id' => $request->id, 'unit_id' => $this->unitA->id, 'item_type' => 'Fisik',
+            'sifat_barang' => 'Tidak Habis Pakai', 'asset_type_id' => $this->assetType->id, 'item_name' => 'Unapproved procurement line',
+            'quantity' => 1, 'unit' => 'Unit', 'estimated_price_per_unit' => 999000,
+            'approval_status' => 'pending', 'priority' => 'Normal', 'alasan_pengajuan' => 'Pengadaan Baru', 'reason' => 'Still pending',
+        ]);
         $borrowing = $this->borrowing($user, $asset, ['compensation_required' => true, 'compensation_amount' => 50000, 'compensation_status' => 'Dibayar']);
 
         $this->actingAs($user)->post(route('reports.generate'), ['type' => 'financial', 'unit_id' => $this->unitA->id])
             ->assertOk()->assertSee('Nilai Perolehan Inventaris Aset')->assertSee('Biaya Pemeliharaan Aktual')
-            ->assertSee('Nilai ganti rugi ditetapkan')->assertSee('Nilai ganti rugi berstatus Dibayar')->assertSee('300.000')->assertSee('120.000')->assertSee('40.000')->assertSee('50.000');
+            ->assertSee('Nilai ganti rugi ditetapkan')->assertSee('Nilai ganti rugi berstatus Dibayar')->assertSee('300.000')->assertSee('120.000')->assertSee('40.000')->assertSee('50.000')->assertDontSee('1.119.000');
         $this->assertSame('Dibayar', $borrowing->fresh()->compensation_status);
         Excel::fake();
         $this->actingAs($user)->get(route('reports.export.excel', ['type' => 'financial', 'unit_id' => $this->unitA->id]))->assertOk();
@@ -260,7 +304,7 @@ class ReportModuleTest extends TestCase
     public function test_export_activity_log_records_format_period_unit_and_system_category(): void
     {
         $user = User::factory()->create(['level' => 'Admin']);
-        $this->actingAs($user)->get(route('reports.export.pdf', ['type' => 'assets', 'start_date' => now()->subMonth()->toDateString(), 'end_date' => now()->toDateString()]))->assertDownload('laporan-assets.pdf');
+        $this->actingAs($user)->get(route('reports.export.pdf', ['type' => 'assets', 'start_date' => now()->subMonth()->toDateString(), 'end_date' => now()->toDateString()]))->assertDownload('laporan-assets-rincian-bagian-1-dari-1.pdf');
         $log = ActivityLog::where('action', 'EXPORT')->where('user_id', $user->id)->latest('id')->firstOrFail();
         $this->assertSame('system', $log->module);
         $this->assertStringContainsString('PDF', $log->description);

@@ -5,12 +5,13 @@ namespace App\Exports;
 use App\Exports\Concerns\ReportExportSupport;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class MaintenanceCostSummaryExport implements FromArray, WithHeadings, WithTitle, WithEvents, WithCustomStartCell, WithColumnFormatting
+class MaintenanceCostSummaryExport implements FromArray, WithHeadings, WithTitle, WithEvents, WithCustomStartCell, WithColumnFormatting, WithColumnWidths
 {
     use ReportExportSupport;
 
@@ -43,6 +44,11 @@ class MaintenanceCostSummaryExport implements FromArray, WithHeadings, WithTitle
 
     public function columnFormats(): array
     {
-        return ['C' => '#,##0.00;[Red](#,##0.00)'];
+        return ['C' => '"Rp" #,##0;[Red]("Rp" #,##0)'];
+    }
+
+    public function columnWidths(): array
+    {
+        return ['A' => 32, 'B' => 20, 'C' => 28];
     }
 }

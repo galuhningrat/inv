@@ -26,6 +26,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ReportController extends Controller
 {
+    private const ASSET_PDF_PART_SIZE = 500;
+
     private const TYPES = ['assets', 'intangible', 'borrowing', 'maintenance', 'financial'];
 
     private const INTANGIBLE_CATEGORIES = ['Software', 'HAKI/Paten', 'Jurnal Ilmiah', 'Domain/Hosting', 'Kurikulum'];
@@ -46,41 +48,85 @@ class ReportController extends Controller
         $filters = $this->validatedFilters($request);
         $type = $filters['type'];
         Gate::authorize('view-report', $type);
-        [$data, $title] = $this->dataset($type, $filters);
+        $assetReportMode = null;
+        $assetTotalUnits = null;
+        $assetPartCount = null;
+        if ($type === 'assets') {
+            $assetTotalUnits = (clone $this->physicalAssetsQuery($filters))->count();
+            $assetReportMode = $assetTotalUnits > self::ASSET_PDF_PART_SIZE ? 'summary' : 'detail';
+            $assetPartCount = max(1, (int) ceil($assetTotalUnits / self::ASSET_PDF_PART_SIZE));
+            if ($assetReportMode === 'summary') {
+                $data = $this->physicalAssetsSummary($filters, $assetTotalUnits);
+                $title = 'RINGKASAN INVENTARIS (BUKAN RINCIAN UNIT INDIVIDUAL)';
+            } else {
+                $data = AssetSensitiveData::maskCollection(
+                    $this->physicalAssetsQuery($filters)->get(), Auth::user()
+                );
+                $title = 'LAPORAN INVENTARIS ASET';
+            }
+        } else {
+            [$data, $title] = $this->dataset($type, $filters);
+        }
         $user = Auth::user();
         $unitLabel = $this->unitLabel($filters);
         $printedAt = now(config('app.timezone', 'Asia/Jakarta'));
+        $reportStats = $this->reportStats($type, $data, $assetTotalUnits);
 
-        return view('reports.preview', compact('type', 'data', 'title', 'user', 'filters', 'unitLabel', 'printedAt'));
+        return view('reports.preview', compact('type', 'data', 'title', 'user', 'filters', 'unitLabel', 'printedAt', 'assetReportMode', 'assetTotalUnits', 'assetPartCount', 'reportStats'));
     }
 
     public function exportPdf(Request $request)
     {
-        @set_time_limit(300);
-        @ini_set('memory_limit', '2048M');
         DB::disableQueryLog();
         $filters = $this->validatedFilters($request);
         $type = $filters['type'];
         Gate::authorize('view-report', $type);
-        [$data, $title] = $this->dataset($type, $filters);
+        $assetReportMode = null;
+        $assetTotalUnits = null;
+        $assetPart = null;
+        $assetPartCount = null;
+        if ($type === 'assets') {
+            $query = $this->physicalAssetsQuery($filters);
+            $assetTotalUnits = (clone $query)->count();
+            $assetReportMode = $filters['mode'] ?? ($assetTotalUnits > self::ASSET_PDF_PART_SIZE ? 'summary' : 'detail');
+            $assetPartCount = max(1, (int) ceil($assetTotalUnits / self::ASSET_PDF_PART_SIZE));
+            if ($assetReportMode === 'summary') {
+                $data = $this->physicalAssetsSummary($filters, $assetTotalUnits);
+                $title = 'Ringkasan Inventaris (Bukan Rincian Unit Individual)';
+            } else {
+                $assetPart = (int) ($filters['part'] ?? 1);
+                if ($assetPart > $assetPartCount) {
+                    abort(404, 'Bagian PDF aset tidak tersedia.');
+                }
+                $data = AssetSensitiveData::maskCollection(
+                    $query->orderBy('assets.id')->forPage($assetPart, self::ASSET_PDF_PART_SIZE)->get(), Auth::user()
+                );
+                $title = 'Rincian Unit Aset — Bagian '.$assetPart.' dari '.$assetPartCount;
+            }
+        } else {
+            [$data, $title] = $this->dataset($type, $filters);
+        }
         $user = Auth::user();
         $unitLabel = $this->unitLabel($filters);
         $printedAt = now(config('app.timezone', 'Asia/Jakarta'));
         $view = match (true) {
             $type === 'maintenance' && $user->level === 'Keuangan' => 'reports.pdf.maintenance-summary',
             $type === 'borrowing' => 'reports.pdf.borrowings',
+            $type === 'assets' => 'reports.pdf.assets',
             default => 'reports.pdf.'.$type,
         };
         $filename = match ($type) {
-            'assets' => 'laporan-assets.pdf',
+            'assets' => $assetReportMode === 'summary'
+                ? 'laporan-assets-ringkasan.pdf'
+                : 'laporan-assets-rincian-bagian-'.$assetPart.'-dari-'.$assetPartCount.'.pdf',
             'intangible' => 'laporan-aset-non-fisik.pdf',
             'borrowing' => 'laporan-borrowing.pdf',
             'maintenance' => $user->level === 'Keuangan' ? 'laporan-biaya-pemeliharaan.pdf' : 'laporan-maintenance.pdf',
             default => 'laporan-keuangan.pdf',
         };
 
-        $pdf = Pdf::loadView($view, compact('data', 'title', 'user', 'filters', 'unitLabel', 'printedAt'))
-            ->setPaper('a4', in_array($type, ['borrowing', 'maintenance'], true) ? 'landscape' : 'portrait');
+        $pdf = Pdf::loadView($view, compact('data', 'title', 'user', 'filters', 'unitLabel', 'printedAt', 'assetReportMode', 'assetTotalUnits', 'assetPart', 'assetPartCount'))
+            ->setPaper('a4', in_array($type, ['assets', 'intangible', 'borrowing', 'maintenance'], true) ? 'landscape' : 'portrait');
         $download = $pdf->download($filename);
         $this->recordExport($type, 'PDF', $filters, $unitLabel);
 
@@ -89,12 +135,42 @@ class ReportController extends Controller
 
     public function exportExcel(Request $request)
     {
-        @set_time_limit(300);
-        @ini_set('memory_limit', '2048M');
         DB::disableQueryLog();
         $filters = $this->validatedFilters($request);
         $type = $filters['type'];
         Gate::authorize('view-report', $type);
+        if ($type === 'assets') {
+            $query = $this->physicalAssetsQuery($filters);
+            $count = (clone $query)->count();
+            $user = Auth::user();
+            $unitLabel = $this->unitLabel($filters);
+            $metadata = ['filters' => $filters, 'unitLabel' => $unitLabel, 'totalRows' => $count];
+            $download = Excel::download(new AssetsExport($query, $metadata), 'laporan-aset.xlsx');
+            $this->recordExport($type, 'Excel', $filters, $unitLabel);
+
+            return $download;
+        }
+        if ($type === 'intangible') {
+            $query = $this->intangibleAssetsQuery($filters);
+            $metadata = ['filters' => $filters, 'unitLabel' => $this->unitLabel($filters), 'totalRows' => (clone $query)->count()];
+            $download = Excel::download(new IntangibleAssetsExport($query, $metadata), 'laporan-aset-non-fisik.xlsx');
+            $this->recordExport($type, 'Excel', $filters, $metadata['unitLabel']);
+            return $download;
+        }
+        if ($type === 'borrowing') {
+            $query = $this->borrowingsQuery($filters);
+            $metadata = ['filters' => $filters, 'unitLabel' => $this->unitLabel($filters), 'totalRows' => (clone $query)->count()];
+            $download = Excel::download(new BorrowingsExport($query, $metadata), 'laporan-peminjaman.xlsx');
+            $this->recordExport($type, 'Excel', $filters, $metadata['unitLabel']);
+            return $download;
+        }
+        if ($type === 'maintenance' && Auth::user()->level !== 'Keuangan') {
+            $query = $this->maintenancesQuery($filters);
+            $metadata = ['filters' => $filters, 'unitLabel' => $this->unitLabel($filters), 'totalRows' => (clone $query)->count()];
+            $download = Excel::download(new MaintenancesExport($query, $metadata), 'laporan-pemeliharaan.xlsx');
+            $this->recordExport($type, 'Excel', $filters, $metadata['unitLabel']);
+            return $download;
+        }
         [$data] = $this->dataset($type, $filters);
         $user = Auth::user();
         $unitLabel = $this->unitLabel($filters);
@@ -124,6 +200,8 @@ class ReportController extends Controller
             'ids' => 'nullable|string|max:5000',
             'types' => 'nullable|string|max:5000',
             'category' => 'nullable|string|in:'.implode(',', self::INTANGIBLE_CATEGORIES),
+            'mode' => 'nullable|string|in:summary,detail',
+            'part' => 'nullable|integer|min:1',
         ]);
 
         $user = Auth::user();
@@ -168,6 +246,15 @@ class ReportController extends Controller
         if ($filters['type'] !== 'intangible' && ! empty($filters['category'])) {
             abort(422, 'Filter kategori hanya berlaku untuk laporan aset non-fisik.');
         }
+        if ($filters['type'] !== 'assets' && (! empty($filters['mode']) || ! empty($filters['part']))) {
+            abort(422, 'Mode dan bagian PDF hanya berlaku untuk laporan aset fisik.');
+        }
+        if ($filters['type'] === 'assets' && ! empty($filters['part']) && empty($filters['mode'])) {
+            $filters['mode'] = 'detail';
+        }
+        if (($filters['mode'] ?? null) === 'summary' && ! empty($filters['part'])) {
+            abort(422, 'Bagian hanya dapat dipilih untuk PDF rincian.');
+        }
 
         return $filters;
     }
@@ -185,7 +272,19 @@ class ReportController extends Controller
 
     private function physicalAssets(array $filters): array
     {
-        $query = Asset::with(['batch.assetType', 'unit'])->whereHas('batch');
+        return [AssetSensitiveData::maskCollection($this->physicalAssetsQuery($filters)->get(), Auth::user()), 'LAPORAN INVENTARIS ASET'];
+    }
+
+    private function physicalAssetsQuery(array $filters): Builder
+    {
+        $query = Asset::query()
+            ->select(['assets.id', 'assets.asset_batch_id', 'assets.unit_id', 'assets.asset_id', 'assets.serial_number', 'assets.location', 'assets.condition', 'assets.status', 'assets.unit_data'])
+            ->with([
+                'batch:id,name,asset_type_id,brand,price,purchase_date,category_data',
+                'batch.assetType:id,name,code',
+                'unit:id,name',
+            ])
+            ->whereHas('batch');
         $this->applyUnit($query, $filters['scope_unit_id']);
         if (! empty($filters['start_date'])) {
             $query->whereHas('batch', fn ($q) => $q->whereDate('purchase_date', '>=', $filters['start_date']));
@@ -209,28 +308,120 @@ class ReportController extends Controller
                 ->when($assetIds === [] && $batchIds !== [], fn ($q) => $q->whereIn('asset_batch_id', $batchIds)));
         }
 
-        return [AssetSensitiveData::maskCollection($query->get(), Auth::user()), 'LAPORAN INVENTARIS ASET'];
+        return $query;
+    }
+
+    private function physicalAssetsSummary(array $filters, int $totalUnits): array
+    {
+        $base = DB::table('assets as a')
+            ->join('asset_batches as b', 'b.id', '=', 'a.asset_batch_id')
+            ->join('asset_types as t', 't.id', '=', 'b.asset_type_id')
+            ->leftJoin('units as u', 'u.id', '=', 'a.unit_id')
+            ->whereNull('a.deleted_at')
+            ->whereNull('b.deleted_at');
+        $this->applyUnit($base, $filters['scope_unit_id'], 'a.unit_id');
+        if (! empty($filters['start_date'])) {
+            $base->whereDate('b.purchase_date', '>=', $filters['start_date']);
+        }
+        if (! empty($filters['end_date'])) {
+            $base->whereDate('b.purchase_date', '<=', $filters['end_date']);
+        }
+        if ($filters['id_values'] !== []) {
+            $assetIds = [];
+            $batchIds = [];
+            foreach ($filters['id_values'] as $index => $id) {
+                if (($filters['id_types'][$index] ?? 'asset') === 'batch') {
+                    $batchIds[] = $id;
+                } else {
+                    $assetIds[] = $id;
+                }
+            }
+            $base->where(function ($query) use ($assetIds, $batchIds) {
+                if ($assetIds !== []) $query->whereIn('a.id', $assetIds);
+                if ($batchIds !== []) $query->when($assetIds !== [], fn ($q) => $q->orWhereIn('a.asset_batch_id', $batchIds), fn ($q) => $q->whereIn('a.asset_batch_id', $batchIds));
+            });
+        }
+
+        $groups = (clone $base)->selectRaw('u.name as unit_name, t.name as type_name, a.condition, COUNT(a.id) as unit_count, COUNT(DISTINCT a.asset_batch_id) as batch_count')
+            ->groupBy('u.name', 't.name', 'a.condition')->orderBy('u.name')->orderBy('t.name')->orderBy('a.condition')->get();
+        $batches = (clone $base)->selectRaw('a.asset_batch_id, a.unit_id, u.name as unit_name, t.name as type_name, b.name as asset_name, b.brand, b.model, a.location, a.condition, COUNT(a.id) as unit_count, b.price as unit_price')
+            ->groupBy('a.asset_batch_id', 'a.unit_id', 'u.name', 't.name', 'b.name', 'b.brand', 'b.model', 'a.location', 'a.condition', 'b.price')
+            ->orderBy('u.name')->orderBy('t.name')->orderBy('b.name')->orderBy('a.location')->orderBy('a.condition')->get();
+
+        $canSeeAllValues = in_array(Auth::user()->level, config('permissions.abilities.assets.manageAll', []), true);
+        $hasMaskedValue = false;
+        $visibleTotal = 0.0;
+        foreach ($batches as $row) {
+            $row->price_visible = $canSeeAllValues || (Auth::user()->unit_id !== null && (int) $row->unit_id === (int) Auth::user()->unit_id);
+            if ($row->price_visible) {
+                $row->total_value = (float) $row->unit_price * (int) $row->unit_count;
+                $visibleTotal += $row->total_value;
+            } else {
+                $row->total_value = null;
+                $hasMaskedValue = true;
+            }
+        }
+
+        return [
+            'total_units' => $totalUnits,
+            'total_batches' => (clone $base)->distinct()->count('a.asset_batch_id'),
+            'total_value' => $hasMaskedValue ? null : $visibleTotal,
+            'has_masked_value' => $hasMaskedValue,
+            'by_unit_type_condition' => $groups,
+            'batches' => $batches,
+        ];
+    }
+
+    private function reportStats(string $type, mixed $data, ?int $assetTotalUnits): array
+    {
+        if ($type === 'assets' && is_array($data)) {
+            return [
+                ['label' => 'Total unit fisik', 'value' => number_format($assetTotalUnits ?? 0, 0, ',', '.')],
+                ['label' => 'Batch tercakup', 'value' => number_format($data['total_batches'], 0, ',', '.')],
+                ['label' => 'Jenis aset', 'value' => number_format($data['by_unit_type_condition']->pluck('type_name')->unique()->count(), 0, ',', '.')],
+                ['label' => 'Nilai perolehan', 'value' => $data['has_masked_value'] ? 'Sebagian dibatasi' : 'Rp '.number_format((float) $data['total_value'], 0, ',', '.')],
+            ];
+        }
+        if ($type === 'assets') {
+            $value = $data->sum(fn ($asset) => $asset->batch?->price ?? 0);
+            $masked = $data->contains(fn ($asset) => $asset->batch?->price === null);
+            return [
+                ['label' => 'Total unit fisik', 'value' => number_format($assetTotalUnits ?? $data->count(), 0, ',', '.')],
+                ['label' => 'Batch tercakup', 'value' => number_format($data->pluck('asset_batch_id')->unique()->count(), 0, ',', '.')],
+                ['label' => 'Jenis aset', 'value' => number_format($data->pluck('batch.assetType.name')->filter()->unique()->count(), 0, ',', '.')],
+                ['label' => 'Nilai perolehan', 'value' => $masked ? 'Sebagian dibatasi' : 'Rp '.number_format((float) $value, 0, ',', '.')],
+            ];
+        }
+        if ($type === 'financial') {
+            return [
+                ['label' => 'Total unit fisik', 'value' => number_format($data['total_assets'], 0, ',', '.')],
+                ['label' => 'Nilai perolehan', 'value' => 'Rp '.number_format($data['inventory_acquisition_value'], 0, ',', '.')],
+                ['label' => 'Biaya pemeliharaan', 'value' => 'Rp '.number_format($data['maintenance_actual_cost'], 0, ',', '.')],
+                ['label' => 'Kompensasi dibayar (status)', 'value' => 'Rp '.number_format($data['compensation_reported_paid'], 0, ',', '.')],
+            ];
+        }
+        if ($type === 'maintenance' && is_array($data)) {
+            return [
+                ['label' => 'Jumlah tiket', 'value' => number_format($data['total_records'], 0, ',', '.')],
+                ['label' => 'Biaya aktual', 'value' => 'Rp '.number_format($data['total_cost'], 0, ',', '.')],
+                ['label' => 'Unit terlibat', 'value' => number_format($data['rows']->count(), 0, ',', '.')],
+            ];
+        }
+        if ($type === 'maintenance') {
+            return [
+                ['label' => 'Jumlah record pemeliharaan', 'value' => number_format($data->count(), 0, ',', '.')],
+                ['label' => 'Biaya aktual', 'value' => 'Rp '.number_format((float) $data->sum('cost'), 0, ',', '.')],
+            ];
+        }
+        $count = $data instanceof \Illuminate\Support\Collection ? $data->count() : 0;
+        $label = match ($type) { 'intangible' => 'Aset non-fisik', 'borrowing' => 'Transaksi peminjaman', default => 'Record' };
+
+        return [['label' => $label, 'value' => number_format($count, 0, ',', '.')]];
     }
 
     private function intangibleAssets(array $filters): array
     {
-        $query = IntangibleAsset::query()
-            ->select(['id', 'asset_code', 'name', 'category', 'vendor', 'activation_date', 'license_type', 'expiry_date', 'reminder_days', 'status', 'unit_id', 'pic_id'])
-            ->with(['unit:id,name', 'pic:id,name']);
-        $this->applyUnit($query, $filters['scope_unit_id']);
-        if (! empty($filters['category'])) {
-            $query->where('category', $filters['category']);
-        }
-        if (! empty($filters['start_date'])) {
-            $query->whereDate('activation_date', '>=', $filters['start_date']);
-        }
-        if (! empty($filters['end_date'])) {
-            $query->whereDate('activation_date', '<=', $filters['end_date']);
-        }
-        if ($filters['id_values'] !== []) {
-            $query->whereIn('id', $filters['id_values']);
-        }
-
+        $query = $this->intangibleAssetsQuery($filters);
         $today = now(config('app.timezone', 'Asia/Jakarta'))->startOfDay();
         $data = $query->get()->map(function (IntangibleAsset $asset) use ($today) {
             $expiryIndicator = 'Tidak ditentukan';
@@ -257,13 +448,51 @@ class ReportController extends Controller
         return [$data, 'LAPORAN ASET NON-FISIK'];
     }
 
+    private function intangibleAssetsQuery(array $filters): Builder
+    {
+        $query = IntangibleAsset::query()
+            ->select(['id', 'asset_code', 'name', 'category', 'vendor', 'activation_date', 'license_type', 'expiry_date', 'reminder_days', 'status', 'unit_id', 'pic_id'])
+            ->with(['unit:id,name', 'pic:id,name']);
+        $this->applyUnit($query, $filters['scope_unit_id']);
+        if (! empty($filters['category'])) {
+            $query->where('category', $filters['category']);
+        }
+        if (! empty($filters['start_date'])) {
+            $query->whereDate('activation_date', '>=', $filters['start_date']);
+        }
+        if (! empty($filters['end_date'])) {
+            $query->whereDate('activation_date', '<=', $filters['end_date']);
+        }
+        if ($filters['id_values'] !== []) {
+            $query->whereIn('id', $filters['id_values']);
+        }
+
+        return $query->orderBy('id');
+    }
+
     private function borrowings(array $filters): array
     {
-        $query = Borrowing::with([
+        $query = $this->borrowingsQuery($filters);
+        return [$query->get(), 'LAPORAN PEMINJAMAN ASET'];
+    }
+
+    private function borrowingsQuery(array $filters): Builder
+    {
+        $user = Auth::user();
+        $restrictItems = ! Gate::allows('filter-report-units') && $user->level !== 'Kaprodi';
+        $unitId = $filters['scope_unit_id'];
+        $relations = [
             'asset.batch.assetType', 'asset.unit',
             'items.asset.batch.assetType', 'items.asset.unit',
-            'returns.items', 'approver', 'requesterUnit',
-        ]);
+            'returns.items.borrowingItem.asset.batch.assetType',
+            'returns.items.borrowingItem.asset.unit', 'approver', 'requesterUnit',
+        ];
+        if ($restrictItems) {
+            $relations['asset'] = fn ($asset) => $asset->where('unit_id', $unitId);
+            $relations['items'] = fn ($items) => $items->where('owner_unit_id', $unitId);
+            $relations['returns.items'] = fn ($returnItems) => $returnItems->whereHas('borrowingItem', fn ($item) => $item->where('owner_unit_id', $unitId));
+        }
+        $query = Borrowing::with($relations);
         $this->applyBorrowingUnit($query, $filters['scope_unit_id']);
         if (! empty($filters['start_date'])) {
             $query->whereDate('borrow_date', '>=', $filters['start_date']);
@@ -275,7 +504,7 @@ class ReportController extends Controller
             $query->whereIn('id', $filters['id_values']);
         }
 
-        return [$query->get(), 'LAPORAN PEMINJAMAN ASET'];
+        return $query->orderBy('borrowings.id');
     }
 
     private function maintenances(array $filters): array
@@ -298,6 +527,13 @@ class ReportController extends Controller
             ], 'RINGKASAN BIAYA PEMELIHARAAN'];
         }
 
+        $query = $this->maintenancesQuery($filters);
+
+        return [$query->get(), 'LAPORAN PEMELIHARAAN ASET'];
+    }
+
+    private function maintenancesQuery(array $filters): Builder
+    {
         $query = Maintenance::with(['asset.batch.assetType', 'asset.unit', 'recorder', 'incident.technician', 'incident.rector']);
         $this->applyMaintenanceUnit($query, $filters['scope_unit_id']);
         if (! empty($filters['start_date'])) {
@@ -310,7 +546,7 @@ class ReportController extends Controller
             $query->whereIn('id', $filters['id_values']);
         }
 
-        return [$query->get(), 'LAPORAN PEMELIHARAAN ASET'];
+        return $query->orderBy('maintenances.id');
     }
 
     private function calculateFinancialStats(array $filters): array
@@ -327,7 +563,7 @@ class ReportController extends Controller
         $inventoryValue = (float) $assetRows->sum(fn (Asset $asset) => (float) ($asset->batch?->price ?? 0));
 
         $procurement = AssetRequest::query()
-            ->withSum('items as estimated_total', DB::raw('COALESCE(estimated_price_per_unit, 0) * COALESCE(quantity, 0)'))
+            ->withSum(['items as estimated_total' => fn ($items) => $items->where('approval_status', 'approved')], DB::raw('COALESCE(estimated_price_per_unit, 0) * COALESCE(quantity, 0)'))
             ->whereIn('status', ['Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Diterima Sebagian', 'Selesai']);
         $this->applyUnit($procurement, $filters['scope_unit_id']);
         if (! empty($filters['start_date'])) {

@@ -8,8 +8,10 @@ use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Concerns\WithColumnFormatting;
+use Maatwebsite\Excel\Concerns\WithColumnWidths;
 
-class FinancialExport implements FromArray, WithHeadings, WithTitle, WithEvents, WithCustomStartCell
+class FinancialExport implements FromArray, WithHeadings, WithTitle, WithEvents, WithCustomStartCell, WithColumnFormatting, WithColumnWidths
 {
     use ReportExportSupport;
 
@@ -44,8 +46,18 @@ class FinancialExport implements FromArray, WithHeadings, WithTitle, WithEvents,
     protected function formatExtraCells($sheet): void
     {
         $sheet->getStyle('B5')->getNumberFormat()->setFormatCode('#,##0');
-        $sheet->getStyle('B6:B8')->getNumberFormat()->setFormatCode('#,##0.00;[Red](#,##0.00)');
+        $sheet->getStyle('B6:B8')->getNumberFormat()->setFormatCode('"Rp" #,##0;[Red]("Rp" #,##0)');
         $sheet->getStyle('B9')->getNumberFormat()->setFormatCode('#,##0');
-        $sheet->getStyle('B10:B11')->getNumberFormat()->setFormatCode('#,##0.00;[Red](#,##0.00)');
+        $sheet->getStyle('B10:B11')->getNumberFormat()->setFormatCode('"Rp" #,##0;[Red]("Rp" #,##0)');
+    }
+
+    public function columnFormats(): array
+    {
+        return ['B' => '"Rp" #,##0;[Red]("Rp" #,##0)'];
+    }
+
+    public function columnWidths(): array
+    {
+        return ['A' => 58, 'B' => 30];
     }
 }

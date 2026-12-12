@@ -71,6 +71,102 @@
         .notification-entry-link small { color: #64748b; font-size: 11px; }
         .notification-action { padding: 0; border: 0; background: none; color: #2563eb; cursor: pointer; white-space: nowrap; font-size: 11px; }
         .notification-empty { margin: 12px 8px; color: #64748b; font-size: 13px; }
+        /* Sticky Top Navbar & Sticky Filter/Search Bar di semua halaman */
+        .main-content > nav.navbar {
+            position: sticky;
+            top: 0;
+            z-index: 950;
+            background: var(--card-bg, #ffffff);
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+        }
+
+        body.dark-mode .main-content > nav.navbar {
+            background: var(--card-bg, #1e293b);
+            border-bottom-color: rgba(148, 163, 184, 0.16);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .sinadas-sticky-filter {
+            position: sticky;
+            top: var(--sinadas-navbar-h, 64px);
+            z-index: 900;
+            background: var(--card-bg, #ffffff);
+            padding-top: 0.75rem;
+            padding-bottom: 0.75rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        body.dark-mode .sinadas-sticky-filter {
+            background: var(--card-bg, #1e293b);
+            border-bottom-color: rgba(148, 163, 184, 0.16);
+            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Mencegah ikon panah SVG pagination Tailwind membengkak raksasa */
+        nav[role="navigation"] svg,
+        .pagination svg {
+            width: 1.125rem !important;
+            height: 1.125rem !important;
+            max-width: 1.125rem !important;
+            max-height: 1.125rem !important;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        nav[role="navigation"] {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        nav[role="navigation"] > div:first-child {
+            display: none;
+        }
+
+        nav[role="navigation"] > div:last-child {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        nav[role="navigation"] a,
+        nav[role="navigation"] span[aria-current="page"] > span,
+        nav[role="navigation"] span[aria-disabled="true"] > span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 2rem;
+            height: 2rem;
+            padding: 0 0.6rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color, #cbd5e1);
+            text-decoration: none;
+            font-size: 0.8125rem;
+        }
+
+        nav[role="navigation"] span[aria-current="page"] > span {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            font-weight: 600;
+        }
+
+        @media print {
+            .main-content > nav.navbar,
+            .sinadas-sticky-filter {
+                position: static !important;
+                box-shadow: none !important;
+            }
+        }
     </style>
     @stack('styles')
 </head>
@@ -683,6 +779,33 @@
     </script>
 
     @stack('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const navbar = document.querySelector('.main-content > nav.navbar');
+    const syncNavbarHeight = () => {
+        if (navbar) {
+            document.documentElement.style.setProperty('--sinadas-navbar-h', navbar.offsetHeight + 'px');
+        }
+    };
+    syncNavbarHeight();
+    window.addEventListener('resize', syncNavbarHeight);
+
+    const mainArea = document.querySelector('.main-content');
+    if (mainArea) {
+        const candidates = mainArea.querySelectorAll(
+            '.filter-bar, .search-filter, .filters-section, .filter-section, .controls-bar, .toolbar, .page-controls, form[method="GET"], form:not([method])'
+        );
+        for (const el of candidates) {
+            if (el.closest('nav.navbar') || el.closest('table') || el.closest('.modal') || el.closest('footer')) continue;
+            const hasSearchOrFilter = el.querySelector('input[type="text"], input[type="search"], select');
+            if (hasSearchOrFilter && el.offsetHeight > 0 && el.offsetHeight < 220) {
+                el.classList.add('sinadas-sticky-filter');
+                break;
+            }
+        }
+    }
+});
+</script>
 </body>
 
 </html>

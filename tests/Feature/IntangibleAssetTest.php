@@ -662,4 +662,45 @@ class IntangibleAssetTest extends TestCase
         ]));
         $response2->assertSessionHasErrors('asset_request_id');
     }
+
+    public function test_legacy_certificate_migration_is_dry_run_by_default_and_private_access_is_authorized(): void
+    {
+        Storage::fake('public');
+        $legacyPath = 'intangible-certificates/legacy-proof.pdf';
+        $contents = 'synthetic legacy certificate';
+        Storage::disk('public')->put($legacyPath, $contents);
+        $asset = IntangibleAsset::factory()->create([
+            'unit_id' => $this->unit->id,
+            'certificate_file' => $legacyPath,
+            'vendor' => 'Legacy certificate vendor',
+        ]);
+
+        // A public-disk-only file is no longer served by the protected endpoint.
+        $this->actingAs($this->admin)
+            ->get(route('intangible-assets.download-certificate', $asset))
+            ->assertNotFound();
+
+        // Default invocation is inspection-only; --apply is explicit.
+        $this->artisan('intangible:migrate-certificates')->assertExitCode(0);
+        Storage::disk('public')->assertExists($legacyPath);
+        Storage::disk('local')->assertMissing($legacyPath);
+
+        $this->artisan('intangible:migrate-certificates', ['--apply' => true])->assertExitCode(0);
+        Storage::disk('public')->assertMissing($legacyPath);
+        Storage::disk('local')->assertExists($legacyPath);
+
+        $otherUnitStudent = User::factory()->create([
+            'level' => 'Mahasiswa',
+            'unit_id' => Unit::factory()->create()->id,
+        ]);
+        $this->actingAs($otherUnitStudent)
+            ->get(route('intangible-assets.download-certificate', $asset))
+            ->assertForbidden();
+
+        $this->actingAs($this->admin)
+            ->get(route('intangible-assets.download-certificate', $asset))
+            ->assertOk()
+            ->assertHeader('content-disposition', 'attachment; filename=legacy-proof.pdf');
+        $this->assertSame($contents, Storage::disk('local')->get($legacyPath));
+    }
 }

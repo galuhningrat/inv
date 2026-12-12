@@ -232,8 +232,14 @@
                 </div>
                 <div class="navbar-nav">
                     @php
-                        $headerNotifications = auth()->user()->notifications()->latest()->limit(8)->get();
-                        $headerUnreadCount = auth()->user()->unreadNotifications()->count();
+                        $notificationUser = auth()->user();
+                        $headerNotifications = $notificationUser->notifications()
+                            ->select('notifications.*')
+                            ->selectSub($notificationUser->unreadNotifications()->reorder()->selectRaw('count(*)'), 'header_unread_count')
+                            ->latest()
+                            ->limit(8)
+                            ->get();
+                        $headerUnreadCount = (int) ($headerNotifications->first()->header_unread_count ?? 0);
                     @endphp
                     <details class="notification-menu">
                         <summary class="notification-bell" aria-label="Notifikasi" title="Notifikasi">
@@ -396,8 +402,14 @@
                             reserved.
                         </div>
                         <div class="footer-meta">
-                            <span id="footerAssetCount">{{ \App\Models\Asset::count() }}</span> Aset •
-                            <span id="footerUserCount">{{ \App\Models\User::count() }}</span> Pengguna • v1.0.0
+                            @php
+                                $footerTotals = \Illuminate\Support\Facades\DB::query()
+                                    ->selectSub(\App\Models\Asset::selectRaw('count(*)'), 'assets_count')
+                                    ->selectSub(\App\Models\User::selectRaw('count(*)'), 'users_count')
+                                    ->first();
+                            @endphp
+                            <span id="footerAssetCount">{{ $footerTotals->assets_count }}</span> Aset •
+                            <span id="footerUserCount">{{ $footerTotals->users_count }}</span> Pengguna • v1.0.0
                             <button class="footer-scroll-top" onclick="scrollToTop()">
                                 <span class="arrow-up">↑</span> Ke Atas
                             </button>

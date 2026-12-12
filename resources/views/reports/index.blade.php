@@ -26,17 +26,6 @@
                     <button onclick="resetDateFilter()" class="btn btn-secondary"
                         style="padding: 0.6rem 1rem;">Reset</button>
                 </div>
-                @can('view-report', 'intangible')
-                    <div class="form-group" style="max-width: 360px; margin: 1rem 0 0;">
-                        <label for="report_category">Kategori aset non-fisik (opsional)</label>
-                        <select id="report_category" class="form-control">
-                            <option value="">Semua kategori</option>
-                            @foreach (['Software', 'HAKI/Paten', 'Jurnal Ilmiah', 'Domain/Hosting', 'Kurikulum'] as $category)
-                                <option value="{{ $category }}">{{ $category }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endcan
                 <p style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary);">* Jika dikosongkan, laporan
                     akan mencakup seluruh data.</p>
             </div>
@@ -117,10 +106,20 @@
                 @endcan
 
                 @can('view-report', 'intangible')
-                    <div class="report-card" style="background: var(--card-background); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
+                    <div class="report-card report-card-intangible" data-report-type="intangible" style="background: var(--card-background); padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow);">
                         <div style="font-size: 2rem; margin-bottom: 1rem;">🔐</div>
                         <h4 style="margin-bottom: 0.5rem;">Laporan Aset Non-Fisik</h4>
                         <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 1rem;">Lisensi, HAKI, domain, dan aset non-fisik lainnya</p>
+                        <div class="form-group report-category-filter">
+                            <label for="report_category">Kategori aset non-fisik (opsional)</label>
+                            <select id="report_category" class="form-control">
+                                <option value="">Semua kategori</option>
+                                @foreach (['Software', 'HAKI/Paten', 'Jurnal Ilmiah', 'Domain/Hosting', 'Kurikulum'] as $category)
+                                    <option value="{{ $category }}">{{ $category }}</option>
+                                @endforeach
+                            </select>
+                            <small>Filter ini hanya berlaku untuk Laporan Aset Non-Fisik.</small>
+                        </div>
                         <div class="btn-group">
                             <button onclick="previewReport('intangible')" class="btn btn-primary">Pratinjau</button>
                             <button onclick="exportReport('intangible', 'pdf')" class="btn btn-danger">📄 PDF</button>

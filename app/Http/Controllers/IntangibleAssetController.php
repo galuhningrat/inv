@@ -7,7 +7,6 @@ use App\Models\Unit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -535,18 +534,12 @@ class IntangibleAssetController extends Controller
 
         $path = $intangibleAsset->certificate_file;
 
-        // Utamakan disk 'local' (lokasi baru)
+        // Certificate files are private and must only be served through this
+        // authenticated, Policy-protected endpoint.
         if (Storage::disk('local')->exists($path)) {
             return Storage::disk('local')->download($path);
         }
 
-        // Fallback ke disk 'public' untuk data lama yang belum dimigrasi
-        if (Storage::disk('public')->exists($path)) {
-            Log::warning("Legacy certificate accessed: {$path}. Please run 'intangible:migrate-certificates'.");
-
-            return Storage::disk('public')->download($path);
-        }
-
-        abort(404, 'File tidak ditemukan di server.');
+        abort(404, 'Sertifikat privat tidak ditemukan. Migrasikan file legacy sebelum mengunduhnya.');
     }
 }

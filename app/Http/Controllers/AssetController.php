@@ -67,7 +67,25 @@ class AssetController extends Controller
         $batches->each(fn (AssetBatch $batch) => AssetSensitiveData::maskBatch($batch, auth()->user()));
 
         if ($request->filled('status')) {
-            $assets = Asset::with(['batch', 'unit'])->where('status', $request->status)->get();
+            $assetQuery = Asset::with(['batch.assetType', 'unit'])
+                ->where('status', $request->status);
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $assetQuery->where(function ($q) use ($search) {
+                    $q->where('asset_id', 'ILIKE', "%{$search}%")
+                        ->orWhere('serial_number', 'ILIKE', "%{$search}%")
+                        ->orWhereHas('batch', fn ($b) => $b->where('name', 'ILIKE', "%{$search}%")->orWhere('brand', 'ILIKE', "%{$search}%"));
+                });
+            }
+            if ($request->filled('type')) {
+                $assetQuery->whereHas('batch.assetType', fn ($q) => $q->where('code', $request->type));
+            }
+            if ($request->filled('unit_id')) {
+                $assetQuery->where('unit_id', $request->unit_id);
+            }
+
+            $assets = $assetQuery->get();
             $assets = AssetSensitiveData::maskCollection($assets, auth()->user());
 
             return view('assets-inv.index', [

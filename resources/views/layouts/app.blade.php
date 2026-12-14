@@ -296,6 +296,26 @@
         }
     </style>
     <style>
+        .sidebar.collapsed .sidebar-header {
+            padding: 1rem 0.5rem !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }
+        .sidebar.collapsed .logo {
+            justify-content: center !important;
+            gap: 0 !important;
+        }
+        .sidebar.collapsed .logo-img {
+            display: block !important;
+            width: 36px !important;
+            height: 36px !important;
+            object-fit: contain !important;
+            margin: 0 auto !important;
+        }
+        .sidebar.collapsed .logo-text {
+            display: none !important;
+        }
         #sidebar,
         #mainContent,
         #sidebar .nav-link,

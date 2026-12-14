@@ -1,0 +1,544 @@
+<style>
+    /* Back-to-Top Kontekstual */
+    .sinadas-btt {
+        position: fixed;
+        right: max(20px, env(safe-area-inset-right, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        z-index: 940;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid var(--border-color, #cbd5e1);
+        background: var(--card-bg, #ffffff);
+        color: var(--text-primary, #0f172a);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(12px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sinadas-btt.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+    .sinadas-btt:active { transform: scale(0.94); }
+    body.dark-mode .sinadas-btt {
+        background: var(--card-bg, #1e293b);
+        color: #f8fafc;
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+
+    /* EasyTouch Global untuk halaman daftar selain assets-inv (menyamai gaya asli assets-inv) */
+    .sinadas-et-btn {
+        position: fixed;
+        right: 20px;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.38);
+        z-index: 945;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.2s ease;
+    }
+    .sinadas-et-btn img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        pointer-events: none;
+    }
+    .sinadas-et-btn.faded {
+        opacity: 0.42;
+    }
+    .sinadas-et-btn.faded.snap-right {
+        transform: translateX(34%);
+    }
+    .sinadas-et-btn.faded.snap-left {
+        transform: translateX(-34%);
+    }
+    .sinadas-et-btn:hover,
+    .sinadas-et-btn:focus-visible {
+        opacity: 1 !important;
+        transform: translateX(0) !important;
+    }
+    .sinadas-et-menu {
+        position: fixed;
+        right: 20px;
+        bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+        z-index: 946;
+        min-width: 195px;
+        padding: 6px;
+        border-radius: 12px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .sinadas-et-menu.active { display: flex; }
+    .sinadas-et-menu.snap-left { right: auto; left: 20px; }
+    .sinadas-et-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--text-primary, #0f172a);
+        font: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+        text-align: left;
+    }
+    .sinadas-et-item:hover { background: rgba(37, 99, 235, 0.08); }
+    body.dark-mode .sinadas-et-menu {
+        background: var(--card-bg, #1e293b);
+        border-color: rgba(148, 163, 184, 0.2);
+    }
+    body.dark-mode .sinadas-et-item { color: #f1f5f9; }
+
+    /* Mobile-only (< 769px): Navbar Profile Chip, Sidebar Safe-Area & Compact Filter Sheet */
+    .sidebar-mobile-profile { display: none; }
+
+    @media (max-width: 768px) {
+        .user-profile-menu .user-profile {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 2px;
+        }
+        .user-profile-menu .user-profile > div {
+            display: none !important;
+        }
+        .user-profile-menu .profile-img {
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .sidebar {
+            height: 100dvh !important;
+            max-height: 100dvh !important;
+            overflow-y: auto !important;
+            overscroll-behavior: contain;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        }
+        .sidebar-nav .nav-link {
+            min-height: 44px;
+            margin-block: 3px;
+        }
+        .sidebar-mobile-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 12px 4px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-size: 0.82rem;
+        }
+        .sidebar-mobile-profile img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .sidebar-mobile-profile-meta {
+            min-width: 0;
+            flex: 1;
+        }
+        .sidebar-mobile-profile-meta strong {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.88rem;
+        }
+        .sidebar-mobile-profile-meta span {
+            display: block;
+            opacity: 0.82;
+            font-size: 0.75rem;
+        }
+
+        /* Compact Sticky Search & Filter Bar di Mobile */
+        .sinadas-m-bar {
+            position: sticky;
+            top: var(--sinadas-navbar-h, 64px);
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: var(--card-bg, #ffffff);
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.1);
+        }
+        body.dark-mode .sinadas-m-bar {
+            background: var(--card-bg, #1e293b);
+            border-bottom-color: rgba(148, 163, 184, 0.18);
+        }
+        .sinadas-m-search-wrap {
+            flex: 1;
+            min-width: 0;
+        }
+        .sinadas-m-search-wrap input {
+            width: 100% !important;
+            min-height: 44px !important;
+            font-size: 16px !important;
+        }
+        .sinadas-m-filter-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 44px;
+            min-height: 44px;
+            padding: 0 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color, #cbd5e1);
+            background: var(--card-bg, #ffffff);
+            color: var(--text-primary, #0f172a);
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        body.dark-mode .sinadas-m-filter-btn {
+            background: #0f172a;
+            color: #f8fafc;
+            border-color: rgba(148, 163, 184, 0.25);
+        }
+        .sinadas-m-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.72rem;
+        }
+        .sinadas-m-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1040;
+            background: rgba(15, 23, 42, 0.5);
+            display: none;
+        }
+        .sinadas-m-backdrop.open { display: block; }
+        .sinadas-m-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1050;
+            max-height: 80dvh;
+            overflow-y: auto;
+            padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+            border-radius: 18px 18px 0 0;
+            background: var(--card-bg, #ffffff);
+            color: var(--text-primary, #0f172a);
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .sinadas-m-sheet.open { display: flex; }
+        body.dark-mode .sinadas-m-sheet {
+            background: var(--card-bg, #1e293b);
+            color: #f8fafc;
+        }
+        .sinadas-m-sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            padding-bottom: 10px;
+        }
+        .sinadas-m-sheet-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .sinadas-m-sheet-body select,
+        .sinadas-m-sheet-body input {
+            width: 100% !important;
+            min-height: 44px !important;
+            font-size: 16px !important;
+        }
+        .sinadas-m-sheet-foot {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            padding-top: 8px;
+        }
+        .sinadas-m-sheet-foot .btn {
+            min-height: 44px;
+            flex: 1;
+        }
+
+        /* Ruang aman bawah daftar agar baris terakhir & pagination tidak tertutup tombol mengambang */
+        .data-table-container {
+            padding-bottom: 110px !important;
+        }
+    }
+
+    @media print {
+        .sinadas-btt, .sinadas-et-btn, .sinadas-et-menu, .sinadas-m-bar, .sinadas-m-backdrop, .sinadas-m-sheet {
+            display: none !important;
+        }
+    }
+</style>
+
+<button type="button" id="sinadasBackToTop" class="sinadas-btt" aria-label="Kembali ke atas" title="Kembali ke atas">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
+
+@if (request()->routeIs('qrcodes.index', 'borrowings.index', 'maintenances.index', 'requests.index', 'users.index', 'activity-logs.index'))
+    <div id="sinadasGlobalEtBtn" class="sinadas-et-btn snap-right" role="button" tabindex="0" aria-label="EasyTouch Menu Cepat" title="Menu Cepat (Bisa Digeser)">
+        <img src="{{ asset('assets/logo-stti.png') }}" alt="">
+    </div>
+    <div id="sinadasGlobalEtMenu" class="sinadas-et-menu" role="menu"></div>
+@endif
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Contextual Back-to-Top (muncul setelah scroll > 320px)
+    const btt = document.getElementById('sinadasBackToTop');
+    if (btt) {
+        const toggleBtt = () => btt.classList.toggle('is-visible', window.scrollY > 320);
+        toggleBtt();
+        window.addEventListener('scroll', toggleBtt, { passive: true });
+        btt.addEventListener('click', () => {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        });
+    }
+
+    // 2. EasyTouch Global (Draggable + Snap Left/Right + Auto-Fade 3 detik seperti di assets-inv)
+    const etBtn = document.getElementById('sinadasGlobalEtBtn');
+    const etMenu = document.getElementById('sinadasGlobalEtMenu');
+    if (etBtn && etMenu) {
+        const addEtItem = (icon, label, fn) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sinadas-et-item';
+            btn.innerHTML = `<span aria-hidden="true">${icon}</span><span>${label}</span>`;
+            btn.addEventListener('click', () => {
+                etMenu.classList.remove('active');
+                fn();
+            });
+            etMenu.appendChild(btn);
+        };
+
+        // Deteksi tombol aksi yang benar-benar ada di halaman (kecuali tombol Cari/Reset)
+        const createEl = [...document.querySelectorAll('.data-table-container .table-header a.btn-primary, .data-table-container .table-header button.btn-primary')]
+            .find(el => /tambah|buat|ajukan|\+/i.test(el.textContent || '') && !/cari|filter|reset/i.test(el.textContent || ''));
+        if (createEl) {
+            addEtItem('➕', createEl.textContent.trim().replace(/^\+\s*/, ''), () => {
+                if (createEl.tagName === 'A' && createEl.href) window.location.assign(createEl.href);
+                else createEl.click();
+            });
+        }
+
+        const exportEl = [...document.querySelectorAll('.data-table-container .table-header a[href]')]
+            .find(el => /export|pdf|excel|cetak/i.test(`${el.textContent} ${el.href}`));
+        if (exportEl) {
+            addEtItem('📥', exportEl.textContent.trim() || 'Ekspor / Cetak', () => window.location.assign(exportEl.href));
+        }
+
+        addEtItem('⬆️', 'Kembali ke Atas', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        let isDragging = false, hasDragged = false, startX = 0, startY = 0, initLeft = 0, initTop = 0;
+        let fadeTimer = setTimeout(() => etBtn.classList.add('faded'), 3000);
+        const resetFade = () => {
+            etBtn.classList.remove('faded');
+            clearTimeout(fadeTimer);
+            fadeTimer = setTimeout(() => {
+                if (!etMenu.classList.contains('active')) etBtn.classList.add('faded');
+            }, 3000);
+        };
+
+        etBtn.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            hasDragged = false;
+            resetFade();
+            etBtn.style.cursor = 'grabbing';
+            const rect = etBtn.getBoundingClientRect();
+            startX = e.clientX;
+            startY = e.clientY;
+            initLeft = rect.left;
+            initTop = rect.top;
+            etBtn.classList.remove('snap-left', 'snap-right');
+            etBtn.style.right = 'auto';
+            etBtn.style.bottom = 'auto';
+            etBtn.style.left = `${initLeft}px`;
+            etBtn.style.top = `${initTop}px`;
+            etBtn.setPointerCapture(e.pointerId);
+        });
+
+        etBtn.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasDragged = true;
+            if (!hasDragged) return;
+            const newLeft = Math.max(0, Math.min(initLeft + dx, window.innerWidth - etBtn.offsetWidth));
+            const newTop = Math.max(0, Math.min(initTop + dy, window.innerHeight - etBtn.offsetHeight));
+            etBtn.style.left = `${newLeft}px`;
+            etBtn.style.top = `${newTop}px`;
+        });
+
+        etBtn.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            etBtn.style.cursor = 'grab';
+            try { etBtn.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (!hasDragged) {
+                etMenu.classList.toggle('active');
+                resetFade();
+                return;
+            }
+            const center = etBtn.getBoundingClientRect().left + (etBtn.offsetWidth / 2);
+            if (center < window.innerWidth / 2) {
+                etBtn.style.left = '20px';
+                etBtn.style.right = 'auto';
+                etBtn.classList.add('snap-left');
+                etMenu.classList.add('snap-left');
+            } else {
+                etBtn.style.left = 'auto';
+                etBtn.style.right = '20px';
+                etBtn.classList.add('snap-right');
+                etMenu.classList.remove('snap-left');
+            }
+            resetFade();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (etMenu.classList.contains('active') && !etMenu.contains(e.target) && !etBtn.contains(e.target)) {
+                etMenu.classList.remove('active');
+                resetFade();
+            }
+        });
+    }
+
+    // 3. Mobile-Only (< 769px): Compact Sticky Search + Bottom Sheet Filter Drawer (tanpa menyentuh DOM Desktop)
+    if (window.innerWidth <= 768) {
+        const container = document.querySelector('.data-table-container');
+        if (container) {
+            const searchInput = [...container.querySelectorAll('input[type="text"], input[type="search"]')]
+                .find(el => /cari|search/i.test(`${el.placeholder} ${el.name} ${el.id}`));
+            const filterControls = [...container.querySelectorAll('select, input[type="date"]')]
+                .filter(el => !el.closest('table, .modal, nav'));
+
+            if (searchInput || filterControls.length > 0) {
+                const bar = document.createElement('div');
+                bar.className = 'sinadas-m-bar';
+
+                const searchWrap = document.createElement('div');
+                searchWrap.className = 'sinadas-m-search-wrap';
+                const origParent = searchInput ? searchInput.parentElement : null;
+                if (searchInput) {
+                    searchWrap.appendChild(searchInput);
+                    if (origParent && origParent.children.length === 0) origParent.style.display = 'none';
+                }
+                bar.appendChild(searchWrap);
+
+                if (filterControls.length > 0) {
+                    const activeCount = filterControls.filter(c => c.value && !['per_page', 'view', 'module'].includes(c.name)).length;
+                    const filterBtn = document.createElement('button');
+                    filterBtn.type = 'button';
+                    filterBtn.className = 'sinadas-m-filter-btn';
+                    filterBtn.innerHTML = `<span>Filter</span>${activeCount > 0 ? `<span class="sinadas-m-badge">${activeCount}</span>` : ''}`;
+                    bar.appendChild(filterBtn);
+
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'sinadas-m-backdrop';
+                    const sheet = document.createElement('div');
+                    sheet.className = 'sinadas-m-sheet';
+                    sheet.innerHTML = `<div class="sinadas-m-sheet-head"><strong>Filter Data</strong><button type="button" class="btn btn-secondary sinadas-m-close" style="min-height:36px;padding:0 12px;">Tutup</button></div>`;
+
+                    const body = document.createElement('div');
+                    body.className = 'sinadas-m-sheet-body';
+                    const form = filterControls[0].closest('form[method="GET"]');
+                    filterControls.forEach(ctrl => {
+                        ctrl.removeAttribute('onchange');
+                        body.appendChild(ctrl);
+                    });
+
+                    const foot = document.createElement('div');
+                    foot.className = 'sinadas-m-sheet-foot';
+                    foot.innerHTML = `<button type="button" class="btn btn-secondary sinadas-m-reset">Reset</button><button type="button" class="btn btn-primary sinadas-m-apply">Terapkan</button>`;
+
+                    sheet.append(body, foot);
+                    document.body.append(backdrop, sheet);
+
+                    const openSheet = () => { backdrop.classList.add('open'); sheet.classList.add('open'); };
+                    const closeSheet = () => { backdrop.classList.remove('open'); sheet.classList.remove('open'); };
+
+                    filterBtn.addEventListener('click', openSheet);
+                    backdrop.addEventListener('click', closeSheet);
+                    sheet.querySelector('.sinadas-m-close').addEventListener('click', closeSheet);
+
+                    sheet.querySelector('.sinadas-m-apply').addEventListener('click', () => {
+                        closeSheet();
+                        if (typeof window.applyFilters === 'function' && document.getElementById('filterUnit')) {
+                            window.applyFilters();
+                        } else if (form) {
+                            if (searchInput && !form.contains(searchInput)) {
+                                const hiddenSearch = document.createElement('input');
+                                hiddenSearch.type = 'hidden';
+                                hiddenSearch.name = searchInput.name || 'search';
+                                hiddenSearch.value = searchInput.value;
+                                form.appendChild(hiddenSearch);
+                            }
+                            form.submit();
+                        } else {
+                            const url = new URL(window.location.href);
+                            filterControls.forEach(c => {
+                                const k = c.name || (c.id === 'filterUnit' ? 'unit_id' : c.id === 'filterStatus' ? 'status' : c.id === 'filterType' ? 'type' : '');
+                                if (k) { if (c.value) url.searchParams.set(k, c.value); else url.searchParams.delete(k); }
+                            });
+                            if (searchInput) {
+                                if (searchInput.value) url.searchParams.set(searchInput.name || 'search', searchInput.value);
+                                else url.searchParams.delete(searchInput.name || 'search');
+                            }
+                            window.location.assign(url.toString());
+                        }
+                    });
+
+                    sheet.querySelector('.sinadas-m-reset').addEventListener('click', () => {
+                        filterControls.forEach(c => { if (!['view', 'module'].includes(c.name)) c.value = ''; });
+                        if (searchInput) searchInput.value = '';
+                        sheet.querySelector('.sinadas-m-apply').click();
+                    });
+                }
+
+                container.prepend(bar);
+            }
+        }
+    }
+});
+</script>

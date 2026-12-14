@@ -463,6 +463,29 @@
 </div>
 
 {{-- 🔥 FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
+<div class="easy-touch-button snap-right" id="easyTouchBtn">
+    <img src="{{ asset('assets/logo-stti.png') }}" alt="Quick Menu">
+</div>
+
+<div class="easy-touch-menu" id="easyTouchMenu">
+    @if ($view === 'fisik')
+    <div class="menu-item" onclick="toggleBulkMode()" title="Mode Pilih">
+        <span class="icon">☑️</span>
+    </div>
+    @endif
+    @can('create', App\Models\Asset::class)
+    <div class="menu-item" onclick="window.location.href='{{ route('assets-inv.create') }}'" title="Tambah Aset">
+        <span class="icon">➕</span>
+    </div>
+    @endcan
+    <div class="menu-item" onclick="exportAssets()" title="Export">
+        <span class="icon">📥</span>
+    </div>
+    <div class="menu-item" onclick="scrollToTop()" title="Scroll ke Atas">
+        <span class="icon">⬆️</span>
+    </div>
+</div>
+
 <div id="assetDetailModal" class="modal" style="display: none;">
     <div class="modal-content" style="max-width: 800px;">
         <div class="modal-header">
@@ -588,9 +611,108 @@
 
     .content-area,
     .data-table-container {
-        padding-bottom: 144px !important;
+        padding-bottom: 100px !important;
     }
 
+    /* 🔥 FIX #2: touch-action: none ditambahkan agar drag konsisten di semua device */
+    .easy-touch-button {
+        position: fixed;
+        width: 60px;
+        height: 60px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        box-shadow: var(--shadow-lg);
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        cursor: grab;
+        z-index: 99999;
+        transition: opacity 0.3s ease;
+        user-select: none;
+        -webkit-user-drag: none;
+        touch-action: none;
+        right: 30px;
+        bottom: 90px;
+    }
+
+    .easy-touch-button.faded {
+        opacity: 0.5 !important;
+    }
+
+    .easy-touch-button:hover {
+        opacity: 1 !important;
+    }
+
+    .easy-touch-button img {
+        width: 50%;
+        height: 50%;
+        object-fit: contain;
+        pointer-events: none;
+    }
+
+    .easy-touch-button.snap-left {
+        left: 20px;
+        right: auto;
+    }
+
+    .easy-touch-button.snap-right {
+        right: 20px;
+        left: auto;
+    }
+
+    /* 🔥 FIX #3: CSS LENGKAP untuk menu (sebelumnya cuma z-index, jadi menu tak terlihat) */
+    .easy-touch-menu {
+        position: fixed;
+        bottom: 160px;
+        right: 30px;
+        display: none;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 99998;
+        transition: all 0.3s ease;
+    }
+
+    .easy-touch-menu.active {
+        display: flex;
+        animation: fadeInUp 0.3s ease-out;
+    }
+
+    .easy-touch-menu.snap-left {
+        left: 30px;
+        right: auto;
+    }
+
+    .easy-touch-menu .menu-item {
+        width: 50px;
+        height: 50px;
+        background-color: #ffffff;
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: transform 0.2s;
+        border: 1px solid #e5e7eb;
+    }
+
+    .easy-touch-menu .menu-item:hover {
+        transform: scale(1.1);
+        background-color: #f3f4f6;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 </style>
 @endpush
 
@@ -604,7 +726,103 @@
 
     let bulkModeActive = false;
     let selectedAssets = [];
+    let isDragging = false;
+    let hasDragged = false;
+    let startX, startY, initialLeft, initialTop;
+    let fadeTimeout;
+
     document.addEventListener('DOMContentLoaded', function() {
+        const easyTouchBtn = document.getElementById('easyTouchBtn');
+        const easyTouchMenu = document.getElementById('easyTouchMenu');
+
+        if (easyTouchBtn) {
+            easyTouchBtn.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                hasDragged = false;
+                easyTouchBtn.style.cursor = 'grabbing';
+                easyTouchBtn.classList.remove('faded');
+                clearTimeout(fadeTimeout);
+
+                const rect = easyTouchBtn.getBoundingClientRect();
+                startX = e.clientX;
+                startY = e.clientY;
+                initialLeft = rect.left;
+                initialTop = rect.top;
+
+                easyTouchBtn.classList.remove('snap-left', 'snap-right');
+                easyTouchBtn.style.right = 'auto';
+                easyTouchBtn.style.bottom = 'auto';
+                easyTouchBtn.style.left = `${initialLeft}px`;
+                easyTouchBtn.style.top = `${initialTop}px`;
+
+                easyTouchBtn.setPointerCapture(e.pointerId);
+            });
+
+            easyTouchBtn.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasDragged = true;
+                if (!hasDragged) return;
+
+                let newLeft = initialLeft + dx;
+                let newTop = initialTop + dy;
+
+                const maxLeft = window.innerWidth - easyTouchBtn.offsetWidth;
+                const maxTop = window.innerHeight - easyTouchBtn.offsetHeight;
+                newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+                newTop = Math.max(0, Math.min(newTop, maxTop));
+
+                easyTouchBtn.style.left = `${newLeft}px`;
+                easyTouchBtn.style.top = `${newTop}px`;
+            });
+
+            easyTouchBtn.addEventListener('pointerup', (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                easyTouchBtn.style.cursor = 'grab';
+                try {
+                    easyTouchBtn.releasePointerCapture(e.pointerId);
+                } catch (err) {}
+
+                // 🔥 FIX #3: Kalau bukan drag → berarti KLIK → toggle menu DI SINI
+                if (!hasDragged) {
+                    if (easyTouchMenu) easyTouchMenu.classList.toggle('active');
+                    return;
+                }
+
+                // Snapping
+                const btnCenter = easyTouchBtn.getBoundingClientRect().left + (easyTouchBtn.offsetWidth / 2);
+                const screenCenter = window.innerWidth / 2;
+
+                if (btnCenter < screenCenter) {
+                    easyTouchBtn.style.left = '20px';
+                    easyTouchBtn.style.right = 'auto';
+                    easyTouchBtn.classList.add('snap-left');
+                    easyTouchBtn.classList.remove('snap-right');
+                    if (easyTouchMenu) easyTouchMenu.classList.add('snap-left');
+                } else {
+                    easyTouchBtn.style.left = 'auto';
+                    easyTouchBtn.style.right = '20px';
+                    easyTouchBtn.classList.add('snap-right');
+                    easyTouchBtn.classList.remove('snap-left');
+                    if (easyTouchMenu) easyTouchMenu.classList.remove('snap-left');
+                }
+
+                fadeTimeout = setTimeout(() => {
+                    easyTouchBtn.classList.add('faded');
+                }, 3000);
+            });
+
+            // Safety: reset kalau pointer dibatalkan browser
+            easyTouchBtn.addEventListener('pointercancel', () => {
+                isDragging = false;
+                easyTouchBtn.style.cursor = 'grab';
+            });
+        }
+
         // Filter
         const searchInput = document.getElementById('assetSearch');
         if (searchInput) {
@@ -613,6 +831,22 @@
                 clearTimeout(searchTimeout);
                 searchTimeout = setTimeout(() => applyFilters(), 500);
             });
+        }
+        if (document.getElementById('filterUnit')) document.getElementById('filterUnit').addEventListener('change', applyFilters);
+        if (document.getElementById('filterStatus')) document.getElementById('filterStatus').addEventListener('change', applyFilters);
+        if (document.getElementById('filterType')) document.getElementById('filterType').addEventListener('change', applyFilters);
+    });
+
+    // Tutup menu kalau klik di luar
+    document.addEventListener('click', function(e) {
+        const menu = document.getElementById('easyTouchMenu');
+        const btn = document.getElementById('easyTouchBtn');
+        if (menu && menu.classList.contains('active')) {
+            if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.remove('active');
+            } else if (e.target.closest('.menu-item')) {
+                menu.classList.remove('active');
+            }
         }
     });
 

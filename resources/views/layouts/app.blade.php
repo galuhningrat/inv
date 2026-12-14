@@ -84,10 +84,42 @@
             max-width: 100% !important;
         }
 
-        /* Buka kunci overflow card agar elemen filter di dalam card tetap bisa sticky */
+        /* Buka kunci overflow pembungkus tabel/card agar .table-header & filter bar bisa sticky */
         .main-content .card,
-        .main-content .content-card {
+        .main-content .content-card,
+        .main-content .data-table-container {
             overflow: visible !important;
+        }
+
+        /* Jadikan seluruh .table-header (bar judul + kotak pencarian + filter) sticky di semua halaman */
+        .data-table-container > .table-header {
+            position: -webkit-sticky !important;
+            position: sticky !important;
+            top: var(--sinadas-navbar-h, 64px) !important;
+            z-index: 900 !important;
+            background: var(--card-bg, #ffffff) !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Untuk halaman yang meletakkan <form method="GET"> tepat di bawah .table-header (Peminjaman, Pemeliharaan, Pengajuan, Log, Pengguna) */
+        .data-table-container > form[method="GET"] {
+            position: -webkit-sticky !important;
+            position: sticky !important;
+            top: var(--sinadas-subfilter-top, 128px) !important;
+            z-index: 890 !important;
+            background: var(--card-bg, #ffffff) !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        body.dark-mode .data-table-container > .table-header,
+        body.dark-mode .data-table-container > form[method="GET"] {
+            background: var(--card-bg, #1e293b) !important;
+            border-bottom-color: rgba(148, 163, 184, 0.16);
+            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
         }
 
         /* Sticky Top Navbar & Sticky Filter/Search Bar di semua halaman */
@@ -814,9 +846,11 @@
 document.addEventListener('DOMContentLoaded', function () {
     const navbar = document.querySelector('.main-content > nav.navbar');
     const syncNavbarHeight = () => {
-        if (navbar) {
-            document.documentElement.style.setProperty('--sinadas-navbar-h', navbar.offsetHeight + 'px');
-        }
+        const navH = navbar ? navbar.offsetHeight : 64;
+        document.documentElement.style.setProperty('--sinadas-navbar-h', navH + 'px');
+        const tblHeader = document.querySelector('.data-table-container > .table-header');
+        const subTop = navH + (tblHeader ? tblHeader.offsetHeight : 0);
+        document.documentElement.style.setProperty('--sinadas-subfilter-top', subTop + 'px');
     };
     syncNavbarHeight();
     window.addEventListener('resize', syncNavbarHeight);

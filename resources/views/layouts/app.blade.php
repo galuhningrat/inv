@@ -439,6 +439,14 @@
 
         <!-- Main Content -->
         <main class="main-content sidebar-collapsed" id="mainContent">
+            <script>
+                (function () {
+                    if (window.innerWidth >= 1024 && localStorage.getItem('sinadas_sidebar_expanded') === '1') {
+                        document.getElementById('sidebar')?.classList.remove('collapsed');
+                        document.getElementById('mainContent')?.classList.remove('sidebar-collapsed');
+                    }
+                })();
+            </script>
             <!-- Navbar -->
             <nav class="navbar">
                 <div class="navbar-left">
@@ -712,8 +720,9 @@
             const sidebar = document.getElementById('sidebar');
             const mainContent = document.getElementById('mainContent');
 
-            sidebar.classList.toggle('collapsed');
-            mainContent.classList.toggle('sidebar-collapsed');
+            const isCollapsed = sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
+            localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }
 
         function toggleMobileSidebar() {

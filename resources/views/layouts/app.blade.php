@@ -232,6 +232,33 @@
         }
     </style>
     @stack('styles')
+    <style>
+        /* Override akhir setelah @stack('styles') agar .page-container tidak mematikan sticky */
+        html, body, #app, .dashboard, .main-content, .content-area, .page-container, .data-table-container, .card, .content-card {
+            overflow-x: clip !important;
+            overflow-y: visible !important;
+        }
+        .table-wrapper {
+            overflow-x: auto !important;
+            overflow-y: visible !important;
+        }
+        .data-table-container > .table-header {
+            position: sticky !important;
+            top: var(--sinadas-navbar-h, 64px) !important;
+            z-index: 900 !important;
+            background: var(--card-bg, #ffffff) !important;
+        }
+        .data-table-container > form[method="GET"] {
+            position: sticky !important;
+            top: var(--sinadas-subfilter-top, 130px) !important;
+            z-index: 890 !important;
+            background: var(--card-bg, #ffffff) !important;
+        }
+        body.dark-mode .data-table-container > .table-header,
+        body.dark-mode .data-table-container > form[method="GET"] {
+            background: var(--card-bg, #1e293b) !important;
+        }
+    </style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
@@ -851,6 +878,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const tblHeader = document.querySelector('.data-table-container > .table-header');
         const tblH = tblHeader ? tblHeader.offsetHeight : 0;
         document.documentElement.style.setProperty('--sinadas-tblheader-h', tblH + 'px');
+        document.documentElement.style.setProperty('--sinadas-subfilter-top', (navH + tblH) + 'px');
     };
     syncNavbarHeight();
     window.addEventListener('resize', syncNavbarHeight);

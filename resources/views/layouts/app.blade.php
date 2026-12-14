@@ -95,7 +95,7 @@
         .data-table-container > .table-header {
             position: -webkit-sticky !important;
             position: sticky !important;
-            top: var(--sinadas-navbar-h, 64px) !important;
+            top: 0 !important;
             z-index: 900 !important;
             background: var(--card-bg, #ffffff) !important;
             border-bottom: 1px solid var(--border-color, #e2e8f0);
@@ -108,7 +108,7 @@
         .data-table-container > form[method="GET"] {
             position: -webkit-sticky !important;
             position: sticky !important;
-            top: var(--sinadas-subfilter-top, 128px) !important;
+            top: var(--sinadas-tblheader-h, 78px) !important;
             z-index: 890 !important;
             background: var(--card-bg, #ffffff) !important;
             border-bottom: 1px solid var(--border-color, #e2e8f0);
@@ -849,8 +849,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const navH = navbar ? navbar.offsetHeight : 64;
         document.documentElement.style.setProperty('--sinadas-navbar-h', navH + 'px');
         const tblHeader = document.querySelector('.data-table-container > .table-header');
-        const subTop = navH + (tblHeader ? tblHeader.offsetHeight : 0);
-        document.documentElement.style.setProperty('--sinadas-subfilter-top', subTop + 'px');
+        const tblH = tblHeader ? tblHeader.offsetHeight : 0;
+        document.documentElement.style.setProperty('--sinadas-tblheader-h', tblH + 'px');
     };
     syncNavbarHeight();
     window.addEventListener('resize', syncNavbarHeight);

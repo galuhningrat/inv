@@ -207,6 +207,7 @@
             background: var(--card-bg, #1e293b);
             border-bottom-color: rgba(148, 163, 184, 0.18);
         }
+        body.dark-mode .sinadas-m-search-wrap span { color: #f8fafc !important; }
         .sinadas-m-search-wrap {
             flex: 1;
             min-width: 0;
@@ -487,6 +488,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (searchInput) {
                     searchWrap.appendChild(searchInput);
                     if (origParent && origParent.children.length === 0) origParent.style.display = 'none';
+                } else {
+                    searchWrap.innerHTML = '<span style="font-size:0.875rem;font-weight:600;color:var(--text-primary,#0f172a);padding-left:4px;">Filter &amp; Saring Data</span>';
                 }
                 bar.appendChild(searchWrap);
 
@@ -508,7 +511,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     body.className = 'sinadas-m-sheet-body';
                     const form = filterControls[0].closest('form[method="GET"]');
                     if (form) {
-                        form.querySelectorAll('button[type="submit"], input[type="submit"], a.btn').forEach(b => { b.style.display = 'none'; });
+                        form.style.display = 'none';
                     }
                     filterControls.forEach(ctrl => {
                         ctrl.removeAttribute('onchange');

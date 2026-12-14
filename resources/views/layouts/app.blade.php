@@ -251,19 +251,34 @@
             box-sizing: border-box !important;
             background: var(--card-bg, #ffffff) !important;
         }
-        .data-table-container > .table-header {
-            position: sticky !important;
-            top: var(--sinadas-navbar-h, 64px) !important;
-            z-index: 900 !important;
-            background: var(--card-bg, #ffffff) !important;
-            border-bottom: 1px solid var(--border-color, #e2e8f0);
+        /* Desktop (>= 769px): Navbar + Filter/Search Bar menempel ramping di atas */
+        @media (min-width: 769px) {
+            .data-table-container > .table-header {
+                position: sticky !important;
+                top: var(--sinadas-navbar-h, 64px) !important;
+                z-index: 900 !important;
+                background: var(--card-bg, #ffffff) !important;
+                border-bottom: 1px solid var(--border-color, #e2e8f0);
+                padding-top: 0.9rem !important;
+                padding-bottom: 0.9rem !important;
+            }
+            .data-table-container > form[method="GET"],
+            .sinadas-sticky-filter {
+                position: sticky !important;
+                top: var(--sinadas-subfilter-top, 130px) !important;
+                z-index: 890 !important;
+                background: var(--card-bg, #ffffff) !important;
+                border-bottom: 1px solid var(--border-color, #e2e8f0);
+            }
         }
-        .data-table-container > form[method="GET"] {
-            position: sticky !important;
-            top: var(--sinadas-subfilter-top, 130px) !important;
-            z-index: 890 !important;
-            background: var(--card-bg, #ffffff) !important;
-            border-bottom: 1px solid var(--border-color, #e2e8f0);
+
+        /* Mobile (<= 768px): Navbar tetap sticky di atas; filter bar tidak memakan setengah layar HP saat scroll */
+        @media (max-width: 768px) {
+            .data-table-container > .table-header,
+            .data-table-container > form[method="GET"],
+            .sinadas-sticky-filter {
+                position: static !important;
+            }
         }
         body.dark-mode .main-content > nav.navbar,
         body.dark-mode nav.navbar,

@@ -146,7 +146,7 @@
 <div class="dash-welcome-banner">
     <div class="dash-welcome-text">
         <h2>Selamat datang, {{ auth()->user()->name }}</h2>
-        <p>Peran aktif: <strong>{{ auth()->user()->level }}</strong>{{ auth()->user()->unit?->name ? ' · ' . auth()->user()->unit->name : '' }} · {{ now()->timezone('Asia/Jakarta')->translatedFormat('l, d F Y') }}</p>
+        <p>Peran aktif: <strong>{{ auth()->user()->level }}</strong>{{ auth()->user()->unit?->name ? ' · ' . auth()->user()->unit->name : '' }} · {{ now()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}</p>
     </div>
     @if (!empty($quickActions))
         <div class="dash-quick-actions">

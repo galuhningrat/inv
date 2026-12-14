@@ -645,29 +645,47 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     sheet.querySelector('.sinadas-m-apply').addEventListener('click', () => {
                         closeSheet();
-                        if (typeof window.applyFilters === 'function' && document.getElementById('filterUnit')) {
-                            window.applyFilters();
-                        } else if (form) {
-                            if (searchInput && !form.contains(searchInput)) {
-                                const hiddenSearch = document.createElement('input');
-                                hiddenSearch.type = 'hidden';
-                                hiddenSearch.name = searchInput.name || 'search';
-                                hiddenSearch.value = searchInput.value;
-                                form.appendChild(hiddenSearch);
-                            }
-                            form.submit();
-                        } else {
-                            const url = new URL(window.location.href);
-                            filterControls.forEach(c => {
-                                const k = c.name || (c.id === 'filterUnit' ? 'unit_id' : c.id === 'filterStatus' ? 'status' : c.id === 'filterType' ? 'type' : '');
-                                if (k) { if (c.value) url.searchParams.set(k, c.value); else url.searchParams.delete(k); }
+                        const url = new URL(window.location.href);
+                        url.searchParams.delete('page');
+
+                        // Pertahankan parameter tersembunyi di dalam form (seperti module, view, dll.)
+                        if (form) {
+                            form.querySelectorAll('input[type="hidden"]').forEach(h => {
+                                if (h.name && h.name !== '_token') {
+                                    if (h.value) url.searchParams.set(h.name, h.value);
+                                    else url.searchParams.delete(h.name);
+                                }
                             });
-                            if (searchInput) {
-                                if (searchInput.value) url.searchParams.set(searchInput.name || 'search', searchInput.value);
-                                else url.searchParams.delete(searchInput.name || 'search');
-                            }
-                            window.location.assign(url.toString());
                         }
+
+                        // Baca seluruh nilai filter terpilih dari Bottom Sheet
+                        filterControls.forEach(c => {
+                            let key = c.name;
+                            if (!key) {
+                                if (c.id === 'filterUnit') key = 'unit_id';
+                                else if (c.id === 'filterStatus') key = 'status';
+                                else if (c.id === 'filterType') key = 'type';
+                                else {
+                                    const oc = c.getAttribute('onchange') || '';
+                                    if (oc.includes('unit_id')) key = 'unit_id';
+                                    else if (oc.includes('per_page')) key = 'per_page';
+                                    else if (oc.includes('status')) key = 'status';
+                                }
+                            }
+                            if (key) {
+                                if (c.value !== '') url.searchParams.set(key, c.value);
+                                else url.searchParams.delete(key);
+                            }
+                        });
+
+                        // Baca kotak pencarian jika ada
+                        if (searchInput) {
+                            const sKey = searchInput.name || 'search';
+                            if (searchInput.value.trim() !== '') url.searchParams.set(sKey, searchInput.value.trim());
+                            else url.searchParams.delete(sKey);
+                        }
+
+                        window.location.assign(url.toString());
                     });
 
                     sheet.querySelector('.sinadas-m-reset').addEventListener('click', () => {

@@ -362,7 +362,6 @@
             max-width: 100%;
             min-width: 0;
         }
-        .sinadas-m-sheet-body select,
         .sinadas-m-sheet-body input {
             display: block !important;
             width: 100% !important;
@@ -593,7 +592,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     filterControls.forEach(ctrl => {
                         ctrl.removeAttribute('onchange');
                         if (ctrl.tagName === 'SELECT') {
-                            ctrl.style.display = 'none';
+                            ctrl.hidden = true;
+                            ctrl.style.setProperty('display', 'none', 'important');
                             body.appendChild(ctrl);
 
                             const wrapper = document.createElement('div');

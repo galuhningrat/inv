@@ -113,7 +113,66 @@
     body.dark-mode .sinadas-et-item { color: #f1f5f9; }
 
     /* Mobile-only (< 769px): Navbar Profile Chip, Sidebar Safe-Area & Compact Filter Sheet */
-    .sidebar-mobile-profile { display: none; }
+    .sidebar-mobile-profile,
+    .sinadas-m-bar,
+    .sinadas-m-backdrop,
+    .sinadas-m-sheet { display: none !important; }
+
+    /* Custom Select List di dalam Bottom Sheet Mobile agar tidak pernah meluber keluar tepi layar */
+    .sinadas-m-custom-select {
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--card-bg, #ffffff);
+    }
+    .sinadas-m-custom-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: #64748b;
+        margin-bottom: 4px;
+        display: block;
+    }
+    .sinadas-m-custom-options {
+        max-height: 175px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+    .sinadas-m-opt {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 42px;
+        padding: 8px 12px;
+        border: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        background: transparent;
+        color: var(--text-primary, #0f172a);
+        font: inherit;
+        font-size: 0.85rem;
+        text-align: left;
+        line-height: 1.35;
+        word-break: break-word;
+        cursor: pointer;
+    }
+    .sinadas-m-opt:last-child { border-bottom: none; }
+    .sinadas-m-opt.is-selected {
+        background: rgba(37, 99, 235, 0.12);
+        color: #1d4ed8;
+        font-weight: 600;
+    }
+    body.dark-mode .sinadas-m-custom-select {
+        background: #0f172a;
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+    body.dark-mode .sinadas-m-opt { color: #f1f5f9; }
+    body.dark-mode .sinadas-m-opt.is-selected {
+        background: rgba(59, 130, 246, 0.22);
+        color: #93c5fd;
+    }
 
     @media (max-width: 768px) {
         .user-profile-menu .user-profile {
@@ -192,6 +251,7 @@
 
         /* Compact Sticky Search & Filter Bar di Mobile */
         .sinadas-m-bar {
+            display: flex !important;
             position: sticky;
             top: var(--sinadas-navbar-h, 64px);
             z-index: 900;
@@ -258,7 +318,7 @@
             background: rgba(15, 23, 42, 0.5);
             display: none;
         }
-        .sinadas-m-backdrop.open { display: block; }
+        .sinadas-m-backdrop.open { display: block !important; }
         .sinadas-m-sheet {
             position: fixed;
             left: 0;
@@ -280,7 +340,7 @@
             flex-direction: column;
             gap: 12px;
         }
-        .sinadas-m-sheet.open { display: flex; }
+        .sinadas-m-sheet.open { display: flex !important; }
         body.dark-mode .sinadas-m-sheet {
             background: var(--card-bg, #1e293b);
             color: #f8fafc;
@@ -532,7 +592,41 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                     filterControls.forEach(ctrl => {
                         ctrl.removeAttribute('onchange');
-                        body.appendChild(ctrl);
+                        if (ctrl.tagName === 'SELECT') {
+                            ctrl.style.display = 'none';
+                            body.appendChild(ctrl);
+
+                            const wrapper = document.createElement('div');
+                            const firstOpt = ctrl.options[0]?.text || 'Pilih Filter';
+                            wrapper.innerHTML = `<span class="sinadas-m-custom-label">${firstOpt}</span>`;
+                            const box = document.createElement('div');
+                            box.className = 'sinadas-m-custom-select';
+                            const list = document.createElement('div');
+                            list.className = 'sinadas-m-custom-options';
+
+                            [...ctrl.options].forEach(opt => {
+                                const item = document.createElement('button');
+                                item.type = 'button';
+                                item.className = 'sinadas-m-opt' + (opt.value === ctrl.value ? ' is-selected' : '');
+                                item.innerHTML = `<span>${opt.text}</span>${opt.value === ctrl.value ? '<span>✓</span>' : ''}`;
+                                item.addEventListener('click', () => {
+                                    ctrl.value = opt.value;
+                                    list.querySelectorAll('.sinadas-m-opt').forEach(b => {
+                                        b.classList.remove('is-selected');
+                                        if (b.children.length > 1) b.lastElementChild.remove();
+                                    });
+                                    item.classList.add('is-selected');
+                                    item.insertAdjacentHTML('beforeend', '<span>✓</span>');
+                                });
+                                list.appendChild(item);
+                            });
+
+                            box.appendChild(list);
+                            wrapper.appendChild(box);
+                            body.appendChild(wrapper);
+                        } else {
+                            body.appendChild(ctrl);
+                        }
                     });
 
                     const foot = document.createElement('div');
@@ -603,5 +697,13 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     }
+    let lastIsMobile = window.innerWidth <= 768;
+    window.addEventListener('resize', () => {
+        const nowMobile = window.innerWidth <= 768;
+        if (nowMobile !== lastIsMobile) {
+            lastIsMobile = nowMobile;
+            window.location.reload();
+        }
+    });
 });
 </script>

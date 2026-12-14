@@ -295,6 +295,30 @@
             }
         }
     </style>
+    <style>
+        @media (min-width: 1024px) {
+            #sidebar.sinadas-animating,
+            #mainContent.sinadas-animating {
+                transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                            margin-left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                            transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            }
+            #sidebar .nav-link span,
+            #sidebar .logo-text {
+                transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            #sidebar.collapsed .nav-link span,
+            #sidebar.collapsed .logo-text {
+                opacity: 0;
+                transform: translateX(-6px);
+            }
+            #sidebar:not(.collapsed) .nav-link span,
+            #sidebar:not(.collapsed) .logo-text {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
@@ -720,9 +744,18 @@
             const sidebar = document.getElementById('sidebar');
             const mainContent = document.getElementById('mainContent');
 
+            sidebar.classList.add('sinadas-animating');
+            mainContent.classList.add('sinadas-animating');
+
             const isCollapsed = sidebar.classList.toggle('collapsed');
             mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
+
+            clearTimeout(window.__sinadasSidebarTimer);
+            window.__sinadasSidebarTimer = setTimeout(() => {
+                sidebar.classList.remove('sinadas-animating');
+                mainContent.classList.remove('sinadas-animating');
+            }, 460);
         }
 
         function toggleMobileSidebar() {

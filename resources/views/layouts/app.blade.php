@@ -77,6 +77,19 @@
             overflow-y: visible !important;
         }
 
+        /* Pastikan main-content & navbar selalu pas dengan lebar layar (tidak terpotong saat sidebar dibuka) */
+        .main-content {
+            min-width: 0 !important;
+            flex: 1 1 auto !important;
+            max-width: 100% !important;
+        }
+
+        /* Buka kunci overflow card agar elemen filter di dalam card tetap bisa sticky */
+        .main-content .card,
+        .main-content .content-card {
+            overflow: visible !important;
+        }
+
         /* Sticky Top Navbar & Sticky Filter/Search Bar di semua halaman */
         .main-content > nav.navbar,
         nav.navbar {
@@ -84,9 +97,19 @@
             position: sticky !important;
             top: 0 !important;
             z-index: 950 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
             background: var(--card-bg, #ffffff) !important;
             border-bottom: 1px solid var(--border-color, #e2e8f0);
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        .navbar-nav {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.65rem !important;
+            flex-shrink: 0 !important;
         }
 
         body.dark-mode .main-content > nav.navbar {
@@ -800,14 +823,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const mainArea = document.querySelector('.main-content') || document.body;
     if (mainArea) {
-        const candidates = mainArea.querySelectorAll(
-            '.card-header, .filter-bar, .search-filter, .filters-section, .filter-section, .filters, .controls-bar, .toolbar, .page-controls, form[method="GET"], form:not([method])'
-        );
-        for (const el of candidates) {
-            if (el.closest('nav.navbar') || el.closest('table') || el.closest('.modal') || el.closest('footer')) continue;
-            const hasSearchOrFilter = el.querySelector('input[type="text"], input[type="search"], input[placeholder*="Cari"], select');
-            if (hasSearchOrFilter && el.offsetHeight > 0 && el.offsetHeight < 260) {
-                el.classList.add('sinadas-sticky-filter');
+        const searchInputs = mainArea.querySelectorAll('input[type="text"], input[type="search"], input[placeholder*="Cari"], select');
+        for (const inp of searchInputs) {
+            if (inp.closest('nav.navbar') || inp.closest('table') || inp.closest('.modal') || inp.closest('footer')) continue;
+            const bar = inp.closest('.card-header, .filter-bar, .search-filter, .filters-section, .filter-section, .filters, .controls-bar, .toolbar, .page-controls, form') || inp.parentElement?.parentElement;
+            if (bar && bar !== mainArea && !bar.classList.contains('card') && bar.offsetHeight > 0 && bar.offsetHeight < 240) {
+                bar.classList.add('sinadas-sticky-filter');
                 break;
             }
         }

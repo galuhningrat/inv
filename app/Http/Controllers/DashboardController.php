@@ -39,7 +39,20 @@ class DashboardController extends Controller
             ? \App\Models\IntangibleAsset::getExpiringSoonAssets()
             : collect();
 
-        return view('dashboard.index', compact('widgets', 'stats', 'recentAssets', 'chartData', 'expiringIntangibleAssets'));
+        $topUnitChart = $assetVisibility ? $this->topUnitChartData($user) : null;
+        $actionQueue = $this->roleActionQueue($user);
+        $quickActions = $this->roleQuickActions($user);
+
+        return view('dashboard.index', compact(
+            'widgets',
+            'stats',
+            'recentAssets',
+            'chartData',
+            'expiringIntangibleAssets',
+            'topUnitChart',
+            'actionQueue',
+            'quickActions'
+        ));
     }
 
     public function getStats()
@@ -104,14 +117,39 @@ class DashboardController extends Controller
     private function dashboardWidgets(User $user, array $assetStats): array
     {
         if ($this->assetVisibility($user)) {
-            $labels = [
-                'total_assets' => 'Aset pada cakupan Anda',
-                'borrowed_assets' => 'Dipinjam',
-                'available_assets' => 'Tersedia',
-                'maintenance_assets' => 'Maintenance',
+            $total = max(1, (int) ($assetStats['total_assets'] ?? 0));
+            $meta = [
+                'total_assets' => [
+                    'label' => 'Aset pada cakupan Anda',
+                    'icon' => '📦',
+                    'tone' => 'blue',
+                    'sub' => 'Seluruh unit terdata',
+                    'url' => route('assets-inv.index'),
+                ],
+                'borrowed_assets' => [
+                    'label' => 'Dipinjam',
+                    'icon' => '🔄',
+                    'tone' => 'amber',
+                    'sub' => round(($assetStats['borrowed_assets'] / $total) * 100, 1) . '% sedang dipinjam',
+                    'url' => route('assets-inv.index', ['status' => 'Dipinjam']),
+                ],
+                'available_assets' => [
+                    'label' => 'Tersedia',
+                    'icon' => '✅',
+                    'tone' => 'green',
+                    'sub' => round(($assetStats['available_assets'] / $total) * 100, 1) . '% siap digunakan',
+                    'url' => route('assets-inv.index', ['status' => 'Tersedia']),
+                ],
+                'maintenance_assets' => [
+                    'label' => 'Maintenance',
+                    'icon' => '🛠️',
+                    'tone' => 'red',
+                    'sub' => round(($assetStats['maintenance_assets'] / $total) * 100, 1) . '% dalam perbaikan',
+                    'url' => route('assets-inv.index', ['status' => 'Maintenance']),
+                ],
             ];
 
-            return collect($assetStats)->map(fn ($value, $key) => ['label' => $labels[$key], 'value' => $value])->values()->all();
+            return collect($assetStats)->map(fn ($value, $key) => array_merge($meta[$key], ['value' => $value]))->values()->all();
         }
 
         if ($user->level === 'Keuangan') {
@@ -165,5 +203,130 @@ class DashboardController extends Controller
             ->join('asset_batches', 'assets.asset_batch_id', '=', 'asset_batches.id')
             ->whereNull('assets.deleted_at')
             ->sum('asset_batches.price');
+    }
+
+    private function topUnitChartData(User $user): ?array
+    {
+        $query = DB::table('assets')
+            ->join('units', 'assets.unit_id', '=', 'units.id')
+            ->whereNull('assets.deleted_at');
+
+        if (in_array($user->level, ['Kaprodi', 'Kalab', 'Aslab'], true)) {
+            $query->where('assets.unit_id', $user->unit_id ?? -1);
+        }
+
+        $rows = $query
+            ->select('units.name', DB::raw('COUNT(assets.id) as total'))
+            ->groupBy('units.id', 'units.name')
+            ->orderByDesc('total')
+            ->limit(6)
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'labels' => $rows->pluck('name')->all(),
+            'data' => $rows->pluck('total')->map(fn ($v) => (int) $v)->all(),
+        ];
+    }
+
+    private function roleActionQueue(User $user): array
+    {
+        $items = [];
+        $level = $user->level;
+
+        if (in_array($level, ['Admin', 'Sarpras', 'PJ Pengadaan', 'Rektor', 'Keuangan', 'Kaprodi', 'Kalab'], true)) {
+            $reqQ = AssetRequest::query();
+            if (in_array($level, ['Kaprodi', 'Kalab'], true)) {
+                $reqQ->where('unit_id', $user->unit_id ?? -1);
+            }
+            $targetStatuses = match ($level) {
+                'PJ Pengadaan' => ['Pending', 'Dana Cair'],
+                'Rektor' => ['Diverifikasi'],
+                'Keuangan' => ['Disetujui'],
+                default => ['Pending', 'Diverifikasi', 'Disetujui'],
+            };
+            $count = (clone $reqQ)->whereIn('status', $targetStatuses)->count();
+            $items[] = [
+                'title' => 'Pengajuan Menunggu Proses',
+                'count' => $count,
+                'desc' => 'Pengajuan pengadaan barang/jasa yang memerlukan tindakan.',
+                'url' => route('requests.index'),
+                'tone' => $count > 0 ? 'amber' : 'neutral',
+            ];
+        }
+
+        if (in_array($level, ['Admin', 'Sarpras', 'Rektor', 'Kalab'], true)) {
+            $borQ = Borrowing::whereIn('status', [
+                'Menunggu Pemeriksaan Sarpras',
+                'Menunggu Persetujuan Kalab',
+                'Menunggu Persetujuan Rektor',
+                'Terlambat',
+                'Perlu Tindak Lanjut',
+            ]);
+            if ($level === 'Kalab') {
+                $unitId = $user->unit_id ?? -1;
+                $borQ->whereHas('items', fn ($q) => $q->where('owner_unit_id', $unitId));
+            }
+            $count = $borQ->count();
+            $items[] = [
+                'title' => 'Peminjaman & Jatuh Tempo',
+                'count' => $count,
+                'desc' => 'Permohonan peminjaman aktif, clearance unit, atau keterlambatan.',
+                'url' => route('borrowings.index'),
+                'tone' => $count > 0 ? 'blue' : 'neutral',
+            ];
+        }
+
+        if (in_array($level, ['Admin', 'Sarpras', 'Rektor', 'Kalab', 'Tim Pemeliharaan'], true)) {
+            $mntQ = Maintenance::whereIn('status', [
+                'Menunggu Verifikasi',
+                'Menunggu Konfirmasi Unit',
+                'Respons Diaktifkan',
+                'Dalam Proses',
+                'Dalam Penanganan',
+                'Laporan Menunggu Review Ketua STTI',
+            ]);
+            if ($level === 'Kalab') {
+                $unitId = $user->unit_id ?? -1;
+                $mntQ->whereHas('asset', fn ($q) => $q->where('unit_id', $unitId));
+            }
+            $count = $mntQ->count();
+            $items[] = [
+                'title' => 'Tiket Pemeliharaan Aktif',
+                'count' => $count,
+                'desc' => 'Pemeliharaan rutin berjalan maupun laporan darurat (emergensi).',
+                'url' => route('maintenances.index'),
+                'tone' => $count > 0 ? 'red' : 'neutral',
+            ];
+        }
+
+        return $items;
+    }
+
+    private function roleQuickActions(User $user): array
+    {
+        $actions = [];
+        $level = $user->level;
+
+        if (in_array($level, config('permissions.abilities.requests.create', []), true)) {
+            $actions[] = ['label' => '+ Pengajuan Baru', 'url' => route('requests.create'), 'primary' => true];
+        }
+        if (in_array($level, config('permissions.abilities.borrowings.create', []), true)) {
+            $actions[] = ['label' => '+ Peminjaman Aset', 'url' => route('borrowings.create'), 'primary' => false];
+        }
+        if (in_array($level, config('permissions.abilities.maintenances.create', []), true)) {
+            $actions[] = ['label' => '+ Lapor Pemeliharaan', 'url' => route('maintenances.create'), 'primary' => false];
+        }
+        if (in_array($level, config('permissions.abilities.reports.view', []), true)) {
+            $actions[] = ['label' => '📊 Buka Laporan', 'url' => route('reports.index'), 'primary' => false];
+        }
+        if (in_array($level, config('permissions.abilities.qrCodes.manage', []), true)) {
+            $actions[] = ['label' => '📱 Manajemen QR', 'url' => route('qrcodes.index'), 'primary' => false];
+        }
+
+        return $actions;
     }
 }

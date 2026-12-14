@@ -1,4 +1,99 @@
 <style>
+    /* Signifier & Affordance Tombol Profil Navbar (Desktop & Mobile) */
+    .user-profile-menu summary::-webkit-details-marker { display: none; }
+    .sinadas-profile-trigger {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 44px !important;
+        min-width: 44px !important;
+        padding: 4px 10px 4px 5px !important;
+        margin-right: 4px !important;
+        border-radius: 999px !important;
+        border: 1px solid var(--border-color, #cbd5e1) !important;
+        background: var(--surface-muted, #f8fafc) !important;
+        color: var(--text-primary, #0f172a) !important;
+        cursor: pointer !important;
+        list-style: none !important;
+        user-select: none;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease !important;
+    }
+    .sinadas-profile-trigger:hover {
+        background: rgba(37, 99, 235, 0.08) !important;
+        border-color: #93c5fd !important;
+    }
+    .sinadas-profile-trigger:active {
+        transform: scale(0.97) !important;
+    }
+    .sinadas-profile-trigger:focus-visible {
+        outline: 2px solid #2563eb !important;
+        outline-offset: 2px !important;
+    }
+    .user-profile-menu[open] .sinadas-profile-trigger {
+        background: rgba(37, 99, 235, 0.1) !important;
+        border-color: #2563eb !important;
+    }
+    .sinadas-profile-trigger .profile-img {
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 50% !important;
+        object-fit: cover !important;
+        border: 1.5px solid rgba(37, 99, 235, 0.28) !important;
+        flex-shrink: 0 !important;
+    }
+    .sinadas-profile-chevron {
+        color: #64748b;
+        flex-shrink: 0;
+        transition: transform 0.18s ease !important;
+    }
+    .user-profile-menu[open] .sinadas-profile-chevron {
+        transform: rotate(180deg);
+        color: #2563eb;
+    }
+    .sinadas-profile-dropdown {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        z-index: 1200;
+        min-width: 230px;
+        padding: 0.65rem;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 12px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+    .sinadas-profile-dropdown-head {
+        padding: 4px 6px 8px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+    .sinadas-profile-dropdown-head strong {
+        display: block;
+        font-size: 0.88rem;
+        color: var(--text-primary, #0f172a);
+    }
+    .sinadas-profile-dropdown-head span {
+        display: block;
+        font-size: 0.76rem;
+        color: #64748b;
+    }
+    body.dark-mode .sinadas-profile-trigger {
+        background: rgba(30, 41, 59, 0.9) !important;
+        border-color: rgba(148, 163, 184, 0.28) !important;
+        color: #f8fafc !important;
+    }
+    body.dark-mode .sinadas-profile-trigger:hover,
+    body.dark-mode .user-profile-menu[open] .sinadas-profile-trigger {
+        background: rgba(59, 130, 246, 0.18) !important;
+        border-color: #60a5fa !important;
+    }
+    body.dark-mode .sinadas-profile-chevron { color: #cbd5e1; }
+    body.dark-mode .sinadas-profile-dropdown {
+        background: var(--card-bg, #1e293b);
+        border-color: rgba(148, 163, 184, 0.25);
+    }
+    body.dark-mode .sinadas-profile-dropdown-head strong { color: #f8fafc; }
+    body.dark-mode .sinadas-profile-dropdown-head span { color: #94a3b8; }
     /* Back-to-Top Kontekstual */
     .sinadas-btt {
         position: fixed;
@@ -175,22 +270,12 @@
     }
 
     @media (max-width: 768px) {
-        .user-profile-menu .user-profile {
-            display: inline-flex !important;
-            align-items: center;
-            justify-content: center;
-            min-width: 44px;
-            min-height: 44px;
-            padding: 2px;
+        .user-profile-menu .sinadas-profile-trigger {
+            padding: 4px 8px 4px 4px !important;
+            gap: 4px !important;
         }
-        .user-profile-menu .user-profile > div {
+        .user-profile-menu .sinadas-profile-text {
             display: none !important;
-        }
-        .user-profile-menu .profile-img {
-            width: 34px !important;
-            height: 34px !important;
-            border-radius: 50%;
-            object-fit: cover;
         }
         .sidebar {
             height: 100dvh !important;

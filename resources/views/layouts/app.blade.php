@@ -552,11 +552,21 @@
                         <span id="darkModeToggleIcon">🌙</span>
                     </button>
                     <details class="user-profile-menu" style="position:relative">
-                        <summary class="user-profile" style="cursor:pointer;list-style:none">
+                        <summary class="user-profile sinadas-profile-trigger" aria-label="Menu Profil Pengguna">
                             <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg">
-                            <div><span id="currentUser">{{ auth()->user()->name }}</span><span id="userRole" class="user-role">{{ auth()->user()->level }}</span></div>
+                            <div class="sinadas-profile-text">
+                                <span id="currentUser">{{ auth()->user()->name }}</span>
+                                <span id="userRole" class="user-role">{{ auth()->user()->level }}</span>
+                            </div>
+                            <svg class="sinadas-profile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
                         </summary>
-                        <div style="position:absolute;right:0;top:calc(100% + 8px);z-index:1200;min-width:210px;padding:.65rem;background:var(--card-bg,#fff);border:1px solid var(--border-color,#cbd5e1);border-radius:8px;box-shadow:0 8px 24px #0f172a22">
+                        <div class="sinadas-profile-dropdown">
+                            <div class="sinadas-profile-dropdown-head">
+                                <strong>{{ auth()->user()->name }}</strong>
+                                <span>{{ auth()->user()->level }}{{ auth()->user()->unit?->name ? ' · ' . auth()->user()->unit->name : '' }}</span>
+                            </div>
                             <a href="{{ route('profile.notifications.edit') }}" style="display:block;padding:.6rem;color:inherit;text-decoration:none">Pengaturan notifikasi email</a>
                         </div>
                     </details>

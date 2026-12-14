@@ -71,14 +71,22 @@
         .notification-entry-link small { color: #64748b; font-size: 11px; }
         .notification-action { padding: 0; border: 0; background: none; color: #2563eb; cursor: pointer; white-space: nowrap; font-size: 11px; }
         .notification-empty { margin: 12px 8px; color: #64748b; font-size: 13px; }
+        /* Buka kunci overflow parent agar position: sticky bekerja di seluruh halaman */
+        html, body, #app, .dashboard, .main-content {
+            overflow-x: clip !important;
+            overflow-y: visible !important;
+        }
+
         /* Sticky Top Navbar & Sticky Filter/Search Bar di semua halaman */
-        .main-content > nav.navbar {
-            position: sticky;
-            top: 0;
-            z-index: 950;
-            background: var(--card-bg, #ffffff);
+        .main-content > nav.navbar,
+        nav.navbar {
+            position: -webkit-sticky !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 950 !important;
+            background: var(--card-bg, #ffffff) !important;
             border-bottom: 1px solid var(--border-color, #e2e8f0);
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
         }
 
         body.dark-mode .main-content > nav.navbar {
@@ -790,15 +798,15 @@ document.addEventListener('DOMContentLoaded', function () {
     syncNavbarHeight();
     window.addEventListener('resize', syncNavbarHeight);
 
-    const mainArea = document.querySelector('.main-content');
+    const mainArea = document.querySelector('.main-content') || document.body;
     if (mainArea) {
         const candidates = mainArea.querySelectorAll(
-            '.filter-bar, .search-filter, .filters-section, .filter-section, .controls-bar, .toolbar, .page-controls, form[method="GET"], form:not([method])'
+            '.card-header, .filter-bar, .search-filter, .filters-section, .filter-section, .filters, .controls-bar, .toolbar, .page-controls, form[method="GET"], form:not([method])'
         );
         for (const el of candidates) {
             if (el.closest('nav.navbar') || el.closest('table') || el.closest('.modal') || el.closest('footer')) continue;
-            const hasSearchOrFilter = el.querySelector('input[type="text"], input[type="search"], select');
-            if (hasSearchOrFilter && el.offsetHeight > 0 && el.offsetHeight < 220) {
+            const hasSearchOrFilter = el.querySelector('input[type="text"], input[type="search"], input[placeholder*="Cari"], select');
+            if (hasSearchOrFilter && el.offsetHeight > 0 && el.offsetHeight < 260) {
                 el.classList.add('sinadas-sticky-filter');
                 break;
             }

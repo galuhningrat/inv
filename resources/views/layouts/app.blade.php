@@ -583,7 +583,7 @@
 
     @if (request()->routeIs('assets-inv.index', 'qrcodes.index', 'borrowings.index', 'maintenances.index', 'requests.index', 'users.index', 'activity-logs.index'))
         <button type="button" id="sinadasEasyTouch" class="sinadas-easy-touch" aria-label="Buka tindakan cepat" aria-expanded="false" aria-controls="sinadasEasyTouchMenu" title="Tindakan cepat">
-            <img src="{{ asset('assets/logo-stti.png') }}" alt="">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
         </button>
         <div id="sinadasEasyTouchMenu" class="sinadas-easy-touch-menu" hidden aria-label="Tindakan cepat"></div>
     @endif
@@ -899,7 +899,7 @@ document.addEventListener('DOMContentLoaded', function () {
         item.addEventListener('click', () => { action(); closeSinadasEasyTouch(); });
         quickMenu.append(item);
     };
-    const primaryCreate = document.querySelector('.data-table-container .table-header .btn-primary[href], .data-table-container .table-header button.btn-primary');
+    const primaryCreate = [...document.querySelectorAll('.data-table-container .table-header .btn-primary[href], .data-table-container .table-header button.btn-primary')].find((el) => /tambah|buat|ajukan|\+/i.test(el.textContent || '') && !/cari|filter|reset/i.test(el.textContent || ''));
     if (primaryCreate) addAction('Tambah data', '+', () => primaryCreate.matches('a') ? window.location.assign(primaryCreate.href) : primaryCreate.click());
     const exportLink = [...document.querySelectorAll('.data-table-container .table-header a[href]')].find((link) => /export|pdf|excel|cetak/i.test(`${link.textContent} ${link.href}`));
     if (exportLink) addAction('Ekspor / cetak', '↓', () => window.location.assign(exportLink.href));

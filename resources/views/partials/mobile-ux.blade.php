@@ -265,8 +265,12 @@
             right: 0;
             bottom: 0;
             z-index: 1050;
+            width: 100%;
+            max-width: 100vw;
+            box-sizing: border-box;
             max-height: 80dvh;
             overflow-y: auto;
+            overflow-x: hidden;
             padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
             border-radius: 18px 18px 0 0;
             background: var(--card-bg, #ffffff);
@@ -293,11 +297,24 @@
             flex-direction: column;
             gap: 10px;
         }
+        .sinadas-m-sheet-body {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
         .sinadas-m-sheet-body select,
         .sinadas-m-sheet-body input {
+            display: block !important;
             width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
             min-height: 44px !important;
-            font-size: 16px !important;
+            font-size: 15px !important;
+            padding-right: 2rem !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            white-space: nowrap !important;
         }
         .sinadas-m-sheet-foot {
             display: flex;

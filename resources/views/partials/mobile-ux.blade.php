@@ -468,7 +468,8 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 3. Mobile-Only (< 769px): Compact Sticky Search + Bottom Sheet Filter Drawer (tanpa menyentuh DOM Desktop)
-    if (window.innerWidth <= 768) {
+    const isListPage = ['/assets-inv', '/qrcodes', '/borrowings', '/maintenances', '/requests', '/users', '/activity-logs'].includes(window.location.pathname);
+    if (window.innerWidth <= 768 && isListPage) {
         const container = document.querySelector('.data-table-container');
         if (container) {
             const searchInput = [...container.querySelectorAll('input[type="text"], input[type="search"]')]
@@ -506,6 +507,9 @@ document.addEventListener('DOMContentLoaded', function () {
                     const body = document.createElement('div');
                     body.className = 'sinadas-m-sheet-body';
                     const form = filterControls[0].closest('form[method="GET"]');
+                    if (form) {
+                        form.querySelectorAll('button[type="submit"], input[type="submit"], a.btn').forEach(b => { b.style.display = 'none'; });
+                    }
                     filterControls.forEach(ctrl => {
                         ctrl.removeAttribute('onchange');
                         body.appendChild(ctrl);
@@ -559,6 +563,22 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
 
+                if (searchInput) {
+                    searchInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const applyBtn = document.querySelector('.sinadas-m-apply');
+                            if (applyBtn) {
+                                applyBtn.click();
+                            } else {
+                                const url = new URL(window.location.href);
+                                if (searchInput.value) url.searchParams.set(searchInput.name || 'search', searchInput.value);
+                                else url.searchParams.delete(searchInput.name || 'search');
+                                window.location.assign(url.toString());
+                            }
+                        }
+                    });
+                }
                 container.prepend(bar);
             }
         }

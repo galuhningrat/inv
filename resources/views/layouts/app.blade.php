@@ -61,65 +61,22 @@
         .notification-bell { position: relative; display: grid; place-items: center; width: 40px; height: 40px; list-style: none; cursor: pointer; border-radius: 8px; background: var(--secondary-color, #f1f5f9); }
         .notification-bell::-webkit-details-marker { display: none; }
         .notification-count { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 1px 4px; border-radius: 999px; background: #dc2626; color: #fff; text-align: center; font-size: 10px; font-weight: 700; }
-        .notification-dropdown { position: absolute; z-index: 1000; top: calc(100% + 8px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #1f2937; box-shadow: 0 12px 30px #0f172a24; }
+        .notification-dropdown { position: absolute; z-index: 1000; top: calc(100% + 8px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; padding: 10px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; background: var(--card-bg, #fff); color: var(--text-primary, #1f2937); box-shadow: 0 12px 30px #0f172a24; }
         .notification-dropdown-heading, .notification-entry { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .notification-dropdown-heading { padding: 6px 8px 10px; border-bottom: 1px solid #e5e7eb; }
         .notification-entry { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
-        .notification-entry.is-unread { background: #eff6ff; }
+        .notification-entry.is-unread { background: color-mix(in srgb, var(--primary-color, #2563eb) 10%, var(--card-bg, #fff)); }
         .notification-entry-link { display: grid; gap: 4px; min-width: 0; color: inherit; text-decoration: none; }
         .notification-entry-link span { font-size: 13px; }
         .notification-entry-link small { color: #64748b; font-size: 11px; }
         .notification-action { padding: 0; border: 0; background: none; color: #2563eb; cursor: pointer; white-space: nowrap; font-size: 11px; }
         .notification-empty { margin: 12px 8px; color: #64748b; font-size: 13px; }
         /* Buka kunci overflow parent agar position: sticky bekerja di seluruh halaman */
-        html, body, #app, .dashboard, .main-content {
-            overflow-x: clip !important;
-            overflow-y: visible !important;
-        }
-
         /* Pastikan main-content & navbar selalu pas dengan lebar layar (tidak terpotong saat sidebar dibuka) */
         .main-content {
             min-width: 0 !important;
             flex: 1 1 auto !important;
             max-width: 100% !important;
-        }
-
-        /* Buka kunci overflow pembungkus tabel/card agar .table-header & filter bar bisa sticky */
-        .main-content .card,
-        .main-content .content-card,
-        .main-content .data-table-container {
-            overflow: visible !important;
-        }
-
-        /* Jadikan seluruh .table-header (bar judul + kotak pencarian + filter) sticky di semua halaman */
-        .data-table-container > .table-header {
-            position: -webkit-sticky !important;
-            position: sticky !important;
-            top: 0 !important;
-            z-index: 900 !important;
-            background: var(--card-bg, #ffffff) !important;
-            border-bottom: 1px solid var(--border-color, #e2e8f0);
-            border-top-left-radius: 12px;
-            border-top-right-radius: 12px;
-            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.08);
-        }
-
-        /* Untuk halaman yang meletakkan <form method="GET"> tepat di bawah .table-header (Peminjaman, Pemeliharaan, Pengajuan, Log, Pengguna) */
-        .data-table-container > form[method="GET"] {
-            position: -webkit-sticky !important;
-            position: sticky !important;
-            top: var(--sinadas-tblheader-h, 78px) !important;
-            z-index: 890 !important;
-            background: var(--card-bg, #ffffff) !important;
-            border-bottom: 1px solid var(--border-color, #e2e8f0);
-            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.08);
-        }
-
-        body.dark-mode .data-table-container > .table-header,
-        body.dark-mode .data-table-container > form[method="GET"] {
-            background: var(--card-bg, #1e293b) !important;
-            border-bottom-color: rgba(148, 163, 184, 0.16);
-            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
         }
 
         /* Sticky Top Navbar & Sticky Filter/Search Bar di semua halaman */
@@ -148,24 +105,6 @@
             background: var(--card-bg, #1e293b);
             border-bottom-color: rgba(148, 163, 184, 0.16);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-        }
-
-        .sinadas-sticky-filter {
-            position: sticky;
-            top: var(--sinadas-navbar-h, 64px);
-            z-index: 900;
-            background: var(--card-bg, #ffffff);
-            padding-top: 0.75rem;
-            padding-bottom: 0.75rem;
-            margin-bottom: 0.75rem;
-            border-bottom: 1px solid var(--border-color, #e2e8f0);
-            box-shadow: 0 4px 10px -4px rgba(15, 23, 42, 0.08);
-        }
-
-        body.dark-mode .sinadas-sticky-filter {
-            background: var(--card-bg, #1e293b);
-            border-bottom-color: rgba(148, 163, 184, 0.16);
-            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
         }
 
         /* Mencegah ikon panah SVG pagination Tailwind membengkak raksasa */
@@ -224,8 +163,7 @@
         }
 
         @media print {
-            .main-content > nav.navbar,
-            .sinadas-sticky-filter {
+            .main-content > nav.navbar {
                 position: static !important;
                 box-shadow: none !important;
             }
@@ -233,14 +171,6 @@
     </style>
     @stack('styles')
     <style>
-        html, body, #app, .dashboard, .main-content, .content-area, .page-container, .data-table-container, .card, .content-card {
-            overflow-x: clip !important;
-            overflow-y: visible !important;
-        }
-        .table-wrapper {
-            overflow-x: auto !important;
-            overflow-y: visible !important;
-        }
         .main-content > nav.navbar,
         nav.navbar {
             position: sticky !important;
@@ -251,46 +181,13 @@
             box-sizing: border-box !important;
             background: var(--card-bg, #ffffff) !important;
         }
-        /* Desktop (>= 769px): Navbar + Filter/Search Bar menempel ramping di atas */
-        @media (min-width: 769px) {
-            .data-table-container > .table-header {
-                position: sticky !important;
-                top: var(--sinadas-navbar-h, 64px) !important;
-                z-index: 900 !important;
-                background: var(--card-bg, #ffffff) !important;
-                border-bottom: 1px solid var(--border-color, #e2e8f0);
-                padding-top: 0.9rem !important;
-                padding-bottom: 0.9rem !important;
-            }
-            .data-table-container > form[method="GET"],
-            .sinadas-sticky-filter {
-                position: sticky !important;
-                top: var(--sinadas-subfilter-top, 130px) !important;
-                z-index: 890 !important;
-                background: var(--card-bg, #ffffff) !important;
-                border-bottom: 1px solid var(--border-color, #e2e8f0);
-            }
-        }
-
-        /* Mobile (<= 768px): Navbar tetap sticky di atas; filter bar tidak memakan setengah layar HP saat scroll */
-        @media (max-width: 768px) {
-            .data-table-container > .table-header,
-            .data-table-container > form[method="GET"],
-            .sinadas-sticky-filter {
-                position: static !important;
-            }
-        }
         body.dark-mode .main-content > nav.navbar,
-        body.dark-mode nav.navbar,
-        body.dark-mode .data-table-container > .table-header,
-        body.dark-mode .data-table-container > form[method="GET"] {
+        body.dark-mode nav.navbar {
             background: var(--card-bg, #1e293b) !important;
         }
         @media print {
             .main-content > nav.navbar,
-            nav.navbar,
-            .data-table-container > .table-header,
-            .data-table-container > form[method="GET"] {
+            nav.navbar {
                 position: static !important;
             }
         }
@@ -310,6 +207,18 @@
                     <span class="logo-text">Inventaris STTI</span>
                 </a>
             </div>
+
+            <section class="sidebar-user-card" aria-label="Pengguna aktif">
+                <img src="{{ auth()->user()->avatar_url }}" alt="" class="sidebar-user-avatar">
+                <div class="sidebar-user-copy">
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <span>{{ auth()->user()->level }}</span>
+                    @if (auth()->user()->unit?->name)
+                        <small>{{ auth()->user()->unit->name }}</small>
+                    @endif
+                    <a href="{{ route('profile.notifications.edit') }}">Pengaturan notifikasi email</a>
+                </div>
+            </section>
 
             <nav class="sidebar-nav">
                 @can('access-module', 'dashboard')
@@ -442,7 +351,7 @@
             <!-- Navbar -->
             <nav class="navbar">
                 <div class="navbar-left">
-                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+                    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -512,16 +421,25 @@
                         aria-label="Toggle Dark Mode">
                         <span id="darkModeToggleIcon">🌙</span>
                     </button>
-                    <details class="user-profile-menu" style="position:relative">
-                        <summary class="user-profile" style="cursor:pointer;list-style:none">
-                            <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg">
-                            <div><span id="currentUser">{{ auth()->user()->name }}</span><span id="userRole" class="user-role">{{ auth()->user()->level }}</span></div>
+                    <details class="user-profile-menu navbar-profile-menu">
+                        <summary class="user-profile" aria-label="Profil {{ auth()->user()->name }}" title="Profil dan pengaturan akun">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="" class="profile-img" id="userAvatarImg">
+                            <span class="profile-initials" aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr(auth()->user()->name, 0, 1)) }}</span>
+                            <span class="profile-summary-copy"><span id="currentUser">{{ auth()->user()->name }}</span><span id="userRole" class="user-role">{{ auth()->user()->level }}</span></span>
                         </summary>
-                        <div style="position:absolute;right:0;top:calc(100% + 8px);z-index:1200;min-width:210px;padding:.65rem;background:var(--card-bg,#fff);border:1px solid var(--border-color,#cbd5e1);border-radius:8px;box-shadow:0 8px 24px #0f172a22">
-                            <a href="{{ route('profile.notifications.edit') }}" style="display:block;padding:.6rem;color:inherit;text-decoration:none">Pengaturan notifikasi email</a>
+                        <div class="profile-dropdown">
+                            <div class="profile-dropdown-identity">
+                                <img src="{{ auth()->user()->avatar_url }}" alt="" class="profile-dropdown-avatar">
+                                <div><strong>{{ auth()->user()->name }}</strong><span>{{ auth()->user()->level }}</span>@if (auth()->user()->unit?->name)<small>{{ auth()->user()->unit->name }}</small>@endif</div>
+                            </div>
+                            <a href="{{ route('profile.notifications.edit') }}">Pengaturan notifikasi email</a>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit">Logout</button>
+                            </form>
                         </div>
                     </details>
-                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                    <form action="{{ route('logout') }}" method="POST" class="navbar-logout-form">
                         @csrf
                         <button type="submit" class="btn btn-secondary">Logout</button>
                     </form>
@@ -643,7 +561,7 @@
         </main>
 
         <!-- Overlay -->
-        <div class="overlay" id="overlay"></div>
+        <div class="overlay" id="overlay" aria-hidden="true"></div>
     </div>
 
     <!-- Scroll Hint -->
@@ -658,6 +576,17 @@
             <p>Memproses...</p>
         </div>
     </div>
+
+    <button type="button" id="sinadasBackToTop" class="sinadas-back-to-top" aria-label="Kembali ke atas" title="Kembali ke atas" hidden>
+        <span aria-hidden="true">↑</span>
+    </button>
+
+    @if (request()->routeIs('assets-inv.index', 'qrcodes.index', 'borrowings.index', 'maintenances.index', 'requests.index', 'users.index', 'activity-logs.index'))
+        <button type="button" id="sinadasEasyTouch" class="sinadas-easy-touch" aria-label="Buka tindakan cepat" aria-expanded="false" aria-controls="sinadasEasyTouchMenu" title="Tindakan cepat">
+            <img src="{{ asset('assets/logo-stti.png') }}" alt="">
+        </button>
+        <div id="sinadasEasyTouchMenu" class="sinadas-easy-touch-menu" hidden aria-label="Tindakan cepat"></div>
+    @endif
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -720,8 +649,11 @@
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('overlay');
 
-            sidebar.classList.toggle('active');
-            overlay.classList.toggle('active');
+            const isOpen = sidebar.classList.toggle('active');
+            overlay.classList.toggle('active', isOpen);
+            document.getElementById('menuToggle')?.setAttribute('aria-expanded', String(isOpen));
+            document.getElementById('menuToggle')?.setAttribute('aria-label', isOpen ? 'Tutup navigasi' : 'Buka navigasi');
+            document.body.classList.toggle('sinadas-panel-open', isOpen);
         }
 
         function closeMobileSidebar() {
@@ -730,6 +662,9 @@
 
             sidebar.classList.remove('active');
             overlay.classList.remove('active');
+            document.getElementById('menuToggle')?.setAttribute('aria-expanded', 'false');
+            document.getElementById('menuToggle')?.setAttribute('aria-label', 'Buka navigasi');
+            document.body.classList.remove('sinadas-panel-open');
         }
 
         function handleResize() {
@@ -739,6 +674,9 @@
             if (window.innerWidth >= 1024) {
                 sidebar.classList.remove('active');
                 overlay.classList.remove('active');
+                document.getElementById('menuToggle')?.setAttribute('aria-expanded', 'false');
+                document.getElementById('menuToggle')?.setAttribute('aria-label', 'Buka navigasi');
+                document.body.classList.remove('sinadas-panel-open');
             }
         }
 
@@ -755,17 +693,18 @@
             if (icon) icon.textContent = isDarkMode ? '☀️' : '🌙';
         }
 
-        let savedDarkMode = false;
+        let savedDarkMode = null;
         try {
-            savedDarkMode = localStorage.getItem('darkMode') === 'true';
+            const storedTheme = localStorage.getItem('darkMode');
+            savedDarkMode = storedTheme === null ? null : storedTheme === 'true';
         } catch (error) {
-            savedDarkMode = false;
+            savedDarkMode = null;
         }
-        if (savedDarkMode) {
-            document.body.classList.add('dark-mode');
-            const darkModeIcon = document.getElementById('darkModeToggleIcon');
-            if (darkModeIcon) darkModeIcon.textContent = '☀️';
+        if (savedDarkMode !== null) {
+            document.body.classList.toggle('dark-mode', savedDarkMode);
         }
+        const darkModeIcon = document.getElementById('darkModeToggleIcon');
+        if (darkModeIcon) darkModeIcon.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
 
         function scrollToTop() {
             window.scrollTo({
@@ -912,26 +851,77 @@ document.addEventListener('DOMContentLoaded', function () {
     const syncNavbarHeight = () => {
         const navH = navbar ? navbar.offsetHeight : 64;
         document.documentElement.style.setProperty('--sinadas-navbar-h', navH + 'px');
-        const tblHeader = document.querySelector('.data-table-container > .table-header');
-        const tblH = tblHeader ? tblHeader.offsetHeight : 0;
-        document.documentElement.style.setProperty('--sinadas-tblheader-h', tblH + 'px');
-        document.documentElement.style.setProperty('--sinadas-subfilter-top', (navH + tblH) + 'px');
     };
     syncNavbarHeight();
     window.addEventListener('resize', syncNavbarHeight);
+});
 
-    const mainArea = document.querySelector('.main-content') || document.body;
-    if (mainArea) {
-        const searchInputs = mainArea.querySelectorAll('input[type="text"], input[type="search"], input[placeholder*="Cari"], select');
-        for (const inp of searchInputs) {
-            if (inp.closest('nav.navbar') || inp.closest('table') || inp.closest('.modal') || inp.closest('footer')) continue;
-            const bar = inp.closest('.card-header, .filter-bar, .search-filter, .filters-section, .filter-section, .filters, .controls-bar, .toolbar, .page-controls, form') || inp.parentElement?.parentElement;
-            if (bar && bar !== mainArea && !bar.classList.contains('card') && bar.offsetHeight > 0 && bar.offsetHeight < 240) {
-                bar.classList.add('sinadas-sticky-filter');
-                break;
-            }
-        }
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    closeMobileSidebar();
+    document.querySelectorAll('.navbar-profile-menu[open], .notification-menu[open]').forEach((menu) => {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+    });
+    closeSinadasEasyTouch();
+});
+
+function closeSinadasEasyTouch() {
+    const button = document.getElementById('sinadasEasyTouch');
+    const menu = document.getElementById('sinadasEasyTouchMenu');
+    if (button && menu) {
+        button.setAttribute('aria-expanded', 'false');
+        menu.hidden = true;
     }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const backToTop = document.getElementById('sinadasBackToTop');
+    if (backToTop) {
+        const updateVisibility = () => {
+            const visible = window.scrollY > 320;
+            backToTop.hidden = !visible;
+            backToTop.classList.toggle('is-visible', visible);
+        };
+        window.addEventListener('scroll', updateVisibility, { passive: true });
+        updateVisibility();
+        backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    }
+
+    const quickButton = document.getElementById('sinadasEasyTouch');
+    const quickMenu = document.getElementById('sinadasEasyTouchMenu');
+    if (!quickButton || !quickMenu) return;
+    const addAction = (label, icon, action) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'sinadas-easy-touch-action';
+        item.innerHTML = `<span aria-hidden="true">${icon}</span><span>${label}</span>`;
+        item.addEventListener('click', () => { action(); closeSinadasEasyTouch(); });
+        quickMenu.append(item);
+    };
+    const primaryCreate = document.querySelector('.data-table-container .table-header .btn-primary[href], .data-table-container .table-header button.btn-primary');
+    if (primaryCreate) addAction('Tambah data', '+', () => primaryCreate.matches('a') ? window.location.assign(primaryCreate.href) : primaryCreate.click());
+    const exportLink = [...document.querySelectorAll('.data-table-container .table-header a[href]')].find((link) => /export|pdf|excel|cetak/i.test(`${link.textContent} ${link.href}`));
+    if (exportLink) addAction('Ekspor / cetak', '↓', () => window.location.assign(exportLink.href));
+    else if (typeof window.exportAssets === 'function') addAction('Ekspor data', '↓', () => window.exportAssets());
+    if (typeof window.toggleBulkMode === 'function') addAction('Pilih beberapa aset', '☑', () => window.toggleBulkMode());
+    const filterControls = document.querySelectorAll('.data-table-container form[method="GET"] select, .data-table-container .table-header select');
+    if (filterControls.length) addAction('Ke filter', '☷', () => {
+        const drawerToggle = document.querySelector('.sinadas-filter-toggle');
+        if (drawerToggle && window.innerWidth <= 768) { drawerToggle.click(); return; }
+        const control = document.querySelector('.sinadas-filter-fields select, .sinadas-filter-fields input') || filterControls[0];
+        (control.closest('form, .table-header') || control).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    addAction('Kembali ke atas', '↑', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    if (!quickMenu.children.length) { quickButton.remove(); quickMenu.remove(); return; }
+    quickButton.addEventListener('click', () => {
+        const open = quickButton.getAttribute('aria-expanded') !== 'true';
+        quickButton.setAttribute('aria-expanded', String(open));
+        quickMenu.hidden = !open;
+    });
+    document.addEventListener('click', (event) => {
+        if (!quickMenu.contains(event.target) && !quickButton.contains(event.target)) closeSinadasEasyTouch();
+    });
 });
 </script>
 </body>

@@ -1,5 +1,6 @@
 import "./bootstrap";
 import "./auto-save-draft";
+import "./mobile-list-ux";
 
 // Global utility functions
 window.showLoading = function () {

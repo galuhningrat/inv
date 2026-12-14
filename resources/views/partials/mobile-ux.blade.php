@@ -141,9 +141,19 @@
             padding-top: env(safe-area-inset-top, 0px);
             padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         }
-        .sidebar-nav .nav-link {
+        .sidebar .nav-link,
+        .sidebar.collapsed .nav-link {
+            justify-content: flex-start !important;
+            text-align: left !important;
+            padding-left: 1.25rem !important;
+            padding-right: 1.25rem !important;
             min-height: 44px;
             margin-block: 3px;
+        }
+        .sidebar .nav-link span,
+        .sidebar.collapsed .nav-link span {
+            text-align: left !important;
+            transform: none !important;
         }
         .sidebar-mobile-profile {
             display: flex;
@@ -325,16 +335,29 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Contextual Back-to-Top (muncul setelah scroll > 320px)
+    // 1. Contextual Back-to-Top (hanya aktif jika halaman belum memiliki tombol 'Ke Atas' / 'Kembali ke Atas' bawaan)
+    const nativeTopBtns = [...document.querySelectorAll('button, a')].filter(
+        el => el.id !== 'sinadasBackToTop' && /^(kembali\s+ke\s+atas|ke\s+atas)$/i.test((el.textContent || '').trim())
+    );
+    const hasNativeTopBtn = nativeTopBtns.length > 0;
+    // Jika halaman punya lebih dari 1 tombol bawaan (misal 'Kembali ke Atas' + 'Ke Atas' di /activity-logs), sisakan 1 saja
+    if (nativeTopBtns.length > 1) {
+        nativeTopBtns.slice(1).forEach(el => { el.style.display = 'none'; });
+    }
+
     const btt = document.getElementById('sinadasBackToTop');
     if (btt) {
-        const toggleBtt = () => btt.classList.toggle('is-visible', window.scrollY > 320);
-        toggleBtt();
-        window.addEventListener('scroll', toggleBtt, { passive: true });
-        btt.addEventListener('click', () => {
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-        });
+        if (hasNativeTopBtn) {
+            btt.style.display = 'none';
+        } else {
+            const toggleBtt = () => btt.classList.toggle('is-visible', window.scrollY > 320);
+            toggleBtt();
+            window.addEventListener('scroll', toggleBtt, { passive: true });
+            btt.addEventListener('click', () => {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+            });
+        }
     }
 
     // 2. EasyTouch Global (Draggable + Snap Left/Right + Auto-Fade 3 detik seperti di assets-inv)

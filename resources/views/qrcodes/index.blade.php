@@ -155,13 +155,24 @@
         const searchInput = document.getElementById('qrSearch');
             let searchTimeout;
 
-            searchInput.addEventListener('input', function () {
+            const triggerQrSearch = () => {
                 clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(() => {
-                    const params = new URLSearchParams();
-                    if (this.value) params.append('search', this.value);
-                    window.location.href = '{{ route('qrcodes.index') }}?' + params.toString();
-                }, 500);
+                const params = new URLSearchParams();
+                if (searchInput.value.trim()) params.append('search', searchInput.value.trim());
+                window.location.href = '{{ route('qrcodes.index') }}' + (params.toString() ? '?' + params.toString() : '');
+            };
+
+            searchInput.addEventListener('input', function (e) {
+                if (e.isComposing) return;
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(triggerQrSearch, 900);
+            });
+
+            searchInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    triggerQrSearch();
+                }
             });
 
             // Add hover effect to cards

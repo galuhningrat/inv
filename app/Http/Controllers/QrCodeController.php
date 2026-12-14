@@ -28,7 +28,13 @@ class QrCodeController extends Controller
                 $q->where('code_content', 'ILIKE', "%{$search}%")
                     ->orWhere('qr_code_id', 'ILIKE', "%{$search}%")
                     ->orWhereHas('asset', function ($q2) use ($search) {
-                        $q2->where('asset_id', 'ILIKE', "%{$search}%");
+                        $q2->where('asset_id', 'ILIKE', "%{$search}%")
+                            ->orWhere('location', 'ILIKE', "%{$search}%")
+                            ->orWhere('serial_number', 'ILIKE', "%{$search}%")
+                            ->orWhereHas('batch', function ($b) use ($search) {
+                                $b->where('name', 'ILIKE', "%{$search}%")
+                                    ->orWhere('brand', 'ILIKE', "%{$search}%");
+                            });
                     });
             });
         }

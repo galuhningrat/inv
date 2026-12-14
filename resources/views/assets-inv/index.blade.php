@@ -826,10 +826,11 @@
         // Filter
         const searchInput = document.getElementById('assetSearch');
         if (searchInput) {
-            let searchTimeout;
-            searchInput.addEventListener('input', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(() => applyFilters(), 500);
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyFilters();
+                }
             });
         }
         if (document.getElementById('filterUnit')) document.getElementById('filterUnit').addEventListener('change', applyFilters);

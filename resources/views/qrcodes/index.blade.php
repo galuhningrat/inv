@@ -162,12 +162,6 @@
                 window.location.href = '{{ route('qrcodes.index') }}' + (params.toString() ? '?' + params.toString() : '');
             };
 
-            searchInput.addEventListener('input', function (e) {
-                if (e.isComposing) return;
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(triggerQrSearch, 900);
-            });
-
             searchInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();

@@ -590,6 +590,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         form.style.display = 'none';
                     }
                     filterControls.forEach(ctrl => {
+                        if (ctrl.getAttribute('onchange')) ctrl.dataset.origOnchange = ctrl.getAttribute('onchange');
                         ctrl.removeAttribute('onchange');
                         if (ctrl.tagName === 'SELECT') {
                             ctrl.hidden = true;
@@ -666,7 +667,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                 else if (c.id === 'filterStatus') key = 'status';
                                 else if (c.id === 'filterType') key = 'type';
                                 else {
-                                    const oc = c.getAttribute('onchange') || '';
+                                    const oc = c.dataset.origOnchange || c.getAttribute('onchange') || '';
                                     if (oc.includes('unit_id')) key = 'unit_id';
                                     else if (oc.includes('per_page')) key = 'per_page';
                                     else if (oc.includes('status')) key = 'status';

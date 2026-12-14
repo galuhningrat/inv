@@ -10,7 +10,7 @@
             <h3 class="table-title">Manajemen Pengguna</h3>
             <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                 {{-- FILTER UNIT --}}
-                <select
+                <select name="unit_id"
                     onchange="window.location.href='{{ route('users.index') }}?unit_id='+this.value+'&per_page={{ request('per_page', 10) }}'"
                     class="form-control" style="width: auto; min-width: 320px;"> {{-- 🔥 Lebarkan sedikit agar teks tidak terpotong --}}
                     <option value="">Semua Unit</option>
@@ -22,7 +22,7 @@
                 </select>
 
                 {{-- PAGINATION PER HALAMAN --}}
-                <select
+                <select name="per_page"
                     onchange="window.location.href='{{ route('users.index') }}?per_page='+this.value+'&unit_id={{ request('unit_id', '') }}'"
                     class="form-control" style="width: auto;">
                     @foreach ([10, 15, 25, 50, 100] as $n)

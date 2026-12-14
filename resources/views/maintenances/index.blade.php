@@ -41,13 +41,23 @@
     <div style="padding: 0 2rem 1rem 2rem;">
         <form method="GET" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
             <label style="font-size: 0.9rem; font-weight: 500;">Filter Status:</label>
-            <select name="status" class="form-control" style="width: auto; min-width: 200px;" onchange="this.form.submit()">
+            <select name="status" class="form-control" style="width: auto; min-width: 220px;" onchange="this.form.submit()">
                 <option value="">Semua Status</option>
-                <option value="Menunggu Verifikasi" {{ request('status') === 'Menunggu Verifikasi' ? 'selected' : '' }}>Menunggu Verifikasi</option>
-                <option value="Diterima" {{ request('status') === 'Diterima' ? 'selected' : '' }}>Diterima</option>
-                <option value="Dalam Proses" {{ request('status') === 'Dalam Proses' ? 'selected' : '' }}>Dalam Proses</option>
-                <option value="Menunggu Komponen" {{ request('status') === 'Menunggu Komponen' ? 'selected' : '' }}>Menunggu Komponen</option>
-                <option value="Selesai" {{ request('status') === 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                @foreach ([
+                    'Menunggu Verifikasi',
+                    'Menunggu Konfirmasi Unit',
+                    'Terkonfirmasi',
+                    'Respons Diaktifkan',
+                    'Diterima',
+                    'Dalam Proses',
+                    'Dalam Penanganan',
+                    'Menunggu Komponen',
+                    'Laporan Menunggu Review Ketua STTI',
+                    'Selesai',
+                    'Ditolak',
+                ] as $st)
+                    <option value="{{ $st }}" {{ request('status') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                @endforeach
             </select>
         </form>
     </div>

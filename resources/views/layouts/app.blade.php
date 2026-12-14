@@ -233,7 +233,6 @@
     </style>
     @stack('styles')
     <style>
-        /* Override akhir setelah @stack('styles') agar .page-container tidak mematikan sticky */
         html, body, #app, .dashboard, .main-content, .content-area, .page-container, .data-table-container, .card, .content-card {
             overflow-x: clip !important;
             overflow-y: visible !important;
@@ -242,21 +241,43 @@
             overflow-x: auto !important;
             overflow-y: visible !important;
         }
+        .main-content > nav.navbar,
+        nav.navbar {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 950 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+            background: var(--card-bg, #ffffff) !important;
+        }
         .data-table-container > .table-header {
             position: sticky !important;
             top: var(--sinadas-navbar-h, 64px) !important;
             z-index: 900 !important;
             background: var(--card-bg, #ffffff) !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
         }
         .data-table-container > form[method="GET"] {
             position: sticky !important;
             top: var(--sinadas-subfilter-top, 130px) !important;
             z-index: 890 !important;
             background: var(--card-bg, #ffffff) !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
         }
+        body.dark-mode .main-content > nav.navbar,
+        body.dark-mode nav.navbar,
         body.dark-mode .data-table-container > .table-header,
         body.dark-mode .data-table-container > form[method="GET"] {
             background: var(--card-bg, #1e293b) !important;
+        }
+        @media print {
+            .main-content > nav.navbar,
+            nav.navbar,
+            .data-table-container > .table-header,
+            .data-table-container > form[method="GET"] {
+                position: static !important;
+            }
         }
     </style>
 </head>

@@ -323,7 +323,7 @@
                 <strong>{{ $user->email }}</strong>
             </div>
             @if(!$user->email_verified_at)
-                <form method="POST" action="{{ route('profile.notifications.verification.send') }}">
+                <form method="POST" action="{{ route('profile.notifications.verification') }}">
                     @csrf
                     <button type="submit" class="btn btn-secondary" style="min-height:44px;">
                         {{ $verificationSent ? 'Kirim ulang email verifikasi' : 'Kirim email verifikasi' }}

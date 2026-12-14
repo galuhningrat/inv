@@ -1,0 +1,120 @@
+# Audit Implementasi Notifikasi Email SINADAS
+
+Tanggal: 14 Desember 2026\
+Tahap: Pertama — audit read-only\
+Ruang lingkup: source, migration, konfigurasi, dan repository state. Tidak ada source, database, migration, dependency, atau `.env` yang diubah/dibaca.
+
+## Ringkasan
+
+- SINADAS sudah mempunyai email wajib/unik pada migration pengguna, database notifications, dropdown dan endpoint inbox, dua scheduled reminder, serta deduplikasi untuk kedua reminder tersebut.
+- Belum ditemukan pengiriman email aplikasi: Notification classes hanya mengembalikan channel `database`; tidak ditemukan Mailable, email Notification channel, Listener pengiriman email, atau `ShouldQueue`.
+- Mail config menyediakan transport Laravel dan fallback ke `log`; queue config fallback ke `database`, tetapi nilai aktif runtime tidak dapat dipastikan tanpa membaca konfigurasi environment. Queue tables sudah mempunyai migration, namun tidak ada queue worker/service config aplikasi yang teridentifikasi.
+- Ada risiko implementasi: `MaintenanceEmergencyActivated` dikirim ke semua akun level Tim Pemeliharaan tanpa filter status aktif atau deduplicator; seeder stakeholder berisi kredensial awal hard-coded; queue database menetapkan `after_commit=false`.
+- Email database saat ini wajib dan memiliki unique index. Tidak ada alur verifikasi email walaupun `email_verified_at` tersedia.
+
+## Cara membaca hasil
+
+- **Fakta** berarti tampak langsung pada source atau migration.
+- **Tidak diketahui** berarti perlu pemeriksaan runtime/data/deployment yang tidak dilakukan pada audit read-only ini.
+- **Risiko** adalah dampak yang mungkin muncul, bukan klaim bahwa insiden telah terjadi.
+- **Rekomendasi** merupakan tindak lanjut untuk tahap implementasi, bukan perubahan yang dilakukan pada audit ini.
+
+## 1. Sistem pengguna
+
+| Aspek                    | Fakta aktual                                                                                                                                                                                                                                                                                                                  | Tidak diketahui / risiko                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kolom email              | Migration `2025_11_21_025007_create_users_table.php` membuat `email` string non-null dengan unique index. `email_verified_at` nullable. Tidak ditemukan migration berikutnya yang mengubah kolom email.                                                                                                                       | Schema database yang sedang berjalan tidak diperiksa. Migration source menunjukkan kontrak repository, bukan bukti drift schema runtime.                                                 |
+| Validasi                 | `UserController::store()` mewajibkan `required                                                                                                                                                                                                                                                                                | email                                                                                                                                                                                    |
+| Duplikasi                | Unique constraint migration mencegah duplikasi email pada database yang menerapkan constraint tersebut. Pemeriksaan statis atas 20 literal email `StakeholderSeeder` menemukan tidak ada nilai duplikat pada source seeder.                                                                                                   | Isi database pengguna tidak diperiksa; karenanya tidak dapat menyatakan data aktual bebas duplikasi atau seeder belum pernah bertabrakan dengan data existing.                           |
+| Perubahan email / profil | Tidak ditemukan route atau view self-service bernama profil. Email diubah melalui resource `/users/{user}` pada `UserController`, dengan policy dan middleware role pengguna. Admin dapat mengelola user termasuk akun sendiri; Sarpras hanya mengelola target operasional non-Admin dan policy melarang update diri sendiri. | Pengalaman pengguna biasa untuk memperbarui alamat email belum tersedia. Akses email administratif tetap bergantung pada Role/Policy yang ada.                                           |
+| Verifikasi               | `User` cast `email_verified_at` ke datetime, tetapi model tidak mengimplementasikan `MustVerifyEmail`; tidak ditemukan route/controller/view verifikasi email atau middleware `verified`.                                                                                                                                     | Tidak diketahui apakah email seed benar-benar dikuasai penerima. Email notification kepada alamat belum terverifikasi berisiko salah alamat/bounce.                                      |
+| Role                     | Satu kolom `users.level` menyimpan satu role string; tidak ada pivot role atau permission package yang digunakan untuk banyak role per user. Migration Oktober melonggarkan `level` menjadi `VARCHAR`; katalog otorisasi berada di `config/permissions.php`.                                                                  | Perubahan role adalah perubahan administratif terpusat; spesifikasi email perlu mengikuti katalog/Policy aktual, bukan daftar role rancangan yang berbeda.                               |
+| Unit                     | `unit_id` nullable foreign key ke `units`, `nullOnDelete`; `User::unit()` adalah `belongsTo(Unit::class)`. Controller memvalidasi unit saat create/update dan menjaga role/unit diri sendiri sesuai kontrol yang ada.                                                                                                         | Penerima email lintas unit harus ditentukan lewat resolver yang mengikuti policy dan owning unit, tidak hanya filter role.                                                               |
+| Status akun              | Migration memakai status `Aktif`/`Nonaktif`, default `Aktif`; controller user mengizinkan nilai tersebut. Login mengecek status sesudah autentikasi dan logout akun `Nonaktif`. Reminder expiry/overdue memilih penerima aktif.                                                                                               | Email workflows baru harus menetapkan perilaku akun yang dinonaktifkan setelah email masuk queue, serta ketika alamat berubah sebelum job diproses.                                      |
+| Seeder                   | `StakeholderSeeder` mengisi email statis, role, unit dan status; upsert dilakukan berdasarkan username. Source seeder juga menetapkan kredensial awal hard-coded. Nilai kredensial sengaja tidak dicantumkan di audit.                                                                                                        | Jika seeder dijalankan pada lingkungan non-test, akun dengan kredensial awal bersama dapat berisiko sampai password diganti. Tidak ada bukti seeder dijalankan pada lingkungan tertentu. |
+
+## 2. Sistem notifikasi database
+
+### Struktur dan pemanggilan
+
+- `User` menggunakan trait Laravel `Notifiable`.
+- Migration `2026_12_08_100001_create_notifications_table.php` membuat UUID `id`, `type`, morph columns `notifiable`, payload `data` bertipe text, `read_at`, timestamps, serta index notifiable/read-state. Tidak ada model `App\Models\Notification` khusus.
+- Notification classes di aplikasi yang teridentifikasi: `IntangibleAssetExpiryReminder`, `BorrowingOverdueReminder`, dan `MaintenanceEmergencyActivated`. Ketiganya `via()` hanya mengembalikan channel `database`. Dua reminder menggunakan trait `Queueable`, tetapi tidak mengimplementasikan `ShouldQueue`; trait tersebut sendiri tidak menjadwalkan pengiriman ke queue.
+- Tidak ditemukan kelas Mailable, email notification channel, listener email, atau `Mail::`/email dispatcher aplikasi.
+
+### Inbox UI dan otorisasi
+
+- `resources/views/layouts/app.blade.php` merender dropdown global yang menampilkan paling banyak delapan notifikasi terbaru milik user login dan unread badge.
+- `NotificationInboxController::markAsRead()` mencari notifikasi lewat relasi notifikasi user yang sedang login, sehingga ID milik user lain tidak ditemukan. `markAllAsRead()` memperbarui unread notifications milik user login saja.
+- Kedua endpoint POST hanya berada di middleware `auth`; ownership dijaga query relation. Tidak ditemukan halaman inbox/paginasi notifikasi tersendiri.
+- Test yang ada mencakup inbox ownership dan `read-all` di `ScheduledRemindersTest` dan `Uat/NotificationsAndAdminBoundaryUatTest`.
+
+### Deduplikasi
+
+- `NotificationDeduplicator` mengambil lock dari `Cache::store('database')` dengan hash dedupe key, menunggu maksimal 10 detik, memeriksa payload database notification, lalu memanggil `notify()` jika belum ada. Lock TTL 120 detik.
+- Pencarian key memakai JSON operator sesuai PostgreSQL/MySQL/SQLite; fallback memeriksa hasil payload. Cache migration menyediakan `cache` dan `cache_locks`.
+- Reminder expiry dan overdue membentuk key per objek, tipe/tanggal kejadian, penerima, dan tanggal reminder. Dengan itu pemanggilan ulang dalam hari yang sama dideduplikasi.
+- `MaintenanceEmergencyActivated` dikirim langsung lewat `Notification::send()` tanpa `NotificationDeduplicator`; tidak ada key atau filter `status = Aktif` pada query penerimanya. Pengulangan pemanggilan transisi yang sah perlu dikaji agar tidak menambah notifikasi berulang.
+- Tidak terlihat unique index yang menjamin dedupe key per penerima di tabel notifications. Proteksi yang ada bergantung cache database dan jalur penggunaan helper. Payload notifikasi tidak memiliki cleanup/retention khusus di source yang diperiksa.
+
+## 3. Scheduler dan command
+
+`routes/console.php` mendaftarkan dua command pada pukul 07:30 zona `Asia/Jakarta`, dengan `withoutOverlapping()`:
+
+| Command                                                  | Kondisi dan penerima                                                                                                                                                                                                                        | Efek dan dedupe                                                                                                                                                                      |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `intangible:check-expiry` (`CheckIntangibleAssetExpiry`) | Aset non-fisik dengan expiry; reminder window default 30 hari. Penerima adalah PIC jika statusnya aktif dan seluruh user Sarpras aktif.                                                                                                     | Menandai aset lewat expiry sebagai `Kadaluarsa` (kecuali `--dry-run`) dan membuat database notification. Dedupe harian per aset/event/penerima. Melaporkan kegagalan ke command/log. |
+| `borrowings:remind-overdue` (`RemindOverdueBorrowings`)  | Borrowing belum kembali, return date lewat, status termasuk `Dipinjam`, `Aktif`, `Terlambat`, `Proses Pengembalian`, `Perlu Tindak Lanjut`, dan masih ada kuantitas outstanding. Penerima adalah requester aktif dan seluruh Sarpras aktif. | Database notification dengan item tersisa dan dedupe per borrowing/return date/penerima/hari. Mendukung `--dry-run`.                                                                 |
+
+Kedua command belum mengirim email. Nilai waktu menjalankan scheduler di server, keberadaan scheduler daemon, lock cache yang dipakai deployment, dan hasil runtime tidak diverifikasi. `withoutOverlapping()` bergantung scheduler benar-benar dijalankan.
+
+## 4. Titik transisi workflow dan ActivityLog
+
+Email sebaiknya dipicu oleh transisi yang menyerahkan pekerjaan ke role lain, bukan setiap save model. Status berikut adalah nilai yang terlihat di controller dan mencakup jalur utama; daftar legacy tidak dianggap lengkap hanya dari inspeksi statis.
+
+| Modul                                            | Transisi / serah tanggung jawab aktual                                                                                                                                                                                                                                                                                                                                                                                               | Catatan kandidat notifikasi                                                                                                                                                                                                    |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pengajuan / Pengadaan (`AssetRequestController`) | Pengajuan aset/jasa dibuat sebagai `Pending`; verifikasi mengubah ke `Diverifikasi`; approval berjalan per item dan status aggregate dihitung dari approved/rejected/deferred (`Disetujui`, `Ditangguhkan`, `Ditolak`); pencairan menjadi `Dana Cair`; konfirmasi fisik menjadi `Dikonfirmasi`; receipt memperbarui status berdasarkan penerimaan; completion jasa menjadi `Selesai`. Ada pula reject, rollover, dan keputusan item. | Penerima perlu mengikuti tahap aktual: pembuat, PJ Pengadaan, Rektor, Keuangan, lalu penerima/Sarpras. Approval per item dan rollover harus membatasi notifikasi ke keputusan yang berubah. Tidak ada email dispatch saat ini. |
+| Peminjaman (`BorrowingController`)               | Buat `Menunggu Pemeriksaan Sarpras`; review dapat meminta perbaikan atau meneruskan; clearance unit dapat menuju `Menunggu Persetujuan Rektor`; keputusan Rektor menjadi `Disetujui`/`Ditolak`; status aset baru berubah menjadi dipinjam pada handover `Dipinjam`; return parsial berstatus `Proses Pengembalian`, `Perlu Tindak Lanjut`, atau `Selesai`, diikuti proses kompensasi/sanksi dan penutupan.                           | Kandidat penerima mengikuti aktor berikutnya dan unit pemilik aset. Dokumen/log generation bukan transisi bisnis untuk email workflow. Tidak ada email dispatch saat ini.                                                      |
+| Pemeliharaan (`MaintenanceController`)           | Rutin mulai `Menunggu Verifikasi`, diverifikasi menjadi `Diterima`/`Ditolak`, lalu status operasional seperti `Dalam Proses`, `Menunggu Komponen`, `Selesai`. Emergensi mulai `Menunggu Konfirmasi Unit`, beralih ke `Terkonfirmasi`, `Respons Diaktifkan`, penanganan/laporan review, lalu keputusan Rektor menyelesaikan tiket.                                                                                                    | Pada aktivasi emergency controller mengirim database notification kepada level Tim Pemeliharaan. Notifikasi email belum ada; recipient query saat ini tidak membuang akun nonaktif.                                            |
+| Audit activity                                   | `ActivityLog::record()` hanya merekam saat `auth()->check()`, menormalkan action ke uppercase, menginfer module dan menyimpan user, deskripsi, IP. Model menolak update/delete. Controller memanggilnya di sejumlah transisi setelah transaksi.                                                                                                                                                                                      | ActivityLog adalah jejak audit, bukan event bus/queue dan bukan bukti universal untuk semua perubahan (contoh command terjadwal tidak memiliki user auth). Jangan mengirim email dari setiap log.                              |
+
+Transisi di atas ditemukan memakai transaksi dan beberapa `lockForUpdate()`. Untuk email queued yang berkaitan transaksi, dispatch perlu berlangsung setelah commit atau melalui pola outbox agar job tidak membaca status yang belum committed. Queue connection saat ini menetapkan `after_commit=false`.
+
+## 5. Queue dan mail
+
+| Area                 | Fakta aktual                                                                                                                                                                                                                                                                    | Batas pengetahuan                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Default queue        | `config/queue.php`: `QUEUE_CONNECTION` fallback ke `database`; database driver memakai tabel `jobs`, queue `default`, retry_after 90 detik, `after_commit=false`. Driver sync/database/beanstalkd/SQS/Redis/null tersedia sesuai konfigurasi framework.                         | Nilai environment runtime tidak diperiksa. Tidak dapat memastikan apakah deployment memakai database, sync, atau driver lain.          |
+| Tabel antrean        | Migration `0001_01_01_000002_create_jobs_table.php` membuat `jobs`, `job_batches`, dan `failed_jobs` (UUID unik, koneksi, queue, payload, exception, timestamp gagal).                                                                                                          | Tabel tidak diperiksa di DB runtime dan tidak ada queue command yang dijalankan pada tahap read-only ini.                              |
+| Queue worker / retry | Tidak ditemukan class `ShouldQueue`, listener queued, worker manifest, Horizon/Supervisor config, atau service definition aplikasi pada file repository yang diperiksa. Retry config yang tampak adalah `retry_after`; belum ada kebijakan per-email retry/backoff di aplikasi. | Worker eksternal/Windows Task Scheduler/service di luar repository mungkin ada, tetapi tidak bisa dipastikan.                          |
+| Mailer               | `config/mail.php` fallback default ke `log`; konfigurasi SMTP tersedia dengan fallback host localhost/port 2525, selain SES, Postmark, Resend, sendmail, array, failover, roundrobin. Default from address/name juga mempunyai fallback source.                                 | Tidak membaca `.env`; SMTP host/credential, TLS, sender aktual, dan mailer aktif sengaja tidak diketahui. Jangan menganggap SMTP siap. |
+| Dependency           | `composer.json` mensyaratkan Laravel Framework 12 dan tidak menambah SDK SMTP/provider tersendiri.                                                                                                                                                                              | Laravel mail transport runtime masih membutuhkan setting mailer dan dependensi/provider sesuai pilihan. Tidak mengubah dependency.     |
+
+## 6. Kondisi role dan permission
+
+- Role tersimpan sebagai string tunggal `users.level`; permission aktual terpusat pada `config/permissions.php`, Gate/Policy dan middleware `level:*`.
+- Katalog berisi 13 role aktual termasuk `Administrasi`; role `Wakil Rektor` tidak tersedia. Email recipient resolver kelak harus memilih permission workflow aktual, bukan hanya nama jabatan di draft spesifikasi.
+- Notification inbox adalah resource milik user melalui morph relation. Scheduler reminder memilih PIC/requester aktif plus Sarpras aktif. Emergency notification berbeda: seluruh baris dengan `level = Tim Pemeliharaan` dipilih tanpa status filter.
+- Tidak dilakukan perubahan permission atau asumsi bahwa role tertentu berhak menerima rincian sensitif lewat email. Email dapat diteruskan/tersimpan di perangkat di luar kontrol session SINADAS; payload sebaiknya minimal dan tautan tetap menuju halaman authenticated yang memeriksa Policy.
+
+## 7. Kebutuhan dan rekomendasi untuk tahap implementasi
+
+1. Jangan menambah kolom email: field dan unique constraint sudah ada pada migration. Sebelum desain perubahan unique/nullable, audit data aktual melalui prosedur read-only yang disetujui; audit ini tidak membuka database sehingga duplikasi runtime belum diketahui.
+2. Tetapkan kebutuhan email untuk akun bersama, perubahan alamat, email verification, opt-in/opt-out, inactive users, serta retensi/privasi dengan pemilik proses. Schema saat ini tidak mendukung alamat bersama.
+3. Gunakan satu dispatcher/recipient resolver yang meneruskan database notification dan email sebagai kanal terpisah; preferensi email tidak boleh mematikan database notification.
+4. Panggil dispatcher hanya pada transisi yang menyerahkan tindakan. Terapkan authorization/unit scope sebelum menentukan penerima; jangan sertakan credential, product key, data finansial rinci, atau dokumen privat di body email.
+5. Queue email menggunakan `ShouldQueue`/job setelah commit, idempotency/dedupe yang aman lintas worker, logging delivery tanpa secret, kebijakan retry/backoff, failed job review, serta worker/monitoring yang benar-benar disiapkan pada deployment.
+6. Evaluasi penggunaan deduplicator untuk emergency event dan filter penerima aktif. Pastikan dedupe key mencakup event/version/penerima, dan pertimbangkan constraint/outbox bila perlu jaminan kuat terhadap race.
+7. Verifikasi SMTP/mailer, sender, TLS, worker, scheduler, failed-job handling dan deliverability pada staging dengan konfigurasi rahasia di luar dokumentasi. Jangan menuliskan credential ke source atau audit.
+8. Tambahkan Feature Test untuk tiap event: role/penerima benar, status transisi benar, pembatasan unit, inactive/no-email, database notification tetap ada, queued email setelah commit, dedupe/retry, dan tidak ada kebocoran data sensitif.
+
+## 8. Status repository dan tindakan audit
+
+- Branch: `feat/role-email-notifications`.
+- Lima commit terbaru pada awal audit: `fb7b2e9`, `a39b424`, `9ba6f3f`, `f380782`, `702156f` (judul commit lengkap tersedia pada log repository).
+- `git status --short` sebelum audit menunjukkan `EMAIL_NOTIFICATION_SPEC.md` sebagai file untracked. File tersebut tidak ditimpa.
+- Tidak menjalankan test, migration, command scheduler, queue worker, atau mail send karena tahap ini read-only.
+- File yang ditambahkan oleh audit ini: `docs/EMAIL_NOTIFICATION_AUDIT.md` saja.
+
+Audit Tahap Pertama selesai untuk ditinjau. Tahap implementasi belum dimulai.

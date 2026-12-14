@@ -33,8 +33,27 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'email_notifications_enabled' => 'boolean',
+            'email_notification_preferences' => 'array',
             'password' => 'hashed',
         ];
+    }
+
+    public function wantsEmailNotification(string $category): bool
+    {
+        if (! in_array($category, config('email_notifications.categories', []), true)
+            || $this->status !== 'Aktif'
+            || ! filter_var($this->email, FILTER_VALIDATE_EMAIL)
+            || $this->email_verified_at === null
+            || $this->email_notifications_enabled !== true) {
+            return false;
+        }
+
+        $preferences = $this->email_notification_preferences ?? [];
+        $enabled = $preferences[$category]
+            ?? config('email_notifications.preferences_defaults.'.$category, false);
+
+        return $enabled === true;
     }
 
     protected function avatarUrl(): Attribute

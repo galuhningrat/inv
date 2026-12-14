@@ -8,15 +8,18 @@ use App\Models\Maintenance;
 use App\Models\MaintenanceAttachment;
 use App\Models\MaintenanceCostItem;
 use App\Models\MaintenanceIncident;
+use App\Models\MaintenanceLog;
 use App\Models\User;
 use App\Notifications\MaintenanceEmergencyActivated;
+use App\Services\RoleEmailDispatcher;
 use App\Support\AssetSensitiveData;
+use App\Support\NotificationDeduplicator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -76,7 +79,7 @@ class MaintenanceController extends Controller
             'incident.urgency' => 'required_if:type,Emergensi|nullable|in:Rendah,Sedang,Tinggi,Kritis',
         ]);
 
-        $maintenance = DB::transaction(function () use ($request, $data) {
+        [$maintenance, $transitionId] = DB::transaction(function () use ($request, $data) {
             $asset = Asset::whereKey($data['asset_id'])->lockForUpdate()->firstOrFail();
             $this->authorizeAssetReport($request->user(), $asset);
             $isEmergency = $data['type'] === 'Emergensi';
@@ -101,8 +104,11 @@ class MaintenanceController extends Controller
                 ]);
             }
 
-            return $maintenance;
+            $transitionId = MaintenanceLog::query()->where('maintenance_id', $maintenance->id)->latest('id')->value('id');
+
+            return [$maintenance, $transitionId];
         });
+        app(RoleEmailDispatcher::class)->maintenanceTransition($maintenance, 'created', (string) $transitionId);
         ActivityLog::record('MAINTENANCE_CREATED', "Membuat tiket {$maintenance->maintenance_id} ({$maintenance->type})", 'maintenance');
 
         return redirect()->route('maintenances.show', $maintenance)->with('success', 'Laporan pemeliharaan berhasil dibuat.');
@@ -116,7 +122,7 @@ class MaintenanceController extends Controller
             'verification_notes' => 'nullable|string|max:1000',
         ]);
         $data['decision'] = $data['decision'] ?? 'Diterima';
-        $ticketId = DB::transaction(function () use ($request, $maintenance, $data) {
+        $transitionId = DB::transaction(function () use ($request, $maintenance, $data) {
             $ticket = Maintenance::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
             $this->authorize('verify', $ticket);
             $asset = Asset::whereKey($ticket->asset_id)->lockForUpdate()->firstOrFail();
@@ -134,7 +140,10 @@ class MaintenanceController extends Controller
             if ($data['decision'] === 'Diterima' && $asset->status === 'Tersedia') {
                 $asset->update(['status' => 'Maintenance']);
             }
+            return MaintenanceLog::query()->where('maintenance_id', $ticket->id)->latest('id')->value('id');
         });
+        $maintenance->refresh();
+        app(RoleEmailDispatcher::class)->maintenanceTransition($maintenance, 'verified', (string) $transitionId);
         ActivityLog::record('MAINTENANCE_VERIFIED', "{$maintenance->maintenance_id}: {$data['decision']}", 'maintenance');
 
         return redirect()->route('maintenances.show', $maintenance)->with('success', 'Keputusan verifikasi tersimpan.');
@@ -144,7 +153,7 @@ class MaintenanceController extends Controller
     {
         $this->authorize('confirmEmergency', $maintenance);
         $data = $request->validate(['notes' => 'nullable|string|max:2000', 'secure_area' => 'required|boolean']);
-        DB::transaction(function () use ($request, $maintenance, $data) {
+        $transitionId = DB::transaction(function () use ($request, $maintenance, $data) {
             $ticket = Maintenance::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
             $this->authorize('confirmEmergency', $ticket);
             $ticket->incident()->updateOrCreate([], [
@@ -154,7 +163,10 @@ class MaintenanceController extends Controller
                 'unit_confirmation_notes' => trim(($data['secure_area'] ? 'Area diamankan. ' : 'Area belum diamankan. ').($data['notes'] ?? '')),
             ]);
             $ticket->update(['status' => 'Terkonfirmasi']);
+            return MaintenanceLog::query()->where('maintenance_id', $ticket->id)->latest('id')->value('id');
         });
+        $maintenance->refresh();
+        app(RoleEmailDispatcher::class)->maintenanceTransition($maintenance, 'emergency_confirmed', (string) $transitionId);
         ActivityLog::record('MAINTENANCE_EMERGENCY_CONFIRMED', "Konfirmasi unit untuk {$maintenance->maintenance_id}", 'maintenance');
 
         return back()->with('success', 'Insiden terkonfirmasi dan diteruskan ke Sarpras.');
@@ -167,7 +179,7 @@ class MaintenanceController extends Controller
             'priority' => 'required|in:Rendah,Sedang,Tinggi,Kritis',
             'vendor_name' => 'nullable|string|max:255', 'vendor_contact' => 'nullable|string|max:255',
         ]);
-        $ticketId = DB::transaction(function () use ($request, $maintenance, $data) {
+        [$ticketId, $transitionId] = DB::transaction(function () use ($request, $maintenance, $data) {
             $ticket = Maintenance::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
             $this->authorize('activateEmergency', $ticket);
             $asset = Asset::whereKey($ticket->asset_id)->lockForUpdate()->firstOrFail();
@@ -179,10 +191,22 @@ class MaintenanceController extends Controller
             if ($asset->status === 'Tersedia') {
                 $asset->update(['status' => 'Maintenance']);
             }
-            return $ticket->id;
+            $transitionId = MaintenanceLog::query()->where('maintenance_id', $ticket->id)->latest('id')->value('id');
+            return [$ticket->id, $transitionId];
         });
-        $ticket = Maintenance::findOrFail($ticketId);
-        Notification::send(User::where('level', 'Tim Pemeliharaan')->get(), new MaintenanceEmergencyActivated($ticket));
+        $ticket = Maintenance::with(['asset.unit', 'incident'])->findOrFail($ticketId);
+        $dispatcher = app(RoleEmailDispatcher::class);
+        $dispatcher->maintenanceTransition($ticket, 'emergency_activated', (string) $transitionId);
+        $deduplicator = app(NotificationDeduplicator::class);
+        $eligibleTeam = User::query()->where('level', 'Tim Pemeliharaan')->where('status', 'Aktif')->get()
+            ->filter(fn (User $user): bool => in_array('maintenance', config('permissions.roles.'.$user->level, []), true)
+                && Gate::forUser($user)->allows('access-module', 'maintenance')
+                && Gate::forUser($user)->allows('view', $ticket))
+            ->unique('id');
+        foreach ($eligibleTeam as $recipient) {
+            $dedupeKey = sprintf('maintenance-emergency-activated:%d:%s:%d', $ticket->id, $transitionId, $recipient->id);
+            $deduplicator->send($recipient, new MaintenanceEmergencyActivated($ticket, $dedupeKey), $dedupeKey);
+        }
         ActivityLog::record('MAINTENANCE_EMERGENCY_ACTIVATED', "Sarpras mengaktifkan respons {$maintenance->maintenance_id}", 'maintenance');
 
         return back()->with('success', 'Respons darurat diaktifkan. Indikator waktu hanya untuk audit operasional.');
@@ -218,10 +242,11 @@ class MaintenanceController extends Controller
             throw ValidationException::withMessages(['incident.vendor_name' => 'Nama vendor wajib untuk pelaksana eksternal.']);
         }
 
-        DB::transaction(function () use ($request, $maintenance, $data, $isEmergency) {
+        [, $transitionId] = DB::transaction(function () use ($request, $maintenance, $data, $isEmergency) {
             $ticket = Maintenance::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
             $this->authorize('update', $ticket);
             $asset = Asset::whereKey($ticket->asset_id)->lockForUpdate()->firstOrFail();
+            $oldStatus = $ticket->status;
             $this->assertTransition($ticket, $data['status'], $isEmergency);
             $cost = $this->replaceCostItems($ticket, $data['cost_items'] ?? null);
             $ticket->update([
@@ -245,7 +270,18 @@ class MaintenanceController extends Controller
             if (! $isEmergency && $data['status'] === 'Selesai') {
                 $this->syncAssetCompletion($asset, $ticket->completion_condition, $ticket->id);
             }
+            $transitionId = $oldStatus !== $ticket->status
+                ? MaintenanceLog::query()->where('maintenance_id', $ticket->id)->latest('id')->value('id')
+                : null;
+            return [$oldStatus, $transitionId];
         });
+        if ($transitionId !== null) {
+            $maintenance->refresh();
+            $event = $isEmergency && $maintenance->status === 'Laporan Menunggu Review Ketua STTI'
+                ? 'emergency_review'
+                : 'status_changed';
+            app(RoleEmailDispatcher::class)->maintenanceTransition($maintenance, $event, (string) $transitionId);
+        }
         ActivityLog::record('MAINTENANCE_UPDATED', "Memperbarui tiket {$maintenance->maintenance_id} ke {$data['status']}", 'maintenance');
 
         return redirect()->route('maintenances.show', $maintenance)->with('success', 'Pembaruan pemeliharaan tersimpan.');
@@ -255,7 +291,7 @@ class MaintenanceController extends Controller
     {
         $this->authorize('decideEmergency', $maintenance);
         $data = $request->validate(['decision' => 'required|in:Disetujui,Perlu Tindak Lanjut', 'notes' => 'required|string|max:5000']);
-        DB::transaction(function () use ($request, $maintenance, $data) {
+        $transitionId = DB::transaction(function () use ($request, $maintenance, $data) {
             $ticket = Maintenance::whereKey($maintenance->id)->lockForUpdate()->firstOrFail();
             $this->authorize('decideEmergency', $ticket);
             $asset = Asset::whereKey($ticket->asset_id)->lockForUpdate()->firstOrFail();
@@ -265,7 +301,10 @@ class MaintenanceController extends Controller
             ]);
             $ticket->update(['status' => 'Selesai']);
             $this->syncAssetCompletion($asset, $ticket->completion_condition, $ticket->id);
+            return MaintenanceLog::query()->where('maintenance_id', $ticket->id)->latest('id')->value('id');
         });
+        $maintenance->refresh();
+        app(RoleEmailDispatcher::class)->maintenanceTransition($maintenance, 'emergency_decided', (string) $transitionId);
         ActivityLog::record('MAINTENANCE_EMERGENCY_DECIDED', "Rektor memberi keputusan atas {$maintenance->maintenance_id}: {$data['decision']}", 'maintenance');
 
         return back()->with('success', 'Keputusan Ketua STTI tercatat. Rekomendasi aset tetap bukan keputusan penghapusan final.');

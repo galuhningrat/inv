@@ -17,3 +17,7 @@ Schedule::command('borrowings:remind-overdue')
     ->dailyAt('07:30')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+Schedule::command('email-notifications:recover-queue')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();

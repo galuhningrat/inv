@@ -10,7 +10,7 @@ Dokumen ini menjelaskan operasi rilis, scheduler pengingat, backup, pemulihan, d
 - [ ] Cookie sesi hanya dikirim melalui HTTPS (`SESSION_SECURE_COOKIE=true`); tinjau konfigurasi domain, SameSite, dan masa berlaku sesi.
 - [ ] Akun database produksi memakai hak minimum yang dibutuhkan aplikasi dan tidak memakai akun superuser.
 - [ ] Hak tulis hanya diberikan pada direktori runtime yang dibutuhkan Laravel. Source dan file konfigurasi deployment tidak boleh dapat ditulis oleh web worker.
-- [ ] Konfigurasi email hanya diaktifkan bila kanal tersebut digunakan. Reminder dalam implementasi ini memakai database notification; queue worker tidak dibutuhkan untuk notifikasi sinkron saat ini.
+- [ ] Email operasional SINADAS menggunakan queue dan memerlukan queue worker yang berjalan persisten. Database Notification untuk reminder yang sudah ada tetap ditulis melalui channel database; ini tidak menggantikan worker email.
 - [ ] Scheduler dan application log dipantau. Pastikan ruang disk cukup untuk log dan berkas backup.
 - [ ] Jangan menaruh `.env`, kredensial, dump database, atau kunci enkripsi di Git, web root, tiket dukungan, atau log.
 
@@ -84,7 +84,39 @@ php artisan borrowings:remind-overdue --dry-run
 
 Pastikan Last Run Result berhasil, task tidak dinonaktifkan, Working Directory benar, dan hanya satu task aktif untuk instalasi tersebut.
 
-## 5. Backup dan restore PostgreSQL
+## 5. Queue worker untuk email
+
+Queue worker adalah proses layanan yang berbeda dari Laravel Scheduler. Worker mengambil dan mengirim email yang sudah masuk queue. Scheduler host menjalankan `schedule:run`; jadwal recovery email berjalan setiap lima menit untuk memperbaiki marker enqueue yang tertinggal. Scheduler tidak mengambil atau mengirim queue job. Operasi email dengan recovery terjadwal membutuhkan keduanya.
+
+Source aplikasi menetapkan nama koneksi queue default ke `database` bila tidak dioverride oleh environment. Database queue memakai tabel `jobs`, queue name dari `DB_QUEUE` (fallback `default`), dan `retry_after=90` detik (fallback source). Jika `DB_QUEUE_CONNECTION` tidak diset, Laravel memakai koneksi database default aplikasi. Nilai environment deployment aktual tidak diperiksa pada workspace ini; operator harus memverifikasi konfigurasi terpasang tanpa mencetak credential.
+
+Atomicity log dan job hanya terbukti serta direkomendasikan untuk database queue yang memakai koneksi yang sama dengan delivery log/aplikasi. Bila database queue memakai koneksi database lain, kedua transaksi tidak atomik lintas database. Bila memakai driver eksternal, proses dapat berhenti setelah driver menerima job tetapi sebelum job ID dicatat; recovery mungkin mengantrekan job duplikat. Job lock dan dedupe mengurangi pemrosesan ganda, tetapi SMTP tetap *at-least-once*. Jangan menganggap semua driver memiliki jaminan database queue bersama.
+
+Untuk konfigurasi database queue bernama `database`, queue `default`, dan worker yang menjalankan kode aplikasi ini, contoh perintah foreground untuk verifikasi adalah:
+
+```bash
+php artisan queue:work database --queue=default --sleep=3 --tries=3 --timeout=60
+```
+
+Job menetapkan `tries=3`, backoff `[30, 120, 300]` detik, dan timeout per job 60 detik; koneksi database queue menetapkan `retry_after=90` detik. Timeout lebih kecil dari `retry_after` memberi worker waktu berhenti sebelum reservation normalnya tersedia kembali. Nilai connection, queue name, dan parameter harus dicocokkan dengan konfigurasi deployment aktual. Perintah di atas contoh sesuai fallback source, bukan bukti konfigurasi production.
+
+Worker harus dijalankan sebagai proses persisten di bawah pengelola proses yang disetujui operator, dimulai ulang otomatis bila berhenti, dan direstart setelah deployment yang mengganti kode. Pada Linux, Supervisor atau systemd dapat mengelola proses seperti ini; di Windows gunakan pengelola service/proses yang disetujui lingkungan. Contoh potongan konfigurasi referensi Linux:
+
+```ini
+[Service]
+WorkingDirectory=/path/to/sinadas
+ExecStart=/path/to/php artisan queue:work database --queue=default --sleep=3 --tries=3 --timeout=60
+Restart=always
+RestartSec=5
+```
+
+Ini hanya contoh, bukan service yang dibuat atau diaktifkan oleh perubahan ini. Verifikasi executable PHP, working directory, user layanan, queue connection/name, logging, dan prosedur restart di host sasaran. Task Scheduler yang menjalankan `schedule:run` setiap menit pada bagian sebelumnya hanya mengelola scheduler; task tersebut bukan queue worker.
+
+Pantau backlog pada tabel queue yang dikonfigurasi, failed jobs, log Laravel, serta ringkasan command `email-notifications:recover-queue`. Setelah rilis kode, restart worker agar proses panjang memuat versi baru. Jangan menandai status email `sent` berdasarkan keberadaan queue row; status tersebut hanya dicatat setelah transport menerima pesan.
+
+**Status deployment:** workspace ini tidak memeriksa host production, service manager, proses worker, cron, atau Task Scheduler aktif. Karena itu belum ada klaim bahwa queue worker atau scheduler production tersedia/berjalan. Sebelum aktivasi email, operator harus mengonfirmasi keduanya pada lingkungan sasaran.
+
+## 6. Backup dan restore PostgreSQL
 
 Jalankan backup dengan akun PostgreSQL berhak minimum. Jangan menulis password pada argumen command, script yang masuk version control, atau history shell. Gunakan `PGPASSFILE` dengan permission ketat atau secret manager yang didukung host.
 
@@ -110,13 +142,13 @@ pg_restore --no-owner --clean --if-exists --dbname=TARGET_DATABASE sinadas_YYYYM
 
 Jangan arahkan prosedur uji restore ke database produksi. Verifikasi schema, jumlah record yang relevan, login, file terkait, dan konsistensi aplikasi sebelum menyatakan pemulihan berhasil. Catat siapa yang menyetujui restore dan waktu pemulihannya.
 
-## 6. Backup storage privat
+## 7. Backup storage privat
 
 Konfigurasi `local` di `config/filesystems.php` memakai `storage/app/private` sebagai root. Controller menyimpan antara lain sertifikat aset non-fisik, bukti penerimaan, lampiran maintenance, dan dokumen PDF peminjaman melalui disk `local`. Pastikan backup menyertakan **seluruh** root disk privat tersebut selain database.
 
 Backup harus terenkripsi, aksesnya terbatas, dan disalin ke lokasi berbeda dari server aplikasi. Sinkronkan jadwal database dan file agar foreign key/path masih mengarah ke file yang tersedia. Uji restore bersama database; jangan membuat disk privat dapat diakses langsung dari web publik. Pulihkan permission sesuai user layanan setelah restore.
 
-## 7. SOP operasional per role
+## 8. SOP operasional per role
 
 Nama role di bawah mengikuti nilai aktual `users.level`. Hak menu diatur oleh `config/permissions.php`; aksi sensitif tetap harus mengikuti policy/Gate dan cakupan unit aplikasi.
 
@@ -134,7 +166,7 @@ Nama role di bawah mengikuti nilai aktual `users.level`. Hak menu diatur oleh `c
 | `Aslab` | `dashboard`, `assets-inv`, `maintenance`. | Melaporkan kondisi aset dan membantu penanganan operasional unit sesuai kewenangan. | Jangan mengubah keputusan yang hanya tersedia untuk Sarpras/Admin/koordinator. |
 | `Administrasi` | `dashboard`. | Menggunakan informasi dashboard sesuai akses yang tersedia dan meneruskan masalah kepada pemilik proses. | Tidak memiliki akses modul operasional lain berdasarkan mapping permission saat ini. |
 
-## 8. SOP pengingat dan notifikasi
+## 9. SOP pengingat dan notifikasi
 
 1. Buka lonceng pada header SINADAS. Badge menampilkan jumlah notifikasi belum dibaca; menu menampilkan notifikasi terbaru dan tautan detail.
 2. Buka tautan untuk melihat record melalui route aplikasi. Jika ditolak oleh policy atau module access, jangan membagikan tautan; minta pemilik proses memeriksa cakupan akses.
@@ -145,7 +177,25 @@ Nama role di bawah mengikuti nilai aktual `users.level`. Hak menu diatur oleh `c
 7. Bila command gagal, catat command, waktu WIB, exit code, dan ringkasan error yang tidak berisi credential. Perbaiki penyebabnya lalu jalankan ulang. Dedupe key membuat notifikasi sukses hari tersebut tidak dikirim ulang; kegagalan sebelum penyimpanan dapat dicoba kembali.
 8. Lakukan pengujian jadwal dan reminder terlebih dahulu di staging dengan `--dry-run`, lalu uji pengiriman memakai akun/record staging yang disetujui. Verifikasi command tidak berjalan paralel pada host yang sama.
 
-## 9. Operasi dan monitoring
+Email reminder menggunakan eligibility tambahan: akun aktif, alamat terverifikasi, preferensi kategori aktif, dan otorisasi penerima. PIC aset non-fisik tetap menerima Database Notification, tetapi email detail hanya dikirim kepada user yang diizinkan oleh `IntangibleAssetPolicy::view`; saat ini Policy tersebut membatasi akses detail kepada pengelola aset. Jangan menjanjikan email atau akses detail kepada PIC dengan role lain sebelum perubahan policy institusi disetujui.
+
+### Email queue dan worker
+
+Pengiriman email membutuhkan queue worker persisten yang dijalankan sebagai layanan terkelola. Worker ini terpisah dari scheduler `schedule:run`: scheduler reminder berjalan harian pukul 07:30 WIB, sedangkan `email-notifications:recover-queue` hanya memulihkan antrean stale setiap lima menit dan tidak mengirim email.
+
+Konfigurasi fallback source memakai database queue pada koneksi database default, queue `default`, `retry_after` 90 detik, dan timeout job email 60 detik. Atomicity delivery log dan job hanya berlaku bila keduanya menggunakan koneksi database yang sama. Koneksi berbeda atau driver queue eksternal belum memiliki jaminan transaksi lintas koneksi yang sama dan memerlukan validasi khusus. Verifikasi konfigurasi aktual lingkungan sebelum deployment; dokumen ini tidak menyatakan worker production sedang berjalan.
+
+Contoh worker untuk konfigurasi fallback (sesuaikan koneksi dan queue runtime):
+
+```bash
+php artisan queue:work database --queue=default --sleep=3 --tries=3 --timeout=60
+```
+
+Pantau worker, backlog tabel `jobs`, tabel `failed_jobs`, dan status delivery `email_notification_logs`. Periksa record `queued` yang stale, `enqueue_pending`/`enqueue_failed`, `failed`, serta `delivery_outcome_unknown`. Outcome ambigu berarti transport sempat dipanggil dan penerimaan tidak pasti; cocokkan dengan log mail provider sebelum retry manual. SMTP mengikuti semantik at-least-once dan tidak menjamin exactly-once.
+
+Panduan deployment dan penanganan email lengkap: [Panduan Operasional Email](EMAIL_NOTIFICATION_GUIDE.md).
+
+## 10. Operasi dan monitoring
 
 Gunakan perintah berikut pada lingkungan yang benar:
 
@@ -161,10 +211,11 @@ Command normal dapat dijalankan manual ketika ada change/insiden yang tercatat. 
 | Komponen | Pemeriksaan | Indikator keberhasilan |
 |---|---|---|
 | Scheduler | `php artisan schedule:list`; cek cron/Task Scheduler tiap menit | Kedua command tercatat sekali pada 07:30 Asia/Jakarta dan scheduler host aktif |
-| Expiry Reminder | Dry-run, lalu cek ringkasan command/log dan UI user | Penerima PIC aktif/Sarpras aktif benar; event/tanggal sesuai |
+| Expiry Reminder | Dry-run, cek ringkasan command/log, Database Notification, dan delivery log | PIC/Sarpras menerima Database Notification menurut command lama; email hanya dibuat untuk penerima yang lolos policy, verifikasi, status, dan preferensi |
 | Overdue Reminder | Dry-run, cek item outstanding serta notifikasi peminjam/Sarpras | Borrowing yang masih terbuka terdeteksi; lunas dikecualikan |
 | Deduplikasi | Jalankan command ulang pada hari WIB sama | Notifikasi sukses tidak bertambah; notifikasi hari sebelumnya tetap tersimpan |
 | Database Notification | Cek record lewat UI user | Notification terlihat, tautan detail diotorisasi, aksi read bekerja |
+| Email Worker | Cek proses worker, backlog `jobs`, `failed_jobs`, dan delivery log | Worker berkelanjutan aktif; retry/recovery dan outcome ambiguous ditinjau; scheduler recovery bukan pengganti worker |
 | Backup PostgreSQL | Cek job backup, checksum, ukuran, retensi dan hasil `pg_restore --list` | Dump valid, terenkripsi, tersimpan off-host dengan akses terbatas |
 | Backup Privat | Cocokkan hasil backup dengan `storage/app/private` | Sertifikat, lampiran, bukti dan dokumen privat termasuk backup |
 | Restore Test | Pulihkan salinan database dan storage ke staging terisolasi | Login, relasi dokumen, dan file dapat diakses melalui aplikasi |

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Borrowing;
 use App\Models\User;
 use App\Notifications\BorrowingOverdueReminder;
+use App\Services\RoleEmailDispatcher;
 use App\Support\NotificationDeduplicator;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -17,7 +18,7 @@ class RemindOverdueBorrowings extends Command
 
     protected $description = 'Kirim pengingat untuk peminjaman yang masih terlambat dan belum tuntas';
 
-    public function handle(NotificationDeduplicator $deduplicator): int
+    public function handle(NotificationDeduplicator $deduplicator, RoleEmailDispatcher $emailDispatcher): int
     {
         $today = Carbon::today('Asia/Jakarta');
         $dryRun = (bool) $this->option('dry-run');
@@ -85,6 +86,7 @@ class RemindOverdueBorrowings extends Command
                         new BorrowingOverdueReminder($borrowing, $outstandingItems, $daysOverdue, $dedupeKey),
                         $dedupeKey,
                     );
+                    $emailDispatcher->borrowingOverdueReminder($borrowing, $outstandingItems, $daysOverdue, $recipient, $dedupeKey);
                     $stats[$result === 'sent' ? 'sent' : 'duplicates']++;
                 } catch (Throwable $exception) {
                     $stats['failures']++;

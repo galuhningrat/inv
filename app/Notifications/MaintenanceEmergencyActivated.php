@@ -10,7 +10,7 @@ class MaintenanceEmergencyActivated extends Notification
 {
     use Queueable;
 
-    public function __construct(private readonly Maintenance $maintenance) {}
+    public function __construct(private readonly Maintenance $maintenance, public ?string $dedupeKey = null) {}
 
     public function via(object $notifiable): array
     {
@@ -22,6 +22,7 @@ class MaintenanceEmergencyActivated extends Notification
         return [
             'maintenance_id' => $this->maintenance->id,
             'ticket_number' => $this->maintenance->maintenance_id,
+            'dedupe_key' => $this->dedupeKey,
             'message' => 'Respons darurat perlu ditangani.',
             'url' => route('maintenances.show', $this->maintenance),
         ];

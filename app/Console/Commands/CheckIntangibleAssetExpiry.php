@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\IntangibleAsset;
 use App\Models\User;
 use App\Notifications\IntangibleAssetExpiryReminder;
+use App\Services\RoleEmailDispatcher;
 use App\Support\NotificationDeduplicator;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -17,7 +18,7 @@ class CheckIntangibleAssetExpiry extends Command
 
     protected $description = 'Periksa kedaluwarsa dan kirim pengingat aset non-fisik';
 
-    public function handle(NotificationDeduplicator $deduplicator): int
+    public function handle(NotificationDeduplicator $deduplicator, RoleEmailDispatcher $emailDispatcher): int
     {
         $today = Carbon::today('Asia/Jakarta');
         $dryRun = (bool) $this->option('dry-run');
@@ -107,6 +108,7 @@ class CheckIntangibleAssetExpiry extends Command
                         new IntangibleAssetExpiryReminder($asset, $eventType, $daysUntilExpiry, $dedupeKey),
                         $dedupeKey,
                     );
+                    $emailDispatcher->intangibleExpiryReminder($asset, $eventType, $daysUntilExpiry, $recipient, $dedupeKey);
                     $stats[$result === 'sent' ? 'sent' : 'duplicates']++;
                 } catch (Throwable $exception) {
                     $stats['failures']++;

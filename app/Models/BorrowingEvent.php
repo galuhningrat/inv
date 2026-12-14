@@ -19,6 +19,11 @@ class BorrowingEvent extends Model
         static::deleting(fn () => throw new LogicException('Borrowing events are append-only.'));
     }
 
+    public function borrowing()
+    {
+        return $this->belongsTo(Borrowing::class);
+    }
+
     public function actor()
     {
         return $this->belongsTo(User::class, 'actor_id');

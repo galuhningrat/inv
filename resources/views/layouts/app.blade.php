@@ -512,14 +512,15 @@
                         aria-label="Toggle Dark Mode">
                         <span id="darkModeToggleIcon">🌙</span>
                     </button>
-                    <div class="user-profile">
-                        <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img"
-                            id="userAvatarImg">
-                        <div>
-                            <span id="currentUser">{{ auth()->user()->name }}</span>
-                            <span id="userRole" class="user-role">{{ auth()->user()->level }}</span>
+                    <details class="user-profile-menu" style="position:relative">
+                        <summary class="user-profile" style="cursor:pointer;list-style:none">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg">
+                            <div><span id="currentUser">{{ auth()->user()->name }}</span><span id="userRole" class="user-role">{{ auth()->user()->level }}</span></div>
+                        </summary>
+                        <div style="position:absolute;right:0;top:calc(100% + 8px);z-index:1200;min-width:210px;padding:.65rem;background:var(--card-bg,#fff);border:1px solid var(--border-color,#cbd5e1);border-radius:8px;box-shadow:0 8px 24px #0f172a22">
+                            <a href="{{ route('profile.notifications.edit') }}" style="display:block;padding:.6rem;color:inherit;text-decoration:none">Pengaturan notifikasi email</a>
                         </div>
-                    </div>
+                    </details>
                     <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                         @csrf
                         <button type="submit" class="btn btn-secondary">Logout</button>

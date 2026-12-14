@@ -96,6 +96,7 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
         $isSelf = $request->user()->is($user);
+        $originalEmail = $user->email;
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'username' => 'required|string|unique:users,username,'.$user->id,
@@ -125,7 +126,11 @@ class UserController extends Controller
             $validated['avatar'] = $avatarPath;
         }
 
-        $user->update($validated);
+        $user->fill($validated);
+        if ($validated['email'] !== $originalEmail) {
+            $user->email_verified_at = null;
+        }
+        $user->save();
 
         return redirect()->route('users.index')
             ->with('success', 'Pengguna berhasil diupdate!');

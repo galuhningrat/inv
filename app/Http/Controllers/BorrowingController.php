@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\Asset;
 use App\Models\Borrowing;
 use App\Models\BorrowingEvent;
+use App\Services\RoleEmailDispatcher;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -68,7 +69,7 @@ class BorrowingController extends Controller
             'items' => 'required|array|min:1', 'items.*.asset_id' => 'required|integer|distinct|exists:assets,id',
             'items.*.quantity' => 'required|integer|in:1', 'items.*.unit' => 'required|string|max:50', 'items.*.note' => 'nullable|string|max:1000',
         ]);
-        $borrowing = DB::transaction(function () use ($request, $data) {
+        [$borrowing, $event] = DB::transaction(function () use ($request, $data) {
             $ids = collect($data['items'])->pluck('asset_id')->map(fn ($id) => (int) $id)->sort()->values();
             $assets = Asset::with(['batch.assetType', 'unit'])->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             if ($assets->count() !== $ids->count()) {
@@ -96,11 +97,12 @@ class BorrowingController extends Controller
                     'handed_over_quantity' => 0, 'returned_quantity' => 0, 'unit' => $row['unit'], 'item_note' => $row['note'] ?? null,
                 ]);
             }
-            $this->event($borrowing, 'REQUESTED', null, 'Menunggu Pemeriksaan Sarpras');
+            $event = $this->event($borrowing, 'REQUESTED', null, 'Menunggu Pemeriksaan Sarpras');
             ActivityLog::record('BORROWING_REQUESTED', "Mengajukan peminjaman {$borrowing->borrowing_id}", 'borrowings');
 
-            return $borrowing;
+            return [$borrowing, $event];
         });
+        $this->dispatchBorrowingEmail($event);
 
         return redirect()->route('borrowings.show', $borrowing)->with('success', "Pengajuan {$borrowing->borrowing_id} berhasil dikirim.");
     }
@@ -122,7 +124,7 @@ class BorrowingController extends Controller
     {
         Gate::authorize('review', $borrowing);
         $data = $request->validate(['decision' => 'required|in:revise,forward', 'notes' => 'required_if:decision,revise|nullable|string|max:3000']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        $event = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             if (! in_array($b->status, ['Menunggu Pemeriksaan Sarpras', 'Diajukan Kembali'], true)) {
                 abort(409);
@@ -144,9 +146,12 @@ class BorrowingController extends Controller
             $b->sarpras_reviewed_by = $request->user()->id;
             $b->sarpras_reviewed_at = now();
             $b->save();
-            $this->event($b, $event, $from, $b->status, $data['notes'] ?? null);
+            $transition = $this->event($b, $event, $from, $b->status, $data['notes'] ?? null);
             ActivityLog::record('BORROWING_REVIEWED', "Sarpras meninjau {$b->borrowing_id}: {$b->status}", 'borrowings');
+
+            return $transition;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Pemeriksaan Sarpras tersimpan.');
     }
@@ -155,7 +160,7 @@ class BorrowingController extends Controller
     {
         $this->authorize('revise', $borrowing);
         $data = $request->validate(['organization_name' => 'required|string|max:255', 'borrower_name' => 'required|string|max:255', 'borrower_phone' => 'required|string|max:40', 'usage_location' => 'required|string|max:255', 'purpose' => 'required|string|max:5000', 'borrow_date' => 'required|date', 'return_date' => 'required|date|after:borrow_date', 'items' => 'required|array|min:1', 'items.*.asset_id' => 'required|integer|distinct|exists:assets,id', 'items.*.quantity' => 'required|integer|in:1', 'items.*.unit' => 'required|string|max:50', 'items.*.note' => 'nullable|string|max:1000']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        $event = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             $old = $b->status;
             $ids = collect($data['items'])->pluck('asset_id')->map(fn ($id) => (int) $id)->sort()->values();
@@ -176,9 +181,12 @@ class BorrowingController extends Controller
                 $a = $assets[(int) $row['asset_id']];
                 $b->items()->create(['asset_id' => $a->id, 'asset_code_snapshot' => $a->asset_id, 'asset_name_snapshot' => $a->batch?->name ?? $a->name, 'owner_unit_id' => $a->unit_id, 'owner_unit_snapshot' => $a->unit?->name, 'requested_quantity' => 1, 'approved_quantity' => 1, 'unit' => $row['unit'], 'item_note' => $row['note'] ?? null]);
             }
-            $this->event($b, 'RESUBMITTED', $old, $b->status);
+            $event = $this->event($b, 'RESUBMITTED', $old, $b->status);
             ActivityLog::record('BORROWING_RESUBMITTED', "Memperbaiki pengajuan {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return redirect()->route('borrowings.show', $borrowing)->with('success', 'Perbaikan pengajuan berhasil dikirim.');
     }
@@ -186,7 +194,7 @@ class BorrowingController extends Controller
     public function approveCrossUnit(Request $request, Borrowing $borrowing)
     {
         $this->authorize('approveCrossUnit', $borrowing);
-        DB::transaction(function () use ($request, $borrowing) {
+        $event = DB::transaction(function () use ($request, $borrowing) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             if ($b->status !== 'Menunggu Persetujuan Kalab') {
                 abort(409);
@@ -195,9 +203,12 @@ class BorrowingController extends Controller
             $b->kalab_approved_by = $request->user()->id;
             $b->kalab_approved_at = now();
             $b->save();
-            $this->event($b, 'KALAB_CLEARED', $old, $b->status);
+            $event = $this->event($b, 'KALAB_CLEARED', $old, $b->status);
             ActivityLog::record('BORROWING_KALAB_CLEARED', "Kalab memberi clearance {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Clearance Kalab tersimpan; pengajuan diteruskan kepada Rektor.');
     }
@@ -206,7 +217,7 @@ class BorrowingController extends Controller
     {
         $this->authorize('rejectCrossUnit', $borrowing);
         $data = $request->validate(['kalab_rejection_notes' => 'required|string|max:2000']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        $event = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             $from = $b->status;
             $b->status = 'Ditolak';
@@ -214,9 +225,12 @@ class BorrowingController extends Controller
             $b->kalab_approved_at = now();
             $b->kalab_rejection_notes = $data['kalab_rejection_notes'];
             $b->save();
-            $this->event($b, 'KALAB_REJECTED', $from, $b->status, $data['kalab_rejection_notes']);
+            $event = $this->event($b, 'KALAB_REJECTED', $from, $b->status, $data['kalab_rejection_notes']);
             ActivityLog::record('BORROWING_KALAB_REJECTED', "Kalab menolak {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Pengajuan lintas-unit ditolak.');
     }
@@ -225,7 +239,7 @@ class BorrowingController extends Controller
     {
         $this->authorize('approve', $borrowing);
         $data = $request->validate(['decision' => 'required|in:approve,reject', 'notes' => 'required_if:decision,reject|nullable|string|max:2000']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        $event = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             if ($b->status !== 'Menunggu Persetujuan Rektor') {
                 abort(409);
@@ -235,9 +249,12 @@ class BorrowingController extends Controller
             $b->rektor_rejection_notes = $data['notes'] ?? null;
             $b->status = $data['decision'] === 'approve' ? 'Disetujui' : 'Ditolak';
             $b->save();
-            $this->event($b, $data['decision'] === 'approve' ? 'REKTOR_APPROVED' : 'REKTOR_REJECTED', $from, $b->status, $data['notes'] ?? null);
+            $event = $this->event($b, $data['decision'] === 'approve' ? 'REKTOR_APPROVED' : 'REKTOR_REJECTED', $from, $b->status, $data['notes'] ?? null);
             ActivityLog::record($data['decision'] === 'approve' ? 'BORROWING_APPROVED' : 'BORROWING_REJECTED', "Rektor {$data['decision']} {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Keputusan Rektor tersimpan.');
     }
@@ -246,7 +263,7 @@ class BorrowingController extends Controller
     {
         $this->authorize('handover', $borrowing);
         $data = $request->validate(['items' => 'required|array|min:1', 'items.*.condition' => 'required|in:B,RR,RB', 'items.*.note' => 'nullable|string|max:1000', 'guarantee_description' => 'nullable|string|max:255']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        $event = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::with('items')->whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             if (! in_array($b->status, ['Disetujui', 'Menunggu Serah Terima'], true)) {
                 abort(409);
@@ -272,9 +289,12 @@ class BorrowingController extends Controller
             $b->handed_over_at = now();
             $b->guarantee_description = $data['guarantee_description'] ?? null;
             $b->save();
-            $this->event($b, 'HANDED_OVER', $from, $b->status);
+            $event = $this->event($b, 'HANDED_OVER', $from, $b->status);
             ActivityLog::record('BORROWING_HANDED_OVER', "Serah terima aset {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Serah terima fisik tercatat.');
     }
@@ -283,7 +303,7 @@ class BorrowingController extends Controller
     {
         $this->authorize('receiveReturn', $borrowing);
         $data = $request->validate(['items' => 'required|array|min:1', 'items.*.quantity' => 'required|integer|min:0|max:1', 'items.*.lost' => 'nullable|boolean', 'items.*.condition' => 'required|in:B,RR,RB', 'items.*.notes' => 'nullable|string|max:1000', 'overall_status' => 'required|in:Baik dan Lengkap,Terdapat Kerusakan,Terdapat Kehilangan', 'condition_notes' => 'required_if:overall_status,Terdapat Kerusakan|required_if:overall_status,Terdapat Kehilangan|nullable|string|max:3000', 'guarantee_returned' => 'nullable|boolean']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        $event = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::with('items')->whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             $knownIds = $b->items->pluck('id')->map(fn ($id) => (string) $id)->all();
             $submittedIds = collect(array_keys($data['items']))->map(fn ($id) => (string) $id)->all();
@@ -329,9 +349,12 @@ class BorrowingController extends Controller
             } else {
                 $b->status = 'Selesai';
             }$b->save();
-            $this->event($b, 'ASSETS_RETURNED', $old, $b->status, $data['condition_notes'] ?? null);
+            $event = $this->event($b, 'ASSETS_RETURNED', $old, $b->status, $data['condition_notes'] ?? null);
             ActivityLog::record('BORROWING_RETURNED', "Pengembalian aset {$b->borrowing_id}: {$b->status}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Pengembalian aset tercatat.');
     }
@@ -342,7 +365,7 @@ class BorrowingController extends Controller
         if ($data['required'] && $data['amount'] === null) {
             throw ValidationException::withMessages(['amount' => 'Nilai ganti rugi wajib diisi.']);
         }
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        [$event, $closedEvent] = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('compensation', $b);
             $update = ['compensation_required' => $data['required'], 'compensation_amount' => $data['required'] ? $data['amount'] : 0, 'compensation_set_by' => $request->user()->id, 'compensation_set_at' => now(), 'compensation_status' => $data['required'] ? $data['status'] : 'Tidak Dikenakan'];
@@ -350,10 +373,13 @@ class BorrowingController extends Controller
                 $update['academic_sanction_required'] = false;
             }$old = $b->status;
             $b->update($update);
-            $this->event($b, 'COMPENSATION_DECIDED', $old, $b->status);
+            $event = $this->event($b, 'COMPENSATION_DECIDED', $old, $b->status);
             ActivityLog::record('BORROWING_COMPENSATION_DECIDED', "Keputusan ganti rugi {$b->borrowing_id}", 'borrowings');
-            $this->tryComplete($b);
+            $closedEvent = $this->tryComplete($b);
+
+            return [$event, $closedEvent];
         });
+        $this->dispatchBorrowingEmail($closedEvent ?? $event);
 
         return back()->with('success', 'Keputusan ganti rugi dicatat.');
     }
@@ -361,45 +387,55 @@ class BorrowingController extends Controller
     public function recordSanction(Request $request, Borrowing $borrowing)
     {
         $data = $request->validate(['required' => 'required|boolean', 'notes' => 'nullable|string|max:3000', 'status' => 'required|in:Menunggu,Diproses,Selesai,Tidak Dikenakan']);
-        DB::transaction(function () use ($request, $borrowing, $data) {
+        [$event, $closedEvent] = DB::transaction(function () use ($request, $borrowing, $data) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('academicSanction', $b);
             $old = $b->status;
             $b->update(['academic_sanction_required' => $data['required'], 'academic_sanction_notes' => $data['notes'] ?? null, 'academic_sanction_recorded_by' => $request->user()->id, 'academic_sanction_recorded_at' => now(), 'academic_sanction_status' => $data['required'] ? $data['status'] : 'Tidak Dikenakan']);
-            $this->event($b, 'ACADEMIC_SANCTION_UPDATED', $old, $b->status);
+            $event = $this->event($b, 'ACADEMIC_SANCTION_UPDATED', $old, $b->status);
             ActivityLog::record('BORROWING_SANCTION_UPDATED', "Pembaruan sanksi akademik {$b->borrowing_id}", 'borrowings');
-            $this->tryComplete($b);
+            $closedEvent = $this->tryComplete($b);
+
+            return [$event, $closedEvent];
         });
+        $this->dispatchBorrowingEmail($closedEvent ?? $event);
 
         return back()->with('success', 'Catatan sanksi akademik disimpan.');
     }
 
-    private function tryComplete(Borrowing $b): void
+    private function tryComplete(Borrowing $b): ?BorrowingEvent
     {
         $b->refresh();
         if ($b->status !== 'Perlu Tindak Lanjut') {
-            return;
+            return null;
         }
         $compDone = $b->compensation_required === false || $b->compensation_status === 'Dibayar' || $b->compensation_status === 'Tidak Dikenakan';
         $sanctionDone = $b->academic_sanction_required === false || $b->academic_sanction_status === 'Selesai' || $b->academic_sanction_status === 'Tidak Dikenakan';
         if ($compDone && $sanctionDone && $b->items()->whereRaw('(returned_quantity + lost_quantity) < handed_over_quantity')->doesntExist()) {
             $old = $b->status;
             $b->update(['status' => 'Selesai']);
-            $this->event($b, 'CLOSED', $old, 'Selesai');
+            $event = $this->event($b, 'CLOSED', $old, 'Selesai');
             ActivityLog::record('BORROWING_CLOSED', "Menyelesaikan peminjaman {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         }
+
+        return null;
     }
 
     public function cancel(Borrowing $borrowing)
     {
-        DB::transaction(function () use ($borrowing) {
+        $event = DB::transaction(function () use ($borrowing) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
             Gate::authorize('cancel', $b);
             $old = $b->status;
             $b->update(['status' => 'Dibatalkan']);
-            $this->event($b, 'CANCELLED', $old, 'Dibatalkan');
+            $event = $this->event($b, 'CANCELLED', $old, 'Dibatalkan');
             ActivityLog::record('BORROWING_CANCELLED', "Pemohon membatalkan {$b->borrowing_id}", 'borrowings');
+
+            return $event;
         });
+        $this->dispatchBorrowingEmail($event);
 
         return back()->with('success', 'Pengajuan dibatalkan.');
     }
@@ -456,8 +492,16 @@ class BorrowingController extends Controller
         return redirect()->route('borrowings.index')->with('success', 'Peminjaman diarsipkan.');
     }
 
-    private function event(Borrowing $b, string $event, ?string $from, ?string $to, ?string $notes = null): void
+    private function dispatchBorrowingEmail(BorrowingEvent $event): void
     {
-        BorrowingEvent::create(['borrowing_id' => $b->id, 'actor_id' => auth()->id(), 'event' => $event, 'from_status' => $from, 'to_status' => $to, 'notes' => $notes, 'created_at' => now()]);
+        $event = BorrowingEvent::with(['borrowing.items', 'borrowing.requesterUnit', 'borrowing.requester'])->find($event->id);
+        if ($event?->borrowing) {
+            app(RoleEmailDispatcher::class)->borrowingTransition($event->borrowing, $event);
+        }
+    }
+
+    private function event(Borrowing $b, string $event, ?string $from, ?string $to, ?string $notes = null): BorrowingEvent
+    {
+        return BorrowingEvent::create(['borrowing_id' => $b->id, 'actor_id' => auth()->id(), 'event' => $event, 'from_status' => $from, 'to_status' => $to, 'notes' => $notes, 'created_at' => now()]);
     }
 }

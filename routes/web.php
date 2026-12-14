@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IntangibleAssetController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\NotificationInboxController;
+use App\Http\Controllers\ProfileEmailNotificationController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\QrCodeScanController;
 use App\Http\Controllers\ReportController;
@@ -24,6 +25,10 @@ Route::get('/', function () {
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::get('/email-notifications/verify/{user}/{hash}', [ProfileEmailNotificationController::class, 'verify'])
+    ->where('hash', '[a-f0-9]{40}')
+    ->middleware(['signed', 'throttle:10,1'])
+    ->name('email-notifications.verify');
 
 // Authenticated routes
 Route::get('/scan/{token}', [QrCodeScanController::class, 'show'])
@@ -32,6 +37,10 @@ Route::get('/scan/{token}', [QrCodeScanController::class, 'show'])
     ->name('qrcodes.scan');
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/profile/notifications', [ProfileEmailNotificationController::class, 'show'])->name('profile.notifications.edit');
+    Route::put('/profile/notifications', [ProfileEmailNotificationController::class, 'update'])->name('profile.notifications.update');
+    Route::post('/profile/notifications/verification', [ProfileEmailNotificationController::class, 'sendVerification'])
+        ->middleware('throttle:5,1')->name('profile.notifications.verification');
     Route::post('/notifications/{id}/read', [NotificationInboxController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationInboxController::class, 'markAllAsRead'])->name('notifications.read-all');
 

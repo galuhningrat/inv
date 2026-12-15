@@ -11,12 +11,12 @@
         font-family: 'Playfair Display', serif !important;
         font-weight: 900 !important;
         font-style: italic !important;
-        font-size: 1.4rem !important;
+        font-size: 1.45rem !important;
         line-height: 1.05 !important;
         letter-spacing: -0.02em !important;
-        color: var(--text-primary, #1a1a1a) !important;
+        color: #1a1a1a !important;
         background: none !important;
-        -webkit-text-fill-color: currentColor !important;
+        -webkit-text-fill-color: #1a1a1a !important;
     }
     .sinadas-brand-sub,
     .sinadas-sidebar-subtitle {

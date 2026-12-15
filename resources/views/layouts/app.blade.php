@@ -698,8 +698,7 @@
                             </div>
                         </div>
                         <p class="footer-description">
-                            Sistem manajemen inventaris terintegrasi untuk pengelolaan aset kampus yang efisien dan
-                            modern.
+                            Sistem Informasi Inventaris dan Administrasi Aset terpadu untuk pencatatan, peminjaman, pemeliharaan, dan pelaporan sarana prasarana STTI Cirebon secara transparan dan akuntabel.
                         </p>
                     </div>
 

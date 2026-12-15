@@ -469,21 +469,25 @@
 
 <div class="easy-touch-menu" id="easyTouchMenu">
     @if ($view === 'fisik')
-    <div class="menu-item" onclick="toggleBulkMode()" title="Mode Pilih">
-        <span class="icon">☑️</span>
-    </div>
+    <button type="button" class="menu-item" onclick="toggleBulkMode()" aria-label="Mode Pilih Banyak">
+        <span class="et-label">Pilih Banyak</span>
+        <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+    </button>
     @endif
     @can('create', App\Models\Asset::class)
-    <div class="menu-item" onclick="window.location.href='{{ route('assets-inv.create') }}'" title="Tambah Aset">
-        <span class="icon">➕</span>
-    </div>
+    <button type="button" class="menu-item" onclick="window.location.href='{{ route('assets-inv.create') }}'" aria-label="Tambah Aset Baru">
+        <span class="et-label">Tambah Aset</span>
+        <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+    </button>
     @endcan
-    <div class="menu-item" onclick="exportAssets()" title="Export">
-        <span class="icon">📥</span>
-    </div>
-    <div class="menu-item" onclick="scrollToTop()" title="Scroll ke Atas">
-        <span class="icon">⬆️</span>
-    </div>
+    <button type="button" class="menu-item" onclick="exportAssets()" aria-label="Ekspor Data Aset">
+        <span class="et-label">Ekspor Data</span>
+        <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>
+    </button>
+    <button type="button" class="menu-item" onclick="scrollToTop()" aria-label="Kembali ke Atas">
+        <span class="et-label">Ke Atas</span>
+        <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></span>
+    </button>
 </div>
 
 <div id="assetDetailModal" class="modal" style="display: none;">

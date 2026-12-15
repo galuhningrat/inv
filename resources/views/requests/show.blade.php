@@ -82,8 +82,12 @@
         font-size: 0.92rem;
         margin-bottom: 1.35rem;
     }
+    .stti-info-table,
+    .stti-items-table {
+        border-collapse: collapse !important;
+    }
     .stti-info-table td {
-        border: 1px solid #000000;
+        border: 1px solid #000000 !important;
         padding: 0.36rem 0.6rem;
         vertical-align: top;
         color: #000000;
@@ -110,7 +114,7 @@
         justify-content: center;
         width: 15px;
         height: 15px;
-        border: 1px solid #000000;
+        border: 1px solid #000000 !important;
         font-family: 'Inter', sans-serif;
         font-size: 0.75rem;
         font-weight: 700;
@@ -134,7 +138,7 @@
     }
     .stti-items-table th,
     .stti-items-table td {
-        border: 1px solid #000000;
+        border: 1px solid #000000 !important;
         padding: 0.42rem 0.5rem;
         vertical-align: top;
         color: #000000;
@@ -185,12 +189,12 @@
         display: inline-block;
         margin-top: 3.4rem;
         font-weight: 700;
-        border-bottom: 1.5px dotted #000000;
+        border-bottom: 1px solid #000000 !important;
         min-width: 170px;
         padding-bottom: 2px;
     }
     .stti-sig-name.solid-under {
-        border-bottom: 1.5px solid #000000;
+        border-bottom: 1px solid #000000 !important;
     }
 
     .req-action-panel {

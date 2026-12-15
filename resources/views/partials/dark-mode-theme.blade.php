@@ -201,26 +201,71 @@
         color: #94a3b8 !important;
     }
 
-    /* Pertahankan kontras warna Status Badge & Peringatan di Dark Mode */
+    /* Selaraskan Semua Kartu Statistik, Alert, & Box Berwarna Pastel (Amber, Blue, Green, Red) di Dark Mode */
     body.dark-mode .main-content [style*="background: #fef3c7"],
-    body.dark-mode .main-content [style*="background:#fef3c7"] {
-        background-color: rgba(245, 158, 11, 0.2) !important;
+    body.dark-mode .main-content [style*="background:#fef3c7"],
+    body.dark-mode .main-content [style*="background: #fff7ed"],
+    body.dark-mode .main-content [style*="background:#fff7ed"] {
+        background-color: rgba(245, 158, 11, 0.16) !important;
+        border: 1px solid rgba(251, 191, 36, 0.32) !important;
         color: #fcd34d !important;
     }
+    body.dark-mode .main-content [style*="color: #92400e"],
+    body.dark-mode .main-content [style*="color:#92400e"],
+    body.dark-mode .main-content [style*="color: #78350f"],
+    body.dark-mode .main-content [style*="color:#78350f"] {
+        color: #fcd34d !important;
+    }
+
+    body.dark-mode .main-content [style*="background: #dbeafe"],
+    body.dark-mode .main-content [style*="background:#dbeafe"],
+    body.dark-mode .main-content [style*="background: #eff6ff"],
+    body.dark-mode .main-content [style*="background:#eff6ff"] {
+        background-color: rgba(59, 130, 246, 0.16) !important;
+        border: 1px solid rgba(96, 165, 250, 0.32) !important;
+        color: #93c5fd !important;
+    }
+    body.dark-mode .main-content [style*="color: #1e40af"],
+    body.dark-mode .main-content [style*="color:#1e40af"],
+    body.dark-mode .main-content [style*="color: #1e3a8a"],
+    body.dark-mode .main-content [style*="color:#1e3a8a"] {
+        color: #93c5fd !important;
+    }
+
     body.dark-mode .main-content [style*="background: #dcfce7"],
-    body.dark-mode .main-content [style*="background:#dcfce7"] {
-        background-color: rgba(16, 185, 129, 0.2) !important;
+    body.dark-mode .main-content [style*="background:#dcfce7"],
+    body.dark-mode .main-content [style*="background: #d1fae5"],
+    body.dark-mode .main-content [style*="background:#d1fae5"],
+    body.dark-mode .main-content [style*="background: #ecfdf5"],
+    body.dark-mode .main-content [style*="background:#ecfdf5"] {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        border: 1px solid rgba(52, 211, 153, 0.32) !important;
         color: #6ee7b7 !important;
     }
+    body.dark-mode .main-content [style*="color: #065f46"],
+    body.dark-mode .main-content [style*="color:#065f46"],
+    body.dark-mode .main-content [style*="color: #047857"],
+    body.dark-mode .main-content [style*="color:#047857"],
+    body.dark-mode .main-content [style*="color: #166534"],
+    body.dark-mode .main-content [style*="color:#166534"] {
+        color: #6ee7b7 !important;
+    }
+
     body.dark-mode .main-content [style*="background: #fee2e2"],
-    body.dark-mode .main-content [style*="background:#fee2e2"] {
-        background-color: rgba(239, 68, 68, 0.22) !important;
+    body.dark-mode .main-content [style*="background:#fee2e2"],
+    body.dark-mode .main-content [style*="background: #fef2f2"],
+    body.dark-mode .main-content [style*="background:#fef2f2"] {
+        background-color: rgba(239, 68, 68, 0.18) !important;
+        border: 1px solid rgba(248, 113, 113, 0.34) !important;
         color: #fca5a5 !important;
     }
-    body.dark-mode .main-content [style*="background: #dbeafe"],
-    body.dark-mode .main-content [style*="background:#dbeafe"] {
-        background-color: rgba(59, 130, 246, 0.22) !important;
-        color: #93c5fd !important;
+    body.dark-mode .main-content [style*="color: #7f1d1d"],
+    body.dark-mode .main-content [style*="color:#7f1d1d"],
+    body.dark-mode .main-content [style*="color: #991b1b"],
+    body.dark-mode .main-content [style*="color:#991b1b"],
+    body.dark-mode .main-content [style*="color: #b91c1c"],
+    body.dark-mode .main-content [style*="color:#b91c1c"] {
+        color: #fca5a5 !important;
     }
 
     /* Jangan pernah ubah tampilan cetak kertas */

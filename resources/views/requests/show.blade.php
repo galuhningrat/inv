@@ -81,15 +81,15 @@
         table-layout: fixed !important;
         border-collapse: separate !important;
         border-spacing: 0 !important;
-        border-top: 1px solid #000000 !important;
-        border-left: 1px solid #000000 !important;
+        border-top: 1pt solid #000000 !important;
+        border-left: 1pt solid #000000 !important;
         font-size: 0.92rem;
         margin-bottom: 1.35rem;
     }
     .stti-info-table td {
         border: none !important;
-        border-right: 1px solid #000000 !important;
-        border-bottom: 1px solid #000000 !important;
+        border-right: 1pt solid #000000 !important;
+        border-bottom: 1pt solid #000000 !important;
         padding: 0.36rem 0.6rem;
         vertical-align: top;
         color: #000000;
@@ -116,7 +116,7 @@
         justify-content: center;
         width: 15px;
         height: 15px;
-        border: 1px solid #000000 !important;
+        border: 1pt solid #000000 !important;
         font-family: 'Inter', sans-serif;
         font-size: 0.75rem;
         font-weight: 700;
@@ -137,16 +137,16 @@
         table-layout: fixed !important;
         border-collapse: separate !important;
         border-spacing: 0 !important;
-        border-top: 1px solid #000000 !important;
-        border-left: 1px solid #000000 !important;
+        border-top: 1pt solid #000000 !important;
+        border-left: 1pt solid #000000 !important;
         font-size: 0.88rem;
         margin-bottom: 1.5rem;
     }
     .stti-items-table th,
     .stti-items-table td {
         border: none !important;
-        border-right: 1px solid #000000 !important;
-        border-bottom: 1px solid #000000 !important;
+        border-right: 1pt solid #000000 !important;
+        border-bottom: 1pt solid #000000 !important;
         padding: 0.42rem 0.5rem;
         vertical-align: top;
         color: #000000;
@@ -199,12 +199,12 @@
         display: inline-block;
         margin-top: 3.4rem;
         font-weight: 700;
-        border-bottom: 1px solid #000000 !important;
+        border-bottom: 1pt solid #000000 !important;
         min-width: 170px;
         padding-bottom: 2px;
     }
     .stti-sig-name.solid-under {
-        border-bottom: 1px solid #000000 !important;
+        border-bottom: 1pt solid #000000 !important;
     }
 
     .req-action-panel {

@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'sinadas-et-item';
-            btn.innerHTML = `<span aria-hidden="true">${icon}</span><span>${label}</span>`;
+            btn.innerHTML = `<span class="et-label">${label}</span><span class="et-ico" aria-hidden="true">${icon}</span>`;
             btn.addEventListener('click', () => {
                 etMenu.classList.remove('active');
                 fn();

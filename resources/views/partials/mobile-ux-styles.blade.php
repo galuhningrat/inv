@@ -104,7 +104,7 @@
         user-select: none !important;
         transition: opacity 0.25s ease, transform 0.2s ease !important;
     }
-    .sinadas-et-btn.is-faded {
+    .sinadas-et-btn.faded {
         opacity: 0.55 !important;
     }
     .sinadas-et-btn:hover,
@@ -131,15 +131,15 @@
         gap: 10px !important;
         z-index: 99998 !important;
     }
-    .sinadas-et-menu.is-open {
+    .sinadas-et-menu.active {
         display: flex !important;
     }
-    .sinadas-et-menu.is-left {
+    .sinadas-et-menu.snap-left {
         left: 20px !important;
         right: auto !important;
         align-items: flex-start !important;
     }
-    .sinadas-et-menu.is-left .sinadas-et-item {
+    .sinadas-et-menu.snap-left .sinadas-et-item {
         flex-direction: row-reverse !important;
         padding: 6px 14px 6px 6px !important;
     }

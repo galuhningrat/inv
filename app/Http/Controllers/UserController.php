@@ -25,16 +25,37 @@ class UserController extends Controller
             $users->where('level', '!=', 'Admin');
         }
 
+        if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+            $users->where(function ($q) use ($search) {
+                $q->where('name', 'ILIKE', "%{$search}%")
+                    ->orWhere('username', 'ILIKE', "%{$search}%")
+                    ->orWhere('email', 'ILIKE', "%{$search}%");
+            });
+        }
+
         if ($request->filled('unit_id')) {
             $users->where('unit_id', $request->unit_id);
         }
 
+        if ($request->filled('level')) {
+            $users->where('level', $request->level);
+        }
+
+        if ($request->filled('status')) {
+            $users->where('status', $request->status);
+        }
+
         $users = $users->paginate($perPage)->appends($request->query());
 
-        // 🔥 PERBAIKAN: Urutkan unit berdasarkan kategori lalu nama agar rapi
         $units = Unit::orderBy('category')->orderBy('name')->get();
+        $levels = User::query()
+            ->select('level')
+            ->distinct()
+            ->orderBy('level')
+            ->pluck('level');
 
-        return view('users.index', compact('users', 'units'));
+        return view('users.index', compact('users', 'units', 'levels'));
     }
 
     public function create()

@@ -5,26 +5,50 @@
 
 @section('content')
     <div class="data-table-container">
-        {{-- ===== HEADER + TOMBOL TAMBAH + FILTER ===== --}}
-        <div class="table-header">
-            <h3 class="table-title">Manajemen Pengguna</h3>
-            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-                {{-- FILTER UNIT --}}
-                <select name="unit_id"
-                    onchange="window.location.href='{{ route('users.index') }}?unit_id='+this.value+'&per_page={{ request('per_page', 10) }}'"
-                    class="form-control" style="width: auto; min-width: 320px;"> {{-- 🔥 Lebarkan sedikit agar teks tidak terpotong --}}
+        {{-- ===== HEADER + TOMBOL TAMBAH + PENCARIAN & FILTER ===== --}}
+        <div class="table-header" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <h3 class="table-title" style="margin: 0;">Manajemen Pengguna</h3>
+                @can('create', App\Models\User::class)
+                    <a href="{{ route('users.create') }}" class="btn btn-primary">+ Tambah Pengguna</a>
+                @endcan
+            </div>
+
+            <form method="GET" action="{{ route('users.index') }}" id="userFilterForm" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                <div class="search-box" style="flex: 1; min-width: 240px;">
+                    <span class="search-icon">🔍</span>
+                    <input type="text"
+                        name="search"
+                        id="userSearchInput"
+                        class="search-input"
+                        value="{{ request('search') }}"
+                        placeholder="Cari nama, username, atau email (tekan Enter)..."
+                        onkeydown="if(event.key==='Enter'){event.preventDefault();this.form.submit();}">
+                </div>
+
+                <select name="level" onchange="this.form.submit()" class="form-control" style="width: auto; min-width: 170px;">
+                    <option value="">Semua Level / Role</option>
+                    @foreach ($levels ?? [] as $lvl)
+                        <option value="{{ $lvl }}" {{ request('level') === $lvl ? 'selected' : '' }}>{{ $lvl }}</option>
+                    @endforeach
+                </select>
+
+                <select name="unit_id" onchange="this.form.submit()" class="form-control" style="width: auto; min-width: 240px;">
                     <option value="">Semua Unit</option>
                     @foreach ($units as $unit)
                         <option value="{{ $unit->id }}" {{ request('unit_id') == $unit->id ? 'selected' : '' }}>
-                            {{ $unit->category }}: {{ $unit->name }} {{-- 🔥 Ubah format di sini --}}
+                            {{ $unit->category }}: {{ $unit->name }}
                         </option>
                     @endforeach
                 </select>
 
-                {{-- PAGINATION PER HALAMAN --}}
-                <select name="per_page"
-                    onchange="window.location.href='{{ route('users.index') }}?per_page='+this.value+'&unit_id={{ request('unit_id', '') }}'"
-                    class="form-control" style="width: auto;">
+                <select name="status" onchange="this.form.submit()" class="form-control" style="width: auto; min-width: 145px;">
+                    <option value="">Semua Status</option>
+                    <option value="Aktif" {{ request('status') === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                    <option value="Nonaktif" {{ request('status') === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                </select>
+
+                <select name="per_page" onchange="this.form.submit()" class="form-control" style="width: auto;">
                     @foreach ([10, 15, 25, 50, 100] as $n)
                         <option value="{{ $n }}" {{ request('per_page', 10) == $n ? 'selected' : '' }}>
                             {{ $n }} / halaman
@@ -32,10 +56,10 @@
                     @endforeach
                 </select>
 
-                @can('create', App\Models\User::class)
-                    <a href="{{ route('users.create') }}" class="btn btn-primary">+ Tambah Pengguna</a>
-                @endcan
-            </div>
+                @if (request()->hasAny(['search', 'level', 'unit_id', 'status']) && (request('search') || request('level') || request('unit_id') || request('status')))
+                    <a href="{{ route('users.index') }}" class="btn btn-secondary">Reset</a>
+                @endif
+            </form>
         </div>
 
         {{-- ===== TABEL ===== --}}

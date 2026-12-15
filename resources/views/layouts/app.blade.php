@@ -323,14 +323,31 @@
                 pointer-events: auto !important;
             }
         }
+        .footer, .footer-content, .footer-section, .footer-bottom {
+            box-sizing: border-box !important;
+        }
+        .footer {
+            width: auto !important;
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+        }
+        .footer-section {
+            min-width: 0 !important;
+        }
         @media (min-width: 1024px) {
             .footer-content {
-                grid-template-columns: 1.35fr 0.85fr 1fr 0.9fr !important;
-                gap: 2rem !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-inline: 1.75rem !important;
+                grid-template-columns: minmax(210px, 1.3fr) minmax(120px, 0.85fr) minmax(175px, 1.05fr) minmax(145px, 0.85fr) !important;
+                gap: 1.35rem !important;
             }
             .footer-logo-text p {
-                white-space: nowrap !important;
-                font-size: 0.78rem !important;
+                font-size: 0.76rem !important;
+                line-height: 1.3 !important;
+            }
+            .footer-bottom {
+                padding-inline: 1.75rem 4.75rem !important;
             }
         }
         .footer-description {

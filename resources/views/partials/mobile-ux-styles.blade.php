@@ -84,6 +84,23 @@
         line-height: 1.4 !important;
         white-space: nowrap !important;
     }
+    /* ==================== KOMPAKSI LEBAR KOLOM MASTER DATA ASET ==================== */
+    @media (min-width: 1024px) {
+        #assetsContent .data-table,
+        .data-table-container .data-table {
+            min-width: 100% !important;
+            width: 100% !important;
+        }
+        .data-table th,
+        .data-table td {
+            padding: 0.65rem 0.75rem !important;
+            font-size: 0.84rem !important;
+        }
+        .sinadas-sticky-thead-clone th {
+            padding: 0.65rem 0.75rem !important;
+            font-size: 0.76rem !important;
+        }
+    }
     /* ==================== STICKY TABLE HEADER PERSIS DI BAWAH FILTER & PENCARIAN ==================== */
     .sinadas-sticky-thead-clone {
         position: fixed;

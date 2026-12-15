@@ -45,20 +45,13 @@
                         <span class="status-badge available">📦 Aset</span>
                         @endif
                     </td>
-                    <td>
-                        @if ($isService)
-                        @foreach ($request->serviceItems as $item)
-                        {{ $item->item_name }} ({{ $item->quantity }} {{ $item->unit }})@if (!$loop->last)
-                        ,
-                        @endif
-                        @endforeach
-                        @else
-                        @foreach ($request->items as $item)
-                        {{ $item->item_name }} ({{ $item->quantity }} {{ $item->unit }})@if (!$loop->last)
-                        ,
-                        @endif
-                        @endforeach
-                        @endif
+                    @php
+                        $fullItemsSummary = $isService
+                            ? $request->serviceItems->map(fn ($i) => "{$i->item_name} ({$i->quantity} {$i->unit})")->join(', ')
+                            : $request->items->map(fn ($i) => "{$i->item_name} ({$i->quantity} {$i->unit})")->join(', ');
+                    @endphp
+                    <td title="{{ $fullItemsSummary }}">
+                        {{ \Illuminate\Support\Str::limit($fullItemsSummary, 55, '...') }}
                     </td>
                     <td>
                         {{ $isService ? $request->serviceItems->sum('quantity') : $request->total_quantity }}

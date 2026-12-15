@@ -247,9 +247,9 @@
                 @forelse($combined as $row)
                 <tr>
                     <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type === 'Fisik' ? '📦 Fisik' : '💾 Non-Fisik' }}</span></td>
-                    <td>{{ $row->name }}</td>
+                    <td title="{{ $row->name }}">{{ \Illuminate\Support\Str::limit($row->name, 40, '...') }}</td>
                     <td>{{ $row->category_label }}</td>
-                    <td>{{ $row->unit_label }}</td>
+                    <td title="{{ $row->unit_label }}">{{ \Illuminate\Support\Str::limit($row->unit_label, 35, '...') }}</td>
                     <td><span class="status-badge available">{{ $row->quantity }} unit</span></td>
                     <td>{{ $row->status_label }}</td>
                     <td><a href="{{ $row->detail_route }}" class="btn btn-secondary">Detail</a></td>
@@ -263,13 +263,13 @@
                 @forelse($nonFisikItems ?? [] as $item)
                 <tr>
                     <td><strong>{{ $item->asset_code }}</strong></td>
-                    <td>{{ $item->name }}</td>
+                    <td title="{{ $item->name }}">{{ \Illuminate\Support\Str::limit($item->name, 40, '...') }}</td>
                     <td>
                         <span style="font-size: 0.85rem; background: var(--light-bg); padding: 0.2rem 0.5rem; border-radius: 4px; border: 1px solid var(--border-color);">
                             {{ \App\Models\IntangibleAsset::CATEGORIES[$item->category] ?? $item->category }}
                         </span>
                     </td>
-                    <td>{{ $item->vendor ?? '-' }}</td>
+                    <td title="{{ $item->vendor ?? '-' }}">{{ \Illuminate\Support\Str::limit($item->vendor ?? '-', 28, '...') }}</td>
                     <td>{{ $item->license_type ?? '-' }}</td>
                     <td>
                         @if ($item->expiry_date)
@@ -330,8 +330,8 @@
                         <img src="{{ $batch->assets->first()->image_url ?? asset('assets/logo-stti.png') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>
                     <td>
-                        <strong>{{ $batch->name }}</strong><br>
-                        <small style="color: var(--text-secondary);">{{ $batch->model }}</small>
+                        <strong title="{{ $batch->name }}">{{ \Illuminate\Support\Str::limit($batch->name, 38, '...') }}</strong><br>
+                        <small style="color: var(--text-secondary);" title="{{ $batch->model }}">{{ \Illuminate\Support\Str::limit($batch->model, 36, '...') }}</small>
                     </td>
                     <td>{{ $batch->assetType->name ?? '-' }}</td>
                     <td>{{ $batch->brand }}</td>
@@ -373,7 +373,7 @@
                     <td>
                         <img src="{{ $asset->image_url }}" alt="{{ $asset->batch->name ?? 'Aset' }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>
-                    <td>{{ $asset->batch->name ?? '-' }}</td>
+                    <td title="{{ $asset->batch->name ?? '-' }}">{{ \Illuminate\Support\Str::limit($asset->batch->name ?? '-', 38, '...') }}</td>
                     <td>{{ $asset->batch->assetType->name ?? '-' }}</td>
                     <td>{{ $asset->batch->brand ?? '-' }}</td>
                     <td>

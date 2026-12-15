@@ -80,7 +80,7 @@
                 <tr>
                     <td><strong>{{ $maintenance->maintenance_id }}</strong></td>
                     <td>
-                        {{ $maintenance->asset->batch->name ?? '-' }}
+                        <span title="{{ $maintenance->asset->batch->name ?? '-' }}">{{ \Illuminate\Support\Str::limit($maintenance->asset->batch->name ?? '-', 38, '...') }}</span>
                         <br><small style="color: var(--text-secondary); font-family: monospace;">{{ $maintenance->asset->asset_id }}</small>
                     </td>
                     <td>{{ $maintenance->type }}</td>

@@ -100,8 +100,8 @@
                                         {{ $log->action }}
                                     </span>
                                 </td>
-                                <td style="font-size: 0.85rem;">
-                                    {{ $log->description }}
+                                <td style="font-size: 0.85rem;" title="{{ $log->description }}">
+                                    {{ \Illuminate\Support\Str::limit($log->description, 65, '...') }}
                                 </td>
                                 <td style="font-family: monospace; font-size: 0.8rem; color: var(--text-secondary);">
                                     {{ $log->ip_address }}

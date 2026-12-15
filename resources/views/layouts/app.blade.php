@@ -335,6 +335,9 @@
             animation: none !important;
         }
     </style>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"

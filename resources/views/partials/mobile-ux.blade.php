@@ -8,16 +8,15 @@
     }
     .sinadas-brand-title,
     .sinadas-sidebar-brand strong {
-        font-family: 'Playfair Display', Georgia, serif !important;
+        font-family: 'Playfair Display', serif !important;
         font-weight: 900 !important;
         font-style: italic !important;
-        font-size: 1.28rem !important;
-        line-height: 1.08 !important;
+        font-size: 1.4rem !important;
+        line-height: 1.05 !important;
         letter-spacing: -0.02em !important;
-        color: #0067B1 !important;
-        background: linear-gradient(135deg, #0067B1 0%, #1d4ed8 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: var(--text-primary, #1a1a1a) !important;
+        background: none !important;
+        -webkit-text-fill-color: currentColor !important;
     }
     .sinadas-brand-sub,
     .sinadas-sidebar-subtitle {
@@ -33,8 +32,8 @@
     body.dark-mode .sinadas-brand-title,
     body.dark-mode .sinadas-sidebar-brand strong {
         background: none !important;
-        -webkit-text-fill-color: #60a5fa !important;
-        color: #60a5fa !important;
+        -webkit-text-fill-color: #f8fafc !important;
+        color: #f8fafc !important;
     }
     body.dark-mode .sinadas-brand-sub,
     body.dark-mode .sinadas-sidebar-subtitle {

@@ -1,4 +1,4 @@
-<div style="padding: 1rem 2rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+<div class="sinadas-sticky-filter-bar" style="padding: 1rem 2rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
             <form action="{{ $formAction ?? route('intangible-assets.index') }}" method="GET">@if(!empty($keepViewParam))<input type="hidden" name="view" value="non-fisik">@endif
                 <div
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">

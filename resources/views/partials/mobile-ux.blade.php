@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         topOffset = shRect.bottom;
                     }
                 }
-                const stickyFilterForm = container?.querySelector(':scope > form[method="GET"]');
+                const stickyFilterForm = container?.querySelector('.sinadas-sticky-filter-bar');
                 if (stickyFilterForm) {
                     const sfStyle = window.getComputedStyle(stickyFilterForm);
                     const sfRect = stickyFilterForm.getBoundingClientRect();

@@ -103,7 +103,7 @@
     }
     /* Sticky Filter Bar pada Tab Non-Fisik di Desktop (>= 1024px) */
     @media (min-width: 1024px) {
-        .data-table-container > form[method="GET"] {
+        .sinadas-sticky-filter-bar {
             position: sticky !important;
             top: 132px !important;
             z-index: 35 !important;
@@ -111,7 +111,7 @@
             border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
             margin-bottom: 0 !important;
         }
-        body.dark-mode .data-table-container > form[method="GET"] {
+        body.dark-mode .sinadas-sticky-filter-bar {
             background: var(--card-bg, #1e293b) !important;
             border-bottom-color: #334155 !important;
         }

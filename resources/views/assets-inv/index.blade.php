@@ -618,92 +618,136 @@
         padding-bottom: 100px !important;
     }
 
-    /* 🔥 FIX #2: touch-action: none ditambahkan agar drag konsisten di semua device */
-    .easy-touch-button {
-        position: fixed;
-        width: 60px;
-        height: 60px;
-        background-color: var(--primary-color);
-        border-radius: 50%;
-        box-shadow: var(--shadow-lg);
+        .easy-touch-button {
+        position: fixed !important;
+        width: 56px !important;
+        height: 56px !important;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        border: 2px solid rgba(255, 255, 255, 0.85) !important;
+        border-radius: 50% !important;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35) !important;
         display: flex !important;
-        align-items: center;
-        justify-content: center;
-        cursor: grab;
-        z-index: 99999;
-        transition: opacity 0.3s ease;
-        user-select: none;
-        -webkit-user-drag: none;
-        touch-action: none;
-        right: 30px;
-        bottom: 90px;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: grab !important;
+        z-index: 99999 !important;
+        touch-action: none !important;
+        user-select: none !important;
+        transition: opacity 0.25s ease, transform 0.2s ease !important;
     }
 
     .easy-touch-button.faded {
-        opacity: 0.5 !important;
+        opacity: 0.55 !important;
     }
 
-    .easy-touch-button:hover {
+    .easy-touch-button:hover,
+    .easy-touch-button:active {
         opacity: 1 !important;
+        transform: scale(1.04);
     }
 
     .easy-touch-button img {
-        width: 50%;
-        height: 50%;
-        object-fit: contain;
-        pointer-events: none;
+        width: 34px !important;
+        height: 34px !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+        border-radius: 50% !important;
+        object-fit: contain !important;
+        pointer-events: none !important;
     }
 
     .easy-touch-button.snap-left {
-        left: 20px;
-        right: auto;
+        left: 20px !important;
+        right: auto !important;
     }
 
     .easy-touch-button.snap-right {
-        right: 20px;
-        left: auto;
+        right: 20px !important;
+        left: auto !important;
     }
 
-    /* 🔥 FIX #3: CSS LENGKAP untuk menu (sebelumnya cuma z-index, jadi menu tak terlihat) */
     .easy-touch-menu {
-        position: fixed;
-        bottom: 160px;
-        right: 30px;
-        display: none;
-        flex-direction: column;
-        gap: 12px;
-        z-index: 99998;
-        transition: all 0.3s ease;
+        position: fixed !important;
+        bottom: 158px !important;
+        right: 20px !important;
+        display: none !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        gap: 10px !important;
+        z-index: 99998 !important;
     }
 
     .easy-touch-menu.active {
-        display: flex;
-        animation: fadeInUp 0.3s ease-out;
+        display: flex !important;
+        animation: fadeInUp 0.2s ease-out !important;
     }
 
     .easy-touch-menu.snap-left {
-        left: 30px;
-        right: auto;
+        left: 20px !important;
+        right: auto !important;
+        align-items: flex-start !important;
+    }
+
+    .easy-touch-menu.snap-left .menu-item {
+        flex-direction: row-reverse !important;
+        padding: 6px 14px 6px 6px !important;
     }
 
     .easy-touch-menu .menu-item {
-        width: 50px;
-        height: 50px;
-        background-color: #ffffff;
-        border-radius: 50%;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        font-size: 1.2rem;
-        transition: transform 0.2s;
-        border: 1px solid #e5e7eb;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        width: auto !important;
+        min-width: max-content !important;
+        height: 44px !important;
+        padding: 6px 6px 6px 14px !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 999px !important;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16) !important;
+        color: #0f172a !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
     }
 
-    .easy-touch-menu .menu-item:hover {
-        transform: scale(1.1);
-        background-color: #f3f4f6;
+    .easy-touch-menu .menu-item .et-label {
+        white-space: nowrap !important;
+        line-height: 1 !important;
+    }
+
+    .easy-touch-menu .menu-item .icon {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        background: #eff6ff !important;
+        color: #2563eb !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+    }
+
+    .easy-touch-menu .menu-item:hover,
+    .easy-touch-menu .menu-item:active {
+        background: #f8fafc !important;
+        border-color: #2563eb !important;
+        transform: translateY(-1px) !important;
+    }
+
+    body.dark-mode .easy-touch-menu .menu-item {
+        background: #1e293b !important;
+        border-color: #475569 !important;
+        color: #f8fafc !important;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    body.dark-mode .easy-touch-menu .menu-item .icon {
+        background: rgba(59, 130, 246, 0.25) !important;
+        color: #93c5fd !important;
     }
 
     @keyframes fadeInUp {

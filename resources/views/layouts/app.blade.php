@@ -402,17 +402,13 @@
             html.sinadas-sb-open #sidebar.collapsed {
                 width: var(--sidebar-width, 260px) !important;
             }
-            html.sinadas-sb-open #mainContent.sidebar-collapsed,
-            html.sinadas-sb-open .footer {
+            html.sinadas-sb-open #mainContent.sidebar-collapsed {
                 margin-left: var(--sidebar-width, 260px) !important;
             }
             .footer {
-                margin-left: var(--sidebar-collapsed-width, 72px) !important;
+                margin-left: 0 !important;
+                width: 100% !important;
                 transition: none !important;
-            }
-            #sidebar:not(.collapsed) ~ .footer,
-            #mainContent:not(.sidebar-collapsed) + .footer {
-                margin-left: var(--sidebar-width, 260px) !important;
             }
             html.sinadas-sb-open #sidebar.collapsed .sidebar-header {
                 padding: 12px 14px !important;
@@ -927,8 +923,6 @@
             const isCollapsed = sidebar.classList.toggle('collapsed');
             mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
             document.documentElement.classList.toggle('sinadas-sb-open', !isCollapsed);
-            const ft = document.querySelector('.footer');
-            if (ft && window.innerWidth >= 1024) ft.style.marginLeft = isCollapsed ? '72px' : '260px';
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }
 

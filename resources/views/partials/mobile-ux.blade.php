@@ -615,6 +615,58 @@
             z-index: 1005 !important;
         }
     }
+    .sinadas-sidebar-close-btn {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            z-index: 1005 !important;
+        }
+        #overlay.active,
+        .overlay.active {
+            display: block !important;
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 998 !important;
+            background: rgba(15, 23, 42, 0.55) !important;
+            backdrop-filter: blur(1px);
+            opacity: 1 !important;
+            visibility: visible !important;
+            pointer-events: auto !important;
+        }
+        .sidebar-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding-right: 0.75rem !important;
+        }
+        .sinadas-sidebar-close-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            margin-left: auto !important;
+            border-radius: 10px !important;
+            border: 1px solid var(--border-color, #cbd5e1) !important;
+            background: var(--surface-muted, #f1f5f9) !important;
+            color: var(--text-primary, #0f172a) !important;
+            font-size: 1.5rem !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            flex-shrink: 0 !important;
+        }
+        body.dark-mode .sinadas-sidebar-close-btn {
+            background: rgba(30, 41, 59, 0.92) !important;
+            border-color: rgba(148, 163, 184, 0.3) !important;
+            color: #f8fafc !important;
+        }
+        .sinadas-sidebar-close-btn:active {
+            transform: scale(0.94);
+        }
+    }
     @media print {
         .sinadas-btt, .sinadas-et-btn, .sinadas-et-menu, .sinadas-m-bar, .sinadas-m-backdrop, .sinadas-m-sheet {
             display: none !important;
@@ -1084,6 +1136,28 @@ document.addEventListener('DOMContentLoaded', function () {
         const obs = new MutationObserver(syncSidebarOverlay);
         obs.observe(sidebarEl, { attributes: true, attributeFilter: ['class', 'style'] });
         syncSidebarOverlay();
+    }
+
+    // Sisipkan tombol tutup (X) ke .sidebar-header dan sinkronkan dengan closeMobileSidebar() bawaan
+    const sbHeader = document.querySelector('#sidebar .sidebar-header');
+    if (sbHeader && !document.getElementById('sinadasInjectedCloseBtn')) {
+        const closeBtn = document.createElement('button');
+        closeBtn.id = 'sinadasInjectedCloseBtn';
+        closeBtn.type = 'button';
+        closeBtn.className = 'sinadas-sidebar-close-btn';
+        closeBtn.setAttribute('aria-label', 'Tutup menu navigasi');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof window.closeMobileSidebar === 'function') {
+                window.closeMobileSidebar();
+            } else {
+                document.getElementById('sidebar')?.classList.remove('active');
+                document.getElementById('overlay')?.classList.remove('active');
+            }
+        });
+        sbHeader.appendChild(closeBtn);
     }
 
     let lastIsMobile = window.innerWidth <= 768;

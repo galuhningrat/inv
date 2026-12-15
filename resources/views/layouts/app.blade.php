@@ -356,6 +356,15 @@
                 padding-inline: 0.25rem !important;
             }
         }
+        .footer-bottom {
+            padding-right: 4.75rem !important;
+        }
+        @media (max-width: 768px) {
+            .footer-bottom {
+                padding-right: 1rem !important;
+                padding-bottom: 5rem !important;
+            }
+        }
         .footer-bottom .back-to-top,
         .footer-bottom button[onclick*="scrollTo"] {
             display: none !important;

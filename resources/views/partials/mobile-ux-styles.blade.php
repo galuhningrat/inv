@@ -101,6 +101,21 @@
             font-size: 0.76rem !important;
         }
     }
+    /* Sticky Filter Bar pada Tab Non-Fisik di Desktop (>= 1024px) */
+    @media (min-width: 1024px) {
+        .data-table-container > form[method="GET"] {
+            position: sticky !important;
+            top: 132px !important;
+            z-index: 35 !important;
+            background: var(--card-bg, #ffffff) !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+            margin-bottom: 0 !important;
+        }
+        body.dark-mode .data-table-container > form[method="GET"] {
+            background: var(--card-bg, #1e293b) !important;
+            border-bottom-color: #334155 !important;
+        }
+    }
     /* ==================== STICKY TABLE HEADER PERSIS DI BAWAH FILTER & PENCARIAN ==================== */
     .sinadas-sticky-thead-clone {
         position: fixed;

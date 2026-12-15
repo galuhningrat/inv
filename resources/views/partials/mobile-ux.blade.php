@@ -394,6 +394,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         topOffset = shRect.bottom;
                     }
                 }
+                const stickyFilterForm = container?.querySelector(':scope > form[method="GET"]');
+                if (stickyFilterForm) {
+                    const sfStyle = window.getComputedStyle(stickyFilterForm);
+                    const sfRect = stickyFilterForm.getBoundingClientRect();
+                    if ((sfStyle.position === 'sticky' || sfStyle.position === 'fixed') && sfRect.bottom > topOffset) {
+                        topOffset = sfRect.bottom;
+                    }
+                }
 
                 const theadRect = origThead.getBoundingClientRect();
                 const tableRect = table.getBoundingClientRect();

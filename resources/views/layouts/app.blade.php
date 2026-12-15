@@ -323,6 +323,20 @@
                 pointer-events: auto !important;
             }
         }
+        .footer-description {
+            text-align: justify !important;
+            text-justify: inter-word;
+            line-height: 1.65 !important;
+        }
+        @media (max-width: 768px) {
+            .footer-description {
+                text-align: left !important;
+            }
+        }
+        .footer-bottom .back-to-top,
+        .footer-bottom button[onclick*="scrollTo"] {
+            display: none !important;
+        }
         #sidebar,
         #mainContent,
         #sidebar .sidebar-header,
@@ -707,13 +721,25 @@
                         <ul class="footer-links">
                             <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
                             @can('access-module', 'assets-inv')
-                                <li><a href="{{ route('assets-inv.index') }}">Manajemen Aset</a></li>
+                                <li><a href="{{ route('assets-inv.index') }}">Master Data Aset</a></li>
                             @endcan
                             @can('access-module', 'borrowing')
                                 <li><a href="{{ route('borrowings.index') }}">Peminjaman</a></li>
                             @endcan
+                            @can('access-module', 'maintenance')
+                                <li><a href="{{ route('maintenances.index') }}">Pemeliharaan</a></li>
+                            @endcan
+                            @can('access-module', 'requests')
+                                <li><a href="{{ route('requests.index') }}">Pengajuan</a></li>
+                            @endcan
                             @can('access-module', 'reports')
                                 <li><a href="{{ route('reports.index') }}">Laporan</a></li>
+                            @endcan
+                            @can('access-module', 'users')
+                                <li><a href="{{ route('users.index') }}">Manajemen Pengguna</a></li>
+                            @endcan
+                            @can('access-module', 'qr-codes')
+                                <li><a href="{{ route('qrcodes.index') }}">Manajemen QR Code</a></li>
                             @endcan
                         </ul>
                     </div>

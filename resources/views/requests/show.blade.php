@@ -77,24 +77,19 @@
 
     /* Tabel Identitas & Checklist Template STTI */
     .stti-info-table {
-        width: 100%;
-        border-collapse: collapse;
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border-top: 1px solid #000000 !important;
+        border-left: 1px solid #000000 !important;
         font-size: 0.92rem;
         margin-bottom: 1.35rem;
     }
-    .stti-info-table,
-    .stti-items-table {
-        width: calc(100% - 2px) !important;
-        border-collapse: collapse !important;
-        border: 1px solid #000000 !important;
-    }
-    .stti-info-table td:last-child,
-    .stti-items-table th:last-child,
-    .stti-items-table td:last-child {
-        border-right: 2px solid #000000 !important;
-    }
     .stti-info-table td {
-        border: 1px solid #000000 !important;
+        border: none !important;
+        border-right: 1px solid #000000 !important;
+        border-bottom: 1px solid #000000 !important;
         padding: 0.36rem 0.6rem;
         vertical-align: top;
         color: #000000;
@@ -138,14 +133,20 @@
 
     /* Tabel Rincian Barang Template STTI */
     .stti-items-table {
-        width: 100%;
-        border-collapse: collapse;
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border-top: 1px solid #000000 !important;
+        border-left: 1px solid #000000 !important;
         font-size: 0.88rem;
         margin-bottom: 1.5rem;
     }
     .stti-items-table th,
     .stti-items-table td {
-        border: 1px solid #000000 !important;
+        border: none !important;
+        border-right: 1px solid #000000 !important;
+        border-bottom: 1px solid #000000 !important;
         padding: 0.42rem 0.5rem;
         vertical-align: top;
         color: #000000;

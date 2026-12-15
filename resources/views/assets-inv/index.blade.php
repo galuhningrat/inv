@@ -334,7 +334,7 @@
                         <small style="color: var(--text-secondary);" title="{{ $batch->model }}">{{ \Illuminate\Support\Str::limit($batch->model, 36, '...') }}</small>
                     </td>
                     <td>{{ $batch->assetType->name ?? '-' }}</td>
-                    <td>{{ $batch->brand }}</td>
+                    <td title="{{ $batch->brand }}">{{ \Illuminate\Support\Str::limit($batch->brand, 28, '...') }}</td>
                     <td><span style="color: var(--text-secondary);">Multi-Unit</span></td>
                     <td><span class="status-badge available">{{ $batch->assets_count }} unit</span></td>
                     <td style="font-size: 0.8rem; line-height: 1.6;">
@@ -375,7 +375,7 @@
                     </td>
                     <td title="{{ $asset->batch->name ?? '-' }}">{{ \Illuminate\Support\Str::limit($asset->batch->name ?? '-', 38, '...') }}</td>
                     <td>{{ $asset->batch->assetType->name ?? '-' }}</td>
-                    <td>{{ $asset->batch->brand ?? '-' }}</td>
+                    <td title="{{ $asset->batch->brand ?? '-' }}">{{ \Illuminate\Support\Str::limit($asset->batch->brand ?? '-', 28, '...') }}</td>
                     <td>
                         @if ($asset->location_id)
                         {{ $asset->location_ref->name ?? '' }}

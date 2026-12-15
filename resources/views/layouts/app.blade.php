@@ -394,6 +394,7 @@
         }
     </style>
     @include('partials.dark-mode-theme')
+    @include('partials.mobile-ux-styles')
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"

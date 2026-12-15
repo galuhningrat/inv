@@ -46,8 +46,15 @@
         padding: 12px 14px !important;
         justify-content: flex-start !important;
     }
-    .sidebar.collapsed .sinadas-brand-wrap {
-        display: none !important;
+    @media (min-width: 1024px) {
+        .sidebar.collapsed .sinadas-brand-wrap {
+            display: none !important;
+        }
+    }
+    @media (max-width: 1023px) {
+        .sinadas-brand-wrap {
+            display: flex !important;
+        }
     }
 
     /* Standarisasi Ukuran Font & Ikon untuk Setiap Modul di Sidebar (Desktop & Mobile) */

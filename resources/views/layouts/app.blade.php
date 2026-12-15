@@ -337,7 +337,10 @@
             <div class="sidebar-header">
                 <a href="{{ route('dashboard') }}" class="logo">
                     <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="logo-img">
-                    <span class="logo-text">Inventaris STTI</span>
+                    <span class="logo-text sinadas-brand-wrap">
+    <span class="sinadas-brand-title">SINADAS</span>
+    <span class="sinadas-brand-sub">Sistem Informasi Inventaris dan Administrasi Aset</span>
+</span>
                 </a>
             </div>
 

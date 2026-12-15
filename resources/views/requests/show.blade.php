@@ -400,7 +400,8 @@
 
     {{-- TABEL RINCIAN BARANG YANG DIBUTUHKAN --}}
     <div class="stti-section-label">RINCIAN BARANG YANG DIBUTUHKAN</div>
-    <table class="stti-items-table">
+    <div class="table-wrapper" style="overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:1.5rem;">
+    <table class="stti-items-table" style="margin-bottom:0;">
         <thead>
             <tr>
                 <th style="width: 38px;">No.</th>
@@ -453,6 +454,7 @@
             </tr>
         </tbody>
     </table>
+    </div>
 
     {{-- PENGESAHAN TANDA TANGAN SESUAI TEMPLATE RESMI STTI --}}
     <div class="stti-signatures">

@@ -1,4 +1,80 @@
 <style>
+    /* Brand SINADAS (Playfair Display Italic 900) & Subjudul identik dengan Halaman Login */
+    .sinadas-brand-wrap {
+        display: flex !important;
+        flex-direction: column !important;
+        min-width: 0 !important;
+        line-height: 1.2 !important;
+    }
+    .sinadas-brand-title,
+    .sinadas-sidebar-brand strong {
+        font-family: 'Playfair Display', Georgia, serif !important;
+        font-weight: 900 !important;
+        font-style: italic !important;
+        font-size: 1.28rem !important;
+        line-height: 1.08 !important;
+        letter-spacing: -0.02em !important;
+        color: #0067B1 !important;
+        background: linear-gradient(135deg, #0067B1 0%, #1d4ed8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .sinadas-brand-sub,
+    .sinadas-sidebar-subtitle {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-size: 0.66rem !important;
+        font-weight: 500 !important;
+        line-height: 1.28 !important;
+        letter-spacing: 0.01em !important;
+        color: #6b7280 !important;
+        white-space: normal !important;
+        margin-top: 2px !important;
+    }
+    body.dark-mode .sinadas-brand-title,
+    body.dark-mode .sinadas-sidebar-brand strong {
+        background: none !important;
+        -webkit-text-fill-color: #60a5fa !important;
+        color: #60a5fa !important;
+    }
+    body.dark-mode .sinadas-brand-sub,
+    body.dark-mode .sinadas-sidebar-subtitle {
+        color: #94a3b8 !important;
+    }
+    .sidebar:not(.collapsed) .sidebar-header {
+        height: auto !important;
+        min-height: 68px !important;
+        padding: 12px 14px !important;
+        justify-content: flex-start !important;
+    }
+    .sidebar.collapsed .sinadas-brand-wrap {
+        display: none !important;
+    }
+
+    /* Standarisasi Ukuran Font & Ikon untuk Setiap Modul di Sidebar (Desktop & Mobile) */
+    .sidebar-nav .nav-link {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+        font-size: 0.875rem !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        letter-spacing: -0.005em !important;
+        padding: 0.65rem 1rem !important;
+        gap: 0.75rem !important;
+    }
+    .sidebar-nav .nav-link.active {
+        font-weight: 600 !important;
+    }
+    .sidebar-nav .nav-link svg {
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px !important;
+        stroke-width: 1.85 !important;
+        flex-shrink: 0 !important;
+    }
+    .sidebar-nav .nav-link span {
+        font-size: 0.875rem !important;
+        line-height: 1.4 !important;
+        white-space: nowrap !important;
+    }
     /* Penyelarasan Tipografi & Gaya Ikon Navbar dengan Halaman Login (Inter + Line Icons) */
     body, .navbar, .sidebar, .main-content {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
@@ -834,6 +910,9 @@
             min-width: 0 !important;
             flex: 1 !important;
         }
+        .sinadas-brand-wrap {
+            display: flex !important;
+        }
         .sidebar-header .logo-img {
             display: block !important;
             width: 36px !important;
@@ -1232,13 +1311,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // Sisipkan teks judul penuh & tombol tutup (X tipis) ke .sidebar-header
     const sbHeader = document.querySelector('#sidebar .sidebar-header');
     const sbLogo = sbHeader?.querySelector('.logo');
-    if (sbLogo && window.innerWidth <= 768 && !sbLogo.querySelector('.sinadas-sidebar-brand')) {
-        const brandWrap = document.createElement('div');
-        brandWrap.className = 'sinadas-sidebar-brand';
-        brandWrap.innerHTML = '<strong>SINADAS</strong><span class="sinadas-sidebar-subtitle">Sistem Informasi Inventaris dan Administrasi Aset</span>';
-        sbLogo.appendChild(brandWrap);
-    }
-
     if (sbHeader && !document.getElementById('sinadasInjectedCloseBtn')) {
         const closeBtn = document.createElement('button');
         closeBtn.id = 'sinadasInjectedCloseBtn';

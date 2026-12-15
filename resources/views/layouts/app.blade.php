@@ -325,11 +325,47 @@
         }
         #sidebar,
         #mainContent,
+        #sidebar .sidebar-header,
+        #sidebar .logo,
+        #sidebar .logo-img,
+        #sidebar .logo-text,
         #sidebar .nav-link,
         #sidebar .nav-link span,
-        #sidebar .logo-text {
+        #sidebar .nav-link svg {
             transition: none !important;
             animation: none !important;
+        }
+        @media (min-width: 1024px) {
+            html.sinadas-sb-open #sidebar.collapsed {
+                width: var(--sidebar-width, 260px) !important;
+            }
+            html.sinadas-sb-open #mainContent.sidebar-collapsed {
+                margin-left: var(--sidebar-width, 260px) !important;
+            }
+            html.sinadas-sb-open #sidebar.collapsed .sidebar-header {
+                padding: 12px 14px !important;
+                justify-content: flex-start !important;
+            }
+            html.sinadas-sb-open #sidebar.collapsed .logo {
+                justify-content: flex-start !important;
+                gap: 0.75rem !important;
+            }
+            html.sinadas-sb-open #sidebar.collapsed .logo-img {
+                margin: 0 !important;
+            }
+            html.sinadas-sb-open #sidebar.collapsed .logo-text,
+            html.sinadas-sb-open #sidebar.collapsed .sinadas-brand-wrap {
+                display: flex !important;
+                opacity: 1 !important;
+            }
+            html.sinadas-sb-open #sidebar.collapsed .nav-link {
+                justify-content: flex-start !important;
+                padding: 0.65rem 1rem !important;
+            }
+            html.sinadas-sb-open #sidebar.collapsed .nav-link span {
+                display: inline !important;
+                opacity: 1 !important;
+            }
         }
     </style>
     <link rel="preconnect" href="https://googleapis.com">
@@ -342,6 +378,9 @@
             try {
                 if (localStorage.getItem('darkMode') === 'true') {
                     document.documentElement.classList.add('dark-mode');
+                }
+                if (window.innerWidth >= 1024 && localStorage.getItem('sinadas_sidebar_expanded') === '1') {
+                    document.documentElement.classList.add('sinadas-sb-open');
                 }
             } catch (e) {}
         })();
@@ -796,6 +835,7 @@
 
             const isCollapsed = sidebar.classList.toggle('collapsed');
             mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
+            document.documentElement.classList.toggle('sinadas-sb-open', !isCollapsed);
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }
 

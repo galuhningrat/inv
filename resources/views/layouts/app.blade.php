@@ -358,10 +358,10 @@
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
-    data-sinadas-user-id="{{ auth()->
-    <script>if(document.documentElement.classList.contains('dark-mode'))document.body.classList.add('dark-mode');</script>id() }}"
+    data-sinadas-user-id="{{ auth()->id() }}"
     data-sinadas-draft-success="{{ session()->has('draft_cleanup') ? '1' : '0' }}"
     data-sinadas-draft-failure="{{ ($errors->any() || session()->has('error')) ? '1' : '0' }}">
+    <script>if(document.documentElement.classList.contains('dark-mode'))document.body.classList.add('dark-mode');</script>
     <div id="app" class="dashboard">
         <!-- Sidebar -->
         <aside id="sidebar" class="sidebar collapsed">

@@ -84,26 +84,45 @@
         line-height: 1.4 !important;
         white-space: nowrap !important;
     }
-    /* ==================== STICKY TABLE HEADER GLOBAL (ALL MODULES) ==================== */
-    .table-wrapper {
-        overflow-x: auto !important;
-        overflow-y: visible !important;
+    /* ==================== STICKY TABLE HEADER PERSIS DI BAWAH FILTER & PENCARIAN ==================== */
+    .sinadas-sticky-thead-clone {
+        position: fixed;
+        z-index: 95;
+        display: none;
+        overflow: hidden;
+        background-color: #f8fafc;
+        border-bottom: 1px solid #cbd5e1;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
     }
-    .data-table thead th {
-        position: sticky !important;
-        top: var(--header-height, 64px) !important;
-        z-index: 25 !important;
+    .sinadas-sticky-thead-clone.is-visible {
+        display: block;
+    }
+    .sinadas-sticky-thead-clone table {
+        margin: 0 !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+    }
+    .sinadas-sticky-thead-clone th {
         background-color: #f8fafc !important;
-        box-shadow: inset 0 -1px 0 #cbd5e1, 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+        color: var(--text-primary, #0f172a) !important;
+        font-weight: 700 !important;
+        font-size: 0.78rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.03em !important;
+        padding: 0.85rem 1rem !important;
+        text-align: left !important;
+        white-space: nowrap !important;
     }
-    body.dark-mode .data-table thead th {
+    body.dark-mode .sinadas-sticky-thead-clone,
+    body.dark-mode .sinadas-sticky-thead-clone th {
         background-color: #162032 !important;
-        box-shadow: inset 0 -1px 0 #334155, 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+        border-bottom-color: #334155 !important;
+        color: #cbd5e1 !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
     }
     @media print {
-        .data-table thead th {
-            position: static !important;
-            box-shadow: none !important;
+        .sinadas-sticky-thead-clone {
+            display: none !important;
         }
     }
     /* Penyelarasan Tipografi & Gaya Ikon Navbar dengan Halaman Login (Inter + Line Icons) */

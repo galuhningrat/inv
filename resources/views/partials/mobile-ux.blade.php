@@ -358,6 +358,82 @@ document.addEventListener('DOMContentLoaded', function () {
         sbHeader.appendChild(closeBtn);
     }
 
+    // Engine Sticky Table Header: terkunci tepat di bawah navbar + bilah filter & tersinkron horizontal
+    const initStickyTableHeaders = () => {
+        const wrappers = [...document.querySelectorAll('.data-table-container .table-wrapper')]
+            .filter(w => w.querySelector('table.data-table thead th') && !w.closest('.req-action-panel'));
+
+        wrappers.forEach((wrapper) => {
+            const table = wrapper.querySelector('table.data-table');
+            const origThead = table?.querySelector('thead');
+            if (!origThead) return;
+
+            const cloneBar = document.createElement('div');
+            cloneBar.className = 'sinadas-sticky-thead-clone';
+            const cloneTable = document.createElement('table');
+            cloneTable.className = 'data-table';
+            const cloneThead = origThead.cloneNode(true);
+            cloneTable.appendChild(cloneThead);
+            cloneBar.appendChild(cloneTable);
+            document.body.appendChild(cloneBar);
+
+            const syncStickyBar = () => {
+                if (window.matchMedia('print').matches) {
+                    cloneBar.classList.remove('is-visible');
+                    return;
+                }
+                const navbar = document.querySelector('.navbar');
+                const container = wrapper.closest('.data-table-container');
+                const stickyHeader = container?.querySelector('.table-header');
+
+                let topOffset = navbar ? navbar.getBoundingClientRect().bottom : 64;
+                if (stickyHeader) {
+                    const shStyle = window.getComputedStyle(stickyHeader);
+                    const shRect = stickyHeader.getBoundingClientRect();
+                    if ((shStyle.position === 'sticky' || shStyle.position === 'fixed') && shRect.bottom > topOffset) {
+                        topOffset = shRect.bottom;
+                    }
+                }
+
+                const theadRect = origThead.getBoundingClientRect();
+                const tableRect = table.getBoundingClientRect();
+                const wrapRect = wrapper.getBoundingClientRect();
+
+                const shouldShow = theadRect.top < topOffset && tableRect.bottom > (topOffset + theadRect.height + 24) && wrapRect.width > 0;
+                if (!shouldShow) {
+                    cloneBar.classList.remove('is-visible');
+                    return;
+                }
+
+                cloneBar.style.top = `${Math.round(topOffset)}px`;
+                cloneBar.style.left = `${Math.round(wrapRect.left)}px`;
+                cloneBar.style.width = `${Math.round(wrapRect.width)}px`;
+
+                const origThs = origThead.querySelectorAll('th');
+                const cloneThs = cloneThead.querySelectorAll('th');
+                cloneTable.style.width = `${table.offsetWidth}px`;
+                origThs.forEach((th, idx) => {
+                    if (cloneThs[idx]) {
+                        const w = th.getBoundingClientRect().width;
+                        cloneThs[idx].style.width = `${w}px`;
+                        cloneThs[idx].style.minWidth = `${w}px`;
+                        cloneThs[idx].style.maxWidth = `${w}px`;
+                    }
+                });
+
+                cloneBar.scrollLeft = wrapper.scrollLeft;
+                cloneBar.classList.add('is-visible');
+            };
+
+            window.addEventListener('scroll', syncStickyBar, { passive: true });
+            window.addEventListener('resize', syncStickyBar);
+            wrapper.addEventListener('scroll', () => {
+                cloneBar.scrollLeft = wrapper.scrollLeft;
+            }, { passive: true });
+        });
+    };
+    initStickyTableHeaders();
+
     let lastIsMobile = window.innerWidth <= 768;
     window.addEventListener('resize', () => {
         const nowMobile = window.innerWidth <= 768;

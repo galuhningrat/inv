@@ -162,13 +162,14 @@
     }
 
     /* Proporsi Kolom Tabel Rincian Barang agar Rapi & Seimbang di Layar maupun Cetak */
-    .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 5%; text-align: center; }
-    .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 28%; }
-    .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 9%; text-align: center; }
-    .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 8%; text-align: center; }
+    .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 4%; text-align: center; }
+    .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 31%; }
+    .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 7%; text-align: center; }
+    .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 7%; text-align: center; }
     .stti-items-table th:nth-child(5), .stti-items-table td:nth-child(5) { width: 13%; }
     .stti-items-table th:nth-child(6), .stti-items-table td:nth-child(6) { width: 14%; }
-    .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: 23%; }
+    .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: 24%; }
+    .stti-items-table th { font-size: 0.82rem; padding: 0.4rem 0.25rem; }
 
     /* Tanda Tangan Resmi STTI (3 Kolom Horizontal Sejajar) */
     .stti-signatures {
@@ -189,7 +190,8 @@
         padding: 0 0.5rem;
     }
     .stti-sig-head {
-        min-height: 2.5em;
+        height: 2.8em;
+        min-height: 2.8em;
         line-height: 1.35;
     }
     .stti-sig-name {

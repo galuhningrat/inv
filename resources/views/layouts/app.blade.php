@@ -337,11 +337,29 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,900&display=swap"
         rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('darkMode') === 'true') {
+                    document.documentElement.classList.add('dark-mode');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        html.dark-mode,
+        html.dark-mode body {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            color-scheme: dark;
+        }
+    </style>
     @include('partials.dark-mode-theme')
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
-    data-sinadas-user-id="{{ auth()->id() }}"
+    data-sinadas-user-id="{{ auth()->
+    <script>if(document.documentElement.classList.contains('dark-mode'))document.body.classList.add('dark-mode');</script>id() }}"
     data-sinadas-draft-success="{{ session()->has('draft_cleanup') ? '1' : '0' }}"
     data-sinadas-draft-failure="{{ ($errors->any() || session()->has('error')) ? '1' : '0' }}">
     <div id="app" class="dashboard">
@@ -807,29 +825,26 @@
             }
         }
 
+        function renderDarkModeSvg(isDark) {
+            const icon = document.getElementById('darkModeToggleIcon');
+            if (!icon) return;
+            icon.innerHTML = isDark
+                ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+        }
+
         function toggleDarkMode() {
-            document.body.classList.toggle('dark-mode');
-            const isDarkMode = document.body.classList.contains('dark-mode');
+            const isDarkMode = document.body.classList.toggle('dark-mode');
+            document.documentElement.classList.toggle('dark-mode', isDarkMode);
             try {
                 localStorage.setItem('darkMode', isDarkMode);
-            } catch (error) {
-                // Dark mode still works for this page when browser storage is unavailable.
-            }
-
-            const icon = document.getElementById('darkModeToggleIcon');
-            if (icon) icon.textContent = isDarkMode ? '☀️' : '🌙';
+            } catch (error) {}
+            renderDarkModeSvg(isDarkMode);
         }
 
-        let savedDarkMode = false;
-        try {
-            savedDarkMode = localStorage.getItem('darkMode') === 'true';
-        } catch (error) {
-            savedDarkMode = false;
-        }
-        if (savedDarkMode) {
+        if (document.documentElement.classList.contains('dark-mode')) {
             document.body.classList.add('dark-mode');
-            const darkModeIcon = document.getElementById('darkModeToggleIcon');
-            if (darkModeIcon) darkModeIcon.textContent = '☀️';
+            renderDarkModeSvg(true);
         }
 
         function scrollToTop() {

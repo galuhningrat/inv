@@ -238,6 +238,14 @@
         width: 100% !important;
         table-layout: fixed !important;
     }
+    div.req-action-panel table.req-workflow-table th:nth-child(1),
+    div.req-action-panel table.req-workflow-table td:nth-child(1) { width: 17%; }
+    div.req-action-panel table.req-workflow-table th:nth-child(2),
+    div.req-action-panel table.req-workflow-table td:nth-child(2) { width: 20%; }
+    div.req-action-panel table.req-workflow-table th:nth-child(3),
+    div.req-action-panel table.req-workflow-table td:nth-child(3) { width: 15%; }
+    div.req-action-panel table.req-workflow-table th:nth-child(4),
+    div.req-action-panel table.req-workflow-table td:nth-child(4) { width: 48%; }
     div.req-action-panel table.data-table th,
     div.req-action-panel table.data-table td {
         white-space: normal !important;

@@ -84,7 +84,14 @@
     }
     .stti-info-table,
     .stti-items-table {
+        width: calc(100% - 2px) !important;
         border-collapse: collapse !important;
+        border: 1px solid #000000 !important;
+    }
+    .stti-info-table td:last-child,
+    .stti-items-table th:last-child,
+    .stti-items-table td:last-child {
+        border-right: 1.5px solid #000000 !important;
     }
     .stti-info-table td {
         border: 1px solid #000000 !important;

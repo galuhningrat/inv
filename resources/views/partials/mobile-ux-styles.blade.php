@@ -84,6 +84,28 @@
         line-height: 1.4 !important;
         white-space: nowrap !important;
     }
+    /* ==================== STICKY TABLE HEADER GLOBAL (ALL MODULES) ==================== */
+    .table-wrapper {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+    }
+    .data-table thead th {
+        position: sticky !important;
+        top: var(--header-height, 64px) !important;
+        z-index: 25 !important;
+        background-color: #f8fafc !important;
+        box-shadow: inset 0 -1px 0 #cbd5e1, 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+    }
+    body.dark-mode .data-table thead th {
+        background-color: #162032 !important;
+        box-shadow: inset 0 -1px 0 #334155, 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    }
+    @media print {
+        .data-table thead th {
+            position: static !important;
+            box-shadow: none !important;
+        }
+    }
     /* Penyelarasan Tipografi & Gaya Ikon Navbar dengan Halaman Login (Inter + Line Icons) */
     body, .navbar, .sidebar, .main-content {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;

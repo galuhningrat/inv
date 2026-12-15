@@ -219,6 +219,18 @@
         vertical-align: top !important;
         line-height: 1.5 !important;
     }
+    .req-workflow-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+    }
+    .req-workflow-table th,
+    .req-workflow-table td {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        vertical-align: top !important;
+        line-height: 1.5 !important;
+    }
     .req-action-panel {
         max-width: 900px;
         margin: 0 auto 2rem;

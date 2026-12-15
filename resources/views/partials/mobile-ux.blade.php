@@ -1,4 +1,187 @@
 <style>
+    /* Penyelarasan Tipografi & Gaya Ikon Navbar dengan Halaman Login (Inter + Line Icons) */
+    body, .navbar, .sidebar, .main-content {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }
+    .navbar {
+        padding-inline: 1rem !important;
+        gap: 0.5rem !important;
+    }
+    .navbar-left {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.65rem !important;
+        min-width: 0 !important;
+    }
+    .menu-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 38px !important;
+        height: 38px !important;
+        border-radius: 10px !important;
+        border: 1px solid #e5e7eb !important;
+        background: #fafbfc !important;
+        color: #1a1a1a !important;
+        padding: 0 !important;
+        flex-shrink: 0 !important;
+    }
+    .menu-toggle svg {
+        width: 19px !important;
+        height: 19px !important;
+        stroke-width: 1.8 !important;
+    }
+    .navbar-brand {
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.98rem !important;
+        font-weight: 600 !important;
+        letter-spacing: -0.015em !important;
+        color: #1a1a1a !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+    .navbar-nav {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.45rem !important;
+        flex-shrink: 0 !important;
+    }
+    .notification-menu summary::-webkit-details-marker { display: none; }
+    .notification-bell,
+    #darkModeBtn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        padding: 0 !important;
+        border-radius: 10px !important;
+        border: 1px solid #e5e7eb !important;
+        background: #fafbfc !important;
+        color: #1a1a1a !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        list-style: none !important;
+        position: relative !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease !important;
+    }
+    .notification-bell:hover,
+    #darkModeBtn:hover,
+    .menu-toggle:hover {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #0067B1 !important;
+    }
+    .notification-count {
+        position: absolute !important;
+        top: -4px !important;
+        right: -4px !important;
+        min-width: 17px !important;
+        height: 17px !important;
+        padding: 0 4px !important;
+        border-radius: 999px !important;
+        background: #0067B1 !important;
+        color: #ffffff !important;
+        font-size: 0.65rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+    .sinadas-profile-trigger {
+        min-height: 38px !important;
+        height: 38px !important;
+        padding: 3px 9px 3px 4px !important;
+        margin-right: 0 !important;
+        border: 1px solid #e5e7eb !important;
+        background: #fafbfc !important;
+        color: #1a1a1a !important;
+    }
+    .sinadas-profile-trigger .profile-img {
+        width: 28px !important;
+        height: 28px !important;
+    }
+    .sinadas-profile-text span#currentUser {
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        color: #1a1a1a !important;
+    }
+    .sinadas-profile-text span#userRole {
+        font-size: 0.7rem !important;
+        font-weight: 500 !important;
+        color: #6b7280 !important;
+    }
+    .navbar-nav form[action*="logout"] button,
+    .navbar-nav .logout-btn,
+    .navbar-nav a[href*="logout"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 0.75rem !important;
+        border-radius: 10px !important;
+        border: 1px solid #e5e7eb !important;
+        background: #fafbfc !important;
+        color: #1a1a1a !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.82rem !important;
+        font-weight: 500 !important;
+        letter-spacing: -0.01em !important;
+        box-shadow: none !important;
+        text-decoration: none !important;
+    }
+    .navbar-nav form[action*="logout"] button:hover {
+        background: #fef2f2 !important;
+        border-color: #fecaca !important;
+        color: #b42318 !important;
+    }
+
+    body.dark-mode .menu-toggle,
+    body.dark-mode .notification-bell,
+    body.dark-mode #darkModeBtn,
+    body.dark-mode .sinadas-profile-trigger,
+    body.dark-mode .navbar-nav form[action*="logout"] button {
+        background: rgba(30, 41, 59, 0.9) !important;
+        border-color: rgba(148, 163, 184, 0.25) !important;
+        color: #f8fafc !important;
+    }
+    body.dark-mode .navbar-brand,
+    body.dark-mode .sinadas-profile-text span#currentUser {
+        color: #f8fafc !important;
+    }
+    body.dark-mode .sinadas-profile-text span#userRole {
+        color: #94a3b8 !important;
+    }
+
+    @media (max-width: 480px) {
+        .navbar {
+            padding-inline: 0.65rem !important;
+        }
+        .navbar-brand {
+            font-size: 0.92rem !important;
+        }
+        .navbar-nav {
+            gap: 0.35rem !important;
+        }
+        .navbar-nav form[action*="logout"] button {
+            padding: 0 0.55rem !important;
+            font-size: 0.78rem !important;
+        }
+    }
+    @media (max-width: 420px) {
+        .navbar-nav form[action*="logout"] button span {
+            display: none !important;
+        }
+        .navbar-nav form[action*="logout"] button {
+            width: 38px !important;
+            padding: 0 !important;
+        }
+    }
     /* Signifier & Affordance Tombol Profil Navbar (Desktop & Mobile) */
     .user-profile-menu summary::-webkit-details-marker { display: none; }
     .sinadas-profile-trigger {

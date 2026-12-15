@@ -503,7 +503,7 @@
                     @endphp
                     <details class="notification-menu">
                         <summary class="notification-bell" aria-label="Notifikasi" title="Notifikasi">
-                            <span aria-hidden="true">🔔</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                             @if ($headerUnreadCount > 0)
                                 <span class="notification-count">{{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}</span>
                             @endif
@@ -548,7 +548,7 @@
                     </details>
                     <button class="btn btn-secondary" onclick="toggleDarkMode()" id="darkModeBtn"
                         aria-label="Toggle Dark Mode">
-                        <span id="darkModeToggleIcon">🌙</span>
+                        <span id="darkModeToggleIcon" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></span>
                     </button>
                     <details class="user-profile-menu" style="position:relative">
                         <summary class="user-profile sinadas-profile-trigger" aria-label="Menu Profil Pengguna">

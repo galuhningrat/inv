@@ -150,14 +150,14 @@
         font-weight: 700;
     }
 
-    /* Proporsi Kolom Tabel Rincian Barang agar Rapi & Tidak Tinggi Ke Bawah */
-    .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 36px; text-align: center; }
-    .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 29%; }
-    .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 68px; text-align: center; }
-    .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 62px; text-align: center; }
-    .stti-items-table th:nth-child(5), .stti-items-table td:nth-child(5) { width: 105px; }
-    .stti-items-table th:nth-child(6), .stti-items-table td:nth-child(6) { width: 112px; }
-    .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: auto; }
+    /* Proporsi Kolom Tabel Rincian Barang agar Rapi & Seimbang di Layar maupun Cetak */
+    .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 5%; text-align: center; }
+    .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 28%; }
+    .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 9%; text-align: center; }
+    .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 8%; text-align: center; }
+    .stti-items-table th:nth-child(5), .stti-items-table td:nth-child(5) { width: 13%; }
+    .stti-items-table th:nth-child(6), .stti-items-table td:nth-child(6) { width: 14%; }
+    .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: 23%; }
 
     /* Tanda Tangan Resmi STTI (3 Kolom Horizontal Sejajar) */
     .stti-signatures {
@@ -254,9 +254,16 @@
         .stti-info-table td {
             padding: 0.25rem 0.45rem !important;
         }
-        .stti-items-table {
+        .table-wrapper {
+            overflow: visible !important;
             margin-bottom: 1rem !important;
-            font-size: 9pt !important;
+        }
+        .stti-items-table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            word-wrap: break-word !important;
+            margin-bottom: 0 !important;
+            font-size: 8.8pt !important;
         }
         .stti-items-table th,
         .stti-items-table td {

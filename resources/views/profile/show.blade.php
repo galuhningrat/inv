@@ -1,0 +1,201 @@
+@extends('layouts.app')
+
+@section('title', 'Profil Saya')
+@section('page-title', 'Profil Saya')
+
+@push('styles')
+<style>
+    .profile-page { max-width: 1120px; margin: 0 auto; padding: 1.25rem; color: var(--text-primary); }
+    .profile-page-header { margin-bottom: 1.25rem; }
+    .profile-page-header h1 { margin: 0 0 .35rem; font-size: clamp(1.4rem, 3vw, 1.9rem); }
+    .profile-page-header p { margin: 0; color: var(--text-secondary); }
+    .profile-hero, .profile-card { border: 1px solid var(--border-color); border-radius: 14px; background: var(--surface); box-shadow: 0 5px 18px rgba(15, 23, 42, .05); }
+    .profile-hero { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+    .profile-avatar { width: 76px; height: 76px; flex: 0 0 76px; border-radius: 50%; object-fit: cover; border: 3px solid var(--surface-muted); }
+    .profile-hero-copy { min-width: 0; }
+    .profile-hero-copy h2 { margin: 0 0 .25rem; font-size: 1.25rem; overflow-wrap: anywhere; }
+    .profile-hero-copy p { margin: .15rem 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .profile-role-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 .65rem; border-radius: 999px; background: rgba(37, 99, 235, .1); color: var(--primary-color); font-size: .8rem; font-weight: 700; }
+    .profile-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .profile-section-nav { position: sticky; top: calc(var(--sinadas-navbar-h, 64px) + 12px); display: grid; gap: .35rem; padding: .6rem; }
+    .profile-section-nav a { display: flex; align-items: center; min-height: 44px; padding: .55rem .7rem; border-radius: 8px; color: var(--text-primary); text-decoration: none; }
+    .profile-section-nav a:hover, .profile-section-nav a:focus-visible { background: var(--surface-muted); }
+    .profile-content { display: grid; gap: 1rem; min-width: 0; }
+    .profile-card { padding: 1.25rem; scroll-margin-top: calc(var(--sinadas-navbar-h, 64px) + 16px); }
+    .profile-card h2 { margin: 0 0 .35rem; font-size: 1.15rem; }
+    .profile-card-intro { margin: 0 0 1rem; color: var(--text-secondary); font-size: .9rem; }
+    .profile-readonly-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+    .profile-readonly-item { min-width: 0; padding: .75rem; border: 1px solid var(--border-color); border-radius: 9px; background: var(--surface-muted); }
+    .profile-readonly-item span { display: block; margin-bottom: .2rem; color: var(--text-secondary); font-size: .78rem; }
+    .profile-readonly-item strong { display: block; overflow-wrap: anywhere; font-size: .92rem; }
+    .profile-admin-note { padding: .75rem .9rem; margin: 0 0 1rem; border-left: 3px solid #2563eb; border-radius: 6px; background: var(--surface-muted); color: var(--text-secondary); font-size: .86rem; }
+    .profile-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+    .profile-field { display: grid; gap: .35rem; min-width: 0; }
+    .profile-field label { font-size: .88rem; font-weight: 650; }
+    .profile-field input { width: 100%; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface); color: var(--text-primary); font: inherit; }
+    .profile-field input[type="file"] { padding: .45rem; }
+    .profile-field small, .profile-muted { color: var(--text-secondary); font-size: .8rem; }
+    .profile-field-error { color: #b91c1c; font-size: .8rem; }
+    body.dark-mode .profile-field-error { color: #fca5a5; }
+    .profile-form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+    .profile-password-fields { display: grid; gap: .8rem; max-width: 560px; }
+    .profile-password-control { display: flex; gap: .5rem; }
+    .profile-password-control input { flex: 1; min-width: 0; }
+    .profile-password-toggle { min-width: 76px; min-height: 44px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--surface-muted); color: var(--text-primary); cursor: pointer; }
+    .profile-notification-row, .profile-theme-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .profile-notification-row p, .profile-theme-row p { margin: .2rem 0 0; color: var(--text-secondary); font-size: .88rem; }
+    .profile-button-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .55rem .9rem; border-radius: 8px; background: var(--primary-color); color: #fff; font-weight: 650; text-decoration: none; }
+    .profile-button-link:hover { filter: brightness(.95); }
+    .profile-page :focus-visible { outline: 3px solid var(--focus-ring, #60a5fa); outline-offset: 2px; }
+    @media (max-width: 768px) {
+        .profile-page { padding: .85rem; }
+        .profile-layout { grid-template-columns: minmax(0, 1fr); }
+        .profile-section-nav { position: static; display: flex; overflow-x: auto; gap: .3rem; white-space: nowrap; }
+        .profile-section-nav a { flex: 0 0 auto; }
+        .profile-readonly-grid, .profile-form-grid { grid-template-columns: minmax(0, 1fr); }
+        .profile-card { padding: 1rem; }
+        .profile-hero { align-items: flex-start; padding: 1rem; }
+        .profile-avatar { width: 60px; height: 60px; flex-basis: 60px; }
+        .profile-form-actions { justify-content: stretch; }
+        .profile-form-actions .btn { flex: 1; min-height: 44px; }
+    }
+</style>
+@endpush
+
+@section('content')
+<main class="profile-page">
+    <header class="profile-page-header">
+        <h1>Profil Saya</h1>
+        <p>Kelola informasi pribadi dan keamanan akun SINADAS Anda.</p>
+    </header>
+
+    @if ($errors->any())
+        <div class="alert alert-error" role="alert" aria-live="assertive">Periksa kembali isian yang ditandai di bawah.</div>
+    @endif
+
+    <section class="profile-hero" aria-label="Ringkasan akun">
+        <img class="profile-avatar" src="{{ $user->avatar_url }}" alt="Foto profil {{ $user->name }}">
+        <div class="profile-hero-copy">
+            <h2>{{ $user->name }}</h2>
+            <p>{{ '@' . $user->username }} · {{ $user->email }}</p>
+            <span class="profile-role-pill">{{ $user->level }}</span>
+            @if ($user->unit)
+                <p>{{ $user->unit->type }} · {{ $user->unit->name }}</p>
+            @endif
+        </div>
+    </section>
+
+    <div class="profile-layout">
+        <nav class="profile-section-nav profile-card" aria-label="Bagian profil">
+            <a href="#identity">Ringkasan &amp; Identitas</a>
+            <a href="#security">Keamanan Akun</a>
+            <a href="#notifications">Pengaturan Email</a>
+            <a href="#preferences">Preferensi Tampilan</a>
+        </nav>
+
+        <div class="profile-content">
+            <section class="profile-card" id="identity" aria-labelledby="identity-heading">
+                <h2 id="identity-heading">Ringkasan &amp; Identitas</h2>
+                <p class="profile-card-intro">Identitas organisasi dikelola administrator. Anda hanya dapat mengubah nama dan foto profil.</p>
+                <div class="profile-readonly-grid">
+                    <div class="profile-readonly-item"><span>Username</span><strong>{{ $user->username }}</strong></div>
+                    <div class="profile-readonly-item"><span>Email institusi</span><strong>{{ $user->email }}</strong></div>
+                    <div class="profile-readonly-item"><span>Role</span><strong>{{ $user->level }}</strong></div>
+                    <div class="profile-readonly-item"><span>Unit kerja</span><strong>{{ $user->unit ? trim(($user->unit->type ? $user->unit->type . ': ' : '') . $user->unit->name) : 'Belum ditetapkan' }}</strong></div>
+                    <div class="profile-readonly-item"><span>Status akun</span><strong>{{ $user->status }}</strong></div>
+                    <div class="profile-readonly-item"><span>Verifikasi email</span><strong>{{ $user->email_verified_at ? 'Terverifikasi' : 'Belum terverifikasi' }}</strong></div>
+                </div>
+                <p class="profile-admin-note">Role, unit kerja, username, email institusi, dan status akun hanya dapat diperbarui melalui pengelolaan administrator.</p>
+
+                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                    @csrf
+                    @method('PATCH')
+                    <div class="profile-form-grid">
+                        <div class="profile-field">
+                            <label for="profile-name">Nama lengkap</label>
+                            <input id="profile-name" name="name" type="text" maxlength="255" required value="{{ old('name', $user->name) }}" autocomplete="name">
+                            @error('name')<span class="profile-field-error">{{ $message }}</span>@enderror
+                        </div>
+                        <div class="profile-field">
+                            <label for="profile-avatar">Foto profil</label>
+                            <input id="profile-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/gif">
+                            <small>JPG, PNG, atau GIF; maksimum 2 MB. Foto lama akan diganti jika unggahan berhasil.</small>
+                            @error('avatar')<span class="profile-field-error">{{ $message }}</span>@enderror
+                        </div>
+                    </div>
+                    <div class="profile-form-actions"><button class="btn btn-primary" type="submit">Simpan identitas</button></div>
+                </form>
+            </section>
+
+            <section class="profile-card" id="security" aria-labelledby="security-heading">
+                <h2 id="security-heading">Keamanan Akun</h2>
+                <p class="profile-card-intro">Gunakan kata sandi saat ini untuk mengonfirmasi perubahan. Kata sandi minimal 6 karakter.</p>
+                <form method="POST" action="{{ route('profile.password.update') }}" autocomplete="off">
+                    @csrf
+                    @method('PUT')
+                    <div class="profile-password-fields">
+                        @foreach ([['current_password', 'Kata sandi saat ini'], ['password', 'Kata sandi baru'], ['password_confirmation', 'Konfirmasi kata sandi baru']] as [$field, $label])
+                            <div class="profile-field">
+                                <label for="{{ $field }}">{{ $label }}</label>
+                                <div class="profile-password-control">
+                                    <input id="{{ $field }}" name="{{ $field }}" type="password" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" required @if ($field === 'password') minlength="6" @endif>
+                                    <button type="button" class="profile-password-toggle" data-password-toggle="{{ $field }}" aria-controls="{{ $field }}" aria-pressed="false">Lihat</button>
+                                </div>
+                                @error($field)<span class="profile-field-error">{{ $message }}</span>@enderror
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="profile-form-actions"><button class="btn btn-primary" type="submit">Perbarui kata sandi</button></div>
+                </form>
+            </section>
+
+            <section class="profile-card" id="notifications" aria-labelledby="notifications-heading">
+                <h2 id="notifications-heading">Pengaturan Notifikasi Email</h2>
+                <div class="profile-notification-row">
+                    <div>
+                        <strong>{{ $user->email_notifications_enabled ? 'Notifikasi email aktif' : 'Notifikasi email nonaktif' }}</strong>
+                        <p>{{ $user->email_verified_at ? 'Alamat email sudah terverifikasi.' : 'Verifikasi email diperlukan untuk pengiriman notifikasi.' }} Preferensi kategori dapat dikelola di halaman pengaturan email.</p>
+                    </div>
+                    <a class="profile-button-link" href="{{ route('profile.notifications.edit') }}">Buka pengaturan email</a>
+                </div>
+            </section>
+
+            <section class="profile-card" id="preferences" aria-labelledby="preferences-heading">
+                <h2 id="preferences-heading">Preferensi Tampilan</h2>
+                <div class="profile-theme-row">
+                    <div>
+                        <strong>Tema aplikasi</strong>
+                        <p id="profile-theme-state">Memuat preferensi tema…</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="profile-theme-toggle" onclick="toggleDarkMode()" aria-pressed="false">Ganti tema</button>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+@endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.passwordToggle);
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.textContent = visible ? 'Sembunyikan' : 'Lihat';
+            button.setAttribute('aria-pressed', String(visible));
+        });
+    });
+
+    const profileThemeState = document.getElementById('profile-theme-state');
+    const profileThemeToggle = document.getElementById('profile-theme-toggle');
+    const syncProfileTheme = () => {
+        const isDark = document.body.classList.contains('dark-mode');
+        if (profileThemeState) profileThemeState.textContent = `Tema ${isDark ? 'gelap' : 'terang'} sedang digunakan dan tersimpan di perangkat ini.`;
+        if (profileThemeToggle) profileThemeToggle.setAttribute('aria-pressed', String(isDark));
+    };
+    profileThemeToggle?.addEventListener('click', () => window.setTimeout(syncProfileTheme, 0));
+    syncProfileTheme();
+</script>
+@endpush

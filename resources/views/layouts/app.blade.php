@@ -637,16 +637,23 @@
                         </summary>
                         <div class="sinadas-profile-dropdown">
                             <div class="sinadas-profile-dropdown-head">
-                                <strong>{{ auth()->user()->name }}</strong>
-                                <span>{{ auth()->user()->level }}{{ auth()->user()->unit?->name ? ' · ' . auth()->user()->unit->name : '' }}</span>
+                                <img src="{{ auth()->user()->avatar_url }}" alt="" class="sinadas-profile-dropdown-avatar">
+                                <div class="sinadas-profile-dropdown-meta">
+                                    <strong>{{ auth()->user()->name }}</strong>
+                                    <span>{{ '@' . auth()->user()->username }} · {{ auth()->user()->level }}</span>
+                                    @if (auth()->user()->unit?->name)
+                                        <span>{{ auth()->user()->unit->name }}</span>
+                                    @endif
+                                </div>
                             </div>
-                            <a href="{{ route('profile.notifications.edit') }}" style="display:block;padding:.6rem;color:inherit;text-decoration:none">Pengaturan notifikasi email</a>
+                            <a href="{{ route('profile.show') }}" class="sinadas-profile-menu-link">Profil Saya</a>
+                            <a href="{{ route('profile.notifications.edit') }}" class="sinadas-profile-menu-link">Pengaturan Notifikasi Email</a>
+                            <form action="{{ route('logout') }}" method="POST" class="sinadas-profile-logout-form">
+                                @csrf
+                                <button type="submit" class="sinadas-profile-menu-link">Keluar</button>
+                            </form>
                         </div>
                     </details>
-                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
-                        @csrf
-                        <button type="submit" class="btn btn-secondary">Logout</button>
-                    </form>
                 </div>
             </nav>
 
@@ -1052,6 +1059,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 break;
             }
         }
+    }
+
+    const profileMenu = document.querySelector('.user-profile-menu');
+    if (profileMenu) {
+        document.addEventListener('click', (event) => {
+            if (profileMenu.open && !profileMenu.contains(event.target)) profileMenu.open = false;
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !profileMenu.open) return;
+            profileMenu.open = false;
+            profileMenu.querySelector('summary')?.focus();
+        });
     }
 });
 </script>

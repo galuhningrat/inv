@@ -196,9 +196,9 @@
         font-weight: 500 !important;
         color: #6b7280 !important;
     }
-    .navbar-nav form[action*="logout"] button,
+    .navbar-nav > form[action*="logout"] button,
     .navbar-nav .logout-btn,
-    .navbar-nav a[href*="logout"] {
+    .navbar-nav > a[href*="logout"] {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -217,7 +217,7 @@
         box-shadow: none !important;
         text-decoration: none !important;
     }
-    .navbar-nav form[action*="logout"] button:hover {
+    .navbar-nav > form[action*="logout"] button:hover {
         background: #fef2f2 !important;
         border-color: #fecaca !important;
         color: #b42318 !important;
@@ -227,7 +227,7 @@
     body.dark-mode .notification-bell,
     body.dark-mode #darkModeBtn,
     body.dark-mode .sinadas-profile-trigger,
-    body.dark-mode .navbar-nav form[action*="logout"] button {
+    body.dark-mode .navbar-nav > form[action*="logout"] button {
         background: rgba(30, 41, 59, 0.9) !important;
         border-color: rgba(148, 163, 184, 0.25) !important;
         color: #f8fafc !important;
@@ -250,16 +250,16 @@
         .navbar-nav {
             gap: 0.35rem !important;
         }
-        .navbar-nav form[action*="logout"] button {
+        .navbar-nav > form[action*="logout"] button {
             padding: 0 0.55rem !important;
             font-size: 0.78rem !important;
         }
     }
     @media (max-width: 420px) {
-        .navbar-nav form[action*="logout"] button span {
+        .navbar-nav > form[action*="logout"] button span {
             display: none !important;
         }
-        .navbar-nav form[action*="logout"] button {
+        .navbar-nav > form[action*="logout"] button {
             width: 38px !important;
             padding: 0 !important;
         }
@@ -320,7 +320,8 @@
         right: 0;
         top: calc(100% + 8px);
         z-index: 1200;
-        min-width: 230px;
+        width: min(320px, calc(100vw - 24px));
+        box-sizing: border-box;
         padding: 0.65rem;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #cbd5e1);
@@ -328,20 +329,53 @@
         box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
     }
     .sinadas-profile-dropdown-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         padding: 4px 6px 8px;
         margin-bottom: 6px;
         border-bottom: 1px solid var(--border-color, #e2e8f0);
     }
+    .sinadas-profile-dropdown-avatar {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .sinadas-profile-dropdown-meta { min-width: 0; }
     .sinadas-profile-dropdown-head strong {
         display: block;
         font-size: 0.88rem;
         color: var(--text-primary, #0f172a);
+        overflow-wrap: anywhere;
     }
     .sinadas-profile-dropdown-head span {
         display: block;
         font-size: 0.76rem;
         color: #64748b;
+        overflow-wrap: anywhere;
     }
+    .sinadas-profile-menu-link {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 44px;
+        padding: 0.65rem 0.7rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-primary, #0f172a);
+        font: inherit;
+        font-size: 0.88rem;
+        text-align: left;
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .sinadas-profile-menu-link:hover,
+    .sinadas-profile-menu-link:focus-visible { background: var(--surface-muted, #f1f5f9); }
+    .sinadas-profile-logout-form { padding-top: 6px; margin-top: 6px; border-top: 1px solid var(--border-color, #e2e8f0); }
+    .sinadas-profile-logout-form .sinadas-profile-menu-link { color: #b91c1c; }
     body.dark-mode .sinadas-profile-trigger {
         background: rgba(30, 41, 59, 0.9) !important;
         border-color: rgba(148, 163, 184, 0.28) !important;
@@ -359,6 +393,10 @@
     }
     body.dark-mode .sinadas-profile-dropdown-head strong { color: #f8fafc; }
     body.dark-mode .sinadas-profile-dropdown-head span { color: #94a3b8; }
+    body.dark-mode .sinadas-profile-menu-link { color: #f1f5f9; }
+    body.dark-mode .sinadas-profile-menu-link:hover,
+    body.dark-mode .sinadas-profile-menu-link:focus-visible { background: rgba(148, 163, 184, 0.12); }
+    body.dark-mode .sinadas-profile-logout-form .sinadas-profile-menu-link { color: #fca5a5; }
     /* Back-to-Top Kontekstual */
     .sinadas-btt {
         position: fixed;

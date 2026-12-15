@@ -11,6 +11,7 @@ use App\Http\Controllers\IntangibleAssetController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\NotificationInboxController;
 use App\Http\Controllers\ProfileEmailNotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QrCodeController;
 use App\Http\Controllers\QrCodeScanController;
 use App\Http\Controllers\ReportController;
@@ -37,6 +38,10 @@ Route::get('/scan/{token}', [QrCodeScanController::class, 'show'])
     ->name('qrcodes.scan');
 
 Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')->name('profile.password.update');
     Route::get('/profile/notifications', [ProfileEmailNotificationController::class, 'show'])->name('profile.notifications.edit');
     Route::put('/profile/notifications', [ProfileEmailNotificationController::class, 'update'])->name('profile.notifications.update');
     Route::post('/profile/notifications/verification', [ProfileEmailNotificationController::class, 'sendVerification'])

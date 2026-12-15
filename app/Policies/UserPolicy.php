@@ -6,6 +6,16 @@ use App\Models\User;
 
 class UserPolicy
 {
+    public function viewOwnProfile(User $user, User $target): bool
+    {
+        return $user->is($target);
+    }
+
+    public function updateOwnProfile(User $user, User $target): bool
+    {
+        return $user->is($target);
+    }
+
     public function viewAny(User $user): bool
     {
         return $this->canManageUsers($user);

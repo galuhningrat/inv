@@ -323,7 +323,6 @@
         #sidebar .logo-text {
             transition: none !important;
             animation: none !important;
-            transform: none !important;
         }
     </style>
 </head>

@@ -523,6 +523,98 @@
             z-index: 1005 !important;
         }
     }
+    .sinadas-sidebar-close-btn,
+    .sinadas-sidebar-backdrop {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+        }
+        .sinadas-sidebar-close-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            border-radius: 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            color: #ffffff !important;
+            font-size: 1.45rem !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            flex-shrink: 0 !important;
+        }
+        .sinadas-sidebar-close-btn:active {
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.2) !important;
+        }
+        .sinadas-sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 995;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(1px);
+            display: none;
+        }
+        .sinadas-sidebar-backdrop.is-open {
+            display: block !important;
+        }
+        .sidebar {
+            z-index: 1005 !important;
+        }
+    }
+    .sinadas-sidebar-close-btn,
+    .sinadas-sidebar-backdrop {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .sidebar-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+        }
+        .sinadas-sidebar-close-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            border-radius: 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            background: rgba(255, 255, 255, 0.1) !important;
+            color: #ffffff !important;
+            font-size: 1.45rem !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            flex-shrink: 0 !important;
+        }
+        .sinadas-sidebar-close-btn:active {
+            transform: scale(0.94);
+            background: rgba(255, 255, 255, 0.2) !important;
+        }
+        .sinadas-sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 995;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(1px);
+            display: none;
+        }
+        .sinadas-sidebar-backdrop.is-open {
+            display: block !important;
+        }
+        .sidebar {
+            z-index: 1005 !important;
+        }
+    }
     @media print {
         .sinadas-btt, .sinadas-et-btn, .sinadas-et-menu, .sinadas-m-bar, .sinadas-m-backdrop, .sinadas-m-sheet {
             display: none !important;
@@ -847,6 +939,104 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     }
+    // Sinkronisasi Tombol Tutup & Backdrop Overlay Sidebar Mobile
+    const sidebarEl = document.getElementById('sidebar');
+    const closeSidebarBtn = document.getElementById('sinadasMobileSidebarClose');
+    if (sidebarEl) {
+        const sbBackdrop = document.createElement('div');
+        sbBackdrop.className = 'sinadas-sidebar-backdrop';
+        document.body.appendChild(sbBackdrop);
+
+        const isSidebarMobileOpen = () => {
+            if (window.innerWidth > 768) return false;
+            return sidebarEl.classList.contains('open')
+                || sidebarEl.classList.contains('active')
+                || sidebarEl.classList.contains('show')
+                || sidebarEl.classList.contains('mobile-open')
+                || (!sidebarEl.classList.contains('collapsed') && sidebarEl.getBoundingClientRect().right > 40);
+        };
+
+        const syncSidebarOverlay = () => {
+            const open = isSidebarMobileOpen();
+            sbBackdrop.classList.toggle('is-open', open);
+            document.body.style.overflow = open ? 'hidden' : '';
+        };
+
+        const closeMobileSidebar = () => {
+            sidebarEl.classList.remove('open', 'active', 'show', 'mobile-open');
+            sidebarEl.classList.add('collapsed');
+            document.getElementById('mainContent')?.classList.add('sidebar-collapsed');
+            syncSidebarOverlay();
+        };
+
+        closeSidebarBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeMobileSidebar();
+        });
+
+        sbBackdrop.addEventListener('click', closeMobileSidebar);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isSidebarMobileOpen()) {
+                closeMobileSidebar();
+            }
+        });
+
+        const obs = new MutationObserver(syncSidebarOverlay);
+        obs.observe(sidebarEl, { attributes: true, attributeFilter: ['class', 'style'] });
+        syncSidebarOverlay();
+    }
+
+    // Sinkronisasi Tombol Tutup & Backdrop Overlay Sidebar Mobile
+    const sidebarEl = document.getElementById('sidebar');
+    const closeSidebarBtn = document.getElementById('sinadasMobileSidebarClose');
+    if (sidebarEl) {
+        const sbBackdrop = document.createElement('div');
+        sbBackdrop.className = 'sinadas-sidebar-backdrop';
+        document.body.appendChild(sbBackdrop);
+
+        const isSidebarMobileOpen = () => {
+            if (window.innerWidth > 768) return false;
+            return sidebarEl.classList.contains('open')
+                || sidebarEl.classList.contains('active')
+                || sidebarEl.classList.contains('show')
+                || sidebarEl.classList.contains('mobile-open')
+                || (!sidebarEl.classList.contains('collapsed') && sidebarEl.getBoundingClientRect().right > 40);
+        };
+
+        const syncSidebarOverlay = () => {
+            const open = isSidebarMobileOpen();
+            sbBackdrop.classList.toggle('is-open', open);
+            document.body.style.overflow = open ? 'hidden' : '';
+        };
+
+        const closeMobileSidebar = () => {
+            sidebarEl.classList.remove('open', 'active', 'show', 'mobile-open');
+            sidebarEl.classList.add('collapsed');
+            document.getElementById('mainContent')?.classList.add('sidebar-collapsed');
+            syncSidebarOverlay();
+        };
+
+        closeSidebarBtn?.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeMobileSidebar();
+        });
+
+        sbBackdrop.addEventListener('click', closeMobileSidebar);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isSidebarMobileOpen()) {
+                closeMobileSidebar();
+            }
+        });
+
+        const obs = new MutationObserver(syncSidebarOverlay);
+        obs.observe(sidebarEl, { attributes: true, attributeFilter: ['class', 'style'] });
+        syncSidebarOverlay();
+    }
+
     // Sinkronisasi Tombol Tutup & Backdrop Overlay Sidebar Mobile
     const sidebarEl = document.getElementById('sidebar');
     const closeSidebarBtn = document.getElementById('sinadasMobileSidebarClose');

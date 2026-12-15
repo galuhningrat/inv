@@ -51,6 +51,9 @@
         }
     }
     @media (max-width: 1023px) {
+        .footer {
+            margin-left: 0 !important;
+        }
         .sinadas-brand-wrap {
             display: flex !important;
         }

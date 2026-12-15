@@ -339,7 +339,16 @@
             html.sinadas-sb-open #sidebar.collapsed {
                 width: var(--sidebar-width, 260px) !important;
             }
-            html.sinadas-sb-open #mainContent.sidebar-collapsed {
+            html.sinadas-sb-open #mainContent.sidebar-collapsed,
+            html.sinadas-sb-open .footer {
+                margin-left: var(--sidebar-width, 260px) !important;
+            }
+            .footer {
+                margin-left: var(--sidebar-collapsed-width, 72px) !important;
+                transition: none !important;
+            }
+            #sidebar:not(.collapsed) ~ .footer,
+            #mainContent:not(.sidebar-collapsed) + .footer {
                 margin-left: var(--sidebar-width, 260px) !important;
             }
             html.sinadas-sb-open #sidebar.collapsed .sidebar-header {
@@ -684,7 +693,7 @@
                         <div class="footer-logo">
                             <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="footer-logo-img">
                             <div class="footer-logo-text">
-                                <h3>SISTEM INVENTARIS</h3>
+                                <h3 class="sinadas-brand-title" style="font-size: 1.35rem !important; margin-bottom: 2px;">SINADAS</h3>
                                 <p>Sekolah Tinggi Teknologi Indonesia Cirebon</p>
                             </div>
                         </div>
@@ -714,15 +723,15 @@
                         <h4 class="footer-title">Kontak</h4>
                         <div class="footer-contact">
                             <div class="contact-item">
-                                <span class="contact-icon">📧</span>
+                                <span class="contact-icon" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></span>
                                 <span>akademik@stti.ac.id</span>
                             </div>
                             <div class="contact-item">
-                                <span class="contact-icon">📞</span>
+                                <span class="contact-icon" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>
                                 <span>081392637640</span>
                             </div>
                             <div class="contact-item">
-                                <span class="contact-icon">📍</span>
+                                <span class="contact-icon" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
                                 <span>Jalan Raya Cirebon Kuningan Desa Kondangsari</span>
                             </div>
                         </div>
@@ -844,6 +853,8 @@
             const isCollapsed = sidebar.classList.toggle('collapsed');
             mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
             document.documentElement.classList.toggle('sinadas-sb-open', !isCollapsed);
+            const ft = document.querySelector('.footer');
+            if (ft && window.innerWidth >= 1024) ft.style.marginLeft = isCollapsed ? '72px' : '260px';
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }
 

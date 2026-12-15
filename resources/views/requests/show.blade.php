@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Pengajuan ' . $assetRequest->request_id)
+@section('title', 'Form Pengajuan ' . $assetRequest->request_id)
 @section('page-title', 'Detail Pengajuan')
 
 @push('styles')
 <style>
     .req-toolbar-top {
-        max-width: 960px;
+        max-width: 900px;
         margin: 0 auto 1rem;
         display: flex;
         align-items: center;
@@ -15,20 +15,19 @@
         flex-wrap: wrap;
     }
     .req-paper-sheet {
-        max-width: 960px;
+        max-width: 900px;
         margin: 0 auto 2rem;
         background: #ffffff;
-        color: #0f172a;
+        color: #000000;
         border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-        padding: 2.25rem 2.5rem;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        border-radius: 4px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        padding: 2rem 2.4rem;
+        font-family: 'Times New Roman', Times, Georgia, serif;
     }
-    /* Pertahankan tampilan lembaran kertas putih bersih agar mudah dibaca & dicetak meski tema gelap aktif */
     body.dark-mode .main-content .req-paper-sheet {
         background-color: #ffffff !important;
-        color: #0f172a !important;
+        color: #000000 !important;
         border-color: #475569 !important;
     }
     body.dark-mode .main-content .req-paper-sheet h1,
@@ -37,233 +36,165 @@
     body.dark-mode .main-content .req-paper-sheet h4,
     body.dark-mode .main-content .req-paper-sheet strong,
     body.dark-mode .main-content .req-paper-sheet td,
+    body.dark-mode .main-content .req-paper-sheet th,
     body.dark-mode .main-content .req-paper-sheet p,
     body.dark-mode .main-content .req-paper-sheet span:not(.status-badge) {
-        color: #0f172a !important;
-    }
-    body.dark-mode .main-content .req-paper-sheet .req-muted {
-        color: #475569 !important;
-    }
-    body.dark-mode .main-content .req-paper-sheet table thead th {
-        background: #f1f5f9 !important;
-        color: #0f172a !important;
-        border-color: #94a3b8 !important;
-    }
-    body.dark-mode .main-content .req-paper-sheet table tbody td {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border-color: #cbd5e1 !important;
-    }
-    body.dark-mode .main-content .req-paper-sheet .req-box-soft {
-        background: #f8fafc !important;
-        border-color: #cbd5e1 !important;
+        color: #000000 !important;
+        background: transparent !important;
     }
 
+    /* Kop surat asli tanpa garis tambahan */
     .req-letterhead {
-        border-bottom: 3px double #0f172a;
-        padding-bottom: 1rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.1rem;
         text-align: center;
     }
     .req-letterhead img {
         width: 100%;
-        max-height: 135px;
+        max-height: 145px;
         object-fit: contain;
         display: block;
         margin: 0 auto;
     }
+
     .req-doc-title-block {
         text-align: center;
-        margin-bottom: 1.75rem;
+        margin-bottom: 1.25rem;
     }
     .req-doc-title-block h2 {
         margin: 0;
-        font-size: 1.18rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
+        font-size: 1.12rem;
+        font-weight: 700;
+        line-height: 1.35;
         text-transform: uppercase;
-        text-decoration: underline;
-        color: #0f172a;
+        color: #000000;
     }
-    .req-doc-title-block .req-doc-number {
+    .req-doc-meta-pill {
         margin-top: 0.35rem;
-        font-size: 0.92rem;
-        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.82rem;
         color: #334155;
     }
 
-    .req-meta-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
-        margin-bottom: 1.75rem;
-        padding: 1rem 1.25rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        background: #f8fafc;
+    /* Tabel Identitas & Checklist Template STTI */
+    .stti-info-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+        margin-bottom: 1.35rem;
     }
-    .req-meta-table {
+    .stti-info-table td {
+        border: 1px solid #000000;
+        padding: 0.36rem 0.6rem;
+        vertical-align: top;
+        color: #000000;
+    }
+    .stti-info-table td:first-child {
+        width: 28%;
+        font-weight: 700;
+    }
+    .stti-chk-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 1.25rem;
+        align-items: center;
+    }
+    .stti-chk-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        white-space: nowrap;
+    }
+    .stti-chk-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        border: 1px solid #000000;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .stti-section-label {
+        font-size: 0.94rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin: 0 0 0.5rem 0.6rem;
+        color: #000000;
+    }
+
+    /* Tabel Rincian Barang Template STTI */
+    .stti-items-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 0.88rem;
+        margin-bottom: 1.5rem;
     }
-    .req-meta-table td {
-        padding: 0.28rem 0.2rem;
+    .stti-items-table th,
+    .stti-items-table td {
+        border: 1px solid #000000;
+        padding: 0.42rem 0.5rem;
         vertical-align: top;
+        color: #000000;
     }
-    .req-meta-table td {
-        padding: 0.3rem 0.25rem;
-        vertical-align: top;
-        line-height: 1.4;
-    }
-    .req-meta-table td:first-child {
-        width: 155px;
-        min-width: 155px;
-        white-space: nowrap;
-        color: #475569;
-        font-weight: 600;
-    }
-    .req-meta-table td:nth-child(2) {
-        width: 14px;
+    .stti-items-table th {
         text-align: center;
-        color: #475569;
+        font-weight: 700;
+        background: #ffffff;
+    }
+    .stti-items-table td.center { text-align: center; }
+    .stti-items-table td.num { text-align: right; white-space: nowrap; }
+    .stti-items-table tr.total-row td {
+        font-weight: 700;
     }
 
-    .req-section-heading {
-        font-size: 0.95rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: #0f172a;
-        margin: 0 0 0.75rem;
-        padding-bottom: 0.4rem;
-        border-bottom: 1.5px solid #0f172a;
-    }
-    .req-unit-caption {
-        background: #f1f5f9;
-        border: 1px solid #94a3b8;
-        border-bottom: none;
-        padding: 0.5rem 0.85rem;
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #0f172a;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-    .req-doc-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.84rem;
-        margin-bottom: 0;
-    }
-    .req-doc-table th,
-    .req-doc-table td {
-        border: 1px solid #94a3b8;
-        padding: 0.55rem 0.65rem;
-        vertical-align: top;
-        text-align: left;
-    }
-    .req-doc-table th {
-        background: #f1f5f9;
-        font-weight: 700;
-        color: #0f172a;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-    }
-    .req-doc-table td.num,
-    .req-doc-table th.num {
-        text-align: right;
-        white-space: nowrap;
-    }
-    .req-doc-table td.center,
-    .req-doc-table th.center {
-        text-align: center;
-    }
-
-    .req-totals-bar {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 2rem;
-        flex-wrap: wrap;
-        padding: 0.75rem 1rem;
-        border: 1px solid #94a3b8;
-        border-top: none;
-        background: #f1f5f9;
-        font-size: 0.88rem;
-        margin-bottom: 1.75rem;
-    }
-    .req-reason-box {
-        border: 1px solid #cbd5e1;
-        background: #f8fafc;
-        padding: 0.9rem 1.1rem;
-        border-radius: 4px;
-        font-size: 0.88rem;
-        line-height: 1.6;
-        margin-bottom: 1.75rem;
-    }
-
-    .req-signatures {
+    /* Tanda Tangan Resmi STTI */
+    .stti-signatures {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 2rem;
-        margin-top: 2.5rem;
-        padding-top: 0.5rem;
+        gap: 1.5rem;
+        margin-top: 2rem;
         text-align: center;
-        font-size: 0.84rem;
-        align-items: end;
+        font-size: 0.92rem;
+        color: #000000;
     }
-    .req-sig-box {
+    .stti-sig-col {
         display: flex;
         flex-direction: column;
         align-items: center;
     }
-    .req-sig-role {
+    .stti-sig-head {
         min-height: 2.6em;
         line-height: 1.35;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
     }
-    .req-sig-line {
-        width: 85%;
-        margin-top: 3.6rem;
-        border-top: 1px solid #0f172a;
-        padding-top: 0.35rem;
+    .stti-sig-name {
+        margin-top: 4rem;
         font-weight: 700;
-        min-height: 1.6em;
+        border-bottom: 1.5px dotted #000000;
+        min-width: 185px;
+        padding-bottom: 2px;
+    }
+    .stti-sig-name.solid-under {
+        border-bottom: 1.5px solid #000000;
     }
 
     .req-action-panel {
-        max-width: 960px;
+        max-width: 900px;
         margin: 0 auto 2rem;
+        font-family: 'Inter', sans-serif;
     }
 
     @media (max-width: 768px) {
-        .req-paper-sheet {
-            padding: 1.25rem 1rem;
-        }
-        .req-meta-grid {
-            grid-template-columns: 1fr;
-            gap: 0.75rem;
-        }
-        .req-signatures {
-            grid-template-columns: 1fr;
-            gap: 1.25rem;
-        }
+        .req-paper-sheet { padding: 1.15rem 0.9rem; }
+        .stti-info-table td:first-child { width: 38%; }
+        .stti-signatures { grid-template-columns: 1fr; gap: 1.5rem; }
     }
 
     @media print {
-        body * {
-            visibility: hidden;
-        }
-        .req-paper-sheet,
-        .req-paper-sheet * {
-            visibility: visible;
-        }
+        body * { visibility: hidden; }
+        .req-paper-sheet, .req-paper-sheet * { visibility: visible; }
         .req-paper-sheet {
             position: absolute;
             left: 0;
@@ -271,13 +202,11 @@
             width: 100%;
             max-width: 100%;
             margin: 0;
-            padding: 0.5cm 0.8cm;
+            padding: 0.4cm 0.7cm;
             border: none !important;
             box-shadow: none !important;
         }
-        .no-print {
-            display: none !important;
-        }
+        .no-print { display: none !important; }
     }
 </style>
 @endpush
@@ -290,285 +219,197 @@
         'Ditolak' => 'rejected',
         default => 'pending',
     };
-    $itemsByUnit = $assetRequest->items
-        ->groupBy(fn ($item) => $item->unit_id ?? ($assetRequest->unit_id ?? 0))
-        ->sortKeys();
-    $approvedTotal = $assetRequest->items->where('approval_status', 'approved')->sum(fn ($item) => $item->subtotal)
-        + $assetRequest->serviceItems->where('approval_status', 'approved')->sum(fn ($item) => $item->subtotal);
-    $rolledOverItems = $assetRequest->items->whereNotNull('rolled_from_item_id');
+
+    $allItems = $assetRequest->items;
+    $allServices = $assetRequest->serviceItems;
+
+    // Deteksi jenis barang untuk checkbox
+    $hasHabisPakai = $allItems->contains(fn ($i) => ($i->sifat_barang ?? '') === 'Habis Pakai');
+    $hasTidakHabisPakai = $allItems->contains(fn ($i) => ($i->sifat_barang ?? 'Tidak Habis Pakai') === 'Tidak Habis Pakai');
+    $hasJasa = $allServices->isNotEmpty();
+
+    // Deteksi kategori barang untuk checkbox
+    $catText = strtolower(
+        ($assetRequest->kategori_barang ?? '') . ' ' .
+        $allItems->map(fn ($i) => ($i->category ?? '') . ' ' . ($i->assetType->name ?? ''))->implode(' ')
+    );
+    $isAtk = str_contains($catText, 'atk') || str_contains($catText, 'tulis');
+    $isKonsumsi = str_contains($catText, 'konsumsi');
+    $isAlat = str_contains($catText, 'alat') || str_contains($catText, 'komputer') || str_contains($catText, 'elektronik') || str_contains($catText, 'periferal') || str_contains($catText, 'mesin');
+    $isFurniture = str_contains($catText, 'furniture') || str_contains($catText, 'mebel') || str_contains($catText, 'kursi') || str_contains($catText, 'meja');
+    $isLainnya = !$isAtk && !$isKonsumsi && !$isAlat && !$isFurniture && ($allItems->isNotEmpty() || $allServices->isNotEmpty());
+    $lainnyaLabel = $isLainnya ? ($assetRequest->kategori_barang ?: ($allItems->first()?->assetType?->name ?? $allItems->first()?->category ?? '')) : '';
+
+    // Deteksi alasan pengajuan untuk checkbox
+    $reasonType = $assetRequest->alasan_pengajuan ?? 'Pengadaan Baru';
+    $isBaru = str_contains(strtolower($reasonType), 'baru');
+    $isPenggantian = str_contains(strtolower($reasonType), 'ganti');
+    $isPengisianKembali = str_contains(strtolower($reasonType), 'kembali') || str_contains(strtolower($reasonType), 'ulang');
+
+    // Deteksi prioritas
+    $prio = $assetRequest->priority ?? 'Normal';
 @endphp
 
 <div class="req-toolbar-top no-print">
     <a href="{{ route('requests.index') }}" class="btn btn-secondary">← Kembali ke Daftar Pengajuan</a>
-    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Lembar Pengajuan</button>
+    <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Form Pengajuan</button>
 </div>
 
-<article class="req-paper-sheet" aria-label="Lembar Pengajuan Resmi STTI Cirebon">
-    {{-- KOP SURAT RESMI STTI CIREBON --}}
+<article class="req-paper-sheet" aria-label="Form Pengajuan Kebutuhan Barang STTI">
+    {{-- KOP SURAT RESMI (TANPA GARIS TAMBAHAN) --}}
     <header class="req-letterhead">
-        <img src="{{ asset('assets/kop-surat-stti-asli.jpg') }}" alt="Kop Surat Resmi Sekolah Tinggi Teknologi Indonesia Cirebon">
+        <img src="{{ asset('assets/kop-surat-stti-asli.jpg') }}" alt="Kop Surat Resmi Sekolah Tinggi Teknologi Indonesia">
     </header>
 
     <div class="req-doc-title-block">
-        <h2>Lembar Pengajuan Pengadaan Barang / Jasa</h2>
-        <div class="req-doc-number">
-            Nomor Dokumen: <strong>{{ $assetRequest->request_id }}</strong>
+        <h2>FORM<br>PENGAJUAN KEBUTUHAN BARANG</h2>
+        <div class="req-doc-meta-pill no-print">
+            No. Pengajuan: <strong>{{ $assetRequest->request_id }}</strong>
             &nbsp;·&nbsp;
             <span class="status-badge {{ $statusClass }}">{{ $assetRequest->status_label }}</span>
         </div>
     </div>
 
-    {{-- METADATA PENGAJUAN --}}
-    <div class="req-meta-grid req-box-soft">
-        <table class="req-meta-table">
-            <tr>
-                <td>Nama Pemohon</td>
-                <td>:</td>
-                <td><strong>{{ optional($assetRequest->requester)->name ?? '-' }}</strong></td>
-            </tr>
-            <tr>
-                <td>Jabatan / Peran</td>
-                <td>:</td>
-                <td>{{ optional($assetRequest->requester)->level ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>Unit Pengaju</td>
-                <td>:</td>
-                <td>{{ $assetRequest->unit->name ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td>Tanggal Pengajuan</td>
-                <td>:</td>
-                <td>{{ $assetRequest->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i') }} WIB</td>
-            </tr>
-        </table>
+    {{-- TABEL IDENTITAS & CHECKLIST SESUAI TEMPLATE RESMI STTI --}}
+    <table class="stti-info-table">
+        <tr>
+            <td>Unit/Departemen</td>
+            <td>{{ $assetRequest->unit->name ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Nama Pengusul</td>
+            <td>{{ optional($assetRequest->requester)->name ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Jabatan</td>
+            <td>{{ optional($assetRequest->requester)->level ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Tanggal Pengajuan</td>
+            <td>{{ $assetRequest->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y') }}</td>
+        </tr>
+        <tr>
+            <td>Estimasi Anggaran Total</td>
+            <td><strong>Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</strong></td>
+        </tr>
+        <tr>
+            <td>Jenis Barang</td>
+            <td>
+                <div class="stti-chk-group">
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $hasHabisPakai ? '✓' : '' }}</span> Habis Pakai</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $hasTidakHabisPakai ? '✓' : '' }}</span> Tidak Habis Pakai</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $hasJasa ? '✓' : '' }}</span> Jasa</span>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>Kategori Barang</td>
+            <td>
+                <div class="stti-chk-group">
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isAtk ? '✓' : '' }}</span> ATK</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isKonsumsi ? '✓' : '' }}</span> Konsumsi</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isAlat ? '✓' : '' }}</span> Alat</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isFurniture ? '✓' : '' }}</span> Furniture</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isLainnya ? '✓' : '' }}</span> Lainnya : {{ $lainnyaLabel ?: '...........' }}</span>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>Alasan Pengajuan</td>
+            <td>
+                <div class="stti-chk-group">
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isBaru ? '✓' : '' }}</span> Pengadaan Baru</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isPenggantian ? '✓' : '' }}</span> Penggantian</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ $isPengisianKembali ? '✓' : '' }}</span> Pengisian Kembali</span>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td>Prioritas Kebutuhan</td>
+            <td>
+                <div class="stti-chk-group">
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ str_contains(strtolower($prio), 'sangat') || str_contains(strtolower($prio), 'tinggi') ? '✓' : '' }}</span> Sangat Mendesak</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ strtolower($prio) === 'mendesak' || strtolower($prio) === 'sedang' ? '✓' : '' }}</span> Mendesak</span>
+                    <span class="stti-chk-item"><span class="stti-chk-box">{{ strtolower($prio) === 'normal' || strtolower($prio) === 'rendah' ? '✓' : '' }}</span> Normal</span>
+                </div>
+            </td>
+        </tr>
+    </table>
 
-        <table class="req-meta-table">
+    {{-- TABEL RINCIAN BARANG YANG DIBUTUHKAN --}}
+    <div class="stti-section-label">RINCIAN BARANG YANG DIBUTUHKAN</div>
+    <table class="stti-items-table">
+        <thead>
             <tr>
-                <td>Jenis Pengajuan</td>
-                <td>:</td>
-                <td>{{ $assetRequest->alasan_pengajuan }}</td>
+                <th style="width: 38px;">No.</th>
+                <th>Nama Barang</th>
+                <th style="width: 78px;">Kuantitas</th>
+                <th style="width: 72px;">Satuan</th>
+                <th style="width: 112px;">Harga</th>
+                <th style="width: 118px;">Jumlah</th>
+                <th style="width: 165px;">Keterangan</th>
             </tr>
-            @if ($assetRequest->jenis_barang)
-            <tr>
-                <td>Jenis Barang</td>
-                <td>:</td>
-                <td>{{ $assetRequest->jenis_barang }}</td>
+        </thead>
+        <tbody>
+            @php $rowNo = 1; @endphp
+            @foreach ($allItems as $item)
+                <tr>
+                    <td class="center">{{ $rowNo++ }}</td>
+                    <td>
+                        {{ $item->item_name }}
+                        @if ($item->specification)
+                            <div style="font-size: 0.8rem;">({{ $item->specification }})</div>
+                        @endif
+                    </td>
+                    <td class="center">{{ $item->quantity }}</td>
+                    <td class="center">{{ $item->unit }}</td>
+                    <td class="num">{{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}</td>
+                    <td class="num">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                    <td>
+                        {{ $item->reason ?: $assetRequest->reason }}
+                        @if ($item->approval_status !== 'pending')
+                            <div style="font-size: 0.78rem; font-weight: 700;">[{{ $item->approval_status_label }}]</div>
+                        @endif
+                    </td>
+                </tr>
+            @endforeach
+            @foreach ($allServices as $srv)
+                <tr>
+                    <td class="center">{{ $rowNo++ }}</td>
+                    <td>{{ $srv->item_name }} <em>(Jasa)</em></td>
+                    <td class="center">{{ $srv->quantity }}</td>
+                    <td class="center">{{ $srv->unit }}</td>
+                    <td class="num">{{ $srv->estimated_price_per_unit ? 'Rp ' . number_format($srv->estimated_price_per_unit, 0, ',', '.') : '-' }}</td>
+                    <td class="num">Rp {{ number_format($srv->subtotal, 0, ',', '.') }}</td>
+                    <td>{{ $srv->reason ?: $assetRequest->reason }}</td>
+                </tr>
+            @endforeach
+            <tr class="total-row">
+                <td colspan="5" class="center">TOTAL</td>
+                <td class="num">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</td>
+                <td></td>
             </tr>
-            @endif
-            @if ($assetRequest->kategori_barang)
-            <tr>
-                <td>Kategori</td>
-                <td>:</td>
-                <td>{{ $assetRequest->kategori_barang }}</td>
-            </tr>
-            @endif
-            @if ($assetRequest->relatedAsset)
-            <tr>
-                <td>Aset Terkait</td>
-                <td>:</td>
-                <td>{{ $assetRequest->relatedAsset->asset_id }} — {{ $assetRequest->relatedAsset->name }}</td>
-            </tr>
-            @endif
-            <tr>
-                <td>Tingkat Prioritas</td>
-                <td>:</td>
-                <td><strong>{{ $assetRequest->priority }}</strong></td>
-            </tr>
-        </table>
-    </div>
+        </tbody>
+    </table>
 
-    {{-- BANNER ROLLOVER (JIKA ADA) --}}
-    @if ($rolledOverItems->isNotEmpty())
-        <div class="req-reason-box" style="border-left: 4px solid #f59e0b; background: #fffbeb;">
-            <strong>📋 Riwayat Penangguhan Sebelumnya</strong>
-            <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem;">
-                @foreach ($rolledOverItems as $item)
-                    @php $original = $item->rolledFrom; @endphp
-                    @if ($original)
-                        <li>
-                            <strong>{{ $item->item_name }}</strong> — Ditangguhkan oleh {{ optional($original->approver)->name ?? '-' }} ({{ $original->approved_at ? $original->approved_at->format('d M Y') : '-' }}): {{ $original->approval_notes ?? '-' }}
-                        </li>
-                    @endif
-                @endforeach
-            </ul>
+    {{-- PENGESAHAN TANDA TANGAN SESUAI TEMPLATE RESMI STTI --}}
+    <div class="stti-signatures">
+        <div class="stti-sig-col">
+            <div class="stti-sig-head">Dibuat :</div>
+            <div class="stti-sig-name">{{ optional($assetRequest->requester)->name ?? "\u{00A0}" }}</div>
         </div>
-    @endif
-
-    {{-- RINCIAN BARANG YANG DIAJUKAN --}}
-    <h3 class="req-section-heading">I. Rincian Barang yang Diajukan</h3>
-    @forelse ($itemsByUnit as $unitId => $items)
-        @php
-            $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Tidak Diketahui');
-        @endphp
-        <div class="req-unit-caption">
-            <span>Unit Tujuan: {{ $unitName }}</span>
-            <span>{{ $items->count() }} item</span>
+        <div class="stti-sig-col">
+            <div class="stti-sig-head">Penanggung Jawab</div>
+            <div class="stti-sig-name">{{ optional($assetRequest->verifier)->name ?? "\u{00A0}" }}</div>
         </div>
-        <div class="table-wrapper">
-            <table class="req-doc-table">
-                <thead>
-                    <tr>
-                        <th class="center" style="width: 36px;">No</th>
-                        <th>Nama Barang &amp; Spesifikasi</th>
-                        <th style="width: 150px;">Kategori / Sifat</th>
-                        <th class="center" style="width: 85px;">Volume</th>
-                        <th class="num" style="width: 115px;">Harga Satuan</th>
-                        <th class="num" style="width: 120px;">Subtotal</th>
-                        <th class="center" style="width: 105px;">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($items as $item)
-                        <tr>
-                            <td class="center">{{ $loop->iteration }}</td>
-                            <td>
-                                <strong>{{ $item->item_name }}</strong>
-                                @if ($item->specification)
-                                    <div class="req-muted" style="font-size: 0.78rem; margin-top: 2px;">Spek: {{ $item->specification }}</div>
-                                @endif
-                                @if ($item->reason)
-                                    <div class="req-muted" style="font-size: 0.78rem;">Keperluan: {{ $item->reason }}</div>
-                                @endif
-                                @if ($item->alasan_pengajuan && $item->alasan_pengajuan !== 'Pengadaan Baru')
-                                    <div class="req-muted" style="font-size: 0.76rem;">Alasan: {{ $item->alasan_pengajuan }}</div>
-                                @endif
-                                @if ($item->relatedAsset)
-                                    <div class="req-muted" style="font-size: 0.76rem;">Aset terkait: {{ $item->relatedAsset->asset_id }}</div>
-                                @endif
-                            </td>
-                            <td>
-                                <div>{{ $item->item_type }} · {{ $item->sifat_barang ?? 'Tetap' }}</div>
-                                <div class="req-muted" style="font-size: 0.76rem;">
-                                    @if ($item->item_type === 'Fisik' && $item->sifat_barang === 'Habis Pakai')
-                                        {{ \App\Models\AssetRequestItem::HABIS_PAKAI_CATEGORIES[$item->category] ?? ($item->category ?? '-') }}
-                                    @elseif ($item->item_type === 'Fisik')
-                                        {{ $item->assetType->name ?? '-' }}
-                                    @else
-                                        {{ \App\Models\IntangibleAsset::CATEGORIES[$item->category] ?? ($item->category ?? '-') }}
-                                    @endif
-                                </div>
-                                @if (!is_null($item->received_quantity))
-                                    <div style="font-size: 0.75rem; font-weight: 600;">Diterima: {{ $item->received_quantity }}/{{ $item->quantity }}</div>
-                                @endif
-                            </td>
-                            <td class="center">{{ $item->quantity }} {{ $item->unit }}</td>
-                            <td class="num">{{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}</td>
-                            <td class="num"><strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong></td>
-                            <td class="center">
-                                <span class="status-badge {{ $item->approval_status === 'approved' ? 'approved' : ($item->approval_status === 'rejected' ? 'rejected' : 'pending') }}">
-                                    {{ $item->approval_status_label }}
-                                </span>
-                                @if ($item->approval_notes)
-                                    <div class="req-muted" style="font-size: 0.72rem; margin-top: 3px;">{{ $item->approval_notes }}</div>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @empty
-        <p class="req-muted">Tidak ada item barang.</p>
-    @endforelse
-
-    {{-- RINCIAN JASA JIKA ADA --}}
-    @if ($assetRequest->serviceItems->isNotEmpty())
-        <h3 class="req-section-heading" style="margin-top: 1.5rem;">Rincian Jasa yang Diajukan</h3>
-        @php
-            $serviceItemsByUnit = $assetRequest->serviceItems
-                ->groupBy(fn ($item) => $item->unit_id ?? ($assetRequest->unit_id ?? 0))
-                ->sortKeys();
-        @endphp
-        @foreach ($serviceItemsByUnit as $unitId => $items)
-            @php $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Tidak Diketahui'); @endphp
-            <div class="req-unit-caption">
-                <span>Unit Tujuan: {{ $unitName }}</span>
-                <span>{{ $items->count() }} jasa</span>
-            </div>
-            <div class="table-wrapper">
-                <table class="req-doc-table">
-                    <thead>
-                        <tr>
-                            <th class="center" style="width: 36px;">No</th>
-                            <th>Uraian Jasa &amp; Detail</th>
-                            <th class="center" style="width: 90px;">Volume</th>
-                            <th class="num" style="width: 120px;">Est. Harga</th>
-                            <th class="num" style="width: 125px;">Subtotal</th>
-                            <th class="center" style="width: 105px;">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($items as $item)
-                            <tr>
-                                <td class="center">{{ $loop->iteration }}</td>
-                                <td>
-                                    <strong>{{ $item->item_name }}</strong>
-                                    @if ($item->reason)
-                                        <div class="req-muted" style="font-size: 0.78rem;">{{ $item->reason }}</div>
-                                    @endif
-                                </td>
-                                <td class="center">{{ $item->quantity }} {{ $item->unit }}</td>
-                                <td class="num">{{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}</td>
-                                <td class="num"><strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong></td>
-                                <td class="center">
-                                    <span class="status-badge {{ $item->approval_status === 'approved' ? 'approved' : ($item->approval_status === 'rejected' ? 'rejected' : 'pending') }}">
-                                        {{ $item->approval_status_label }}
-                                    </span>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endforeach
-    @endif
-
-    {{-- REKAP TOTAL ANGGARAN --}}
-    <div class="req-totals-bar req-box-soft">
-        <div>
-            <span class="req-muted">Total Estimasi Pengajuan:</span>
-            <strong style="font-size: 1rem; margin-left: 0.35rem;">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</strong>
-        </div>
-        <div>
-            <span class="req-muted">Total Disetujui:</span>
-            <strong style="font-size: 1rem; margin-left: 0.35rem;">Rp {{ number_format($approvedTotal, 0, ',', '.') }}</strong>
-        </div>
-    </div>
-
-    {{-- ALASAN / LATAR BELAKANG --}}
-    <h3 class="req-section-heading">II. Alasan / Latar Belakang Kebutuhan</h3>
-    <div class="req-reason-box req-box-soft">
-        {{ $assetRequest->reason }}
-    </div>
-
-    {{-- PENGESAHAN & TANDA TANGAN DOKUMEN --}}
-    <div class="req-signatures">
-        <div class="req-sig-box">
-            <div class="req-sig-role">
-                <span>Diajukan oleh,</span>
-                <strong>{{ optional($assetRequest->requester)->level ?? 'Pemohon' }}</strong>
-            </div>
-            <div class="req-sig-line">{{ optional($assetRequest->requester)->name ?? '________________________' }}</div>
-        </div>
-        <div class="req-sig-box">
-            <div class="req-sig-role">
-                <span>Diverifikasi oleh,</span>
-                <strong>PJ Pengadaan / Sarpras</strong>
-            </div>
-            <div class="req-sig-line">{{ optional($assetRequest->verifier)->name ?? "\u{00A0}" }}</div>
-        </div>
-        <div class="req-sig-box">
-            <div class="req-sig-role">
-                <span>Mengetahui / Menyetujui,</span>
-                <strong>Ketua STTI Cirebon</strong>
-            </div>
-            <div class="req-sig-line">{{ optional($assetRequest->approver)->name ?? "\u{00A0}" }}</div>
+        <div class="stti-sig-col">
+            <div class="stti-sig-head">Disetujui :<br>Ketua STTI</div>
+            <div class="stti-sig-name solid-under">{{ optional($assetRequest->approver)->name ?? 'Muhammad Sugiarto, M.M' }}</div>
         </div>
     </div>
 </article>
 
-{{-- PANEL WORKFLOW, RIWAYAT & TOMBOL AKSI (NON-CETAK) --}}
+{{-- PANEL WORKFLOW, ARSIP FPB & TOMBOL AKSI (NON-CETAK) --}}
 <div class="req-action-panel no-print">
     @if ($assetRequest->decisionEvents->isNotEmpty())
         <div class="data-table-container" style="margin-bottom: 1.5rem;">
@@ -614,18 +455,6 @@
         </div>
     @endif
 
-    @if ($assetRequest->disbursed_by || $assetRequest->confirmed_by)
-        <div class="data-table-container" style="margin-bottom: 1.5rem; padding: 1.25rem;">
-            @if ($assetRequest->disbursed_by)
-                <p style="margin: 0 0 0.4rem;"><strong>Pencairan Dana:</strong> {{ optional($assetRequest->disburser)->name ?? '-' }} ({{ $assetRequest->disbursed_at?->format('d F Y H:i') ?? '-' }})</p>
-            @endif
-            @if ($assetRequest->confirmed_by)
-                <p style="margin: 0;"><strong>Konfirmasi Penerimaan Fisik:</strong> {{ optional($assetRequest->confirmer)->name ?? '-' }} ({{ $assetRequest->confirmed_at?->format('d F Y H:i') ?? '-' }})</p>
-            @endif
-        </div>
-    @endif
-
-    {{-- DOKUMEN FORM PENERIMAAN BARANG (FPB) --}}
     @if ($assetRequest->receipts && $assetRequest->receipts->count() > 0)
         <div class="data-table-container" style="margin-bottom: 1.5rem; padding: 1.25rem;">
             <h4 style="margin: 0 0 0.85rem;">📄 Dokumen Form Penerimaan Barang (FPB — STTI)</h4>
@@ -655,7 +484,6 @@
         </div>
     @endif
 
-    {{-- TOMBOL AKSI WORKFLOW --}}
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
         @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
             @can('show-procurement-offer-management-link')
@@ -665,7 +493,6 @@
             @endcan
         @endif
 
-        
         @can('verify', $assetRequest)
             <form method="POST" action="{{ route('requests.verify', $assetRequest) }}">
                 @csrf

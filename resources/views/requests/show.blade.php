@@ -583,9 +583,19 @@
         @endif
 
         @can('verify', $assetRequest)
-            <form method="POST" action="{{ route('requests.verify', $assetRequest) }}">
+            <form action="{{ route('requests.verify', $assetRequest) }}" method="POST"
+                style="width: 100%; max-width: 640px; background: var(--card-bg, #ffffff); border: 1px solid var(--border-color, #cbd5e1); border-radius: 10px; padding: 1.25rem; text-align: left; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);">
                 @csrf
-                <button type="submit" class="btn btn-primary">✓ Verifikasi</button>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="verification_notes" style="display: block; font-weight: 600; margin-bottom: 0.4rem;">
+                        Catatan Verifikasi <span style="font-weight: 400; color: var(--text-secondary);">(Opsional, tampil pada Riwayat Workflow)</span>
+                    </label>
+                    <textarea id="verification_notes" name="verification_notes" class="form-control" rows="3"
+                        placeholder="Tuliskan catatan pemeriksaan spesifikasi, kelengkapan, atau estimasi harga...">{{ old('verification_notes') }}</textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Simpan catatan dan verifikasi pengajuan ini?')">✓ Verifikasi Pengajuan</button>
+                </div>
             </form>
         @endcan
 

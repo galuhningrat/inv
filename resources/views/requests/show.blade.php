@@ -111,13 +111,21 @@
         padding: 0.28rem 0.2rem;
         vertical-align: top;
     }
+    .req-meta-table td {
+        padding: 0.3rem 0.25rem;
+        vertical-align: top;
+        line-height: 1.4;
+    }
     .req-meta-table td:first-child {
-        width: 140px;
+        width: 155px;
+        min-width: 155px;
+        white-space: nowrap;
         color: #475569;
         font-weight: 600;
     }
     .req-meta-table td:nth-child(2) {
-        width: 12px;
+        width: 14px;
+        text-align: center;
         color: #475569;
     }
 
@@ -149,7 +157,7 @@
         width: 100%;
         border-collapse: collapse;
         font-size: 0.84rem;
-        margin-bottom: 1rem;
+        margin-bottom: 0;
     }
     .req-doc-table th,
     .req-doc-table td {
@@ -178,12 +186,14 @@
     .req-totals-bar {
         display: flex;
         justify-content: flex-end;
-        gap: 1.75rem;
+        align-items: center;
+        gap: 2rem;
         flex-wrap: wrap;
         padding: 0.75rem 1rem;
         border: 1px solid #94a3b8;
-        background: #f8fafc;
-        font-size: 0.9rem;
+        border-top: none;
+        background: #f1f5f9;
+        font-size: 0.88rem;
         margin-bottom: 1.75rem;
     }
     .req-reason-box {
@@ -199,23 +209,32 @@
     .req-signatures {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 1.5rem;
-        margin-top: 2.25rem;
-        padding-top: 1rem;
+        gap: 2rem;
+        margin-top: 2.5rem;
+        padding-top: 0.5rem;
         text-align: center;
         font-size: 0.84rem;
+        align-items: end;
     }
     .req-sig-box {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        min-height: 115px;
+        align-items: center;
+    }
+    .req-sig-role {
+        min-height: 2.6em;
+        line-height: 1.35;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
     }
     .req-sig-line {
-        margin-top: 3.2rem;
+        width: 85%;
+        margin-top: 3.6rem;
         border-top: 1px solid #0f172a;
-        padding-top: 0.3rem;
+        padding-top: 0.35rem;
         font-weight: 700;
+        min-height: 1.6em;
     }
 
     .req-action-panel {
@@ -320,7 +339,7 @@
             <tr>
                 <td>Tanggal Pengajuan</td>
                 <td>:</td>
-                <td>{{ $assetRequest->created_at->timezone('Asia/Jakarta')->format('d F Y, H:i') }} WIB</td>
+                <td>{{ $assetRequest->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i') }} WIB</td>
             </tr>
         </table>
 
@@ -526,25 +545,25 @@
     {{-- PENGESAHAN & TANDA TANGAN DOKUMEN --}}
     <div class="req-signatures">
         <div class="req-sig-box">
-            <div>
-                <div>Diajukan oleh,</div>
-                <div class="req-muted">{{ optional($assetRequest->requester)->level ?? 'Pemohon' }}</div>
+            <div class="req-sig-role">
+                <span>Diajukan oleh,</span>
+                <strong>{{ optional($assetRequest->requester)->level ?? 'Pemohon' }}</strong>
             </div>
-            <div class="req-sig-line">{{ optional($assetRequest->requester)->name ?? '' }}</div>
+            <div class="req-sig-line">{{ optional($assetRequest->requester)->name ?? '________________________' }}</div>
         </div>
         <div class="req-sig-box">
-            <div>
-                <div>Diverifikasi oleh,</div>
-                <div class="req-muted">PJ Pengadaan / Sarpras</div>
+            <div class="req-sig-role">
+                <span>Diverifikasi oleh,</span>
+                <strong>PJ Pengadaan / Sarpras</strong>
             </div>
-            <div class="req-sig-line">{{ optional($assetRequest->verifier)->name ?? '' }}</div>
+            <div class="req-sig-line">{{ optional($assetRequest->verifier)->name ?? "\u{00A0}" }}</div>
         </div>
         <div class="req-sig-box">
-            <div>
-                <div>Mengetahui / Menyetujui,</div>
-                <div class="req-muted">Ketua STTI Cirebon</div>
+            <div class="req-sig-role">
+                <span>Mengetahui / Menyetujui,</span>
+                <strong>Ketua STTI Cirebon</strong>
             </div>
-            <div class="req-sig-line">{{ optional($assetRequest->approver)->name ?? '________________________' }}</div>
+            <div class="req-sig-line">{{ optional($assetRequest->approver)->name ?? "\u{00A0}" }}</div>
         </div>
     </div>
 </article>
@@ -646,8 +665,7 @@
             @endcan
         @endif
 
-        <a href="{{ route('requests.index') }}" class="btn btn-secondary">Kembali</a>
-
+        
         @can('verify', $assetRequest)
             <form method="POST" action="{{ route('requests.verify', $assetRequest) }}">
                 @csrf

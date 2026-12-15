@@ -84,6 +84,113 @@
         line-height: 1.4 !important;
         white-space: nowrap !important;
     }
+    /* ==================== UNIFIED MODERN EASY TOUCH (ALL PAGES) ==================== */
+    .sinadas-et-btn {
+        position: fixed !important;
+        right: 20px !important;
+        bottom: 84px !important;
+        width: 56px !important;
+        height: 56px !important;
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        border: 2px solid rgba(255, 255, 255, 0.85) !important;
+        border-radius: 50% !important;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: grab !important;
+        z-index: 99999 !important;
+        touch-action: none !important;
+        user-select: none !important;
+        transition: opacity 0.25s ease, transform 0.2s ease !important;
+    }
+    .sinadas-et-btn.is-faded {
+        opacity: 0.55 !important;
+    }
+    .sinadas-et-btn:hover,
+    .sinadas-et-btn:active {
+        opacity: 1 !important;
+        transform: scale(1.04) !important;
+    }
+    .sinadas-et-btn img {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 4px !important;
+        background: #ffffff !important;
+        border-radius: 50% !important;
+        object-fit: contain !important;
+        pointer-events: none !important;
+    }
+    .sinadas-et-menu {
+        position: fixed !important;
+        right: 20px !important;
+        bottom: 150px !important;
+        display: none !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        gap: 10px !important;
+        z-index: 99998 !important;
+    }
+    .sinadas-et-menu.is-open {
+        display: flex !important;
+    }
+    .sinadas-et-menu.is-left {
+        left: 20px !important;
+        right: auto !important;
+        align-items: flex-start !important;
+    }
+    .sinadas-et-menu.is-left .sinadas-et-item {
+        flex-direction: row-reverse !important;
+        padding: 6px 14px 6px 6px !important;
+    }
+    .sinadas-et-item {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        width: auto !important;
+        min-width: max-content !important;
+        height: 44px !important;
+        padding: 6px 6px 6px 14px !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 999px !important;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16) !important;
+        color: #0f172a !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        text-decoration: none !important;
+    }
+    .sinadas-et-item .et-ico {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        background: #eff6ff !important;
+        color: #2563eb !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+    }
+    .sinadas-et-item:hover,
+    .sinadas-et-item:active {
+        background: #f8fafc !important;
+        border-color: #2563eb !important;
+        transform: translateY(-1px) !important;
+    }
+    body.dark-mode .sinadas-et-item {
+        background: #1e293b !important;
+        border-color: #475569 !important;
+        color: #f8fafc !important;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5) !important;
+    }
+    body.dark-mode .sinadas-et-item .et-ico {
+        background: rgba(59, 130, 246, 0.25) !important;
+        color: #93c5fd !important;
+    }
     /* ==================== KOMPAKSI LEBAR KOLOM MASTER DATA ASET ==================== */
     @media (min-width: 1024px) {
         #assetsContent .data-table,
@@ -508,78 +615,7 @@
     }
 
     /* EasyTouch Global untuk halaman daftar selain assets-inv (menyamai gaya asli assets-inv) */
-    .sinadas-et-btn {
-        position: fixed;
-        right: 20px;
-        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-        width: 52px;
-        height: 52px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.38);
-        z-index: 945;
-        cursor: grab;
-        user-select: none;
-        touch-action: none;
-        transition: opacity 0.35s ease, transform 0.35s ease, box-shadow 0.2s ease;
-    }
-    .sinadas-et-btn img {
-        width: 30px;
-        height: 30px;
-        object-fit: contain;
-        pointer-events: none;
-    }
-    .sinadas-et-btn.faded {
-        opacity: 0.42;
-    }
-    .sinadas-et-btn.faded.snap-right {
-        transform: translateX(34%);
-    }
-    .sinadas-et-btn.faded.snap-left {
-        transform: translateX(-34%);
-    }
-    .sinadas-et-btn:hover,
-    .sinadas-et-btn:focus-visible {
-        opacity: 1 !important;
-        transform: translateX(0) !important;
-    }
-    .sinadas-et-menu {
-        position: fixed;
-        right: 20px;
-        bottom: calc(144px + env(safe-area-inset-bottom, 0px));
-        z-index: 946;
-        min-width: 195px;
-        padding: 6px;
-        border-radius: 12px;
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
-        display: none;
-        flex-direction: column;
-        gap: 4px;
-    }
-    .sinadas-et-menu.active { display: flex; }
-    .sinadas-et-menu.snap-left { right: auto; left: 20px; }
-    .sinadas-et-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 44px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        border: none;
-        background: transparent;
-        color: var(--text-primary, #0f172a);
-        font: inherit;
-        font-size: 0.875rem;
-        cursor: pointer;
-        text-align: left;
-    }
-    .sinadas-et-item:hover { background: rgba(37, 99, 235, 0.08); }
+    
     body.dark-mode .sinadas-et-menu {
         background: var(--card-bg, #1e293b);
         border-color: rgba(148, 163, 184, 0.2);

@@ -91,7 +91,7 @@
     .stti-info-table td:last-child,
     .stti-items-table th:last-child,
     .stti-items-table td:last-child {
-        border-right: 1.5px solid #000000 !important;
+        border-right: 2px solid #000000 !important;
     }
     .stti-info-table td {
         border: 1px solid #000000 !important;

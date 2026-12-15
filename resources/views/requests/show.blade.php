@@ -150,30 +150,43 @@
         font-weight: 700;
     }
 
-    /* Tanda Tangan Resmi STTI */
+    /* Proporsi Kolom Tabel Rincian Barang agar Rapi & Tidak Tinggi Ke Bawah */
+    .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 36px; text-align: center; }
+    .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 29%; }
+    .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 68px; text-align: center; }
+    .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 62px; text-align: center; }
+    .stti-items-table th:nth-child(5), .stti-items-table td:nth-child(5) { width: 105px; }
+    .stti-items-table th:nth-child(6), .stti-items-table td:nth-child(6) { width: 112px; }
+    .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: auto; }
+
+    /* Tanda Tangan Resmi STTI (3 Kolom Horizontal Sejajar) */
     .stti-signatures {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.5rem;
-        margin-top: 2rem;
+        display: table !important;
+        width: 100% !important;
+        table-layout: fixed !important;
+        margin-top: 1.75rem;
         text-align: center;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         color: #000000;
+        page-break-inside: avoid;
+        break-inside: avoid;
     }
     .stti-sig-col {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        display: table-cell !important;
+        width: 33.33% !important;
+        vertical-align: top;
+        padding: 0 0.5rem;
     }
     .stti-sig-head {
-        min-height: 2.6em;
+        min-height: 2.5em;
         line-height: 1.35;
     }
     .stti-sig-name {
-        margin-top: 4rem;
+        display: inline-block;
+        margin-top: 3.4rem;
         font-weight: 700;
         border-bottom: 1.5px dotted #000000;
-        min-width: 185px;
+        min-width: 170px;
         padding-bottom: 2px;
     }
     .stti-sig-name.solid-under {
@@ -186,27 +199,76 @@
         font-family: 'Inter', sans-serif;
     }
 
-    @media (max-width: 768px) {
+    @media screen and (max-width: 768px) {
         .req-paper-sheet { padding: 1.15rem 0.9rem; }
         .stti-info-table td:first-child { width: 38%; }
-        .stti-signatures { grid-template-columns: 1fr; gap: 1.5rem; }
+        .stti-signatures { display: flex !important; flex-direction: column; gap: 1.4rem; }
+        .stti-sig-col { display: block !important; width: 100% !important; }
+    }
+
+    @page {
+        size: A4 portrait;
+        margin: 1cm 1.2cm;
     }
 
     @media print {
-        body * { visibility: hidden; }
-        .req-paper-sheet, .req-paper-sheet * { visibility: visible; }
+        html, body {
+            background: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            height: auto !important;
+        }
+        .sidebar, .navbar, .footer, .sinadas-btt, .sinadas-et-btn, .sinadas-et-menu, .no-print, .req-action-panel, .modal {
+            display: none !important;
+        }
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
         .req-paper-sheet {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            max-width: 100%;
-            margin: 0;
-            padding: 0.4cm 0.7cm;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
             border: none !important;
             box-shadow: none !important;
+            font-size: 10.5pt !important;
         }
-        .no-print { display: none !important; }
+        .req-letterhead {
+            margin-bottom: 0.7rem !important;
+        }
+        .req-letterhead img {
+            max-height: 115px !important;
+        }
+        .req-doc-title-block {
+            margin-bottom: 0.85rem !important;
+        }
+        .req-doc-title-block h2 {
+            font-size: 12pt !important;
+        }
+        .stti-info-table {
+            margin-bottom: 0.9rem !important;
+            font-size: 9.5pt !important;
+        }
+        .stti-info-table td {
+            padding: 0.25rem 0.45rem !important;
+        }
+        .stti-items-table {
+            margin-bottom: 1rem !important;
+            font-size: 9pt !important;
+        }
+        .stti-items-table th,
+        .stti-items-table td {
+            padding: 0.3rem 0.4rem !important;
+        }
+        .stti-signatures {
+            margin-top: 1.25rem !important;
+            font-size: 9.5pt !important;
+        }
+        .stti-sig-name {
+            margin-top: 2.8rem !important;
+        }
     }
 </style>
 @endpush

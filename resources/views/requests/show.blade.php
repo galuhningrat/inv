@@ -525,6 +525,10 @@
                                             'service_item_approved' => 'Jasa Disetujui',
                                             'service_item_rejected' => 'Jasa Ditolak',
                                             'service_item_deferred' => 'Jasa Ditangguhkan',
+                                'verified' => 'Diverifikasi',
+                                'rejected' => 'Ditolak',
+                                'disbursed' => 'Dana Dicairkan',
+                                'confirmed' => 'Penerimaan Fisik Dikonfirmasi',
                                             default => str($event->action)->replace('_', ' ')->title(),
                                         };
                                     @endphp
@@ -614,6 +618,30 @@
         @can('receive', $assetRequest)
             <a href="{{ route('requests.receive.create', $assetRequest) }}" class="btn btn-primary">Registrasi Aset</a>
         @endcan
+    </div>
+</div>
+
+{{-- MODAL VERIFY --}}
+<div id="verifyModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Verifikasi Pengajuan</h3>
+            <button class="close-modal" onclick="closeVerifyModal()">×</button>
+        </div>
+        <form action="{{ route('requests.verify', $assetRequest) }}" method="POST">
+            @csrf
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="verification_notes">Catatan Verifikasi (Opsional)</label>
+                    <textarea id="verification_notes" name="verification_notes" class="form-control" rows="4"
+                        placeholder="Contoh: Spesifikasi dan estimasi harga telah diperiksa dan sesuai standar pengadaan."></textarea>
+                </div>
+            </div>
+            <div class="btn-group" style="justify-content: flex-end; padding: 1rem 1.5rem; border-top: 1px solid var(--border-color);">
+                <button type="button" class="btn btn-secondary" onclick="closeVerifyModal()">Batal</button>
+                <button type="submit" class="btn btn-success">✓ Konfirmasi Verifikasi</button>
+            </div>
+        </form>
     </div>
 </div>
 

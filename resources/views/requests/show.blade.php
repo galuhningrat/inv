@@ -231,6 +231,22 @@
         vertical-align: top !important;
         line-height: 1.5 !important;
     }
+    div.req-action-panel .table-wrapper {
+        overflow-x: visible !important;
+    }
+    div.req-action-panel table.data-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+    }
+    div.req-action-panel table.data-table th,
+    div.req-action-panel table.data-table td {
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        vertical-align: top !important;
+        line-height: 1.5 !important;
+    }
     .req-action-panel {
         max-width: 900px;
         margin: 0 auto 2rem;

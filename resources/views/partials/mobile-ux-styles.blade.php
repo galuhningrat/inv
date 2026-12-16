@@ -223,6 +223,91 @@
             border-bottom-color: #334155 !important;
         }
     }
+    /* ==================== PENYELARASAN GLOBAL UI/UX MOBILE (SEMUA HALAMAN) ==================== */
+    @media (max-width: 768px) {
+        /* 1. Hilangkan duplikasi judul kartu saat navbar atas sudah menampilkan judul modul */
+        .data-table-container > .table-header > .table-title,
+        .data-table-container > .table-header > div:first-child > .table-title {
+            display: none !important;
+        }
+
+        /* 2. Rapikan container header kartu & seragamkan tombol aksi utama mobile */
+        .data-table-container > .table-header {
+            padding: 0.85rem 1rem !important;
+            gap: 0.65rem !important;
+        }
+        .data-table-container > .table-header > div {
+            width: 100% !important;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 0.6rem !important;
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        .data-table-container > .table-header a.btn,
+        .data-table-container > .table-header button.btn {
+            flex: 1 1 auto !important;
+            min-height: 44px !important;
+            padding: 0.6rem 1rem !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 0.45rem !important;
+            white-space: nowrap !important;
+            margin: 0 !important;
+        }
+
+        /* 3. Perbaiki padding input pencarian pada mobile bar (tidak menjorok ke tengah) */
+        .sinadas-m-search-wrap input {
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
+            border-radius: 10px !important;
+        }
+        .sinadas-m-filter-btn {
+            min-height: 44px !important;
+            padding: 0 1rem !important;
+            border-radius: 10px !important;
+            font-size: 0.875rem !important;
+        }
+
+        /* 4. Rapikan badge status & tipe di dalam sel tabel agar tidak tertekan vertikal */
+        .data-table td .status-badge,
+        .data-table td .badge {
+            white-space: nowrap !important;
+            word-break: keep-all !important;
+            font-size: 0.72rem !important;
+            padding: 0.3rem 0.65rem !important;
+            border-radius: 999px !important;
+        }
+
+        /* 5. Proporsi kartu QR Code & tombol 3 kolom di /qrcodes mobile */
+        .qr-grid .qr-card-actions,
+        .qr-card .btn-group {
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+            gap: 0.5rem !important;
+            width: 100% !important;
+        }
+        .qr-grid .qr-card-actions .btn,
+        .qr-card .btn-group .btn {
+            min-height: 40px !important;
+            padding: 0.45rem 0.5rem !important;
+            font-size: 0.8125rem !important;
+            justify-content: center !important;
+        }
+
+        /* 6. Skala tipografi & jarak kartu yang konsisten di seluruh modul mobile */
+        .main-content {
+            padding: 0.85rem !important;
+        }
+        .data-table-container {
+            border-radius: 12px !important;
+        }
+    }
     /* ==================== POLESAN MOBILE: BADGE STATUS PEMELIHARAAN & FILTER ASET ==================== */
     @media (max-width: 768px) {
         .data-table td .status-badge {

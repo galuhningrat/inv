@@ -333,23 +333,50 @@
             overflow: visible !important;
             margin-bottom: 1rem !important;
         }
+        .stti-info-table td {
+            padding: 0.24rem 0.45rem !important;
+            font-size: 8.8pt !important;
+            line-height: 1.25 !important;
+        }
+        .stti-section-label {
+            margin: 0.55rem 0 0.35rem !important;
+            font-size: 9pt !important;
+        }
         .stti-items-table {
             width: 100% !important;
+            min-width: 0 !important;
             table-layout: fixed !important;
             word-wrap: break-word !important;
             margin-bottom: 0 !important;
-            font-size: 8.8pt !important;
+            font-size: 8.4pt !important;
+            line-height: 1.25 !important;
+        }
+        .stti-items-table thead {
+            display: table-header-group !important;
+        }
+        .stti-items-table tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
         .stti-items-table th,
         .stti-items-table td {
-            padding: 0.3rem 0.4rem !important;
+            padding: 0.24rem 0.35rem !important;
         }
+        .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 4% !important; }
+        .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 35% !important; }
+        .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 7% !important; }
+        .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 7% !important; }
+        .stti-items-table th:nth-child(5), .stti-items-table td:nth-child(5) { width: 13% !important; }
+        .stti-items-table th:nth-child(6), .stti-items-table td:nth-child(6) { width: 14% !important; }
+        .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: 20% !important; }
         .stti-signatures {
-            margin-top: 1.25rem !important;
-            font-size: 9.5pt !important;
+            margin-top: 0.9rem !important;
+            font-size: 9pt !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
         .stti-sig-name {
-            margin-top: 2.8rem !important;
+            margin-top: 2.3rem !important;
         }
     }
 </style>

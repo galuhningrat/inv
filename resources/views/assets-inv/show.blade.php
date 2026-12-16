@@ -166,8 +166,8 @@ $unitData = $asset->unit_data ?? [];
                     <p><span
                             style="color: #64748b;">Merek:</span><br><strong>{{ $asset->batch->brand ?? '-' }}</strong>
                     </p>
-                    <p><span style="color: #64748b;">Nomor Seri
-                            (S/N):</span><br><strong>{{ $asset->serial_number ?? 'Terbatas' }}</strong></p>
+                    <p><span style="color: #64748b;">Nomor Seri (S/N) /
+                            Kode Ref.:</span><br><strong>{{ $asset->serial_number ?? 'Terbatas' }}</strong></p>
                     @endif
 
                     <p><span style="color: #64748b;">Lokasi:</span><br>

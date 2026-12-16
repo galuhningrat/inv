@@ -750,9 +750,7 @@ class AssetController extends Controller
             'location_detail' => $isStaticAsset ? 'nullable|string|max:255' : 'nullable|string|max:255',
             'serial_number' => $hideSerial
                 ? 'nullable'
-                : ($serialRequired
-                    ? ['required', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')]
-                    : ['nullable', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')]),
+                : ['nullable', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')],
             'condition' => 'required|in:Baik,Rusak Ringan,Rusak Berat',
             'penanggung_jawab_id' => 'nullable|exists:users,id',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',

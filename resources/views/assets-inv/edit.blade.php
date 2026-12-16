@@ -55,7 +55,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
             {{-- 🔥 WADAH UNTUK FIELD DINAMIS UNIT 🔥 --}}
             <div class="form-row">
                 <div class="form-group" id="serialNumberGroup">
-                    <label for="serial_number">Nomor Seri Pabrik (S/N) <span style="color: red;">*</span></label>
+                    <label for="serial_number">Nomor Seri Pabrik (S/N) / Kode Referensi <small style="font-weight: normal; color: var(--text-secondary);">(opsional jika tidak ada S/N pabrik)</small></label>
                     <input type="text" id="serial_number" name="serial_number" class="form-control"
                         value="{{ old('serial_number', $asset->serial_number) }}">
                 </div>
@@ -280,7 +280,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
         const serialGroup = document.getElementById('serialNumberGroup');
 
         const hideSerial = schema.hide_serial_number ?? schema.hide_general ?? false;
-        const serialRequired = schema.serial_number_required ?? !hideSerial;
+        const serialRequired = false;
 
         if (hideSerial) {
             serialGroup.style.display = 'none';

@@ -445,6 +445,39 @@
             display: none !important;
         }
     }
+    /* ==================== PEMADATAN GLOBAL HEADER & FILTER SELURUH MODUL (DESKTOP >= 1024px) ==================== */
+    @media (min-width: 1024px) {
+        .main-content {
+            padding: 1.15rem 1.5rem !important;
+        }
+        .data-table-container > .table-header {
+            padding: 0.85rem 1.25rem !important;
+            gap: 0.65rem !important;
+        }
+        .data-table-container > .table-header .table-title {
+            font-size: 1.05rem !important;
+            margin: 0 !important;
+        }
+        .data-table-container > .table-header form,
+        .data-table-container > .table-header > div {
+            gap: 0.55rem !important;
+        }
+        .data-table-container .table-header .search-input,
+        .data-table-container .table-header select.form-control,
+        .data-table-container .table-header input.form-control,
+        .data-table-container .table-header .btn,
+        .sinadas-sticky-filter-bar .form-control,
+        .sinadas-sticky-filter-bar .btn {
+            height: 38px !important;
+            min-height: 38px !important;
+            padding-top: 0.35rem !important;
+            padding-bottom: 0.35rem !important;
+            font-size: 0.84rem !important;
+        }
+        .sinadas-sticky-filter-bar {
+            padding: 0.75rem 1.25rem !important;
+        }
+    }
     /* ==================== STICKY TABLE HEADER PERSIS DI BAWAH FILTER & PENCARIAN ==================== */
     .sinadas-sticky-thead-clone {
         position: fixed;

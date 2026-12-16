@@ -517,9 +517,10 @@
                 margin-left: 260px !important;
                 width: calc(100% - 260px) !important;
             }
-            /* Jika footer berada di dalam #mainContent (seperti Dashboard), jangan tambah margin-left lagi */
+            /* Jika footer berada di dalam #mainContent (seperti Dashboard), samakan jarak atas & lebarnya dengan halaman lain */
             #mainContent .footer {
                 margin-left: 0 !important;
+                margin-top: 1.5rem !important;
                 width: 100% !important;
             }
         }

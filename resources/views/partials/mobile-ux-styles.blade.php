@@ -223,6 +223,40 @@
             border-bottom-color: #334155 !important;
         }
     }
+    /* Rapikan Input File & Tombol Form pada Mobile */
+    input[type="file"].form-control,
+    .form-group input[type="file"] {
+        display: block !important;
+        width: 100% !important;
+        padding: 0.55rem 0.75rem !important;
+        border: 1px dashed var(--border-color, #cbd5e1) !important;
+        border-radius: 10px !important;
+        background: var(--light-bg, #f8fafc) !important;
+        color: var(--text-primary, #0f172a) !important;
+        font-size: 0.85rem !important;
+        cursor: pointer !important;
+    }
+    body.dark-mode input[type="file"].form-control,
+    body.dark-mode .form-group input[type="file"] {
+        background: #0f172a !important;
+        border-color: #475569 !important;
+        color: #f1f5f9 !important;
+    }
+    @media (max-width: 768px) {
+        .form-actions,
+        form .btn-group {
+            display: flex !important;
+            flex-direction: column-reverse !important;
+            gap: 0.65rem !important;
+            width: 100% !important;
+        }
+        .form-actions .btn,
+        form .btn-group .btn {
+            width: 100% !important;
+            min-height: 44px !important;
+            justify-content: center !important;
+        }
+    }
     /* ==================== PENYELARASAN GLOBAL UI/UX MOBILE (SEMUA HALAMAN) ==================== */
     @media (max-width: 768px) {
         /* 1. Hilangkan duplikasi judul kartu saat navbar atas sudah menampilkan judul modul */

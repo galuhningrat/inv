@@ -990,9 +990,18 @@ class AssetController extends Controller
 
     public function showModal(Asset $asset)
     {
-        $this->authorize('view', $asset);
+        $user = auth()->user();
+        $canViewViaMaintenance = $user && $user->can('viewAny', \App\Models\Maintenance::class)
+            && $asset->maintenances()->exists();
+        $canViewViaBorrowing = $user && $user->can('viewAny', \App\Models\Borrowing::class)
+            && ($asset->borrowings()->exists() || $asset->borrowingItems()->exists());
+
+        if (! $canViewViaMaintenance && ! $canViewViaBorrowing) {
+            $this->authorize('view', $asset);
+        }
+
         $asset->load(['batch.assetType', 'qrCodes', 'borrowings.items', 'borrowingItems.borrowing', 'maintenances']);
-        $asset = AssetSensitiveData::mask($asset, auth()->user());
+        $asset = AssetSensitiveData::mask($asset, $user);
 
         return response()->json(['html' => view('assets-inv.modal-detail', compact('asset'))->render()]);
     }

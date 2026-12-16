@@ -266,6 +266,17 @@
     @media screen and (max-width: 768px) {
         .req-paper-sheet { padding: 1.15rem 0.9rem; }
         .stti-info-table td:first-child { width: 38%; }
+        .stti-items-table {
+            min-width: 680px !important;
+            table-layout: auto !important;
+        }
+        div.req-action-panel .table-wrapper {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+        }
+        div.req-action-panel table.data-table {
+            min-width: 560px !important;
+        }
         .stti-signatures { display: flex !important; flex-direction: column; gap: 1.4rem; }
         .stti-sig-col { display: block !important; width: 100% !important; }
     }

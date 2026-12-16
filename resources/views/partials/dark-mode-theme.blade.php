@@ -277,4 +277,22 @@
             border-color: #cbd5e1 !important;
         }
     }
+    /* Selaraskan Blok Spesifikasi Khusus Kategori & Kartu Form Tambah/Edit Aset pada Dark Mode */
+    body.dark-mode .main-content [style*="background: #f8fafc"],
+    body.dark-mode .main-content [style*="background:#f8fafc"],
+    body.dark-mode .main-content [style*="background-color: #f8fafc"],
+    body.dark-mode .main-content [style*="background: white"],
+    body.dark-mode .main-content [style*="background: #ffffff"],
+    body.dark-mode .main-content [style*="background:#ffffff"],
+    body.dark-mode .main-content #categorySpecsSection,
+    body.dark-mode .main-content #batchFieldsContainer {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    body.dark-mode .main-content #categorySpecsSection h4,
+    body.dark-mode .main-content #categorySpecsSection label {
+        color: #f1f5f9 !important;
+        border-bottom-color: #334155 !important;
+    }
 </style>

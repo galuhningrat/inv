@@ -59,6 +59,17 @@
         .notification-bell::-webkit-details-marker { display: none; }
         .notification-count { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 1px 4px; border-radius: 999px; background: #dc2626; color: #fff; text-align: center; font-size: 10px; font-weight: 700; }
         .notification-dropdown { position: absolute; z-index: 1000; top: calc(100% + 8px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #1f2937; box-shadow: 0 12px 30px #0f172a24; }
+        @media (max-width: 768px) {
+            .notification-dropdown {
+                position: fixed !important;
+                top: 66px !important;
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                max-width: none !important;
+                max-height: 72vh !important;
+            }
+        }
         .notification-dropdown-heading, .notification-entry { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
         .notification-dropdown-heading { padding: 6px 8px 10px; border-bottom: 1px solid #e5e7eb; }
         .notification-entry { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
@@ -363,8 +374,9 @@
         }
         @media (max-width: 768px) {
             .footer-logo-text p {
-                white-space: nowrap !important;
-                font-size: 0.76rem !important;
+                white-space: normal !important;
+                line-height: 1.35 !important;
+                font-size: 0.78rem !important;
             }
             .footer-description {
                 text-align: justify !important;

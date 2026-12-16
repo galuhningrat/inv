@@ -223,6 +223,33 @@
             border-bottom-color: #334155 !important;
         }
     }
+    /* ==================== POLESAN MOBILE: BADGE STATUS PEMELIHARAAN & FILTER ASET ==================== */
+    @media (max-width: 768px) {
+        .data-table td .status-badge {
+            white-space: normal !important;
+            text-align: center !important;
+            line-height: 1.35 !important;
+            max-width: 185px !important;
+            display: inline-block !important;
+        }
+        .data-table td .action-buttons {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.45rem !important;
+            min-width: 118px !important;
+        }
+        .data-table td .action-buttons .btn {
+            width: 100% !important;
+            min-height: 38px !important;
+            justify-content: center !important;
+            white-space: nowrap !important;
+        }
+        /* Sembunyikan ikon kaca pembesar desktop yang tertinggal di atas tombol Panduan pada mobile */
+        .table-header .search-icon,
+        .data-table-container .table-header > .search-box .search-icon {
+            display: none !important;
+        }
+    }
     /* ==================== STICKY TABLE HEADER PERSIS DI BAWAH FILTER & PENCARIAN ==================== */
     .sinadas-sticky-thead-clone {
         position: fixed;

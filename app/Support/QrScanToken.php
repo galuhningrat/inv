@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\QrCode;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -55,7 +56,13 @@ class QrScanToken
             404
         );
 
-        return route('qrcodes.scan', ['token' => Crypt::decryptString($qrCode->scan_token_ciphertext)]);
+        try {
+            $plainToken = Crypt::decryptString($qrCode->scan_token_ciphertext);
+        } catch (DecryptException) {
+            $plainToken = self::rotate($qrCode);
+        }
+
+        return route('qrcodes.scan', ['token' => $plainToken]);
     }
 
     public static function revoke(QrCode $qrCode): void

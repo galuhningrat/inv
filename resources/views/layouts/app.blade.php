@@ -959,6 +959,26 @@
                     </div>
                 </div>
             </footer>
+<script>
+    (function () {
+        const syncFooterLayout = () => {
+            const ftEl = document.querySelector('footer.footer');
+            const sbEl = document.getElementById('sidebar');
+            if (!ftEl) return;
+            if (window.innerWidth >= 1024) {
+                const insideMain = !!ftEl.closest('#mainContent');
+                const isCollapsed = sbEl ? sbEl.classList.contains('collapsed') : !document.documentElement.classList.contains('sinadas-sb-open');
+                ftEl.style.setProperty('margin-left', insideMain ? '0px' : (isCollapsed ? '72px' : '260px'), 'important');
+                ftEl.style.setProperty('width', insideMain ? '100%' : (isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)'), 'important');
+            } else {
+                ftEl.style.removeProperty('margin-left');
+                ftEl.style.removeProperty('width');
+            }
+        };
+        syncFooterLayout();
+        window.addEventListener('resize', syncFooterLayout);
+    })();
+</script>
         </main>
 
         <!-- Overlay -->

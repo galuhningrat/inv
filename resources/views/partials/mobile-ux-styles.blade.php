@@ -417,6 +417,17 @@
         .data-table-container {
             border-radius: 12px !important;
         }
+        /* Hilangkan ruang kosong tinggi di bagian bawah kartu konten pada mobile */
+        .data-table-container,
+        .card,
+        .qr-show-body {
+            min-height: 0 !important;
+            height: auto !important;
+        }
+        .main-content {
+            min-height: 0 !important;
+            padding-bottom: 1.25rem !important;
+        }
     }
     /* ==================== POLESAN MOBILE: BADGE STATUS PEMELIHARAAN & FILTER ASET ==================== */
     @media (max-width: 768px) {

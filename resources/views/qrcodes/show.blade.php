@@ -133,7 +133,7 @@
 
 @section('content')
     @can('manage-qr-codes')
-<div class="data-table-container">
+<div class="data-table-container" style="min-height: 0 !important; height: auto !important; flex: 0 0 auto !important; padding-bottom: 0 !important;">
     <div class="table-header">
         <h3 class="table-title">Detail QR Code: {{ $qrCode->qr_code_id }}</h3>
         <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">← Kembali</a>

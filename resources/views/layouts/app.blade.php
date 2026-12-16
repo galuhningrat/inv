@@ -961,22 +961,34 @@
             </footer>
 <script>
     (function () {
-        const syncFooterLayout = () => {
+        window.syncSinadasFooter = () => {
             const ftEl = document.querySelector('footer.footer');
+            const mainEl = document.getElementById('mainContent');
             const sbEl = document.getElementById('sidebar');
             if (!ftEl) return;
             if (window.innerWidth >= 1024) {
                 const insideMain = !!ftEl.closest('#mainContent');
-                const isCollapsed = sbEl ? sbEl.classList.contains('collapsed') : !document.documentElement.classList.contains('sinadas-sb-open');
-                ftEl.style.setProperty('margin-left', insideMain ? '0px' : (isCollapsed ? '72px' : '260px'), 'important');
-                ftEl.style.setProperty('width', insideMain ? '100%' : (isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)'), 'important');
+                if (insideMain) {
+                    ftEl.style.setProperty('margin-left', '0px', 'important');
+                    ftEl.style.setProperty('width', '100%', 'important');
+                } else if (mainEl) {
+                    const rect = mainEl.getBoundingClientRect();
+                    ftEl.style.setProperty('margin-left', Math.round(rect.left) + 'px', 'important');
+                    ftEl.style.setProperty('width', Math.round(rect.width) + 'px', 'important');
+                } else {
+                    const isCollapsed = sbEl ? sbEl.classList.contains('collapsed') : !document.documentElement.classList.contains('sinadas-sb-open');
+                    ftEl.style.setProperty('margin-left', isCollapsed ? '72px' : '260px', 'important');
+                    ftEl.style.setProperty('width', isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)', 'important');
+                }
             } else {
                 ftEl.style.removeProperty('margin-left');
                 ftEl.style.removeProperty('width');
             }
         };
-        syncFooterLayout();
-        window.addEventListener('resize', syncFooterLayout);
+        window.syncSinadasFooter();
+        requestAnimationFrame(window.syncSinadasFooter);
+        window.addEventListener('load', window.syncSinadasFooter);
+        window.addEventListener('resize', window.syncSinadasFooter);
     })();
 </script>
         </main>
@@ -1054,11 +1066,9 @@
             const isCollapsed = sidebar.classList.toggle('collapsed');
             mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
             document.documentElement.classList.toggle('sinadas-sb-open', !isCollapsed);
-            const ftEl = document.querySelector('footer.footer');
-            if (ftEl && window.innerWidth >= 1024) {
-                const insideMain = !!ftEl.closest('#mainContent');
-                ftEl.style.setProperty('margin-left', insideMain ? '0px' : (isCollapsed ? '72px' : '260px'), 'important');
-                ftEl.style.setProperty('width', insideMain ? '100%' : (isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)'), 'important');
+            if (typeof window.syncSinadasFooter === 'function') {
+                window.syncSinadasFooter();
+                requestAnimationFrame(window.syncSinadasFooter);
             }
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }

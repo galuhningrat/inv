@@ -125,7 +125,7 @@
                     <td><strong>{{ $unit->asset_id }}</strong></td>
                     <td>
                         <img src="{{ $unit->image_url }}" alt="{{ $batch->name }}"
-                            style="width: 40px; height: 40px; object-fit: cover; border-radius: 6px;">
+                            style="width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
                     </td>
                     <td>
                         {{-- 🔥 TAMPILKAN S/N ATAU IDENTITAS KHUSUS (Seperti No. Aksesion) 🔥 --}}

@@ -67,30 +67,54 @@
     }
     @media (max-width: 768px) {
         .qr-show-body {
-            padding: 1rem;
+            padding: 0.85rem 0.9rem 1rem !important;
         }
         .qr-show-grid {
             grid-template-columns: 1fr;
-            gap: 1.25rem;
+            gap: 0.9rem;
+        }
+        .qr-preview-card {
+            padding: 1rem;
         }
         .qr-info-grid {
-            grid-template-columns: 1fr;
-            gap: 0.65rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+        .qr-info-item {
+            padding: 0.65rem 0.75rem;
         }
         .qr-show-actions {
-            flex-direction: column !important;
-            align-items: stretch;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.5rem !important;
+            margin-top: 1.1rem !important;
+            padding-top: 0.9rem !important;
         }
-        .qr-show-actions .btn,
-        .qr-show-actions form {
-            width: 100%;
+        .qr-show-actions > a.btn,
+        .qr-show-actions > form {
+            width: 100% !important;
+            margin: 0 !important;
         }
-        .qr-show-actions form .btn {
-            width: 100%;
+        .qr-show-actions > form .btn {
+            width: 100% !important;
+            min-height: 40px !important;
+            font-size: 0.8125rem !important;
+            padding: 0.45rem 0.5rem !important;
+            justify-content: center !important;
+        }
+        .qr-show-actions > a.btn {
+            min-height: 40px !important;
+            font-size: 0.8125rem !important;
+            padding: 0.45rem 0.5rem !important;
+            justify-content: center !important;
+        }
+        .qr-show-actions > a.btn:first-child {
+            grid-column: 1 / -1;
         }
         .qr-delete-form {
-            margin-top: 0.5rem;
-            padding-top: 0.75rem;
+            grid-column: 1 / -1;
+            margin-top: 0.35rem !important;
+            padding-top: 0.6rem !important;
             border-top: 1px dashed var(--border-color);
         }
     }

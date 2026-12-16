@@ -524,6 +524,56 @@
             }
         }
     </style>
+    <style>
+        /* Haluskan transisi perpindahan halaman & cegah layout shift avatar/logo saat refresh */
+        @view-transition {
+            navigation: auto;
+        }
+        .profile-img {
+            width: 36px !important;
+            height: 36px !important;
+            aspect-ratio: 1 / 1 !important;
+            object-fit: cover !important;
+            border-radius: 50% !important;
+            background-color: #2563eb !important;
+            flex-shrink: 0 !important;
+        }
+        .logo-img {
+            width: 38px !important;
+            height: 38px !important;
+            aspect-ratio: 1 / 1 !important;
+            object-fit: contain !important;
+            flex-shrink: 0 !important;
+        }
+    </style>
+    <script>
+        // Prefetch halaman tujuan seketika saat jari menyentuh atau kursor mengarah ke tautan internal (perpindahan halaman instan)
+        (function () {
+            const prefetched = new Set();
+            const prefetchUrl = (url) => {
+                if (!url || prefetched.has(url)) return;
+                try {
+                    const parsed = new URL(url, window.location.origin);
+                    if (parsed.origin !== window.location.origin) return;
+                    if (parsed.pathname === window.location.pathname && parsed.search === window.location.search) return;
+                    if (/logout|export|pdf|excel|print|delete|destroy/i.test(parsed.pathname)) return;
+                    prefetched.add(url);
+                    const link = document.createElement('link');
+                    link.rel = 'prefetch';
+                    link.href = parsed.href;
+                    document.head.appendChild(link);
+                } catch (_) {}
+            };
+            document.addEventListener('touchstart', (e) => {
+                const a = e.target.closest && e.target.closest('a[href]');
+                if (a) prefetchUrl(a.href);
+            }, { passive: true });
+            document.addEventListener('mouseover', (e) => {
+                const a = e.target.closest && e.target.closest('a[href]');
+                if (a) prefetchUrl(a.href);
+            }, { passive: true });
+        })();
+    </script>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
@@ -536,7 +586,7 @@
         <aside id="sidebar" class="sidebar collapsed">
             <div class="sidebar-header">
                 <a href="{{ route('dashboard') }}" class="logo">
-                    <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="logo-img">
+                    <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="logo-img" width="38" height="38" loading="eager" decoding="sync">
                     <span class="logo-text sinadas-brand-wrap">
     <span class="sinadas-brand-title">SINADAS</span>
     <span class="sinadas-brand-sub">Sistem Informasi Inventaris dan Administrasi Aset</span>
@@ -755,7 +805,7 @@
                     </button>
                     <details class="user-profile-menu" style="position:relative">
                         <summary class="user-profile sinadas-profile-trigger" aria-label="Menu Profil Pengguna">
-                            <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg" width="36" height="36" loading="eager" decoding="sync" style="background:#2563eb;">
                             <div class="sinadas-profile-text">
                                 <span id="currentUser">{{ auth()->user()->name }}</span>
                                 <span id="userRole" class="user-role">{{ auth()->user()->level }}</span>
@@ -766,7 +816,7 @@
                         </summary>
                         <div class="sinadas-profile-dropdown">
                             <div class="sinadas-profile-dropdown-head">
-                                <img src="{{ auth()->user()->avatar_url }}" alt="" class="sinadas-profile-dropdown-avatar">
+                                <img src="{{ auth()->user()->avatar_url }}" alt="" class="sinadas-profile-dropdown-avatar" width="42" height="42" loading="lazy" decoding="async" style="background:#2563eb;">
                                 <div class="sinadas-profile-dropdown-meta">
                                     <strong>{{ auth()->user()->name }}</strong>
                                     <span>{{ '@' . auth()->user()->username }} · {{ auth()->user()->level }}</span>

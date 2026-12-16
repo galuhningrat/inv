@@ -47,7 +47,7 @@
         .asset-detail-actions {
             width: 100% !important;
             display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
             gap: 0.45rem !important;
         }
         .asset-detail-actions > a.btn,
@@ -55,7 +55,7 @@
             width: 100% !important;
             min-height: 40px !important;
             padding: 0.4rem 0.35rem !important;
-            font-size: 0.76rem !important;
+            font-size: 0.82rem !important;
             justify-content: center !important;
             margin: 0 !important;
         }

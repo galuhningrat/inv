@@ -1,30 +1,81 @@
 @extends('layouts.app')
 
 @section('title', 'Detail Grup Aset')
-@section('page-title', 'Detail Grup: ' . $batch->name)
+@section('page-title', 'Detail Grup Aset')
 
 @push('styles')
 <style>
+    .gd-title-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.25rem;
+    }
+    .gd-title-bar .table-title {
+        display: block !important;
+        font-size: 1.05rem !important;
+        line-height: 1.35 !important;
+        margin: 0 !important;
+        flex: 1 1 320px;
+    }
+    .gd-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    .batch-meta-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.75rem 1.5rem !important;
+    }
+    .batch-meta-grid p {
+        margin: 0 0 0.35rem !important;
+        font-size: 0.88rem;
+    }
     @media (max-width: 768px) {
+        .gd-title-bar {
+            padding: 0.9rem 1rem !important;
+        }
+        .gd-title-bar .table-title {
+            flex: 1 1 100%;
+            font-size: 0.98rem !important;
+        }
+        .gd-actions {
+            width: 100%;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.5rem !important;
+        }
+        .gd-actions .btn {
+            width: 100% !important;
+            min-height: 40px !important;
+            font-size: 0.8rem !important;
+            padding: 0.45rem 0.5rem !important;
+            justify-content: center !important;
+        }
         .batch-meta-card {
-            margin: 0.85rem 1rem !important;
-            padding: 1rem !important;
+            margin: 0.75rem 1rem !important;
+            padding: 0.85rem 1rem !important;
         }
         .batch-meta-grid {
             grid-template-columns: 1fr !important;
             gap: 0.45rem !important;
         }
         .batch-meta-grid p {
-            margin: 0 !important;
-            padding: 0.35rem 0;
-            border-bottom: 1px dashed var(--border-color, #e2e8f0);
             display: flex;
             justify-content: space-between;
             gap: 0.75rem;
-            font-size: 0.875rem;
+            padding: 0.3rem 0;
+            border-bottom: 1px dashed var(--border-color, #e2e8f0);
         }
-        .batch-meta-grid div:last-child p:last-child {
-            border-bottom: none;
+        .data-table-container .table-wrapper {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+        }
+        .data-table-container .data-table {
+            min-width: 680px !important;
         }
     }
 </style>
@@ -32,11 +83,11 @@
 
 @section('content')
 <div class="data-table-container">
-    <div class="table-header">
+    <div class="table-header gd-title-bar">
         <h3 class="table-title">{{ $batch->name }} ({{ $batch->brand ?? $batch->assetType->name }}) —
             {{ $batch->assets->count() }} Unit
         </h3>
-        <div style="display: flex; gap: 0.5rem;">
+        <div class="gd-actions">
             {{-- Tombol Cetak via Browser --}}
             @can('manage-qr-codes')
                 <a href="{{ route('qrcodes.print-batch', ['batch_id' => $batch->id]) }}" target="_blank" class="btn btn-success">
@@ -55,7 +106,7 @@
     </div>
 
     <div class="batch-meta-card" style="padding: 1.15rem 1.5rem; background: var(--light-bg); margin: 1rem 1.5rem; border-radius: 10px; border: 1px solid var(--border-color);">
-        <div class="batch-meta-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem;">
+        <div class="batch-meta-grid">
             <div>
                 {{-- 🔥 SEMBUNYIKAN MEREK/TIPE JIKA KOSONG 🔥 --}}
                 @if ($batch->brand || $batch->model)

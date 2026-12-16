@@ -10,55 +10,72 @@
     }
     @media (max-width: 768px) {
         .asset-detail-layout {
-            padding: 1rem !important;
-            gap: 1.25rem !important;
-        }
-        .asset-detail-media {
-            width: 100% !important;
+            padding: 0.9rem 1rem !important;
             gap: 1rem !important;
         }
+        /* Foto Aset & QR Code sejajar 2 kolom ringkas di Mobile agar hemat ruang vertikal */
+        .asset-detail-media {
+            width: 100% !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.65rem !important;
+        }
+        .asset-detail-media > div {
+            padding: 0.75rem !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
         .asset-detail-media img {
-            height: 170px !important;
+            height: 110px !important;
+        }
+        .asset-detail-media #qrCodeContainer canvas,
+        .asset-detail-media #qrCodeContainer img {
+            width: 105px !important;
+            height: 105px !important;
         }
         .asset-detail-main {
             min-width: 0 !important;
             width: 100% !important;
         }
         .asset-detail-main h2 {
-            font-size: 1.35rem !important;
-            line-height: 1.35 !important;
+            font-size: 1.2rem !important;
+            line-height: 1.3 !important;
         }
+        /* 3 Tombol Aksi Utama (Edit Unit, Cetak QR, Export PDF QR) sejajar 1 baris 3 kolom */
         .asset-detail-actions {
             width: 100% !important;
             display: grid !important;
-            grid-template-columns: 1fr 1fr !important;
-            gap: 0.6rem !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.45rem !important;
         }
         .asset-detail-actions > a.btn,
         .asset-detail-actions > button.btn {
             width: 100% !important;
-            min-height: 44px !important;
+            min-height: 40px !important;
+            padding: 0.4rem 0.35rem !important;
+            font-size: 0.76rem !important;
             justify-content: center !important;
             margin: 0 !important;
         }
-        /* Pisahkan tombol Hapus secara penuh & aman dari aksi utama */
         .asset-detail-actions > .asset-delete-form {
             grid-column: 1 / -1 !important;
-            margin-top: 0.65rem !important;
-            padding-top: 0.65rem !important;
+            margin-top: 0.5rem !important;
+            padding-top: 0.55rem !important;
             border-top: 1px dashed var(--border-color, #cbd5e1) !important;
             width: 100% !important;
         }
         .asset-detail-actions > .asset-delete-form button {
             width: 100% !important;
-            min-height: 44px !important;
+            min-height: 40px !important;
+            font-size: 0.82rem !important;
             justify-content: center !important;
         }
-        /* Ubah grid Informasi Umum menjadi 1 kolom di HP agar nomor seri & lokasi tidak terpecah sempit */
         .asset-detail-main [style*="grid-template-columns: 1fr 1fr"],
         .asset-detail-main [style*="grid-template-columns: repeat(2"] {
             grid-template-columns: 1fr !important;
-            gap: 0.75rem !important;
+            gap: 0.65rem !important;
         }
     }
 </style>

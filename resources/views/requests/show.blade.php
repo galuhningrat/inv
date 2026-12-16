@@ -287,6 +287,22 @@
     }
 
     @media print {
+        @page {
+            size: A4 portrait;
+            margin: 10mm 12mm 14mm 12mm;
+            @bottom-left {
+                content: "Dokumen Pengajuan: {{ $assetRequest->request_id }}";
+                font-family: 'Times New Roman', serif;
+                font-size: 8pt;
+                color: #475569;
+            }
+            @bottom-right {
+                content: "Halaman " counter(page) " dari " counter(pages);
+                font-family: 'Times New Roman', serif;
+                font-size: 8pt;
+                color: #475569;
+            }
+        }
         html, body {
             background: #ffffff !important;
             margin: 0 !important;

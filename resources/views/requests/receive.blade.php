@@ -295,10 +295,10 @@
                         @endforeach
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Nomor Seri / Kode Unit <span style="color:red;">*</span></label>
+                                <label>Nomor Seri Pabrik (S/N) <small style="font-weight: normal; color: var(--text-secondary);">(opsional)</small></label>
                                 <input type="text" name="serial_numbers[{{ $item->id }}][]"
                                     class="form-control @error('serial_numbers.' . $item->id . '.' . $i) error @enderror"
-                                    value="{{ old('serial_numbers.' . $item->id . '.' . $i) }}" required>
+                                    placeholder="Kosongkan jika perangkat tidak memiliki S/N pabrik" value="{{ old('serial_numbers.' . $item->id . '.' . $i) }}">
                                 @error('serial_numbers.' . $item->id . '.' . $i)
                                 <div class="error-message" style="display:block;">{{ $message }}</div>
                                 @enderror

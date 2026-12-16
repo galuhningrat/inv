@@ -272,8 +272,7 @@
                         <thead>
                             <tr id="tableHeaderRow">
                                 <th style="width: 4rem;">Unit Ke</th>
-                                <th class="general-serial-header">Nomor Seri Pabrik (S/N) <span
-                                        style="color: red;">*</span></th>
+                                <th class="general-serial-header">Nomor Seri Pabrik (S/N) <small style="font-weight: normal; color: var(--text-secondary);">(opsional)</small></th>
                                 <th id="kondisiHeader" style="width: 10rem;">Kondisi <span
                                         style="color: red;">*</span>
                                 </th>
@@ -799,8 +798,8 @@
 
             if (!hideSerial) {
                 const oldSerial = oldSerialNumbers[i] ? oldSerialNumbers[i] : '';
-                const reqAttr = serialRequired ? 'required' : '';
-                rowHtml += `<td><input type="text" name="serial_numbers[]" class="form-control" value="${oldSerial}" ${reqAttr}></td>`;
+                const reqAttr = '';
+                rowHtml += `<td><input type="text" name="serial_numbers[]" class="form-control" placeholder="Opsional (kosongkan jika tanpa S/N)" value="${oldSerial}"></td>`;
             }
 
             for (const [key, field] of Object.entries(currentSchema)) {

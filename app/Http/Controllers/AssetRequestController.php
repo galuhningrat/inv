@@ -635,7 +635,7 @@ class AssetRequestController extends Controller
 
                         for ($i = 0; $i < $receiveQty; $i++) {
                             $rules["images.{$id}.{$i}"] = 'required|image|mimes:jpg,jpeg,png,webp|max:2048';
-                            $rules["serial_numbers.{$id}.{$i}"] = ['required', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
+                            $rules["serial_numbers.{$id}.{$i}"] = ['nullable', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
                             $rules["conditions.{$id}.{$i}"] = 'required|in:Baik,Rusak Ringan,Rusak Berat';
                             $rules["expired_dates.{$id}.{$i}"] = 'nullable|date';
                             $rules["unit_names.{$id}.{$i}"] = 'nullable|string|max:255';
@@ -775,7 +775,7 @@ class AssetRequestController extends Controller
                             $asset->asset_batch_id = $batch->id;
                             $asset->asset_request_id = $assetRequest->id;
                             $asset->asset_request_item_id = $item->id;
-                            $asset->serial_number = $validated['serial_numbers'][$id][$i];
+                            $asset->serial_number = $validated['serial_numbers'][$id][$i] ?? null;
                             $asset->location = trim(collect([$locationName, $locationDetail])->filter()->implode(' - '));
                             $asset->unit_id = $unitId;
                             $asset->location_id = $locationId ?: null;

@@ -514,10 +514,7 @@ class AssetController extends Controller
         ];
 
         // ðŸ”¥ serial rule decomposition
-        if ($serialRequired) {
-            $rules['serial_numbers'] = 'required|array|size:'.$request->input('quantity', 1);
-            $rules['serial_numbers.*'] = ['required', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
-        } elseif (! $hideSerial) {
+        if (! $hideSerial) {
             $rules['serial_numbers'] = 'nullable|array';
             $rules['serial_numbers.*'] = ['nullable', 'string', 'distinct', Rule::unique('assets', 'serial_number')->whereNull('deleted_at')];
         }

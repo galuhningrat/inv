@@ -223,6 +223,55 @@
             border-bottom-color: #334155 !important;
         }
     }
+    /* ==================== STICKY FOOTER SHEET FILTER MOBILE (ALL PAGES) ==================== */
+    .sinadas-m-backdrop {
+        z-index: 100005 !important;
+    }
+    .sinadas-m-sheet {
+        z-index: 100006 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: 82vh !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+    }
+    .sinadas-m-sheet-head {
+        flex-shrink: 0 !important;
+        padding: 1rem 1.15rem 0.75rem !important;
+        border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+        background: var(--card-bg, #ffffff) !important;
+        margin: 0 !important;
+    }
+    .sinadas-m-sheet-body {
+        flex: 1 1 auto !important;
+        overflow-y: auto !important;
+        padding: 0.9rem 1.15rem !important;
+        -webkit-overflow-scrolling: touch !important;
+    }
+    .sinadas-m-sheet-foot {
+        flex-shrink: 0 !important;
+        position: sticky !important;
+        bottom: 0 !important;
+        z-index: 10 !important;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.75rem !important;
+        padding: 0.85rem 1.15rem calc(0.85rem + env(safe-area-inset-bottom, 0px)) !important;
+        background: var(--card-bg, #ffffff) !important;
+        border-top: 1px solid var(--border-color, #e2e8f0) !important;
+        box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06) !important;
+        margin: 0 !important;
+    }
+    .sinadas-m-sheet-foot .btn {
+        width: 100% !important;
+        min-height: 44px !important;
+        justify-content: center !important;
+    }
+    body.dark-mode .sinadas-m-sheet-head,
+    body.dark-mode .sinadas-m-sheet-foot {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+    }
     /* ==================== POLESAN MOBILE: BADGE STATUS PEMELIHARAAN & FILTER ASET ==================== */
     @media (max-width: 768px) {
         .data-table td .status-badge {

@@ -95,6 +95,39 @@
             border-top: 1px dashed var(--border-color);
         }
     }
+    @media (max-width: 768px) {
+        .main-content {
+            min-height: 0 !important;
+            height: auto !important;
+            flex: 0 0 auto !important;
+            padding-bottom: 1rem !important;
+        }
+        .data-table-container {
+            min-height: 0 !important;
+            height: auto !important;
+            flex: 0 0 auto !important;
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        .qr-show-body {
+            min-height: 0 !important;
+            height: auto !important;
+            padding: 1rem 1rem 1rem !important;
+        }
+        .qr-show-actions {
+            margin-top: 1.25rem !important;
+            margin-bottom: 0 !important;
+            padding-top: 1rem !important;
+            padding-bottom: 0 !important;
+            gap: 0.6rem !important;
+        }
+        .qr-delete-form {
+            margin-top: 0.65rem !important;
+            margin-bottom: 0 !important;
+            padding-top: 0.95rem !important;
+            padding-bottom: 0 !important;
+        }
+    }
 </style>
 @endpush
 

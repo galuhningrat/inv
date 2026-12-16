@@ -664,6 +664,25 @@
             }
         }
     </style>
+    <style>
+        /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
+        .data-table-container .table-header,
+        .data-table-container .table-wrapper,
+        .data-table-container .data-table thead,
+        .data-table-container .data-table thead th,
+        .sinadas-sticky-filter-bar {
+            position: static !important;
+            top: auto !important;
+            transform: none !important;
+        }
+        .data-table-container .data-table thead th {
+            background: var(--light-bg, #f8fafc) !important;
+            z-index: 1 !important;
+        }
+        body.dark-mode .data-table-container .data-table thead th {
+            background: #0f172a !important;
+        }
+    </style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"

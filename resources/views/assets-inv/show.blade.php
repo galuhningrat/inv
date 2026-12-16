@@ -3,6 +3,67 @@
 @section('title', 'Detail Aset')
 @section('page-title', 'Detail Aset')
 
+@push('styles')
+<style>
+    .asset-detail-main * {
+        overflow-wrap: anywhere;
+    }
+    @media (max-width: 768px) {
+        .asset-detail-layout {
+            padding: 1rem !important;
+            gap: 1.25rem !important;
+        }
+        .asset-detail-media {
+            width: 100% !important;
+            gap: 1rem !important;
+        }
+        .asset-detail-media img {
+            height: 170px !important;
+        }
+        .asset-detail-main {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+        .asset-detail-main h2 {
+            font-size: 1.35rem !important;
+            line-height: 1.35 !important;
+        }
+        .asset-detail-actions {
+            width: 100% !important;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.6rem !important;
+        }
+        .asset-detail-actions > a.btn,
+        .asset-detail-actions > button.btn {
+            width: 100% !important;
+            min-height: 44px !important;
+            justify-content: center !important;
+            margin: 0 !important;
+        }
+        /* Pisahkan tombol Hapus secara penuh & aman dari aksi utama */
+        .asset-detail-actions > .asset-delete-form {
+            grid-column: 1 / -1 !important;
+            margin-top: 0.65rem !important;
+            padding-top: 0.65rem !important;
+            border-top: 1px dashed var(--border-color, #cbd5e1) !important;
+            width: 100% !important;
+        }
+        .asset-detail-actions > .asset-delete-form button {
+            width: 100% !important;
+            min-height: 44px !important;
+            justify-content: center !important;
+        }
+        /* Ubah grid Informasi Umum menjadi 1 kolom di HP agar nomor seri & lokasi tidak terpecah sempit */
+        .asset-detail-main [style*="grid-template-columns: 1fr 1fr"],
+        .asset-detail-main [style*="grid-template-columns: repeat(2"] {
+            grid-template-columns: 1fr !important;
+            gap: 0.75rem !important;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 @php
 $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_id]);
@@ -18,10 +79,10 @@ $unitData = $asset->unit_data ?? [];
         <a href="{{ $backUrl }}" class="btn btn-secondary">← Kembali ke Grup</a>
     </div>
 
-    <div style="padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+    <div class="asset-detail-layout" style="padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
 
         {{-- 🔥 KOLOM KIRI: FOTO & QR CODE 🔥 --}}
-        <div style="width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="asset-detail-media" style="width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 1.5rem;">
 
             {{-- Foto Aset --}}
             <div
@@ -43,7 +104,7 @@ $unitData = $asset->unit_data ?? [];
         </div>
 
         {{-- 🔥 KOLOM KANAN: INFORMASI 🔥 --}}
-        <div style="flex: 1; min-width: 300px;">
+        <div class="asset-detail-main" style="flex: 1; min-width: 300px;">
 
             {{-- Header & Tombol Aksi --}}
             <div
@@ -61,7 +122,7 @@ $unitData = $asset->unit_data ?? [];
                     </div>
                 </div>
 
-                <div class="btn-group" style="margin: 0; flex-wrap: nowrap;">
+                <div class="btn-group asset-detail-actions" style="margin: 0; flex-wrap: wrap; gap: 0.5rem;">
                     @can('update', $asset)
                     <a href="{{ route('assets-inv.edit', $asset->id) }}" class="btn btn-primary">✏️ Edit Unit</a>
                     @endcan
@@ -73,14 +134,14 @@ $unitData = $asset->unit_data ?? [];
                     <a href="{{ route('qrcodes.print', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-secondary" target="_blank">🖨️ Cetak QR</a>
 
                     {{-- Export PDF --}}
-                    <a href="{{ route('qrcodes.pdf', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-danger">📄 Export pdf Qr</a>
+                    <a href="{{ route('qrcodes.pdf', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-danger">📄 Export PDF QR</a>
                     @else
                     <button class="btn btn-secondary" disabled>QR Belum Tersedia</button>
                     @endif
                     @endcan
 
                     @can('delete', $asset)
-                    <form action="{{ route('assets-inv.destroy', $asset) }}" method="POST" style="display: inline;"
+                    <form class="asset-delete-form" action="{{ route('assets-inv.destroy', $asset) }}" method="POST" style="display: inline;"
                         onsubmit="return confirm('Apakah Anda yakin ingin menghapus aset ini?')">
                         @csrf
                         @method('DELETE')

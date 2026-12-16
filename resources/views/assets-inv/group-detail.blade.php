@@ -3,6 +3,33 @@
 @section('title', 'Detail Grup Aset')
 @section('page-title', 'Detail Grup: ' . $batch->name)
 
+@push('styles')
+<style>
+    @media (max-width: 768px) {
+        .batch-meta-card {
+            margin: 0.85rem 1rem !important;
+            padding: 1rem !important;
+        }
+        .batch-meta-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0.45rem !important;
+        }
+        .batch-meta-grid p {
+            margin: 0 !important;
+            padding: 0.35rem 0;
+            border-bottom: 1px dashed var(--border-color, #e2e8f0);
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+        .batch-meta-grid div:last-child p:last-child {
+            border-bottom: none;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="data-table-container">
     <div class="table-header">
@@ -16,7 +43,7 @@
                     🖨️ Cetak Semua QR
                 </a>
                 <a href="{{ route('qrcodes.pdf-batch', ['batch_id' => $batch->id]) }}" class="btn btn-danger">
-                    📄 Export PDF semua QR
+                    📄 Export PDF Semua QR
                 </a>
             @endcan
 
@@ -27,8 +54,8 @@
         </div>
     </div>
 
-    <div style="padding: 1rem 2rem; background: var(--light-bg); margin: 1rem 2rem; border-radius: 8px;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+    <div class="batch-meta-card" style="padding: 1.15rem 1.5rem; background: var(--light-bg); margin: 1rem 1.5rem; border-radius: 10px; border: 1px solid var(--border-color);">
+        <div class="batch-meta-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem;">
             <div>
                 {{-- 🔥 SEMBUNYIKAN MEREK/TIPE JIKA KOSONG 🔥 --}}
                 @if ($batch->brand || $batch->model)

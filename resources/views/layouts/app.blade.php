@@ -485,6 +485,26 @@
     </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
+    <style>
+        /* Hilangkan ruang kosong berlebih di bagian bawah kartu & main-content pada SEMUA halaman */
+        .main-content {
+            min-height: 0 !important;
+        }
+        .data-table-container {
+            min-height: 0 !important;
+            height: auto !important;
+            flex: 0 0 auto !important;
+            margin-bottom: 0 !important;
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                padding-bottom: 1rem !important;
+            }
+            .data-table-container {
+                padding-bottom: 0.25rem !important;
+            }
+        }
+    </style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"

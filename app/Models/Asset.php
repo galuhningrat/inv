@@ -145,7 +145,7 @@ class Asset extends Model
     public function borrowings()
     {
         return $this->hasManyThrough(Borrowing::class, BorrowingItem::class, 'asset_id',
-        'legacy_code', 'id', 'id', 'borrowing_id');
+        'id', 'id', 'id', 'borrowing_id');
     }
 
     public function borrowingItems()

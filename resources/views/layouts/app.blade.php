@@ -338,9 +338,9 @@
             box-sizing: border-box !important;
         }
         .footer {
-            width: auto !important;
+            width: 100% !important;
             max-width: 100% !important;
-            overflow-x: hidden !important;
+            overflow: visible !important;
         }
         .footer-section {
             min-width: 0 !important;
@@ -349,16 +349,26 @@
             .footer-content {
                 width: 100% !important;
                 max-width: 100% !important;
-                padding-inline: 1.75rem !important;
-                grid-template-columns: minmax(210px, 1.3fr) minmax(120px, 0.85fr) minmax(175px, 1.05fr) minmax(145px, 0.85fr) !important;
-                gap: 1.35rem !important;
+                padding: 1.5rem 1.75rem !important;
+                grid-template-columns: minmax(210px, 1.25fr) minmax(210px, 1.15fr) minmax(180px, 0.95fr) minmax(155px, 0.85fr) !important;
+                gap: 1.5rem !important;
+                align-items: start !important;
+            }
+            .footer-links {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                column-gap: 0.85rem !important;
+                row-gap: 0.35rem !important;
+            }
+            .footer-links li {
+                margin-bottom: 0 !important;
             }
             .footer-logo-text p {
                 font-size: 0.76rem !important;
                 line-height: 1.3 !important;
             }
             .footer-bottom {
-                padding-inline: 1.75rem 4.75rem !important;
+                padding: 0.85rem 4.75rem 0.85rem 1.75rem !important;
             }
         }
         .footer-description {
@@ -418,15 +428,9 @@
                 margin-left: var(--sidebar-width, 260px) !important;
             }
             .footer {
-                margin-left: 72px !important;
-                width: calc(100% - 72px) !important;
+                margin-left: 0 !important;
+                width: 100% !important;
                 transition: none !important;
-            }
-            html.sinadas-sb-open .footer,
-            #sidebar:not(.collapsed) ~ .footer,
-            #mainContent:not(.sidebar-collapsed) + .footer {
-                margin-left: 260px !important;
-                width: calc(100% - 260px) !important;
             }
             html.sinadas-sb-open #sidebar.collapsed .sidebar-header {
                 padding: 12px 14px !important;
@@ -941,11 +945,6 @@
             const isCollapsed = sidebar.classList.toggle('collapsed');
             mainContent.classList.toggle('sidebar-collapsed', isCollapsed);
             document.documentElement.classList.toggle('sinadas-sb-open', !isCollapsed);
-            const ft = document.querySelector('.footer');
-            if (ft && window.innerWidth >= 1024) {
-                ft.style.setProperty('margin-left', isCollapsed ? '72px' : '260px', 'important');
-                ft.style.setProperty('width', isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)', 'important');
-            }
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }
 

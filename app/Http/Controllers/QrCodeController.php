@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AssetBatch;
+use App\Models\AssetType;
+use App\Models\Unit;
 use App\Models\QrCode;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -17,18 +19,16 @@ class QrCodeController extends Controller
     /**
      * Menampilkan daftar QR Code
      */
-    public function index(Request $request)
+    protected function applyQrFilters($query, Request $request): void
     {
-        Gate::authorize('manage-qr-codes');
-        $query = QrCode::with('asset');
-
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = trim((string) $request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('code_content', 'ILIKE', "%{$search}%")
                     ->orWhere('qr_code_id', 'ILIKE', "%{$search}%")
                     ->orWhereHas('asset', function ($q2) use ($search) {
                         $q2->where('asset_id', 'ILIKE', "%{$search}%")
+                            ->orWhere('legacy_code', 'ILIKE', "%{$search}%")
                             ->orWhere('location', 'ILIKE', "%{$search}%")
                             ->orWhere('serial_number', 'ILIKE', "%{$search}%")
                             ->orWhereHas('batch', function ($b) use ($search) {
@@ -39,9 +39,35 @@ class QrCodeController extends Controller
             });
         }
 
-        $qrCodes = $query->latest()->paginate(20);
+        if ($request->filled('unit_id')) {
+            $unitId = (int) $request->unit_id;
+            $query->whereHas('asset', function ($q) use ($unitId) {
+                $q->where('unit_id', $unitId)
+                    ->orWhereHas('batch', fn ($b) => $b->where('unit_id', $unitId));
+            });
+        }
 
-        return view('qrcodes.index', compact('qrCodes'));
+        if ($request->filled('asset_type_id')) {
+            $typeId = (int) $request->asset_type_id;
+            $query->whereHas('asset.batch', fn ($b) => $b->where('asset_type_id', $typeId));
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+    }
+
+    public function index(Request $request)
+    {
+        Gate::authorize('manage-qr-codes');
+        $query = QrCode::with(['asset.batch.assetType', 'asset.unit']);
+        $this->applyQrFilters($query, $request);
+
+        $qrCodes = $query->latest()->paginate(20)->withQueryString();
+        $units = Unit::orderBy('name')->get(['id', 'name']);
+        $assetTypes = AssetType::orderBy('name')->get(['id', 'name']);
+
+        return view('qrcodes.index', compact('qrCodes', 'units', 'assetTypes'));
     }
 
     /**

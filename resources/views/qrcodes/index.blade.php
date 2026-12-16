@@ -6,18 +6,49 @@
 @section('content')
     @can('manage-qr-codes')
     <div class="data-table-container">
-        <div class="table-header">
+        <div class="table-header" style="flex-wrap: wrap; gap: 0.75rem;">
             <h3 class="table-title">Manajemen QR Code</h3>
-            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <form method="GET" action="{{ route('qrcodes.index') }}" id="qrFilterForm"
+                style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; flex: 1; justify-content: flex-end;">
                 <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" class="search-input" id="qrSearch" placeholder="Cari QR Code..."
+                    <span class="search-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
+                    <input type="text" name="search" class="search-input" id="qrSearch"
+                        placeholder="Cari QR, ID Aset, Nama..."
                         value="{{ request('search') }}">
                 </div>
-                <a href="{{ route('qrcodes.export-pdf') }}" class="btn btn-primary">
-                    📄 Export Semua PDF
+
+                <select name="unit_id" class="form-control" style="width: auto; max-width: 210px;" onchange="this.form.submit()">
+                    <option value="">Semua Unit</option>
+                    @foreach ($units as $unit)
+                        <option value="{{ $unit->id }}" {{ (string) request('unit_id') === (string) $unit->id ? 'selected' : '' }}>
+                            {{ $unit->name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <select name="asset_type_id" class="form-control" style="width: auto; max-width: 190px;" onchange="this.form.submit()">
+                    <option value="">Semua Jenis</option>
+                    @foreach ($assetTypes as $type)
+                        <option value="{{ $type->id }}" {{ (string) request('asset_type_id') === (string) $type->id ? 'selected' : '' }}>
+                            {{ $type->name }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <select name="status" class="form-control" style="width: auto; min-width: 145px;" onchange="this.form.submit()">
+                    <option value="">Semua Status</option>
+                    <option value="Aktif" {{ request('status') === 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                    <option value="Nonaktif" {{ request('status') === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                </select>
+
+                @if (request()->hasAny(['search', 'unit_id', 'asset_type_id', 'status']) && (request('search') || request('unit_id') || request('asset_type_id') || request('status')))
+                    <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">Reset</a>
+                @endif
+
+                <a href="{{ route('qrcodes.export-pdf', request()->query()) }}" class="btn btn-primary">
+                    Export Semua PDF
                 </a>
-            </div>
+            </form>
         </div>
 
         <!-- QR Code Grid View -->
@@ -33,11 +64,15 @@
                         <div style="padding: 1.5rem;">
                             <h4 style="margin-bottom: 0.5rem; font-size: 1rem; color: var(--text-primary);">
                                 {{ $qr->asset->name ?? 'N/A' }}</h4>
-                            <p style="color: var(--text-secondary); font-size: 0.75rem; margin-bottom: 0.5rem;">
-                                {{ $qr->qr_code_id }}</p>
-                                <p
-                                style="font-family: monospace; font-size: 0.7rem; color: var(--text-secondary); word-break: break-all; margin-bottom: 1rem;">
-                                {{ $qr->qr_code_id }}</p>
+                            <p style="color: var(--text-secondary); font-size: 0.78rem; margin-bottom: 0.35rem;">
+                                <strong>{{ $qr->asset->asset_id ?? '-' }}</strong>
+                                @if ($qr->asset?->unit?->name)
+                                    &middot; {{ $qr->asset->unit->name }}
+                                @endif
+                            </p>
+                            <p style="font-family: monospace; font-size: 0.72rem; color: var(--text-secondary); word-break: break-all; margin-bottom: 0.9rem;">
+                                {{ $qr->qr_code_id }}
+                            </p>
 
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">

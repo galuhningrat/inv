@@ -11,7 +11,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
 <div class="data-table-container" style="margin-top: 2rem;">
     <div class="table-header">
         <h3 class="table-title">Formulir Edit Unit Aset</h3>
-        <a href="{{ $backUrl }}" class="btn btn-secondary">← Kembali</a>
+        <a href="{{ $backUrl }}" class="btn btn-secondary">← Kembali</a>
     </div>
 
     @if ($errors->any())
@@ -76,7 +76,7 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
 
             <div class="form-row" id="dynamicUnitFields"
                 style="display: none; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h4 style="width: 100%; margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: #1e293b;">âš™ï¸
+                <h4 style="width: 100%; margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: #1e293b;">âš™ï¸
                     Spesifikasi Tambahan</h4>
             </div>
 

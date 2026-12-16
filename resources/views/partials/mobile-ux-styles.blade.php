@@ -295,6 +295,44 @@
             padding: 0 !important;
         }
     }
+    /* ==================== JUDUL HALAMAN NAVBAR MOBILE TAMPIL UTUH ==================== */
+    @media (max-width: 768px) {
+        .navbar {
+            padding-inline: 0.65rem !important;
+            gap: 0.4rem !important;
+        }
+        .navbar-left {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            gap: 0.45rem !important;
+        }
+        .page-title,
+        .navbar-title,
+        .navbar-left h1,
+        .navbar-left h2,
+        .navbar-left span {
+            white-space: normal !important;
+            overflow: visible !important;
+            text-overflow: unset !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            font-size: 0.92rem !important;
+            line-height: 1.25 !important;
+            word-break: break-word !important;
+        }
+        .navbar-right {
+            flex-shrink: 0 !important;
+            gap: 0.25rem !important;
+        }
+        .navbar-right .notification-btn,
+        .navbar-right .dark-mode-toggle,
+        .navbar-right #darkModeToggle {
+            width: 34px !important;
+            height: 34px !important;
+            padding: 0 !important;
+        }
+    }
     /* ==================== PENYELARASAN GLOBAL UI/UX MOBILE (SEMUA HALAMAN) ==================== */
     @media (max-width: 768px) {
         /* 1. Hilangkan duplikasi judul kartu saat navbar atas sudah menampilkan judul modul */

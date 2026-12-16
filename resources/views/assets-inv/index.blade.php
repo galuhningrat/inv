@@ -125,6 +125,50 @@
     .bulk-actions.show {
         display: flex !important;
     }
+    /* Tata letak rapi Tab Navigasi + Filter + Tombol Aksi Master Data Aset di Desktop */
+    @media (min-width: 1024px) {
+        .data-table-container .view-toggle-wrapper {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0.85rem 1.25rem 0.65rem !important;
+            background: var(--card-bg, #ffffff) !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+            position: relative !important;
+            z-index: 2 !important;
+        }
+        .data-table-container .table-header {
+            padding: 0.75rem 1.25rem !important;
+            gap: 0.65rem !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+        }
+        .data-table-container .table-header .table-title {
+            display: none !important;
+        }
+        .data-table-container .table-header > div:last-child {
+            width: 100% !important;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 0.55rem !important;
+        }
+        .data-table-container .table-header .search-box {
+            flex: 1 1 200px !important;
+            min-width: 180px !important;
+            max-width: 260px !important;
+        }
+        .data-table-container .table-header select.form-control {
+            max-width: 195px !important;
+        }
+        .data-table-container .table-header > div:last-child > a.btn:first-of-type {
+            margin-left: auto !important;
+        }
+        .data-table-container .table-wrapper {
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+        }
+    }
 </style>
 
 @if ($view === 'fisik')

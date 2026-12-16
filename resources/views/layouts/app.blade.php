@@ -517,6 +517,11 @@
                 margin-left: 260px !important;
                 width: calc(100% - 260px) !important;
             }
+            /* Jika footer berada di dalam #mainContent (seperti Dashboard), jangan tambah margin-left lagi */
+            #mainContent .footer {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
         }
     </style>
     <style>
@@ -1014,8 +1019,9 @@
             document.documentElement.classList.toggle('sinadas-sb-open', !isCollapsed);
             const ftEl = document.querySelector('footer.footer');
             if (ftEl && window.innerWidth >= 1024) {
-                ftEl.style.setProperty('margin-left', isCollapsed ? '72px' : '260px', 'important');
-                ftEl.style.setProperty('width', isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)', 'important');
+                const insideMain = !!ftEl.closest('#mainContent');
+                ftEl.style.setProperty('margin-left', insideMain ? '0px' : (isCollapsed ? '72px' : '260px'), 'important');
+                ftEl.style.setProperty('width', insideMain ? '100%' : (isCollapsed ? 'calc(100% - 72px)' : 'calc(100% - 260px)'), 'important');
             }
             localStorage.setItem('sinadas_sidebar_expanded', isCollapsed ? '0' : '1');
         }

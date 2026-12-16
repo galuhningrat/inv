@@ -616,7 +616,7 @@
                             <span style="color: var(--text-secondary); font-size: 0.85rem;"> · {{ $rcp->received_date->format('d M Y') }} · Penerima: {{ $rcp->receiver_name }}</span>
                         </div>
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-                            <a href="{{ route('receipts.pdf', $rcp) }}" class="btn btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.82rem;">🖨️ Cetak Form PDF</a>
+                            <a href="{{ route('asset-receipts.pdf', $rcp) }}" class="btn btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.82rem;">🖨️ Cetak Form PDF</a>
                             @if ($rcp->signed_file_path)
                                 <a href="{{ route('receipts.download', $rcp) }}" class="btn btn-primary" style="padding: 0.35rem 0.7rem; font-size: 0.82rem;">⬇️ Unduh Scan</a>
                             @endif

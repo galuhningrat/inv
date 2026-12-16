@@ -112,6 +112,19 @@
             font-size: 1.2rem;
         }
     }
+    #bulkActionsBar,
+    .bulk-actions-bar,
+    .bulk-actions {
+        display: none !important;
+    }
+    #bulkActionsBar.active,
+    #bulkActionsBar.show,
+    .bulk-actions-bar.active,
+    .bulk-actions-bar.show,
+    .bulk-actions.active,
+    .bulk-actions.show {
+        display: flex !important;
+    }
 </style>
 
 @if ($view === 'fisik')
@@ -758,6 +771,19 @@
             opacity: 1;
             transform: translateY(0);
         }
+    }
+    #bulkActionsBar,
+    .bulk-actions-bar,
+    .bulk-actions {
+        display: none !important;
+    }
+    #bulkActionsBar.active,
+    #bulkActionsBar.show,
+    .bulk-actions-bar.active,
+    .bulk-actions-bar.show,
+    .bulk-actions.active,
+    .bulk-actions.show {
+        display: flex !important;
     }
 </style>
 @endpush

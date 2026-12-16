@@ -508,6 +508,7 @@
     <style>
         @media (min-width: 1024px) {
             body .footer {
+                margin-top: 2rem !important;
                 margin-left: 72px !important;
                 width: calc(100% - 72px) !important;
                 box-sizing: border-box !important;

@@ -3,6 +3,100 @@
 @section('title', 'Detail QR Code')
 @section('page-title', 'Detail QR Code')
 
+@push('styles')
+<style>
+    .qr-show-body {
+        padding: 1.5rem 2rem;
+    }
+    .qr-show-grid {
+        display: grid;
+        grid-template-columns: 310px minmax(0, 1fr);
+        gap: 2rem;
+        align-items: start;
+    }
+    .qr-preview-card {
+        text-align: center;
+        padding: 1.5rem;
+        background: var(--light-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+    }
+    .qr-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+    }
+    .qr-info-item {
+        background: var(--light-bg);
+        border: 1px solid var(--border-color);
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        min-width: 0;
+    }
+    .qr-info-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+    .qr-info-value {
+        font-weight: 600;
+        margin-top: 0.25rem;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+    }
+    .qr-asset-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.85rem;
+        background: var(--light-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+    }
+    .qr-show-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem;
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border-color);
+    }
+    @media (max-width: 768px) {
+        .qr-show-body {
+            padding: 1rem;
+        }
+        .qr-show-grid {
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        .qr-info-grid {
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+        .qr-show-actions {
+            flex-direction: column !important;
+            align-items: stretch;
+        }
+        .qr-show-actions .btn,
+        .qr-show-actions form {
+            width: 100%;
+        }
+        .qr-show-actions form .btn {
+            width: 100%;
+        }
+        .qr-delete-form {
+            margin-top: 0.5rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border-color);
+        }
+    }
+</style>
+@endpush
+
 @section('content')
     @can('manage-qr-codes')
 <div class="data-table-container">
@@ -10,106 +104,97 @@
         <h3 class="table-title">Detail QR Code: {{ $qrCode->qr_code_id }}</h3>
         <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">← Kembali</a>
     </div>
-    <div style="padding: 2rem;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <div class="qr-show-body">
+        <div class="qr-show-grid">
             <!-- QR Code Display -->
-            <div style="text-align: center;">
-                <h4 style="margin-bottom: 1.5rem; color: var(--text-primary);">QR Code</h4>
+            <div class="qr-preview-card">
+                <h4 style="margin-bottom: 1rem; font-size: 0.95rem; color: var(--text-primary);">QR Code</h4>
                 <div id="qrCodeContainer"
-                    style="display: inline-block; padding: 20px; background: white; border-radius: 12px; box-shadow: var(--shadow-lg);">
+                    style="display: inline-block; padding: 16px; background: #ffffff; border-radius: 12px; box-shadow: var(--shadow);">
                 </div>
-                <p
-                    style="margin-top: 1rem; font-family: monospace; font-size: 0.875rem; color: var(--text-secondary); word-break: break-all;">
+                <p style="margin-top: 0.9rem; font-family: monospace; font-size: 0.82rem; color: var(--text-secondary); overflow-wrap: anywhere;">
                     {{ $qrCode->code_content }}
                 </p>
-                <div style="margin-top: 1.5rem;">
+                <div style="margin-top: 1rem;">
                     <span class="status-badge {{ $qrCode->status === 'Aktif' ? 'available' : 'maintenance' }}"
-                        style="font-size: 1rem; padding: 0.5rem 1.5rem;">
+                        style="font-size: 0.85rem; padding: 0.4rem 1.25rem;">
                         {{ $qrCode->status }}
                     </span>
                 </div>
             </div>
 
             <!-- QR Code Info -->
-            <div>
-                <h4
-                    style="margin-bottom: 1rem; color: var(--text-primary); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
+            <div style="min-width: 0;">
+                <h4 style="margin-bottom: 0.85rem; font-size: 1rem; color: var(--text-primary); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.45rem;">
                     Informasi QR Code
                 </h4>
-                <div style="display: grid; gap: 1rem;">
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            ID QR Code</div>
-                        <div style="font-weight: 600; margin-top: 0.25rem;">{{ $qrCode->qr_code_id }}</div>
+                <div class="qr-info-grid">
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">ID QR Code</div>
+                        <div class="qr-info-value">{{ $qrCode->qr_code_id }}</div>
                     </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            Kode Konten</div>
-                        <div
-                            style="font-weight: 600; margin-top: 0.25rem; font-family: monospace; word-break: break-all;">
-                            {{ $qrCode->code_content }}
-                        </div>
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">Kode Konten</div>
+                        <div class="qr-info-value" style="font-family: monospace;">{{ $qrCode->code_content }}</div>
                     </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            Status</div>
-                        <div style="margin-top: 0.25rem;">
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">Status</div>
+                        <div style="margin-top: 0.3rem;">
                             <span class="status-badge {{ $qrCode->status === 'Aktif' ? 'available' : 'maintenance' }}">
                                 {{ $qrCode->status }}
                             </span>
                         </div>
                     </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            Dibuat Pada</div>
-                        <div style="font-weight: 600; margin-top: 0.25rem;">
-                            {{ $qrCode->created_at->format('d F Y H:i') }}
-                        </div>
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">Dibuat Pada</div>
+                        <div class="qr-info-value">{{ $qrCode->created_at?->locale('id')->translatedFormat('d F Y H:i') ?? '-' }}</div>
                     </div>
                 </div>
 
                 @if ($qrCode->asset)
-                <h4
-                    style="margin: 2rem 0 1rem; color: var(--text-primary); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
+                <h4 style="margin: 1.5rem 0 0.85rem; font-size: 1rem; color: var(--text-primary); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.45rem;">
                     Informasi Aset Terkait
                 </h4>
-                <div style="display: grid; gap: 1rem;">
-                    <div style="text-align: center; margin-bottom: 1rem;">
-                        <img src="{{ $qrCode->asset->image ? Storage::url($qrCode->asset->image) : asset('assets/default-asset.png') }}"
-                            alt="{{ $qrCode->asset->name }}"
-                            style="width: 120px; height: 120px; object-fit: cover; border-radius: 12px; box-shadow: var(--shadow);">
+                <div class="qr-asset-header">
+                    <img src="{{ $qrCode->asset->image_url }}"
+                        onerror="this.onerror=null;this.src='{{ asset('assets/logo-stti.png') }}';"
+                        alt="{{ $qrCode->asset->name }}"
+                        style="width: 64px; height: 64px; object-fit: cover; border-radius: 10px; background: #ffffff; padding: 4px; border: 1px solid var(--border-color); flex-shrink: 0;">
+                    <div style="min-width: 0;">
+                        <div style="font-weight: 700; font-size: 1rem; color: var(--text-primary); overflow-wrap: anywhere;">
+                            {{ $qrCode->asset->name }}
+                        </div>
+                        <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                            {{ $qrCode->asset->asset_id }}
+                            @if ($qrCode->asset->legacy_code)
+                                &middot; Ref: {{ $qrCode->asset->legacy_code }}
+                            @endif
+                        </div>
                     </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            Nama Aset</div>
-                        <div style="font-weight: 600; margin-top: 0.25rem;">{{ $qrCode->asset->name }}</div>
+                </div>
+                <div class="qr-info-grid">
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">ID Aset</div>
+                        <div class="qr-info-value">{{ $qrCode->asset->asset_id }}</div>
                     </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            ID Aset</div>
-                        <div style="font-weight: 600; margin-top: 0.25rem;">{{ $qrCode->asset->asset_id }}</div>
-                    </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            Lokasi</div>
-                        <div style="font-weight: 600; margin-top: 0.25rem;">{{ $qrCode->asset->location }}</div>
-                    </div>
-                    <div class="info-item" style="background: var(--light-bg); padding: 1rem; border-radius: 8px;">
-                        <div
-                            style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-                            Status Aset</div>
-                        <div style="margin-top: 0.25rem;">
+                    <div class="qr-info-item">
+                        <div class="qr-info-label">Status Aset</div>
+                        <div style="margin-top: 0.3rem;">
                             <span
                                 class="status-badge {{ $qrCode->asset->status === 'Tersedia' ? 'available' : ($qrCode->asset->status === 'Dipinjam' ? 'borrowed' : 'maintenance') }}">
                                 {{ $qrCode->asset->status }}
                             </span>
+                        </div>
+                    </div>
+                    <div class="qr-info-item" style="grid-column: 1 / -1;">
+                        <div class="qr-info-label">Lokasi</div>
+                        <div class="qr-info-value">
+                            @if ($qrCode->asset->location_id)
+                                {{ $qrCode->asset->location_ref->name ?? '' }}
+                                @if ($qrCode->asset->location_detail) - {{ $qrCode->asset->location_detail }} @endif
+                            @else
+                                {{ $qrCode->asset->location ?: 'Belum ditentukan' }}
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -118,8 +203,8 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
-            <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">Kembali ke Daftar</a>
+        <div class="qr-show-actions">
+            <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">← Kembali ke Daftar</a>
 
             <form action="{{ route('qrcodes.toggle-status', $qrCode) }}" method="POST" style="display: inline;">
                 @csrf
@@ -136,12 +221,11 @@
             </form>
             @endif
 
-            {{-- Tombol Cetak via Browser --}}
             <a href="{{ route('qrcodes.print', $qrCode->id) }}" class="btn btn-primary" target="_blank">🖨️ Cetak QR Code</a>
 
-            <a href="{{ route('qrcodes.pdf', $qrCode->id) }}" class="btn btn-danger">📄 Export PDF</a>
+            <a href="{{ route('qrcodes.pdf', $qrCode->id) }}" class="btn btn-secondary">📄 Export PDF</a>
 
-            <form action="{{ route('qrcodes.destroy', $qrCode) }}" method="POST" style="display: inline;"
+            <form class="qr-delete-form" action="{{ route('qrcodes.destroy', $qrCode) }}" method="POST" style="display: inline;"
                 onsubmit="return confirm('Apakah Anda yakin ingin menghapus QR Code ini?')">
                 @csrf
                 @method('DELETE')
@@ -156,20 +240,18 @@
 @push('scripts')
 @if($qrCode->status === 'Aktif' && $qrCode->scan_token_ciphertext)
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const qrContainer = document.getElementById('qrCodeContainer');
-        const qrUrl = @json(\App\Support\QrScanToken::url($qrCode));
-
-        if (qrContainer && typeof QRCode !== 'undefined') {
-            new QRCode(qrContainer, {
-                text: qrUrl,
-                width: 150,
-                height: 150,
-                correctLevel: QRCode.CorrectLevel.H
-            });
-        }
-    });
-
+document.addEventListener('DOMContentLoaded', function() {
+    const qrContainer = document.getElementById('qrCodeContainer');
+    const qrUrl = @json(\App\Support\QrScanToken::url($qrCode));
+    if (qrContainer && typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, {
+            text: qrUrl,
+            width: 160,
+            height: 160,
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+});
 </script>
 @endif
 @endpush

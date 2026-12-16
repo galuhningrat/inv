@@ -442,6 +442,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     initStickyTableHeaders();
 
+    document.documentElement.classList.add('sinadas-m-filter-ready');
     let lastIsMobile = window.innerWidth <= 768;
     window.addEventListener('resize', () => {
         const nowMobile = window.innerWidth <= 768;

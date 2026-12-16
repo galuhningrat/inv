@@ -74,6 +74,7 @@ class AssetController extends Controller
                 $search = $request->search;
                 $assetQuery->where(function ($q) use ($search) {
                     $q->where('asset_id', 'ILIKE', "%{$search}%")
+                        ->orWhere('legacy_code', 'ILIKE', "%{$search}%")
                         ->orWhere('serial_number', 'ILIKE', "%{$search}%")
                         ->orWhereHas('batch', fn ($b) => $b->where('name', 'ILIKE', "%{$search}%")->orWhere('brand', 'ILIKE', "%{$search}%"));
                 });
@@ -748,6 +749,7 @@ class AssetController extends Controller
             'unit_id' => $isStaticAsset ? 'nullable' : 'required|exists:units,id',
             'location_id' => $isStaticAsset ? 'nullable|exists:locations,id' : 'nullable|exists:locations,id',
             'location_detail' => $isStaticAsset ? 'nullable|string|max:255' : 'nullable|string|max:255',
+            'legacy_code' => 'nullable|string|max:150',
             'serial_number' => $hideSerial
                 ? 'nullable'
                 : ['nullable', 'string', Rule::unique('assets', 'serial_number')->ignore($asset->id)->whereNull('deleted_at')],
@@ -836,6 +838,7 @@ class AssetController extends Controller
         $asset->location_id = $validated['location_id'] ?? null;
         $asset->location_detail = $validated['location_detail'] ?? null;
         $asset->location = $locationString;
+        $asset->legacy_code = $validated['legacy_code'] ?? null;
         $asset->serial_number = $validated['serial_number'] ?? null;
         $asset->condition = $validated['condition'];
         $asset->penanggung_jawab_id = $validated['penanggung_jawab_id'] ?? null;

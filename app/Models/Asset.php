@@ -17,6 +17,7 @@ class Asset extends Model
     protected $fillable = [
         'asset_batch_id',
         'asset_id',
+        'legacy_code',
         'serial_number',
         'location',
         'condition',
@@ -76,9 +77,11 @@ class Asset extends Model
 
             // Cari nomor urut terakhir dengan prefix sama (lock untuk concurrency safety)
             $lastAsset = self::withTrashed()
-                ->where('asset_id', 'LIKE', "{$prefix}%")
+                ->where('asset_id',
+        'legacy_code', 'LIKE', "{$prefix}%")
                 ->lockForUpdate()
-                ->orderBy('asset_id', 'desc')
+                ->orderBy('asset_id',
+        'legacy_code', 'desc')
                 ->first();
 
             if ($lastAsset) {
@@ -141,7 +144,8 @@ class Asset extends Model
 
     public function borrowings()
     {
-        return $this->hasManyThrough(Borrowing::class, BorrowingItem::class, 'asset_id', 'id', 'id', 'borrowing_id');
+        return $this->hasManyThrough(Borrowing::class, BorrowingItem::class, 'asset_id',
+        'legacy_code', 'id', 'id', 'borrowing_id');
     }
 
     public function borrowingItems()

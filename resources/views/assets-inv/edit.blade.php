@@ -54,9 +54,16 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
 
             {{-- 🔥 WADAH UNTUK FIELD DINAMIS UNIT 🔥 --}}
             <div class="form-row">
+                <div class="form-group">
+                    <label for="legacy_code">Kode Inventaris Lama / Referensi <small style="font-weight: normal; color: var(--text-secondary);">(kode dokumen/spreadsheet sebelumnya)</small></label>
+                    <input type="text" id="legacy_code" name="legacy_code" class="form-control"
+                        placeholder="Contoh: 2024/TI/DESKTOP/001"
+                        value="{{ old('legacy_code', $asset->legacy_code) }}">
+                </div>
                 <div class="form-group" id="serialNumberGroup">
-                    <label for="serial_number">Nomor Seri Pabrik (S/N) / Kode Referensi <small style="font-weight: normal; color: var(--text-secondary);">(opsional jika tidak ada S/N pabrik)</small></label>
+                    <label for="serial_number">Nomor Seri Pabrik (S/N) <small style="font-weight: normal; color: var(--text-secondary);">(opsional, khusus serial number perangkat)</small></label>
                     <input type="text" id="serial_number" name="serial_number" class="form-control"
+                        placeholder="Kosongkan jika perangkat tidak memiliki S/N pabrik"
                         value="{{ old('serial_number', $asset->serial_number) }}">
                 </div>
                 <div class="form-group">

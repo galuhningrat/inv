@@ -166,8 +166,10 @@ $unitData = $asset->unit_data ?? [];
                     <p><span
                             style="color: #64748b;">Merek:</span><br><strong>{{ $asset->batch->brand ?? '-' }}</strong>
                     </p>
-                    <p><span style="color: #64748b;">Nomor Seri (S/N) /
-                            Kode Ref.:</span><br><strong>{{ $asset->serial_number ?? 'Terbatas' }}</strong></p>
+                    @if ($asset->legacy_code)
+                    <p><span style="color: #64748b;">Kode Inventaris Lama:</span><br><strong>{{ $asset->legacy_code }}</strong></p>
+                    @endif
+                    <p><span style="color: #64748b;">Nomor Seri Pabrik (S/N):</span><br><strong>{{ $asset->serial_number ?: '-' }}</strong></p>
                     @endif
 
                     <p><span style="color: #64748b;">Lokasi:</span><br>

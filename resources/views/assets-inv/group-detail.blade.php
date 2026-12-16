@@ -130,11 +130,16 @@
                     <td>
                         {{-- 🔥 TAMPILKAN S/N ATAU IDENTITAS KHUSUS (Seperti No. Aksesion) 🔥 --}}
                         @if ($unit->serial_number)
-                        {{ $unit->serial_number }}
+                            <span>{{ $unit->serial_number }}</span>
+                            @if ($unit->legacy_code)
+                                <br><small style="color: var(--text-secondary);">Ref: {{ $unit->legacy_code }}</small>
+                            @endif
+                        @elseif ($unit->legacy_code)
+                            <span style="color: var(--text-secondary);">{{ $unit->legacy_code }}</span>
                         @elseif(isset($unit->unit_data['nomor_aksesion']))
-                        {{ $unit->unit_data['nomor_aksesion'] }}
+                            {{ $unit->unit_data['nomor_aksesion'] }}
                         @else
-                        <span style="color: var(--text-secondary);">{{ \App\Support\AssetSensitiveData::canView(auth()->user(), $unit) ? '-' : 'Terbatas' }}</span>
+                            <span style="color: var(--text-secondary);">{{ \App\Support\AssetSensitiveData::canView(auth()->user(), $unit) ? '-' : 'Terbatas' }}</span>
                         @endif
                     </td>
                     <td>

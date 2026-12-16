@@ -362,13 +362,13 @@
         .stti-items-table td {
             padding: 0.24rem 0.35rem !important;
         }
-        .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 4% !important; }
-        .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 35% !important; }
-        .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 7% !important; }
-        .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 7% !important; }
+        .stti-items-table th:nth-child(1), .stti-items-table td:nth-child(1) { width: 5% !important; white-space: nowrap !important; }
+        .stti-items-table th:nth-child(2), .stti-items-table td:nth-child(2) { width: 31% !important; }
+        .stti-items-table th:nth-child(3), .stti-items-table td:nth-child(3) { width: 9% !important; white-space: nowrap !important; }
+        .stti-items-table th:nth-child(4), .stti-items-table td:nth-child(4) { width: 9% !important; white-space: nowrap !important; }
         .stti-items-table th:nth-child(5), .stti-items-table td:nth-child(5) { width: 13% !important; }
         .stti-items-table th:nth-child(6), .stti-items-table td:nth-child(6) { width: 14% !important; }
-        .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: 20% !important; }
+        .stti-items-table th:nth-child(7), .stti-items-table td:nth-child(7) { width: 19% !important; }
         .stti-signatures {
             margin-top: 0.9rem !important;
             font-size: 9pt !important;

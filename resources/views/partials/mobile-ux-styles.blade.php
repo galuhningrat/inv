@@ -467,6 +467,9 @@
     /* ==================== PEMADATAN GLOBAL HEADER & FILTER SELURUH MODUL (DESKTOP >= 1024px) ==================== */
     @media (min-width: 1024px) {
         .main-content {
+            padding: 0 !important;
+        }
+        .content-area {
             padding: 1.15rem 1.5rem !important;
         }
         .data-table-container > .table-header {

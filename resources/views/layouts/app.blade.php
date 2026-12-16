@@ -633,6 +633,37 @@
             }
         }
     </style>
+    <style>
+        @media (min-width: 1024px) {
+            #mainContent {
+                padding: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                min-height: 100vh !important;
+            }
+            #mainContent > .navbar {
+                position: sticky !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
+            #mainContent > .content-area {
+                flex: 1 0 auto !important;
+                padding: 1.15rem 1.5rem !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            #mainContent > footer.footer {
+                margin: 0 !important;
+                width: 100% !important;
+                border-radius: 0 !important;
+                box-sizing: border-box !important;
+            }
+        }
+    </style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"

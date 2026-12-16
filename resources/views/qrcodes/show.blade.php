@@ -67,7 +67,8 @@
     }
     @media (max-width: 768px) {
         .qr-show-body {
-            padding: 1rem;
+            padding: 1rem 1rem 1.15rem !important;
+            min-height: 0 !important;
         }
         .qr-show-grid {
             grid-template-columns: 1fr;
@@ -89,8 +90,8 @@
             width: 100%;
         }
         .qr-delete-form {
-            margin-top: 0.5rem;
-            padding-top: 0.75rem;
+            margin-top: 0.9rem !important;
+            padding-top: 1.1rem !important;
             border-top: 1px dashed var(--border-color);
         }
     }
@@ -233,6 +234,7 @@
             </form>
         </div>
     </div>
+</div>
 </div>
     @endcan
 @endsection

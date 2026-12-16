@@ -576,6 +576,63 @@
             }, { passive: true });
         })();
     </script>
+    <style>
+        @media (min-width: 1024px) {
+            /* Kondisi Sidebar Terbuka (260px) */
+            html.sinadas-sb-open #sidebar,
+            #sidebar:not(.collapsed) {
+                width: 260px !important;
+                left: 0 !important;
+            }
+            html.sinadas-sb-open #mainContent,
+            #sidebar:not(.collapsed) ~ #mainContent {
+                margin-left: 260px !important;
+                width: calc(100% - 260px) !important;
+            }
+            html.sinadas-sb-open .navbar,
+            #sidebar:not(.collapsed) ~ .navbar,
+            #sidebar:not(.collapsed) ~ #mainContent .navbar {
+                left: 260px !important;
+                right: 0 !important;
+                width: auto !important;
+            }
+            html.sinadas-sb-open footer.footer,
+            #sidebar:not(.collapsed) ~ footer.footer {
+                margin-left: 260px !important;
+                width: calc(100% - 260px) !important;
+            }
+
+            /* Kondisi Sidebar Tertutup / Collapsed (72px) */
+            html:not(.sinadas-sb-open) #sidebar.collapsed,
+            #sidebar.collapsed {
+                width: 72px !important;
+                left: 0 !important;
+            }
+            html:not(.sinadas-sb-open) #mainContent,
+            #sidebar.collapsed ~ #mainContent {
+                margin-left: 72px !important;
+                width: calc(100% - 72px) !important;
+            }
+            html:not(.sinadas-sb-open) .navbar,
+            #sidebar.collapsed ~ .navbar,
+            #sidebar.collapsed ~ #mainContent .navbar {
+                left: 72px !important;
+                right: 0 !important;
+                width: auto !important;
+            }
+            html:not(.sinadas-sb-open) footer.footer,
+            #sidebar.collapsed ~ footer.footer {
+                margin-left: 72px !important;
+                width: calc(100% - 72px) !important;
+            }
+
+            /* Jika footer di dalam #mainContent (seperti Dashboard), menempel penuh 100% tanpa gap kiri */
+            #mainContent footer.footer {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+        }
+    </style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
@@ -973,10 +1030,10 @@
                 if (insideMain) {
                     ftEl.style.setProperty('margin-left', '0px', 'important');
                     ftEl.style.setProperty('width', '100%', 'important');
-                } else if (mainEl) {
-                    const rect = mainEl.getBoundingClientRect();
-                    ftEl.style.setProperty('margin-left', Math.round(rect.left) + 'px', 'important');
-                    ftEl.style.setProperty('width', Math.round(rect.width) + 'px', 'important');
+                } else if (sbEl) {
+                    const sbWidth = Math.round(sbEl.getBoundingClientRect().width) || (sbEl.classList.contains('collapsed') ? 72 : 260);
+                    ftEl.style.setProperty('margin-left', sbWidth + 'px', 'important');
+                    ftEl.style.setProperty('width', 'calc(100% - ' + sbWidth + 'px)', 'important');
                 } else {
                     const isCollapsed = sbEl ? sbEl.classList.contains('collapsed') : !document.documentElement.classList.contains('sinadas-sb-open');
                     ftEl.style.setProperty('margin-left', isCollapsed ? '72px' : '260px', 'important');

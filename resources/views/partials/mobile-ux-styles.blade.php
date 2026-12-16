@@ -416,6 +416,14 @@
         }
         .data-table-container {
             border-radius: 12px !important;
+            flex: 0 0 auto !important;
+            align-self: stretch !important;
+            min-height: 0 !important;
+            height: auto !important;
+        }
+        .qr-show-actions {
+            margin-bottom: 0 !important;
+            padding-bottom: 0 !important;
         }
         /* Hilangkan ruang kosong tinggi di bagian bawah kartu konten pada mobile */
         .data-table-container,

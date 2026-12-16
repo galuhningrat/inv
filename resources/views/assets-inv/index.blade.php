@@ -208,7 +208,6 @@
                 @if ($view === 'fisik')
                 <tr>
                     <th class="col-checkbox" style="width: 40px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"></th>
-                    <th>ID Aset</th>
                     <th>Gambar</th>
                     <th>Nama Aset</th>
                     <th>Jenis</th>

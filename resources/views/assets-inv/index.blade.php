@@ -324,7 +324,6 @@
                     <td class="col-checkbox">
                         <input type="checkbox" class="asset-checkbox" value="{{ $batch->id }}" data-type="batch" onchange="updateSelectedCount()">
                     </td>
-                    <td><span style="color: var(--text-secondary);">—</span></td>
                     <td>
                         <img src="{{ $batch->assets->first()->image_url ?? asset('assets/logo-stti.png') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>

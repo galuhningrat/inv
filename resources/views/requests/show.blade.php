@@ -395,6 +395,28 @@
             margin-top: 2.3rem !important;
         }
     }
+    @media (max-width: 768px) {
+        .workflow-history-section .table-wrapper,
+        .workflow-history-section > div {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+        }
+        .workflow-history-section table {
+            min-width: 520px !important;
+        }
+        .workflow-actions-bar {
+            flex-direction: column !important;
+            align-items: stretch !important;
+        }
+        .workflow-actions-bar > a.btn,
+        .workflow-actions-bar > button.btn,
+        .workflow-actions-bar > form,
+        .workflow-actions-bar > form > button.btn {
+            width: 100% !important;
+            min-height: 44px !important;
+            justify-content: center !important;
+        }
+    }
 </style>
 @endpush
 
@@ -703,11 +725,12 @@
             </form>
         @endcan
 
+        <div class="workflow-actions-bar" style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; align-items: center;">
         @can('approve', $assetRequest)
-            <a href="{{ route('requests.approval', $assetRequest) }}" class="btn btn-secondary">Tinjau item</a>
+            <a href="{{ route('requests.approval', $assetRequest) }}" class="btn btn-secondary">Tinjau Item</a>
             <form method="POST" action="{{ route('requests.approve', $assetRequest) }}">
                 @csrf
-                <button type="submit" class="btn btn-primary">✓ Setujui semua item pending</button>
+                <button type="submit" class="btn btn-primary">✓ Setujui Semua Item Pending</button>
             </form>
         @endcan
 
@@ -721,6 +744,8 @@
                 <button type="submit" class="btn btn-primary">✓ Konfirmasi Dana Cair</button>
             </form>
         @endcan
+
+        </div></div>
 
         @can('confirmPhysical', $assetRequest)
             <form method="POST" action="{{ route('requests.confirm-physical', $assetRequest) }}">

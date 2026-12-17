@@ -441,13 +441,51 @@
             if (savedPanel) savedPanel.style.display = 'block';
         };
 
+        function exportTrimmedSignature(sourceCanvas, pad = 18) {
+            const w = sourceCanvas.width;
+            const h = sourceCanvas.height;
+            const sCtx = sourceCanvas.getContext('2d');
+            const imgData = sCtx.getImageData(0, 0, w, h).data;
+
+            let minX = w, minY = h, maxX = 0, maxY = 0;
+            let found = false;
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const alpha = imgData[(y * w + x) * 4 + 3];
+                    if (alpha > 8) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        found = true;
+                    }
+                }
+            }
+
+            if (!found) return sourceCanvas.toDataURL('image/png');
+
+            const cropX = Math.max(0, minX - pad);
+            const cropY = Math.max(0, minY - pad);
+            const cropW = Math.min(w - cropX, (maxX - minX + 1) + pad * 2);
+            const cropH = Math.min(h - cropY, (maxY - minY + 1) + pad * 2);
+
+            const trimmed = document.createElement('canvas');
+            trimmed.width = cropW;
+            trimmed.height = cropH;
+            const tCtx = trimmed.getContext('2d');
+            tCtx.drawImage(sourceCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            return trimmed.toDataURL('image/png');
+        }
+
         sigForm.addEventListener('submit', function (e) {
             if (!hasStrokes) {
                 e.preventDefault();
                 alert('Silakan goreskan tanda tangan Anda terlebih dahulu di kotak yang tersedia.');
                 return;
             }
-            sigInput.value = canvas.toDataURL('image/png');
+            sigInput.value = exportTrimmedSignature(canvas, 18);
         });
 
         window.addEventListener('load', setupCanvasResolution);

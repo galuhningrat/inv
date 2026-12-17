@@ -867,6 +867,68 @@
     .mobile-sheet-scale-host .stti-items-table td:nth-child(7),
     .sheet-zoom-stage .stti-items-table th:nth-child(7),
     .sheet-zoom-stage .stti-items-table td:nth-child(7) { width: 22% !important; }
+    /* ==================== TANDA TANGAN DIGITAL LAYAR (NO-PRINT) ==================== */
+    .dig-sig-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70px;
+        margin: 0.45rem auto 0.25rem;
+        padding: 0.3rem 0.5rem;
+        position: relative;
+    }
+    .dig-sig-script {
+        font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
+        font-size: 1.48rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        line-height: 1.1;
+        transform: rotate(-3deg);
+        user-select: none;
+    }
+    .dig-sig-meta {
+        margin-top: 0.22rem;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 0.62rem;
+        font-weight: 600;
+        color: #047857;
+        background: rgba(16, 185, 129, 0.09);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        border-radius: 4px;
+        padding: 0.08rem 0.42rem;
+        line-height: 1.25;
+    }
+    .dig-sig-wait {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 0.68rem;
+        font-style: italic;
+        color: #94a3b8;
+    }
+    .dig-sig-stamp {
+        position: absolute;
+        left: 6%;
+        top: 6px;
+        padding: 0.14rem 0.42rem;
+        border: 1.5px solid rgba(29, 78, 216, 0.55);
+        border-radius: 4px;
+        color: rgba(29, 78, 216, 0.72);
+        font-family: 'Times New Roman', serif;
+        font-size: 0.56rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        transform: rotate(-8deg);
+        pointer-events: none;
+    }
+    @media print {
+        .dig-sig-box {
+            display: none !important;
+        }
+        .stti-sig-name {
+            margin-top: 3.6rem !important;
+        }
+    }
 </style>
 @endpush
 
@@ -1073,18 +1135,45 @@
     </div>
 
     {{-- PENGESAHAN TANDA TANGAN SESUAI TEMPLATE RESMI STTI --}}
+    @php
+        $requesterName = optional($assetRequest->requester)->name ?? '-';
+        $verifierName = optional($assetRequest->verifier)->name ?? 'Pak Rizal';
+        $approverName = optional($assetRequest->approver)->name ?? 'Muhammad Sugiarto, M.M';
+        $isApprovedFinal = in_array($assetRequest->status, ['Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Selesai'], true) || !is_null($assetRequest->approved_at);
+    @endphp
     <div class="stti-signatures">
         <div class="stti-sig-col">
             <div class="stti-sig-head">Dibuat :</div>
-            <div class="stti-sig-name">{{ optional($assetRequest->requester)->name ?? "\u{00A0}" }}</div>
+            <div class="dig-sig-box no-print">
+                <div class="dig-sig-script">{{ \Illuminate\Support\Str::words($requesterName, 2, '') }}</div>
+                <div class="dig-sig-meta">TTD Digital ({{ $assetRequest->created_at?->format('d/m/Y H:i') }})</div>
+            </div>
+            <div class="stti-sig-name">{{ $requesterName }}</div>
         </div>
         <div class="stti-sig-col">
             <div class="stti-sig-head">Penanggung Jawab</div>
+            <div class="dig-sig-box no-print">
+                @if ($assetRequest->verified_at)
+                    <div class="dig-sig-script">{{ \Illuminate\Support\Str::words($verifierName, 2, '') }}</div>
+                    <div class="dig-sig-meta">Terverifikasi ({{ $assetRequest->verified_at->format('d/m/Y H:i') }})</div>
+                @else
+                    <span class="dig-sig-wait">Menunggu verifikasi</span>
+                @endif
+            </div>
             <div class="stti-sig-name">{{ optional($assetRequest->verifier)->name ?? "\u{00A0}" }}</div>
         </div>
         <div class="stti-sig-col">
             <div class="stti-sig-head">Disetujui :<br>Ketua STTI</div>
-            <div class="stti-sig-name solid-under">{{ optional($assetRequest->approver)->name ?? 'Muhammad Sugiarto, M.M' }}</div>
+            <div class="dig-sig-box no-print">
+                @if ($isApprovedFinal)
+                    <span class="dig-sig-stamp">STTI Cirebon</span>
+                    <div class="dig-sig-script">{{ \Illuminate\Support\Str::words($approverName, 2, '') }}</div>
+                    <div class="dig-sig-meta">Disetujui ({{ ($assetRequest->approved_at ?? $assetRequest->updated_at)?->format('d/m/Y H:i') }})</div>
+                @else
+                    <span class="dig-sig-wait">Menunggu persetujuan</span>
+                @endif
+            </div>
+            <div class="stti-sig-name solid-under">{{ $approverName }}</div>
         </div>
     </div>
 </article>

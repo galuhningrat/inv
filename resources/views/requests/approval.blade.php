@@ -5,7 +5,6 @@
 
 @push('styles')
 <style>
-    /* ==================== MODERN EDITORIAL PAPER SHEET ==================== */
     .modern-sheet-stage {
         max-width: 1040px;
         margin: 0 auto;
@@ -16,40 +15,33 @@
         background: var(--card-bg, #ffffff);
         border: 1px solid rgba(148, 163, 184, 0.32);
         border-radius: 18px;
-        box-shadow:
-            0 1px 2px rgba(15, 23, 42, 0.04),
-            0 12px 32px -8px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -8px rgba(15, 23, 42, 0.08);
         overflow: hidden;
     }
     .modern-paper-accent {
         height: 5px;
         background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #06b6d4 100%);
     }
-
-    /* Header Dokumen */
     .mp-header {
         display: flex;
         align-items: flex-start;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 1rem;
-        padding: 1.5rem 1.75rem 1.25rem;
+        padding: 1.35rem 1.75rem 1.15rem;
         border-bottom: 1px solid var(--border-color, #e2e8f0);
     }
     .mp-doc-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
         font-size: 0.72rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: #2563eb;
-        margin-bottom: 0.3rem;
+        margin-bottom: 0.25rem;
     }
     .mp-doc-title {
         margin: 0;
-        font-size: 1.45rem;
+        font-size: 1.4rem;
         font-weight: 800;
         letter-spacing: -0.02em;
         color: var(--text-primary);
@@ -64,8 +56,7 @@
     .mp-pill-counter {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.42rem 0.85rem;
+        padding: 0.4rem 0.85rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 700;
@@ -73,27 +64,24 @@
         color: #b45309;
         border: 1px solid rgba(245, 158, 11, 0.28);
     }
-
     .mp-body {
-        padding: 1.5rem 1.75rem;
+        padding: 1.4rem 1.75rem;
     }
-
-    /* Bento Metadata Grid */
     .mp-bento-grid {
         display: grid;
         grid-template-columns: 1.15fr 0.85fr;
         gap: 1rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.15rem;
     }
     .mp-bento-card {
         background: var(--light-bg, #f8fafc);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 14px;
-        padding: 1rem 1.25rem;
+        padding: 0.95rem 1.2rem;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 0.55rem;
+        gap: 0.5rem;
     }
     .mp-kv-row {
         display: flex;
@@ -112,20 +100,18 @@
         text-align: right;
         font-variant-numeric: tabular-nums;
     }
-
-    /* 4 KPI Status Strip */
     .mp-kpi-strip {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0.75rem;
-        margin-bottom: 1.75rem;
+        margin-bottom: 1.5rem;
     }
     .mp-kpi-tile {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
-        padding: 0.75rem 0.95rem;
+        padding: 0.7rem 0.9rem;
         border-radius: 12px;
         border: 1px solid var(--border-color, #e2e8f0);
         background: var(--card-bg, #ffffff);
@@ -159,9 +145,8 @@
     .kpi-deferred .mp-kpi-dot { background: #f97316; }
     .kpi-deferred .mp-kpi-num { color: #c2410c; }
 
-    /* Unit Group Header */
     .mp-unit-group {
-        margin-bottom: 1.75rem;
+        margin-bottom: 1.65rem;
     }
     .mp-unit-bar {
         display: flex;
@@ -169,7 +154,7 @@
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.5rem;
-        padding: 0.75rem 1rem;
+        padding: 0.7rem 1rem;
         border-radius: 12px;
         background: rgba(37, 99, 235, 0.05);
         border: 1px solid rgba(37, 99, 235, 0.16);
@@ -189,19 +174,17 @@
         font-weight: 700;
         color: var(--text-primary);
     }
-
-    /* ==================== KARTU ITEM AJUAN MODERN ==================== */
     .mp-items-list {
         display: flex;
         flex-direction: column;
-        gap: 0.9rem;
+        gap: 0.85rem;
     }
     .ajuan-item-card {
         position: relative;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 14px;
-        padding: 1.15rem 1.25rem;
+        padding: 1.1rem 1.25rem;
         display: grid;
         grid-template-columns: minmax(0, 1fr) 168px;
         gap: 1rem 1.25rem;
@@ -214,8 +197,6 @@
         border-color: rgba(37, 99, 235, 0.35);
         box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
     }
-
-    /* Status Visual States */
     .ajuan-item-card.state-approved {
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, var(--card-bg, #ffffff) 60%);
         border-color: rgba(16, 185, 129, 0.45);
@@ -258,42 +239,20 @@
         width: 96%;
     }
     @keyframes crumpleTossRight {
-        0% {
-            transform: scale(1) rotate(0deg) translateX(0);
-            border-radius: 14px;
-            opacity: 1;
-        }
-        35% {
-            transform: scale(0.85, 0.76) rotate(3.5deg) translateX(16px);
-            border-radius: 36% 64% 40% 60% / 55% 35% 65% 45%;
-            box-shadow: inset 0 0 26px rgba(15, 23, 42, 0.2), 0 12px 24px rgba(15, 23, 42, 0.14);
-        }
-        68% {
-            transform: scale(0.55, 0.5) rotate(13deg) translateX(120px);
-            border-radius: 58% 42% 65% 35% / 40% 60% 40% 60%;
-            opacity: 0.82;
-        }
-        100% {
-            transform: scale(0.28, 0.26) rotate(26deg) translateX(360px);
-            border-radius: 50%;
-            opacity: 0.1;
-        }
+        0% { transform: scale(1) rotate(0deg) translateX(0); border-radius: 14px; opacity: 1; }
+        35% { transform: scale(0.85, 0.76) rotate(3.5deg) translateX(16px); border-radius: 36% 64% 40% 60% / 55% 35% 65% 45%; box-shadow: inset 0 0 26px rgba(15, 23, 42, 0.2), 0 12px 24px rgba(15, 23, 42, 0.14); }
+        68% { transform: scale(0.55, 0.5) rotate(13deg) translateX(120px); border-radius: 58% 42% 65% 35% / 40% 60% 40% 60%; opacity: 0.82; }
+        100% { transform: scale(0.28, 0.26) rotate(26deg) translateX(360px); border-radius: 50%; opacity: 0.1; }
     }
     .ajuan-item-card.is-crumpling-right {
         animation: crumpleTossRight 0.56s cubic-bezier(0.32, 0, 0.67, 0) forwards;
         pointer-events: none;
     }
     @media (prefers-reduced-motion: reduce) {
-        .ajuan-item-card.is-crumpling-right {
-            animation: none !important;
-            opacity: 0.5;
-        }
-        .strike-slash-line {
-            transition: none !important;
-        }
+        .ajuan-item-card.is-crumpling-right { animation: none !important; opacity: 0.5; }
+        .strike-slash-line { transition: none !important; }
     }
 
-    /* Stempel Keputusan Modern */
     .decision-stamp {
         display: inline-flex;
         align-items: center;
@@ -377,8 +336,6 @@
     }
     .notes-deferred { background: #fef3c7; color: #92400e; border-left: 3px solid #f59e0b; }
     .notes-rejected { background: #fee2e2; color: #991b1b; border-left: 3px solid #ef4444; }
-
-    /* Kolom Tombol Keputusan */
     .ajuan-item-actions {
         display: flex;
         flex-direction: column;
@@ -404,8 +361,6 @@
     }
     .btn-warning { background: #f59e0b; color: #ffffff; }
     .btn-warning:hover { background: #d97706; }
-
-    /* Footer Ringkasan Anggaran */
     .mp-footer-summary {
         display: flex;
         align-items: center;
@@ -440,8 +395,6 @@
         font-weight: 800;
         margin-top: 0.15rem;
     }
-
-    /* Modal Alasan */
     .modal {
         position: fixed;
         inset: 0;
@@ -484,8 +437,6 @@
         color: var(--text-secondary);
         line-height: 1;
     }
-
-    /* Dark Mode */
     body.dark-mode .modern-paper,
     body.dark-mode .mp-kpi-tile,
     body.dark-mode .ajuan-item-card,
@@ -499,8 +450,6 @@
         background: #0f172a;
         border-color: #334155;
     }
-
-    /* ==================== RESPONSIF MOBILE (<= 768px) ==================== */
     @media (max-width: 768px) {
         .mp-header { padding: 1rem 1.1rem; }
         .mp-doc-title { font-size: 1.25rem; }
@@ -598,7 +547,7 @@
                 </div>
             </div>
 
-            {{-- ===== Daftar Item Ajuan per Unit ===== --}}
+            {{-- Daftar Item Ajuan per Unit --}}
             @php
                 $itemsByUnit = $assetRequest->items
                     ->groupBy(function ($item) use ($assetRequest) {
@@ -691,7 +640,7 @@
                                 <div class="ajuan-item-actions">
                                     @can('approveItem', [$assetRequest, $item])
                                         @if ($item->approval_status === 'pending')
-                                            <form method="POST" action="{{ route('requests.items.approve', [$assetRequest, $item]) }}">
+                                            <form method="POST" action="{{ route('requests.approve-item', [$assetRequest, $item]) }}">
                                                 @csrf
                                                 <input type="hidden" name="action" value="approved">
                                                 <button type="submit" class="btn btn-success">✓ Setujui</button>
@@ -713,7 +662,7 @@
                 </div>
             @endforelse
 
-            {{-- ===== Daftar Item Jasa (Jika Ada) ===== --}}
+            {{-- Daftar Item Jasa (Jika Ada) --}}
             @if ($assetRequest->serviceItems->isNotEmpty())
                 <h4 style="margin: 1.5rem 0 0.85rem;">Usulan Jasa & Layanan</h4>
                 @php
@@ -786,7 +735,7 @@
                                     <div class="ajuan-item-actions">
                                         @can('approveServiceItem', [$assetRequest, $item])
                                             @if ($item->approval_status === 'pending')
-                                                <form method="POST" action="{{ route('requests.service-items.approve', [$assetRequest, $item]) }}">
+                                                <form method="POST" action="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}">
                                                     @csrf
                                                     <input type="hidden" name="action" value="approved">
                                                     <button type="submit" class="btn btn-success">✓ Setujui</button>

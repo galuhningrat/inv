@@ -704,7 +704,7 @@
         @endcan
 
         @can('approve', $assetRequest)
-            <a href="{{ route('requests.review', $assetRequest) }}" class="btn btn-secondary">Tinjau item</a>
+            <a href="{{ route('requests.approval', $assetRequest) }}" class="btn btn-secondary">Tinjau item</a>
             <form method="POST" action="{{ route('requests.approve', $assetRequest) }}">
                 @csrf
                 <button type="submit" class="btn btn-primary">✓ Setujui semua item pending</button>

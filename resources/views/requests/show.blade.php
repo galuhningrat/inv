@@ -1218,7 +1218,8 @@
                             'verified' => "Pengajuan sudah diperiksa dan diverifikasi",
                             'rejected' => "Pengajuan belum dapat disetujui",
                             'disbursed' => "Dana pengajuan telah dicairkan",
-                            'confirmed' => "Penerimaan fisik barang telah dikonfirmasi",
+                            'confirmed', 'physically_confirmed' => "Penerimaan fisik barang telah dikonfirmasi",
+                            'assets_received', 'received' => "Barang dan aset telah diterima serta didaftarkan ke inventaris",
                             'request_decisions_completed' => "Seluruh item pada pengajuan telah selesai ditinjau",
                             default => str($act)->replace('_', ' ')->title(),
                         };
@@ -1287,7 +1288,8 @@
                                             'verified' => "Pengajuan sudah diperiksa dan diverifikasi",
                                             'rejected' => "Pengajuan belum dapat disetujui",
                                             'disbursed' => "Dana pengajuan telah dicairkan",
-                                            'confirmed' => "Penerimaan fisik barang telah dikonfirmasi",
+                                            'confirmed', 'physically_confirmed' => "Penerimaan fisik barang telah dikonfirmasi",
+                            'assets_received', 'received' => "Barang dan aset telah diterima serta didaftarkan ke inventaris",
                                             'request_decisions_completed' => "Seluruh item pada pengajuan telah selesai ditinjau",
                                             default => str($rowAction)->replace('_', ' ')->title(),
                                         };

@@ -117,6 +117,18 @@
             ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($kopPath))
             : null;
         $items = $receipt->items_snapshot ?? [];
+        if (empty($items) && $receipt->assetRequest) {
+            $items = $receipt->assetRequest->items()
+                ->where('approval_status', 'approved')
+                ->get()
+                ->map(fn ($it) => [
+                    'name' => $it->item_name,
+                    'specification' => $it->specification ?: '-',
+                    'quantity' => $it->quantity,
+                    'unit' => $it->unit,
+                ])
+                ->all();
+        }
         $minRows = max(6, count($items));
     @endphp
 

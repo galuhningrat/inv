@@ -522,6 +522,41 @@
             border-color: #334155 !important;
         }
     }
+    @media (max-width: 768px) {
+        .content-area,
+        .req-paper-sheet,
+        .workflow-history-card,
+        .workflow-history-card .table-wrapper,
+        .workflow-history-card .data-table,
+        .workflow-history-card .data-table tbody,
+        .workflow-history-card .data-table tr,
+        .workflow-history-card .data-table td {
+            max-width: 100% !important;
+            min-width: 0 !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            table-layout: fixed !important;
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+            white-space: normal !important;
+        }
+        .content-area {
+            overflow-x: hidden !important;
+        }
+        .workflow-history-card .table-wrapper {
+            padding: 0.75rem !important;
+            overflow-x: hidden !important;
+        }
+        .workflow-history-card .data-table tr {
+            padding: 0.75rem !important;
+            margin: 0 0 0.65rem 0 !important;
+        }
+        .workflow-history-card .data-table td:nth-child(3) {
+            display: inline-block !important;
+            width: auto !important;
+            max-width: 100% !important;
+        }
+    }
 </style>
 @endpush
 

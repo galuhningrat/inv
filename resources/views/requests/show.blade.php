@@ -1243,7 +1243,7 @@
         @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
             @can('show-procurement-offer-management-link')
                 @can('viewAny', [App\Models\ProcurementOffer::class, $assetRequest])
-                    <a href="{{ route('requests.offers.index', $assetRequest) }}" class="btn btn-primary">💰 Kelola Penawaran Vendor</a>
+                    <a href="{{ route('procurement.index', $assetRequest) }}" class="btn btn-primary">💰 Kelola Penawaran Vendor</a>
                 @endcan
             @endcan
         @endif

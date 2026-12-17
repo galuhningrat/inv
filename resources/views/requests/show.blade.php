@@ -1169,34 +1169,6 @@
             <div class="stti-sig-name solid-under">{{ $approverName }}</div>
         </div>
     </div>
-            <div class="stti-sig-name">{{ $requesterName }}</div>
-        </div>
-        <div class="stti-sig-col">
-            <div class="stti-sig-head">Penanggung Jawab</div>
-            <div class="dig-sig-box no-print">
-                @if ($assetRequest->verified_at)
-                    <div class="dig-sig-script">{{ \Illuminate\Support\Str::words($verifierName, 2, '') }}</div>
-                    <div class="dig-sig-meta">Terverifikasi ({{ $assetRequest->verified_at->format('d/m/Y H:i') }})</div>
-                @else
-                    <span class="dig-sig-wait">Menunggu verifikasi</span>
-                @endif
-            </div>
-            <div class="stti-sig-name">{{ optional($assetRequest->verifier)->name ?? "\u{00A0}" }}</div>
-        </div>
-        <div class="stti-sig-col">
-            <div class="stti-sig-head">Disetujui :<br>Ketua STTI</div>
-            <div class="dig-sig-box no-print">
-                @if ($isApprovedFinal)
-                    <span class="dig-sig-stamp">STTI Cirebon</span>
-                    <div class="dig-sig-script">{{ \Illuminate\Support\Str::words($approverName, 2, '') }}</div>
-                    <div class="dig-sig-meta">Disetujui ({{ ($assetRequest->approved_at ?? $assetRequest->updated_at)?->format('d/m/Y H:i') }})</div>
-                @else
-                    <span class="dig-sig-wait">Menunggu persetujuan</span>
-                @endif
-            </div>
-            <div class="stti-sig-name solid-under">{{ $approverName }}</div>
-        </div>
-    </div>
 </article>
         </div>
     </div>

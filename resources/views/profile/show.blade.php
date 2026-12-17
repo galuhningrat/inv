@@ -312,7 +312,7 @@
         const sigInput = document.getElementById('signatureDataInput');
         if (!canvas || !sigForm || !sigInput) return;
 
-        const ctx = canvas.getContext('2d', { desynchronized: true });
+        const ctx = canvas.getContext('2d');
         let isDrawing = false;
         let hasStrokes = false;
         let points = [];

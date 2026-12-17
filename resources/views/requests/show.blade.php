@@ -695,6 +695,12 @@
             justify-content: space-between;
             gap: 0.5rem;
         }
+        .stti-m-head .status-badge {
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            padding: 0.2rem 0.5rem !important;
+            font-size: 0.65rem !important;
+        }
         .stti-m-title {
             font-size: 0.86rem;
             font-weight: 700;

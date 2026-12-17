@@ -885,6 +885,8 @@
         min-height: 2.5rem !important;
         line-height: 1.3 !important;
         margin-bottom: 0.25rem !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
     }
     .dig-sig-box {
         display: flex !important;
@@ -906,6 +908,9 @@
         display: inline-block !important;
         min-width: 150px !important;
         font-weight: 700 !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        white-space: nowrap !important;
     }
     @media print {
         .dig-sig-box {

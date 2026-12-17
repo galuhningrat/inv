@@ -886,15 +886,15 @@
                         $itemName = $eventItem?->item_name;
                         $act = (string) $event->action;
                         $eventSentence = match ($act) {
-                            'item_approved', 'service_item_approved' => $itemName ? "Asik! {$itemName} udah disetujui" : "Asik! Itemnya udah disetujui",
-                            'item_rejected', 'service_item_rejected' => $itemName ? "Yah, {$itemName} belum bisa disetujui" : "Yah, itemnya belum bisa disetujui",
-                            'item_deferred', 'service_item_deferred' => $itemName ? "{$itemName} ditunda dulu ya" : "Itemnya ditunda dulu ya",
-                            'item_rolled_over', 'service_item_rolled_over' => $itemName ? "{$itemName} dialihin ke periode berikutnya" : "Itemnya dialihin ke periode berikutnya",
-                            'verified' => "Oke, pengajuan udah dicek dan diverifikasi",
-                            'rejected' => "Yah, pengajuannya belum bisa disetujui",
-                            'disbursed' => "Sip, dananya udah cair nih",
-                            'confirmed' => "Mantap, barangnya udah diterima",
-                            'request_decisions_completed' => "Beres! Semua item udah selesai diputusin",
+                            'item_approved', 'service_item_approved' => $itemName ? "Item {$itemName} telah disetujui" : "Item telah disetujui",
+                            'item_rejected', 'service_item_rejected' => $itemName ? "Item {$itemName} belum dapat disetujui" : "Item belum dapat disetujui",
+                            'item_deferred', 'service_item_deferred' => $itemName ? "Item {$itemName} ditangguhkan sementara" : "Item ditangguhkan sementara",
+                            'item_rolled_over', 'service_item_rolled_over' => $itemName ? "Item {$itemName} dialihkan ke periode berikutnya" : "Item dialihkan ke periode berikutnya",
+                            'verified' => "Pengajuan sudah diperiksa dan diverifikasi",
+                            'rejected' => "Pengajuan belum dapat disetujui",
+                            'disbursed' => "Dana pengajuan telah dicairkan",
+                            'confirmed' => "Penerimaan fisik barang telah dikonfirmasi",
+                            'request_decisions_completed' => "Seluruh item pada pengajuan telah selesai ditinjau",
                             default => str($act)->replace('_', ' ')->title(),
                         };
                         $tone = match (true) {
@@ -955,15 +955,15 @@
                                         $rowItemName = $rowItem ? $rowItem->item_name : null;
                                         $rowAction = (string) $event->action;
                                         $rowText = match ($rowAction) {
-                                            'item_approved', 'service_item_approved' => $rowItemName ? "Asik! {$rowItemName} udah disetujui" : "Asik! Itemnya udah disetujui",
-                                            'item_rejected', 'service_item_rejected' => $rowItemName ? "Yah, {$rowItemName} belum bisa disetujui" : "Yah, itemnya belum bisa disetujui",
-                                            'item_deferred', 'service_item_deferred' => $rowItemName ? "{$rowItemName} ditunda dulu ya" : "Itemnya ditunda dulu ya",
-                                            'item_rolled_over', 'service_item_rolled_over' => $rowItemName ? "{$rowItemName} dialihin ke periode berikutnya" : "Itemnya dialihin ke periode berikutnya",
-                                            'verified' => "Oke, pengajuan udah dicek dan diverifikasi",
-                                            'rejected' => "Yah, pengajuannya belum bisa disetujui",
-                                            'disbursed' => "Sip, dananya udah cair nih",
-                                            'confirmed' => "Mantap, barangnya udah diterima",
-                                            'request_decisions_completed' => "Beres! Semua item udah selesai diputusin",
+                                            'item_approved', 'service_item_approved' => $rowItemName ? "Item {$rowItemName} telah disetujui" : "Item telah disetujui",
+                                            'item_rejected', 'service_item_rejected' => $rowItemName ? "Item {$rowItemName} belum dapat disetujui" : "Item belum dapat disetujui",
+                                            'item_deferred', 'service_item_deferred' => $rowItemName ? "Item {$rowItemName} ditangguhkan sementara" : "Item ditangguhkan sementara",
+                                            'item_rolled_over', 'service_item_rolled_over' => $rowItemName ? "Item {$rowItemName} dialihkan ke periode berikutnya" : "Item dialihkan ke periode berikutnya",
+                                            'verified' => "Pengajuan sudah diperiksa dan diverifikasi",
+                                            'rejected' => "Pengajuan belum dapat disetujui",
+                                            'disbursed' => "Dana pengajuan telah dicairkan",
+                                            'confirmed' => "Penerimaan fisik barang telah dikonfirmasi",
+                                            'request_decisions_completed' => "Seluruh item pada pengajuan telah selesai ditinjau",
                                             default => str($rowAction)->replace('_', ' ')->title(),
                                         };
                                     @endphp

@@ -1,455 +1,397 @@
 @extends('layouts.app')
 
-@section('title', 'Approval Pengajuan')
-@section('page-title', 'Approval Pengajuan')
+@section('title', 'Approval Surat Pengajuan')
+@section('page-title', 'Approval Surat Pengajuan')
 
 @push('styles')
 <style>
-    .editorial-stage {
+    /* ==================== MEJA KERJA & LEMBAR SURAT BERKOP RESMI ==================== */
+    .desk-workspace {
         max-width: 1020px;
         margin: 0 auto;
         padding: 0.25rem 0 2rem;
     }
-    .paper-stack-outer {
-        position: relative;
-        z-index: 1;
-    }
-    .paper-stack-outer::after {
-        content: "";
-        position: absolute;
-        inset: 8px -6px -7px 6px;
-        background: var(--card-bg, #ffffff);
-        border: 1px solid rgba(148, 163, 184, 0.35);
-        border-radius: 18px;
-        z-index: -1;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-    }
-    .paper-document {
-        background: var(--card-bg, #ffffff);
-        border: 1px solid rgba(148, 163, 184, 0.38);
-        border-radius: 18px;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 16px 36px -12px rgba(15, 23, 42, 0.1);
-        overflow: hidden;
-    }
-    .paper-top-rule {
-        height: 5px;
-        background: linear-gradient(90deg, #1e40af 0%, #2563eb 55%, #0284c7 100%);
-    }
-
-    /* Kop Dokumen */
-    .doc-masthead {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1.5rem 1.85rem 1.3rem;
-        border-bottom: 1px dashed rgba(148, 163, 184, 0.45);
-    }
-    .doc-kicker {
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: #2563eb;
-        margin-bottom: 0.25rem;
-    }
-    .doc-heading {
-        margin: 0;
-        font-size: 1.5rem;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        color: var(--text-primary);
-        line-height: 1.15;
-    }
-    .doc-toolbar {
+    .desk-top-bar {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        justify-content: space-between;
         flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
     }
-    .doc-pending-chip {
+    .desk-status-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .desk-pill {
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.42rem 0.9rem;
+        padding: 0.38rem 0.8rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 700;
-        background: rgba(245, 158, 11, 0.12);
-        color: #b45309;
-        border: 1px solid rgba(245, 158, 11, 0.3);
+        border: 1px solid transparent;
     }
-    .doc-pending-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #f59e0b;
-    }
+    .dp-wait { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .dp-ok   { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .dp-no   { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .dp-hold { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
 
-    .doc-sheet-body {
-        padding: 1.5rem 1.85rem 1.75rem;
-    }
-
-    /* Bento Ringkasan Pengaju & Anggaran */
-    .bento-overview {
-        display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
-        gap: 1rem;
-        margin-bottom: 1.25rem;
-    }
-    .bento-panel {
-        background: var(--light-bg, #f8fafc);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 14px;
-        padding: 1rem 1.25rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.55rem;
-    }
-    .bento-line {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 1rem;
-        font-size: 0.88rem;
-    }
-    .bento-key {
-        color: var(--text-secondary, #64748b);
-        font-weight: 500;
-    }
-    .bento-val {
-        font-weight: 700;
-        color: var(--text-primary);
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-    }
-
-    /* 4 Indikator Status Item */
-    .kpi-ribbon {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
-        margin-bottom: 1.75rem;
-    }
-    .kpi-card {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
-        border-radius: 12px;
-        border: 1px solid var(--border-color, #e2e8f0);
-        background: var(--card-bg, #ffffff);
-    }
-    .kpi-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: var(--text-secondary);
-        white-space: nowrap;
-    }
-    .kpi-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        flex-shrink: 0;
-    }
-    .kpi-count {
-        font-size: 1.08rem;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-    }
-    .kpi-wait .kpi-dot { background: #f59e0b; }
-    .kpi-wait .kpi-count { color: #b45309; }
-    .kpi-ok .kpi-dot { background: #10b981; }
-    .kpi-ok .kpi-count { color: #047857; }
-    .kpi-no .kpi-dot { background: #ef4444; }
-    .kpi-no .kpi-count { color: #b91c1c; }
-    .kpi-hold .kpi-dot { background: #f97316; }
-    .kpi-hold .kpi-count { color: #c2410c; }
-
-    /* Header Kelompok Unit */
-    .unit-block {
-        margin-bottom: 1.75rem;
-    }
-    .unit-ribbon {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        padding: 0.75rem 1.05rem;
-        border-radius: 12px;
-        background: rgba(37, 99, 235, 0.05);
-        border: 1px solid rgba(37, 99, 235, 0.16);
-        margin-bottom: 0.9rem;
-    }
-    .unit-ribbon.is-service {
-        background: rgba(124, 58, 237, 0.06);
-        border-color: rgba(124, 58, 237, 0.2);
-    }
-    .unit-ribbon-title {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.45rem;
-        margin: 0;
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: var(--text-primary);
-    }
-
-    /* ==================== KARTU ITEM AJUAN ==================== */
-    .ajuan-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.9rem;
-    }
-    .ajuan-card {
+    /* Lembar Kertas Fisik */
+    .official-letter-sheet {
         position: relative;
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 14px;
-        padding: 1.15rem 1.3rem;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 172px;
-        gap: 1rem 1.35rem;
-        align-items: center;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-        transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+        background: #fffdf9;
+        color: #1e293b;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.06),
+            0 14px 34px -10px rgba(15, 23, 42, 0.14),
+            6px 6px 0 -1px #f1f5f9,
+            6px 6px 0 0 #cbd5e1;
+        padding: 2rem 2.25rem;
         overflow: hidden;
     }
-    .ajuan-card:hover {
-        border-color: rgba(37, 99, 235, 0.36);
-        box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.09);
+    body.dark-mode .official-letter-sheet {
+        background: #1e293b;
+        color: #f1f5f9;
+        border-color: #475569;
+        box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.45);
     }
 
-    /* Representasi 3 Status */
-    .ajuan-card.is-approved {
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, var(--card-bg, #ffffff) 62%);
-        border-color: rgba(16, 185, 129, 0.45);
-        box-shadow: inset 4px 0 0 #10b981;
+    /* Kop Surat Resmi STTI */
+    .letterhead-box {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px double #1e293b;
+        margin-bottom: 1.25rem;
     }
-    .ajuan-card.is-deferred {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, var(--card-bg, #ffffff) 62%);
-        border-color: rgba(245, 158, 11, 0.48);
-        box-shadow: inset 4px 0 0 #f59e0b;
+    body.dark-mode .letterhead-box {
+        border-bottom-color: #94a3b8;
     }
-    .ajuan-card.is-rejected {
-        background: linear-gradient(135deg, rgba(239, 68, 68, 0.07) 0%, var(--card-bg, #ffffff) 62%);
-        border-color: rgba(239, 68, 68, 0.42);
-        box-shadow: inset 4px 0 0 #ef4444;
-        opacity: 0.86;
+    .letterhead-logo {
+        width: 68px;
+        height: 68px;
+        object-fit: contain;
+        flex-shrink: 0;
     }
-    .ajuan-card.is-rejected .ajuan-name {
+    .letterhead-text {
+        flex: 1;
+        text-align: center;
+        padding-right: 68px;
+    }
+    .letterhead-inst {
+        font-family: 'Times New Roman', Georgia, serif;
+        font-size: 1.22rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.2;
+    }
+    .letterhead-sub {
+        font-family: 'Times New Roman', Georgia, serif;
+        font-size: 0.84rem;
+        margin: 0.2rem 0 0;
+        color: #475569;
+        line-height: 1.35;
+    }
+    body.dark-mode .letterhead-sub {
+        color: #cbd5e1;
+    }
+
+    .letter-doc-heading {
+        text-align: center;
+        margin-bottom: 1.25rem;
+    }
+    .letter-doc-heading h2 {
+        font-family: 'Times New Roman', Georgia, serif;
+        font-size: 1.08rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        text-decoration: underline;
+        letter-spacing: 0.04em;
+        margin: 0 0 0.25rem;
+    }
+    .letter-doc-heading span {
+        font-family: monospace;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    /* Blok Identitas Surat */
+    .letter-meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1.25rem;
+        font-size: 0.88rem;
+    }
+    .letter-meta-table td {
+        padding: 0.3rem 0.4rem;
+        vertical-align: top;
+    }
+    .letter-meta-label {
+        width: 145px;
+        color: #475569;
+        font-weight: 600;
+    }
+    body.dark-mode .letter-meta-label {
+        color: #94a3b8;
+    }
+
+    /* ==================== BARIS ITEM DI ATAS KERTAS SURAT ==================== */
+    .letter-unit-divider {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.55rem 0.85rem;
+        background: rgba(30, 64, 175, 0.07);
+        border: 1px solid rgba(30, 64, 175, 0.22);
+        border-bottom: none;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+    .letter-items-paper {
+        border: 1px solid #94a3b8;
+        margin-bottom: 1.35rem;
+    }
+    body.dark-mode .letter-items-paper {
+        border-color: #475569;
+    }
+
+    .paper-row-item {
+        position: relative;
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) 175px;
+        gap: 0.85rem 1rem;
+        padding: 0.95rem 1rem;
+        border-bottom: 1px solid #cbd5e1;
+        background: transparent;
+        align-items: center;
+        transition: background-color 0.25s ease, opacity 0.25s ease;
+        overflow: hidden;
+    }
+    .paper-row-item:last-child {
+        border-bottom: none;
+    }
+    body.dark-mode .paper-row-item {
+        border-bottom-color: #334155;
+    }
+
+    /* Status Permanen di Kertas */
+    .paper-row-item.is-approved {
+        background: rgba(22, 163, 74, 0.08);
+    }
+    .paper-row-item.is-deferred {
+        background: rgba(245, 158, 11, 0.1);
+    }
+    .paper-row-item.is-rejected {
+        background: rgba(220, 38, 38, 0.06);
+        opacity: 0.82;
+    }
+    .paper-row-item.is-rejected .row-item-title {
         text-decoration: line-through;
-        text-decoration-color: #ef4444;
+        text-decoration-color: #dc2626;
         text-decoration-thickness: 2.5px;
-        color: var(--text-secondary);
+        color: #64748b;
     }
 
-    /* Garis Coret Merah & Animasi Remas Kertas ke Kanan */
-    .ink-strike {
+    /* ==================== 3 ANIMASI REPRESENTATIF KEPUTUSAN ==================== */
+    /* 1. ANIMASI SETUJUI: Stempel Tinta Basah Menghantam Kertas */
+    @keyframes stampSlam {
+        0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+        55% { transform: scale(0.92) rotate(-3deg); opacity: 1; }
+        78% { transform: scale(1.04) rotate(-2deg); }
+        100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+    @keyframes approveGlow {
+        0% { background-color: rgba(22, 163, 74, 0.32); }
+        100% { background-color: rgba(22, 163, 74, 0.08); }
+    }
+    .paper-row-item.anim-approve {
+        animation: approveGlow 0.75s ease-out forwards;
+    }
+    .live-approve-stamp {
+        position: absolute;
+        right: 195px;
+        top: 50%;
+        margin-top: -18px;
+        padding: 0.3rem 0.85rem;
+        border: 2.5px solid #15803d;
+        border-radius: 6px;
+        color: #15803d;
+        background: rgba(220, 252, 231, 0.92);
+        font-family: 'Times New Roman', serif;
+        font-weight: 900;
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        pointer-events: none;
+        z-index: 10;
+        animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 2. ANIMASI TOLAK: Coret Pena Merah + Kertas Diremas & Terbuang ke Kanan */
+    .red-pen-slash {
         position: absolute;
         top: 48%;
         left: 2%;
         width: 0%;
         height: 3.5px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #b91c1c, #ef4444);
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
-        transform: rotate(-1.3deg);
-        z-index: 6;
+        background: #dc2626;
+        box-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+        transform: rotate(-1.2deg);
+        z-index: 8;
         pointer-events: none;
-        transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .ajuan-card.anim-strike .ink-strike {
+    .paper-row-item.anim-strike .red-pen-slash {
         width: 96%;
     }
-    @keyframes paperCrumpleRight {
+    @keyframes paperCrumpleTossRight {
         0% {
             transform: scale(1) rotate(0deg) translateX(0);
-            border-radius: 14px;
+            border-radius: 0;
             opacity: 1;
         }
-        32% {
-            transform: scale(0.84, 0.74) rotate(3.5deg) translateX(18px);
-            border-radius: 38% 62% 42% 58% / 56% 34% 66% 44%;
-            box-shadow: inset 0 0 28px rgba(15, 23, 42, 0.24), 0 14px 26px rgba(15, 23, 42, 0.16);
+        35% {
+            transform: scale(0.84, 0.72) rotate(3.5deg) translateX(20px);
+            border-radius: 36% 64% 42% 58% / 55% 35% 65% 45%;
+            box-shadow: inset 0 0 28px rgba(15, 23, 42, 0.28), 0 12px 24px rgba(15, 23, 42, 0.18);
+            background: #f1f5f9;
         }
-        68% {
-            transform: scale(0.52, 0.48) rotate(14deg) translateX(140px);
+        70% {
+            transform: scale(0.5, 0.46) rotate(15deg) translateX(150px);
             border-radius: 60% 40% 64% 36% / 42% 58% 42% 58%;
             opacity: 0.8;
         }
         100% {
-            transform: scale(0.24, 0.22) rotate(28deg) translateX(400px);
+            transform: scale(0.22, 0.2) rotate(28deg) translateX(420px);
             border-radius: 50%;
-            opacity: 0.08;
+            opacity: 0.05;
         }
     }
-    .ajuan-card.anim-crumple {
-        animation: paperCrumpleRight 0.58s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+    .paper-row-item.anim-crumple-right {
+        animation: paperCrumpleTossRight 0.58s cubic-bezier(0.32, 0, 0.67, 0) forwards;
         pointer-events: none;
     }
+
+    /* 3. ANIMASI TANGGUHKAN: Lipat Sudut Kertas (Dog-Ear Fold) & Sorotan Amber */
+    .paper-dog-ear {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 0 0 0 0;
+        border-color: transparent #d97706 transparent transparent;
+        box-shadow: -3px 3px 6px rgba(180, 83, 9, 0.25);
+        z-index: 9;
+        pointer-events: none;
+        transition: border-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .paper-row-item.anim-fold .paper-dog-ear,
+    .paper-row-item.is-deferred .paper-dog-ear {
+        border-width: 0 34px 34px 0;
+    }
+    .paper-row-item.anim-fold {
+        background-color: rgba(245, 158, 11, 0.22);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .ajuan-card.anim-crumple { animation: none !important; opacity: 0.5; }
-        .ink-strike { transition: none !important; }
+        .paper-row-item.anim-crumple-right { animation: none !important; opacity: 0.5; }
+        .live-approve-stamp { animation: none !important; }
     }
 
-    /* Stempel Resmi */
-    .ink-stamp {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.32rem;
-        padding: 0.26rem 0.65rem;
-        border-radius: 6px;
-        font-size: 0.72rem;
+    .row-no {
         font-weight: 800;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        border: 1.5px solid currentColor;
+        font-size: 0.9rem;
+        text-align: center;
+        color: #475569;
     }
-    .stamp-ok { color: #047857; background: #d1fae5; transform: rotate(-1.5deg); }
-    .stamp-hold { color: #b45309; background: #fef3c7; }
-    .stamp-no { color: #b91c1c; background: #fee2e2; transform: rotate(-1.5deg); }
-
-    .ajuan-info {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.45rem;
-    }
-    .ajuan-title-row {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.45rem;
-    }
-    .ajuan-index {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        border-radius: 7px;
-        background: rgba(37, 99, 235, 0.1);
-        color: #1d4ed8;
-        font-size: 0.78rem;
-        font-weight: 800;
-        flex-shrink: 0;
-    }
-    .ajuan-name {
-        margin: 0;
-        font-size: 1.04rem;
+    .row-item-title {
+        font-size: 1rem;
         font-weight: 700;
-        color: var(--text-primary);
+        margin: 0 0 0.25rem;
     }
-    .ajuan-spec {
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-        line-height: 1.45;
-    }
-    .ajuan-reason {
-        font-size: 0.82rem;
-        color: var(--text-secondary);
-        background: var(--light-bg, #f8fafc);
-        padding: 0.45rem 0.75rem;
-        border-radius: 8px;
-        border-left: 3px solid #94a3b8;
-        line-height: 1.4;
-    }
-    .ajuan-math {
+    .row-item-meta {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 0.45rem 1.25rem;
-        margin-top: 0.2rem;
-        font-size: 0.85rem;
+        gap: 0.4rem 1rem;
+        font-size: 0.84rem;
+        margin-top: 0.35rem;
         font-variant-numeric: tabular-nums;
     }
-    .ajuan-subtotal {
+    .ink-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.22rem 0.6rem;
+        border-radius: 5px;
+        font-size: 0.72rem;
         font-weight: 800;
-        font-size: 0.96rem;
-        color: var(--text-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border: 1.5px solid currentColor;
     }
-    .ajuan-note-box {
-        margin-top: 0.25rem;
-        padding: 0.45rem 0.75rem;
-        border-radius: 8px;
-        font-size: 0.82rem;
-    }
-    .note-hold { background: #fef3c7; color: #92400e; border-left: 3px solid #f59e0b; }
-    .note-no { background: #fee2e2; color: #991b1b; border-left: 3px solid #ef4444; }
+    .ink-ok { color: #15803d; background: #dcfce7; }
+    .ink-no { color: #b91c1c; background: #fee2e2; }
+    .ink-hold { color: #b45309; background: #fef3c7; }
 
-    /* Kolom Tombol Keputusan */
-    .ajuan-controls {
+    .row-actions {
         display: flex;
         flex-direction: column;
-        gap: 0.45rem;
+        gap: 0.4rem;
         width: 100%;
     }
-    .ajuan-controls form,
-    .ajuan-controls .btn {
+    .row-actions form,
+    .row-actions .btn {
         width: 100%;
         margin: 0;
     }
-    .ajuan-controls .btn {
+    .row-actions .btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 0.35rem;
-        padding: 0.48rem 0.75rem;
-        font-size: 0.82rem;
+        padding: 0.42rem 0.65rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        border-radius: 9px;
-        min-height: 38px;
+        border-radius: 7px;
+        min-height: 35px;
         white-space: nowrap;
     }
-    .btn-warning { background: #f59e0b; color: #ffffff; }
+    .btn-warning { background: #f59e0b; color: #fff; }
     .btn-warning:hover { background: #d97706; }
 
-    /* Footer Total */
-    .doc-footer-bar {
+    .letter-bottom-grid {
         display: flex;
-        align-items: center;
         justify-content: space-between;
+        align-items: flex-end;
         flex-wrap: wrap;
-        gap: 1rem 2rem;
-        margin-top: 1.5rem;
-        padding: 1.15rem 1.35rem;
-        background: var(--light-bg, #f8fafc);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 14px;
+        gap: 1.5rem;
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 2px solid #1e293b;
     }
-    .doc-totals {
+    body.dark-mode .letter-bottom-grid {
+        border-top-color: #64748b;
+    }
+    .letter-totals-box {
         display: flex;
+        gap: 2rem;
         flex-wrap: wrap;
-        gap: 1.5rem 2.25rem;
-        margin-left: auto;
-    }
-    .doc-total-col {
-        text-align: right;
         font-variant-numeric: tabular-nums;
     }
-    .doc-total-cap {
-        font-size: 0.74rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-secondary);
-    }
-    .doc-total-val {
-        font-size: 1.25rem;
-        font-weight: 800;
-        margin-top: 0.15rem;
-    }
 
-    /* Modal Alasan */
     .modal {
         position: fixed;
         inset: 0;
@@ -463,7 +405,7 @@
     .modal-content {
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color);
-        border-radius: 16px;
+        border-radius: 14px;
         width: 100%;
         max-width: 460px;
         box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
@@ -493,339 +435,304 @@
         line-height: 1;
     }
 
-    /* Dark Mode */
-    body.dark-mode .paper-stack-outer::after,
-    body.dark-mode .paper-document,
-    body.dark-mode .kpi-card,
-    body.dark-mode .ajuan-card,
-    body.dark-mode .modal-content {
-        background: #1e293b;
-        border-color: #334155;
-    }
-    body.dark-mode .bento-panel,
-    body.dark-mode .ajuan-reason,
-    body.dark-mode .doc-footer-bar {
-        background: #0f172a;
-        border-color: #334155;
-    }
-
-    /* Mobile <= 768px */
     @media (max-width: 768px) {
-        .paper-stack-outer::after { display: none; }
-        .doc-masthead { padding: 1rem 1.1rem; }
-        .doc-heading { font-size: 1.25rem; }
-        .doc-toolbar { width: 100%; justify-content: space-between; }
-        .doc-sheet-body { padding: 1rem 1.1rem; }
-        .bento-overview { grid-template-columns: 1fr; gap: 0.7rem; }
-        .kpi-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
-        .kpi-card { padding: 0.65rem 0.75rem; }
-        .ajuan-card { grid-template-columns: 1fr; padding: 1rem; gap: 0.85rem; }
-        .ajuan-controls {
+        .official-letter-sheet {
+            padding: 1.15rem 1rem;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+        }
+        .letterhead-box {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.5rem;
+        }
+        .letterhead-logo {
+            width: 52px;
+            height: 52px;
+        }
+        .letterhead-text {
+            padding-right: 0;
+        }
+        .letterhead-inst {
+            font-size: 0.98rem;
+        }
+        .desk-status-pills {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.5rem;
-            padding-top: 0.75rem;
-            border-top: 1px dashed var(--border-color, #cbd5e1);
+            width: 100%;
         }
-        .ajuan-controls > form { grid-column: 1 / -1; }
-        .ajuan-controls .btn { min-height: 42px; font-size: 0.84rem; }
-        .doc-footer-bar { flex-direction: column-reverse; align-items: stretch; }
-        .doc-totals { margin-left: 0; justify-content: space-between; width: 100%; }
-        .doc-total-col { text-align: left; }
-        .doc-footer-bar > a.btn { width: 100%; justify-content: center; min-height: 42px; }
+        .desk-pill {
+            justify-content: center;
+        }
+        .paper-row-item {
+            grid-template-columns: 1fr;
+            padding: 0.9rem;
+            gap: 0.75rem;
+        }
+        .row-no {
+            display: none;
+        }
+        .row-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+            padding-top: 0.65rem;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .row-actions > form {
+            grid-column: 1 / -1;
+        }
+        .row-actions .btn {
+            min-height: 40px;
+            font-size: 0.82rem;
+        }
+        .live-approve-stamp {
+            right: 1rem;
+            top: 1rem;
+            margin-top: 0;
+        }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="editorial-stage">
-    <div class="paper-stack-outer">
-        <div class="paper-document">
-            <div class="paper-top-rule"></div>
+@php
+    $allItems = $assetRequest->items->concat($assetRequest->serviceItems);
+    $pendingCount  = $allItems->filter(fn($i) => in_array($i->approval_status, [null, '', 'pending'], true))->count();
+    $approvedCount = $allItems->where('approval_status', 'approved')->count();
+    $rejectedCount = $allItems->where('approval_status', 'rejected')->count();
+    $deferredCount = $allItems->where('approval_status', 'deferred')->count();
+@endphp
 
-            <div class="doc-masthead">
-                <div>
-                    <div class="doc-kicker">Lembar Tinjauan & Persetujuan Pengajuan</div>
-                    <h3 class="doc-heading">{{ $assetRequest->request_id }}</h3>
-                </div>
-                <div class="doc-toolbar">
-                    <span class="doc-pending-chip">
-                        <span class="doc-pending-dot"></span>
-                        {{ $assetRequest->approval_summary['pending'] }} item menunggu
-                    </span>
-                    <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali</a>
-                </div>
+<div class="desk-workspace">
+    <div class="desk-top-bar">
+        <div class="desk-status-pills">
+            <span class="desk-pill dp-wait">&#9203; Menunggu: {{ $pendingCount }}</span>
+            <span class="desk-pill dp-ok">&#10003; Disetujui: {{ $approvedCount }}</span>
+            <span class="desk-pill dp-no">&#10007; Ditolak: {{ $rejectedCount }}</span>
+            <span class="desk-pill dp-hold">&#9208; Ditangguhkan: {{ $deferredCount }}</span>
+        </div>
+        <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Detail</a>
+    </div>
+
+    <div class="official-letter-sheet">
+        <div class="letterhead-box">
+            <img src="{{ asset('images/logo-stti.png') }}" alt="Logo STTI Cirebon" class="letterhead-logo" onerror="this.style.display='none'">
+            <div class="letterhead-text">
+                <h1 class="letterhead-inst">Sekolah Tinggi Teknologi Indonesia Cirebon</h1>
+                <p class="letterhead-sub">
+                    Jl. Perjuangan No. 10B, Karyamulya, Kec. Kesambi, Kota Cirebon, Jawa Barat 45135<br>
+                    Sistem Informasi Inventaris dan Administrasi Aset (SINADAS)
+                </p>
+            </div>
+        </div>
+
+        <div class="letter-doc-heading">
+            <h2>Lembar Persetujuan Pengajuan Kebutuhan Barang &amp; Jasa</h2>
+            <span>Nomor Dokumen: {{ $assetRequest->request_id }}</span>
+        </div>
+
+        <table class="letter-meta-table">
+            <tr>
+                <td class="letter-meta-label">Nama Pengaju</td>
+                <td>: <strong>{{ $assetRequest->requester->name }}</strong></td>
+                <td class="letter-meta-label">Periode Ajuan</td>
+                <td>: <strong>{{ $assetRequest->period_month ?? now()->month }}/{{ $assetRequest->period_year ?? now()->year }}</strong></td>
+            </tr>
+            <tr>
+                <td class="letter-meta-label">Unit / Bagian</td>
+                <td>: <strong>{{ $assetRequest->unit->name ?? '-' }}</strong></td>
+                <td class="letter-meta-label">Status Dokumen</td>
+                <td>: <strong>{{ $assetRequest->status }}</strong></td>
+            </tr>
+        </table>
+
+        @php
+            $itemsByUnit = $assetRequest->items
+                ->groupBy(fn($item) => $item->unit_id ?? ($assetRequest->unit_id ?? 0))
+                ->sortKeys();
+        @endphp
+
+        @forelse ($itemsByUnit as $unitId => $items)
+            @php
+                $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Pengusul');
+                $unitTotal = $items->sum(fn($i) => $i->subtotal);
+            @endphp
+            <div class="letter-unit-divider">
+                <span>Unit: {{ $unitName }} ({{ $items->count() }} Item)</span>
+                <span>Subtotal Unit: Rp {{ number_format($unitTotal, 0, ',', '.') }}</span>
             </div>
 
-            <div class="doc-sheet-body">
-                <div class="bento-overview">
-                    <div class="bento-panel">
-                        <div class="bento-line">
-                            <span class="bento-key">Pengaju</span>
-                            <span class="bento-val">{{ $assetRequest->requester->name }}</span>
-                        </div>
-                        <div class="bento-line">
-                            <span class="bento-key">Unit Pengusul</span>
-                            <span class="bento-val">{{ $assetRequest->unit->name ?? '-' }}</span>
-                        </div>
-                        <div class="bento-line">
-                            <span class="bento-key">Periode Ajuan</span>
-                            <span class="bento-val">{{ $assetRequest->period_month ?? now()->month }}/{{ $assetRequest->period_year ?? now()->year }}</span>
-                        </div>
-                    </div>
-                    <div class="bento-panel">
-                        <div class="bento-line">
-                            <span class="bento-key">Total Estimasi Ajuan</span>
-                            <span class="bento-val">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</span>
-                        </div>
-                        <div class="bento-line">
-                            <span class="bento-key">Total Dana Disetujui</span>
-                            <span class="bento-val" style="color: #059669;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</span>
-                        </div>
-                        <div class="bento-line">
-                            <span class="bento-key">Status Dokumen</span>
-                            <span class="bento-val">{{ $assetRequest->status }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                @php $summary = $assetRequest->approval_summary; @endphp
-                <div class="kpi-ribbon">
-                    <div class="kpi-card kpi-wait">
-                        <div class="kpi-label"><span class="kpi-dot"></span>Menunggu</div>
-                        <div class="kpi-count">{{ $summary['pending'] }}</div>
-                    </div>
-                    <div class="kpi-card kpi-ok">
-                        <div class="kpi-label"><span class="kpi-dot"></span>Disetujui</div>
-                        <div class="kpi-count">{{ $summary['approved'] }}</div>
-                    </div>
-                    <div class="kpi-card kpi-no">
-                        <div class="kpi-label"><span class="kpi-dot"></span>Ditolak</div>
-                        <div class="kpi-count">{{ $summary['rejected'] }}</div>
-                    </div>
-                    <div class="kpi-card kpi-hold">
-                        <div class="kpi-label"><span class="kpi-dot"></span>Ditangguhkan</div>
-                        <div class="kpi-count">{{ $summary['deferred'] }}</div>
-                    </div>
-                </div>
-
-                @php
-                    $itemsByUnit = $assetRequest->items
-                        ->groupBy(function ($item) use ($assetRequest) {
-                            return $item->unit_id ?? ($assetRequest->unit_id ?? 0);
-                        })
-                        ->sortKeys();
-                @endphp
-
-                @forelse ($itemsByUnit as $unitId => $items)
+            <div class="letter-items-paper">
+                @foreach ($items as $item)
                     @php
-                        $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Tidak Diketahui');
-                        $unitTotal = $items->sum(fn($i) => $i->subtotal);
-                        $unitApproved = $items->where('approval_status', 'approved')->sum(fn($i) => $i->subtotal);
+                        $isPending = in_array($item->approval_status, [null, '', 'pending'], true);
+                        $rowClass = match ($item->approval_status) {
+                            'approved' => 'is-approved',
+                            'rejected' => 'is-rejected',
+                            'deferred' => 'is-deferred',
+                            default => '',
+                        };
                     @endphp
+                    <div class="paper-row-item {{ $rowClass }}" id="paper-row-asset-{{ $item->id }}">
+                        <div class="red-pen-slash" aria-hidden="true"></div>
+                        <div class="paper-dog-ear" aria-hidden="true"></div>
 
-                    <section class="unit-block">
-                        <div class="unit-ribbon">
-                            <h4 class="unit-ribbon-title">
-                                <span>{{ $unitName }}</span>
-                                <span style="font-weight: 500; color: var(--text-secondary); font-size: 0.84rem;">({{ $items->count() }} item &middot; Est. Rp {{ number_format($unitTotal, 0, ',', '.') }})</span>
-                            </h4>
-                            @if ($unitApproved > 0)
-                                <span class="status-badge available">Disetujui: Rp {{ number_format($unitApproved, 0, ',', '.') }}</span>
+                        <div class="row-no">{{ $loop->iteration }}.</div>
+
+                        <div>
+                            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+                                <span class="row-item-title">{{ $item->item_name }}</span>
+                                <span class="status-badge borrowed">{{ $item->item_type }}</span>
+                                <span class="status-badge available">{{ $item->priority ?? 'Normal' }}</span>
+                                @if ($item->approval_status === 'approved')
+                                    <span class="ink-badge ink-ok">&#10003; Disetujui</span>
+                                @elseif ($item->approval_status === 'deferred')
+                                    <span class="ink-badge ink-hold">&#9208; Ditangguhkan</span>
+                                @elseif ($item->approval_status === 'rejected')
+                                    <span class="ink-badge ink-no">&#10007; Ditolak</span>
+                                @endif
+                            </div>
+
+                            @if ($item->specification)
+                                <div style="font-size: 0.84rem; color: #475569; margin-top: 0.15rem;">{{ $item->specification }}</div>
+                            @endif
+
+                            @if ($item->reason)
+                                <div style="font-size: 0.82rem; color: #475569; font-style: italic; margin-top: 0.2rem;">
+                                    Keperluan: {{ $item->reason }}
+                                </div>
+                            @endif
+
+                            <div class="row-item-meta">
+                                <span>Kuantitas: <strong>{{ $item->quantity }} {{ $item->unit }}</strong></span>
+                                <span>Harga Satuan: <strong>Rp {{ number_format($item->estimated_price_per_unit ?? 0, 0, ',', '.') }}</strong></span>
+                                <span>Jumlah: <strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong></span>
+                            </div>
+
+                            @if ($item->approval_notes)
+                                <div style="margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; color: {{ $item->approval_status === 'rejected' ? '#b91c1c' : '#b45309' }};">
+                                    Catatan: {{ $item->approval_notes }}
+                                </div>
                             @endif
                         </div>
 
-                        <div class="ajuan-list">
-                            @foreach ($items as $item)
-                                @php
-                                    $stateClass = match ($item->approval_status) {
-                                        'approved' => 'is-approved',
-                                        'rejected' => 'is-rejected',
-                                        'deferred' => 'is-deferred',
-                                        default => 'is-pending',
-                                    };
-                                    $prioClass = match ($item->priority ?? 'Normal') {
-                                        'Sangat Mendesak' => 'maintenance',
-                                        'Mendesak' => 'borrowed',
-                                        default => 'available',
-                                    };
-                                @endphp
-                                <article class="ajuan-card {{ $stateClass }}" id="ajuan-card-asset-{{ $item->id }}">
-                                    <div class="ink-strike" aria-hidden="true"></div>
-
-                                    <div class="ajuan-info">
-                                        <div class="ajuan-title-row">
-                                            <span class="ajuan-index">{{ $loop->iteration }}</span>
-                                            <h4 class="ajuan-name">{{ $item->item_name }}</h4>
-                                            <span class="status-badge {{ $prioClass }}">{{ $item->priority ?? 'Normal' }}</span>
-                                            <span class="status-badge borrowed">{{ $item->item_type }}</span>
-                                            @if ($item->approval_status === 'approved')
-                                                <span class="ink-stamp stamp-ok">&#10003; Disetujui</span>
-                                            @elseif ($item->approval_status === 'deferred')
-                                                <span class="ink-stamp stamp-hold">&#9208; Ditangguhkan</span>
-                                            @elseif ($item->approval_status === 'rejected')
-                                                <span class="ink-stamp stamp-no">&#10007; Ditolak</span>
-                                            @endif
-                                        </div>
-
-                                        @if ($item->specification)
-                                            <div class="ajuan-spec">{{ $item->specification }}</div>
-                                        @endif
-
-                                        @if ($item->reason)
-                                            <div class="ajuan-reason">Alasan: {{ $item->reason }}</div>
-                                        @endif
-
-                                        @if ($item->rolled_from_item_id)
-                                            <div style="font-size: 0.8rem; color: var(--text-secondary);">
-                                                Rollover dari periode sebelumnya
-                                                @if ($item->rolledFrom && $item->rolledFrom->approval_notes)
-                                                    &mdash; Catatan: {{ $item->rolledFrom->approval_notes }}
-                                                @endif
-                                            </div>
-                                        @endif
-
-                                        <div class="ajuan-math">
-                                            <span>Jumlah: <strong>{{ $item->quantity }} {{ $item->unit }}</strong></span>
-                                            <span>Harga Satuan: <strong>Rp {{ number_format($item->estimated_price_per_unit ?? 0, 0, ',', '.') }}</strong></span>
-                                            <span class="ajuan-subtotal">Subtotal: Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
-                                        </div>
-
-                                        @if ($item->approval_notes)
-                                            <div class="ajuan-note-box {{ $item->approval_status === 'rejected' ? 'note-no' : 'note-hold' }}">
-                                                Catatan Pimpinan: {{ $item->approval_notes }}
-                                            </div>
-                                        @endif
-                                    </div>
-
-                                    <div class="ajuan-controls">
-                                        @can('approveItem', [$assetRequest, $item])
-                                            @if ($item->approval_status === 'pending')
-                                                <form method="POST" action="{{ route('requests.approve-item', [$assetRequest, $item]) }}">
-                                                    @csrf
-                                                    <input type="hidden" name="action" value="approved">
-                                                    <button type="submit" class="btn btn-success">&#10003; Setujui</button>
-                                                </form>
-                                                <button type="button" class="btn btn-danger" onclick="triggerCrumpleReject({{ $item->id }}, 'asset')">&#10007; Tolak</button>
-                                                <button type="button" class="btn btn-warning" onclick="showActionModal({{ $item->id }}, 'deferred', 'asset')">&#9208; Tangguhkan</button>
-                                            @else
-                                                <div style="text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Keputusan Tercatat</div>
-                                            @endif
-                                        @endcan
-                                    </div>
-                                </article>
-                            @endforeach
+                        <div class="row-actions">
+                            @can('approveItem', [$assetRequest, $item])
+                                @if ($isPending)
+                                    <form method="POST" action="{{ route('requests.approve-item', [$assetRequest, $item]) }}" onsubmit="return animatePaperApprove(event, this, {{ $item->id }}, 'asset')">
+                                        @csrf
+                                        <input type="hidden" name="action" value="approved">
+                                        <button type="submit" class="btn btn-success">&#10003; Setujui</button>
+                                    </form>
+                                    <button type="button" class="btn btn-danger" onclick="animatePaperReject({{ $item->id }}, 'asset')">&#10007; Tolak</button>
+                                    <button type="button" class="btn btn-warning" onclick="animatePaperDefer({{ $item->id }}, 'asset')">&#9208; Tangguhkan</button>
+                                @else
+                                    <span style="text-align: center; font-size: 0.78rem; font-weight: 600; color: #64748b;">Tercatat di Surat</span>
+                                @endif
+                            @endcan
                         </div>
-                    </section>
-                @empty
-                    <div class="bento-panel" style="text-align: center; color: var(--text-secondary);">
-                        Tidak ada item barang pada pengajuan ini.
                     </div>
-                @endforelse
+                @endforeach
+            </div>
+        @empty
+            <div style="padding: 1rem; text-align: center; color: #64748b;">
+                Tidak ada item barang pada surat pengajuan ini.
+            </div>
+        @endforelse
 
-                @if ($assetRequest->serviceItems->isNotEmpty())
-                    <h4 style="margin: 1.5rem 0 0.85rem;">Usulan Jasa &amp; Layanan</h4>
-                    @php
-                        $serviceItemsByUnit = $assetRequest->serviceItems
-                            ->groupBy(function ($item) use ($assetRequest) {
-                                return $item->unit_id ?? ($assetRequest->unit_id ?? 0);
-                            })
-                            ->sortKeys();
-                    @endphp
-                    @foreach ($serviceItemsByUnit as $unitId => $items)
+        @if ($assetRequest->serviceItems->isNotEmpty())
+            @php
+                $serviceItemsByUnit = $assetRequest->serviceItems
+                    ->groupBy(fn($item) => $item->unit_id ?? ($assetRequest->unit_id ?? 0))
+                    ->sortKeys();
+            @endphp
+            @foreach ($serviceItemsByUnit as $unitId => $items)
+                @php
+                    $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Pengusul');
+                    $unitTotal = $items->sum(fn($i) => $i->subtotal);
+                @endphp
+                <div class="letter-unit-divider" style="background: rgba(124, 58, 237, 0.08); border-color: rgba(124, 58, 237, 0.25);">
+                    <span>Usulan Jasa &mdash; {{ $unitName }} ({{ $items->count() }} Jasa)</span>
+                    <span>Subtotal Jasa: Rp {{ number_format($unitTotal, 0, ',', '.') }}</span>
+                </div>
+
+                <div class="letter-items-paper">
+                    @foreach ($items as $item)
                         @php
-                            $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Tidak Diketahui');
-                            $unitTotal = $items->sum(fn($i) => $i->subtotal);
+                            $isPending = in_array($item->approval_status, [null, '', 'pending'], true);
+                            $rowClass = match ($item->approval_status) {
+                                'approved' => 'is-approved',
+                                'rejected' => 'is-rejected',
+                                'deferred' => 'is-deferred',
+                                default => '',
+                            };
                         @endphp
-                        <section class="unit-block">
-                            <div class="unit-ribbon is-service">
-                                <h5 class="unit-ribbon-title">
-                                    <span>{{ $unitName }}</span>
-                                    <span style="font-weight: 500; color: var(--text-secondary); font-size: 0.84rem;">({{ $items->count() }} jasa &middot; Est. Rp {{ number_format($unitTotal, 0, ',', '.') }})</span>
-                                </h5>
+                        <div class="paper-row-item {{ $rowClass }}" id="paper-row-service-{{ $item->id }}">
+                            <div class="red-pen-slash" aria-hidden="true"></div>
+                            <div class="paper-dog-ear" aria-hidden="true"></div>
+
+                            <div class="row-no">{{ $loop->iteration }}.</div>
+
+                            <div>
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+                                    <span class="row-item-title">{{ $item->item_name }}</span>
+                                    <span class="status-badge borrowed">{{ \App\Models\ServiceRequestItem::CATEGORIES[$item->service_category] ?? $item->service_category }}</span>
+                                    @if ($item->approval_status === 'approved')
+                                        <span class="ink-badge ink-ok">&#10003; Disetujui</span>
+                                    @elseif ($item->approval_status === 'deferred')
+                                        <span class="ink-badge ink-hold">&#9208; Ditangguhkan</span>
+                                    @elseif ($item->approval_status === 'rejected')
+                                        <span class="ink-badge ink-no">&#10007; Ditolak</span>
+                                    @endif
+                                </div>
+
+                                @if ($item->specification)
+                                    <div style="font-size: 0.84rem; color: #475569; margin-top: 0.15rem;">{{ $item->specification }}</div>
+                                @endif
+
+                                <div class="row-item-meta">
+                                    <span>Kuantitas: <strong>{{ $item->quantity }} {{ $item->unit }}</strong></span>
+                                    <span>Jumlah: <strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong></span>
+                                </div>
+
+                                @if ($item->approval_notes)
+                                    <div style="margin-top: 0.35rem; font-size: 0.82rem; font-weight: 600; color: {{ $item->approval_status === 'rejected' ? '#b91c1c' : '#b45309' }};">
+                                        Catatan: {{ $item->approval_notes }}
+                                    </div>
+                                @endif
                             </div>
 
-                            <div class="ajuan-list">
-                                @foreach ($items as $item)
-                                    @php
-                                        $stateClass = match ($item->approval_status) {
-                                            'approved' => 'is-approved',
-                                            'rejected' => 'is-rejected',
-                                            'deferred' => 'is-deferred',
-                                            default => 'is-pending',
-                                        };
-                                    @endphp
-                                    <article class="ajuan-card {{ $stateClass }}" id="ajuan-card-service-{{ $item->id }}">
-                                        <div class="ink-strike" aria-hidden="true"></div>
-
-                                        <div class="ajuan-info">
-                                            <div class="ajuan-title-row">
-                                                <span class="ajuan-index">{{ $loop->iteration }}</span>
-                                                <h4 class="ajuan-name">{{ $item->item_name }}</h4>
-                                                <span class="status-badge borrowed">{{ \App\Models\ServiceRequestItem::CATEGORIES[$item->service_category] ?? $item->service_category }}</span>
-                                                @if ($item->approval_status === 'approved')
-                                                    <span class="ink-stamp stamp-ok">&#10003; Disetujui</span>
-                                                @elseif ($item->approval_status === 'deferred')
-                                                    <span class="ink-stamp stamp-hold">&#9208; Ditangguhkan</span>
-                                                @elseif ($item->approval_status === 'rejected')
-                                                    <span class="ink-stamp stamp-no">&#10007; Ditolak</span>
-                                                @endif
-                                            </div>
-
-                                            @if ($item->specification)
-                                                <div class="ajuan-spec">{{ $item->specification }}</div>
-                                            @endif
-
-                                            @if ($item->reason)
-                                                <div class="ajuan-reason">Alasan: {{ $item->reason }}</div>
-                                            @endif
-
-                                            <div class="ajuan-math">
-                                                <span>Jumlah: <strong>{{ $item->quantity }} {{ $item->unit }}</strong></span>
-                                                <span class="ajuan-subtotal">Subtotal: Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
-                                            </div>
-
-                                            @if ($item->approval_notes)
-                                                <div class="ajuan-note-box {{ $item->approval_status === 'rejected' ? 'note-no' : 'note-hold' }}">
-                                                    Catatan Pimpinan: {{ $item->approval_notes }}
-                                                </div>
-                                            @endif
-                                        </div>
-
-                                        <div class="ajuan-controls">
-                                            @can('approveServiceItem', [$assetRequest, $item])
-                                                @if ($item->approval_status === 'pending')
-                                                    <form method="POST" action="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}">
-                                                        @csrf
-                                                        <input type="hidden" name="action" value="approved">
-                                                        <button type="submit" class="btn btn-success">&#10003; Setujui</button>
-                                                    </form>
-                                                    <button type="button" class="btn btn-danger" onclick="triggerCrumpleReject({{ $item->id }}, 'service')">&#10007; Tolak</button>
-                                                    <button type="button" class="btn btn-warning" onclick="showActionModal({{ $item->id }}, 'deferred', 'service')">&#9208; Tangguhkan</button>
-                                                @else
-                                                    <div style="text-align: center; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Keputusan Tercatat</div>
-                                                @endif
-                                            @endcan
-                                        </div>
-                                    </article>
-                                @endforeach
+                            <div class="row-actions">
+                                @can('approveServiceItem', [$assetRequest, $item])
+                                    @if ($isPending)
+                                        <form method="POST" action="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}" onsubmit="return animatePaperApprove(event, this, {{ $item->id }}, 'service')">
+                                            @csrf
+                                            <input type="hidden" name="action" value="approved">
+                                            <button type="submit" class="btn btn-success">&#10003; Setujui</button>
+                                        </form>
+                                        <button type="button" class="btn btn-danger" onclick="animatePaperReject({{ $item->id }}, 'service')">&#10007; Tolak</button>
+                                        <button type="button" class="btn btn-warning" onclick="animatePaperDefer({{ $item->id }}, 'service')">&#9208; Tangguhkan</button>
+                                    @else
+                                        <span style="text-align: center; font-size: 0.78rem; font-weight: 600; color: #64748b;">Tercatat di Surat</span>
+                                    @endif
+                                @endcan
                             </div>
-                        </section>
+                        </div>
                     @endforeach
-                @endif
+                </div>
+            @endforeach
+        @endif
 
-                <div class="doc-footer-bar">
-                    <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Detail Pengajuan</a>
-                    <div class="doc-totals">
-                        <div class="doc-total-col">
-                            <div class="doc-total-cap">Total Estimasi Keseluruhan</div>
-                            <div class="doc-total-val">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</div>
-                        </div>
-                        <div class="doc-total-col">
-                            <div class="doc-total-cap">Total Dana Disetujui</div>
-                            <div class="doc-total-val" style="color: #059669;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</div>
-                        </div>
-                    </div>
+        <div class="letter-bottom-grid">
+            <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Detail Pengajuan</a>
+            <div class="letter-totals-box">
+                <div>
+                    <div style="font-size: 0.74rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Estimasi Ajuan</div>
+                    <div style="font-size: 1.15rem; font-weight: 800;">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</div>
+                </div>
+                <div>
+                    <div style="font-size: 0.74rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Dana Disetujui</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: #15803d;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</div>
                 </div>
             </div>
         </div>
@@ -835,7 +742,7 @@
 <div id="actionModal" class="modal" style="display: none;">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 id="actionModalTitle" style="margin: 0; font-size: 1rem;">Konfirmasi Tindakan</h3>
+            <h3 id="actionModalTitle" style="margin: 0; font-size: 1rem;">Konfirmasi Keputusan Surat</h3>
             <button type="button" class="close-modal" onclick="closeActionModal()">&times;</button>
         </div>
         <form id="actionForm" method="POST">
@@ -843,13 +750,13 @@
             <input type="hidden" id="actionType" name="action" value="rejected">
             <div class="modal-body">
                 <div class="form-group" style="margin: 0;">
-                    <label class="form-label">Alasan penolakan / penangguhan *</label>
+                    <label class="form-label">Catatan / Alasan Keputusan *</label>
                     <textarea id="approval_notes_modal" name="notes" class="form-control" rows="3" required></textarea>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeActionModal()">Batal</button>
-                <button id="actionSubmitBtn" type="submit" class="btn btn-danger">Konfirmasi</button>
+                <button id="actionSubmitBtn" type="submit" class="btn btn-danger">Simpan Keputusan</button>
             </div>
         </form>
     </div>
@@ -858,44 +765,66 @@
 
 @push('scripts')
 <script>
-let activeCardEl = null;
+let activePaperRow = null;
 
-function triggerCrumpleReject(itemId, itemType = 'asset') {
-    const card = document.getElementById(`ajuan-card-${itemType}-${itemId}`);
-    if (!card) {
-        showActionModal(itemId, 'rejected', itemType);
-        return;
+// 1. Animasi Stempel Tinta Basah saat Disetujui
+function animatePaperApprove(event, formEl, itemId, itemType) {
+    if (formEl.dataset.submitted === '1') return true;
+    event.preventDefault();
+    const row = document.getElementById(`paper-row-${itemType}-${itemId}`);
+    if (row) {
+        row.classList.add('anim-approve');
+        const stamp = document.createElement('div');
+        stamp.className = 'live-approve-stamp';
+        stamp.textContent = '✓ DISETUJUI';
+        row.appendChild(stamp);
     }
-    activeCardEl = card;
-    card.classList.add('anim-strike');
-    setTimeout(() => card.classList.add('anim-crumple'), 220);
-    setTimeout(() => showActionModal(itemId, 'rejected', itemType), 600);
+    formEl.dataset.submitted = '1';
+    setTimeout(() => formEl.submit(), 480);
+    return false;
 }
 
-function showActionModal(itemId, action, itemType = 'asset') {
+// 2. Animasi Coret Pena Merah + Kertas Diremas & Terbuang ke Kanan saat Ditolak
+function animatePaperReject(itemId, itemType = 'asset') {
+    const row = document.getElementById(`paper-row-${itemType}-${itemId}`);
+    if (!row) {
+        openDecisionModal(itemId, 'rejected', itemType);
+        return;
+    }
+    activePaperRow = row;
+    row.classList.add('anim-strike');
+    setTimeout(() => row.classList.add('anim-crumple-right'), 230);
+    setTimeout(() => openDecisionModal(itemId, 'rejected', itemType), 620);
+}
+
+// 3. Animasi Lipat Sudut Kertas (Dog-Ear) saat Ditangguhkan
+function animatePaperDefer(itemId, itemType = 'asset') {
+    const row = document.getElementById(`paper-row-${itemType}-${itemId}`);
+    if (!row) {
+        openDecisionModal(itemId, 'deferred', itemType);
+        return;
+    }
+    activePaperRow = row;
+    row.classList.add('anim-fold');
+    setTimeout(() => openDecisionModal(itemId, 'deferred', itemType), 360);
+}
+
+function openDecisionModal(itemId, action, itemType = 'asset') {
     const modal = document.getElementById('actionModal');
     const title = document.getElementById('actionModalTitle');
     const submitBtn = document.getElementById('actionSubmitBtn');
     const form = document.getElementById('actionForm');
     const actionInput = document.getElementById('actionType');
 
-    const labels = {
-        rejected: {
-            title: itemType === 'service' ? 'Coret & Tolak Item Jasa' : 'Coret & Tolak Item Ajuan',
-            btn: 'Konfirmasi Tolak',
-            color: 'btn-danger'
-        },
-        deferred: {
-            title: itemType === 'service' ? 'Tangguhkan Item Jasa' : 'Tangguhkan Item Ajuan',
-            btn: 'Simpan Penangguhan',
-            color: 'btn-warning'
-        }
-    };
-
-    const label = labels[action] || labels.rejected;
-    title.textContent = label.title;
-    submitBtn.textContent = label.btn;
-    submitBtn.className = 'btn ' + label.color;
+    if (action === 'deferred') {
+        title.textContent = 'Tangguhkan Item pada Surat Pengajuan';
+        submitBtn.textContent = '⏸ Simpan Penangguhan';
+        submitBtn.className = 'btn btn-warning';
+    } else {
+        title.textContent = 'Coret & Tolak Item pada Surat Pengajuan';
+        submitBtn.textContent = '✗ Konfirmasi Tolak';
+        submitBtn.className = 'btn btn-danger';
+    }
     actionInput.value = action;
 
     const assetRequestId = {{ $assetRequest->id }};
@@ -910,9 +839,9 @@ function showActionModal(itemId, action, itemType = 'asset') {
 
 function closeActionModal() {
     document.getElementById('actionModal').style.display = 'none';
-    if (activeCardEl) {
-        activeCardEl.classList.remove('anim-crumple', 'anim-strike');
-        activeCardEl = null;
+    if (activePaperRow) {
+        activePaperRow.classList.remove('anim-strike', 'anim-crumple-right', 'anim-fold');
+        activePaperRow = null;
     }
 }
 </script>

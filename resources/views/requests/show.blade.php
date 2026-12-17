@@ -887,6 +887,7 @@
         margin-bottom: 0.25rem !important;
         word-break: normal !important;
         overflow-wrap: normal !important;
+        white-space: nowrap !important;
     }
     .dig-sig-box {
         display: flex !important;
@@ -1156,7 +1157,7 @@
             <div class="stti-sig-name">{{ $requesterName }}</div>
         </div>
         <div class="stti-sig-col">
-            <div class="stti-sig-head">Penanggung<br>Jawab</div>
+            <div class="stti-sig-head">Penanggung Jawab</div>
             <div class="dig-sig-box no-print">
                 @if ($assetRequest->verified_at && $verifierSigUrl)
                     <img src="{{ $verifierSigUrl }}" alt="TTD {{ $verifierName }}" class="dig-sig-img">

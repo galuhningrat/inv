@@ -669,7 +669,7 @@
             word-break: break-word;
         }
     }
-        /* ==================== MOBILE ZOOMABLE SHEET IMAGE PREVIEW ==================== */
+            /* ==================== MOBILE ZOOMABLE PAPER SHEET PREVIEW ==================== */
     .mobile-sheet-image-box {
         display: none;
     }
@@ -677,7 +677,7 @@
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(15, 23, 42, 0.92);
+        background: rgba(15, 23, 42, 0.94);
         z-index: 100020;
         flex-direction: column;
     }
@@ -703,9 +703,13 @@
         border: 1px solid #475569;
         border-radius: 7px;
         padding: 0.35rem 0.65rem;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 700;
         cursor: pointer;
+    }
+    .sheet-zoom-btn.is-active {
+        background: #2563eb;
+        border-color: #3b82f6;
     }
     .sheet-zoom-viewport {
         flex: 1;
@@ -713,23 +717,20 @@
         -webkit-overflow-scrolling: touch;
         touch-action: pan-x pan-y pinch-zoom;
         padding: 1rem;
-        display: flex;
-        align-items: flex-start;
-        justify-content: flex-start;
     }
-    .sheet-zoom-viewport img {
-        display: block;
-        width: 100%;
-        max-width: none;
-        height: auto;
-        border-radius: 6px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    .sheet-zoom-stage {
+        position: relative;
         transform-origin: top left;
-        transition: width 0.18s ease;
+    }
+    .sheet-zoom-stage .req-paper-sheet {
+        width: 820px !important;
+        max-width: 820px !important;
+        margin: 0 !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
     }
 
     @media screen and (max-width: 768px) {
-        .mobile-sheet-image-box.is-ready {
+        .mobile-sheet-image-box {
             display: block !important;
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -743,7 +744,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.65rem;
             padding-bottom: 0.5rem;
             border-bottom: 1px dashed #cbd5e1;
         }
@@ -757,24 +758,27 @@
             overflow: auto;
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x pan-y pinch-zoom;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
-            background: #f8fafc;
-        }
-        .mobile-sheet-preview-scroll img {
-            display: block;
-            width: 100%;
-            height: auto;
+            background: #f1f5f9;
+            padding: 0.35rem;
             cursor: zoom-in;
         }
-        .req-paper-sheet.is-captured-hidden {
-            position: fixed !important;
-            left: -9999px !important;
+        .mobile-sheet-scale-host {
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .mobile-sheet-scale-host .req-paper-sheet {
+            position: absolute !important;
             top: 0 !important;
+            left: 0 !important;
             width: 820px !important;
             max-width: 820px !important;
-            visibility: visible !important;
-            z-index: -1 !important;
+            margin: 0 !important;
+            transform-origin: top left !important;
+            box-shadow: none !important;
+            border: 1px solid #cbd5e1 !important;
         }
     }
     @media print {
@@ -782,9 +786,14 @@
         .sheet-zoom-modal {
             display: none !important;
         }
-        .req-paper-sheet.is-captured-hidden {
+        .mobile-sheet-scale-host {
+            width: 100% !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+        .mobile-sheet-scale-host .req-paper-sheet {
             position: static !important;
-            left: auto !important;
+            transform: none !important;
             width: 100% !important;
             max-width: 100% !important;
         }
@@ -839,29 +848,11 @@
 <div id="mobileSheetImageBox" class="mobile-sheet-image-box no-print">
     <div class="mobile-sheet-image-header">
         <span class="mobile-sheet-hint">Pratinjau Form Pengajuan (cubit / tap untuk perbesar)</span>
-        <button type="button" class="btn btn-primary" style="padding: 0.35rem 0.7rem; font-size: 0.76rem; border-radius: 7px;" onclick="openSheetZoomModal()">Perbesar Gambar</button>
+        <button type="button" class="btn btn-primary" style="padding: 0.35rem 0.7rem; font-size: 0.76rem; border-radius: 7px; white-space: nowrap;" onclick="openSheetZoomModal()">Perbesar Gambar</button>
     </div>
-    <div class="mobile-sheet-preview-scroll">
-        <img id="mobileSheetPreviewImg" alt="Pratinjau Tabel Form Pengajuan" onclick="openSheetZoomModal()">
-    </div>
-</div>
-
-<div id="sheetZoomModal" class="sheet-zoom-modal no-print" role="dialog" aria-modal="true">
-    <div class="sheet-zoom-toolbar">
-        <span style="font-size: 0.82rem; font-weight: 700;">Form Pengajuan ({{ $assetRequest->request_id }})</span>
-        <div class="sheet-zoom-controls">
-            <button type="button" class="sheet-zoom-btn" onclick="setSheetZoom(100)">100%</button>
-            <button type="button" class="sheet-zoom-btn" onclick="setSheetZoom(160)">160%</button>
-            <button type="button" class="sheet-zoom-btn" onclick="setSheetZoom(220)">220%</button>
-            <button type="button" class="sheet-zoom-btn" style="background: #dc2626; border-color: #ef4444;" onclick="closeSheetZoomModal()">Tutup</button>
-        </div>
-    </div>
-    <div class="sheet-zoom-viewport">
-        <img id="sheetZoomFullImg" alt="Form Pengajuan Resolusi Penuh">
-    </div>
-</div>
-
-<article class="req-paper-sheet" aria-label="Form Pengajuan Kebutuhan Barang STTI">
+    <div class="mobile-sheet-preview-scroll" id="mobileSheetScrollBox" onclick="openSheetZoomModal()">
+        <div id="mobileSheetScaleHost" class="mobile-sheet-scale-host">
+            <article class="req-paper-sheet" aria-label="Form Pengajuan Kebutuhan Barang STTI">
     {{-- KOP SURAT RESMI (TANPA GARIS TAMBAHAN) --}}
     <header class="req-letterhead">
         <img src="{{ asset('assets/kop-surat-stti-asli.jpg') }}" alt="Kop Surat Resmi Sekolah Tinggi Teknologi Indonesia">
@@ -1016,6 +1007,24 @@
         </div>
     </div>
 </article>
+        </div>
+    </div>
+</div>
+
+<div id="sheetZoomModal" class="sheet-zoom-modal no-print" role="dialog" aria-modal="true">
+    <div class="sheet-zoom-toolbar">
+        <span style="font-size: 0.82rem; font-weight: 700;">Form Pengajuan ({{ $assetRequest->request_id }})</span>
+        <div class="sheet-zoom-controls">
+            <button type="button" class="sheet-zoom-btn" data-zoom="100" onclick="setSheetZoom(100)">100%</button>
+            <button type="button" class="sheet-zoom-btn is-active" data-zoom="160" onclick="setSheetZoom(160)">160%</button>
+            <button type="button" class="sheet-zoom-btn" data-zoom="220" onclick="setSheetZoom(220)">220%</button>
+            <button type="button" class="sheet-zoom-btn" style="background: #dc2626; border-color: #ef4444;" onclick="closeSheetZoomModal()">Tutup</button>
+        </div>
+    </div>
+    <div class="sheet-zoom-viewport" id="sheetZoomViewport">
+        <div id="sheetZoomStage" class="sheet-zoom-stage"></div>
+    </div>
+</div>
 
 {{-- PANEL WORKFLOW, ARSIP FPB & TOMBOL AKSI (NON-CETAK) --}}
 <div class="req-action-panel no-print">

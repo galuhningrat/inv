@@ -565,8 +565,9 @@
             <div class="letter-items-paper">
                 @foreach ($items as $item)
                     @php
-                        $isPending = in_array($item->approval_status, [null, '', 'pending'], true);
-                        $rowClass = match ($item->approval_status) {
+                        $st = strtolower(trim((string) ($item->approval_status ?? 'pending'))) ?: 'pending';
+                            $isPending = ($st === 'pending');
+                        $rowClass = match ($st) {
                             'approved' => 'is-approved',
                             'rejected' => 'is-rejected',
                             'deferred' => 'is-deferred',
@@ -584,11 +585,11 @@
                                 <span class="row-item-title">{{ $item->item_name }}</span>
                                 <span class="status-badge borrowed">{{ $item->item_type }}</span>
                                 <span class="status-badge available">{{ $item->priority ?? 'Normal' }}</span>
-                                @if ($item->approval_status === 'approved')
+                                @if ($st === 'approved')
                                     <span class="ink-badge ink-ok">&#10003; Disetujui</span>
-                                @elseif ($item->approval_status === 'deferred')
+                                @elseif ($st === 'deferred')
                                     <span class="ink-badge ink-hold">&#9208; Ditangguhkan</span>
-                                @elseif ($item->approval_status === 'rejected')
+                                @elseif ($st === 'rejected')
                                     <span class="ink-badge ink-no">&#10007; Ditolak</span>
                                 @endif
                             </div>
@@ -659,8 +660,9 @@
                 <div class="letter-items-paper">
                     @foreach ($items as $item)
                         @php
-                            $isPending = in_array($item->approval_status, [null, '', 'pending'], true);
-                            $rowClass = match ($item->approval_status) {
+                            $st = strtolower(trim((string) ($item->approval_status ?? 'pending'))) ?: 'pending';
+                            $isPending = ($st === 'pending');
+                            $rowClass = match ($st) {
                                 'approved' => 'is-approved',
                                 'rejected' => 'is-rejected',
                                 'deferred' => 'is-deferred',
@@ -677,11 +679,11 @@
                                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
                                     <span class="row-item-title">{{ $item->item_name }}</span>
                                     <span class="status-badge borrowed">{{ \App\Models\ServiceRequestItem::CATEGORIES[$item->service_category] ?? $item->service_category }}</span>
-                                    @if ($item->approval_status === 'approved')
+                                    @if ($st === 'approved')
                                         <span class="ink-badge ink-ok">&#10003; Disetujui</span>
-                                    @elseif ($item->approval_status === 'deferred')
+                                    @elseif ($st === 'deferred')
                                         <span class="ink-badge ink-hold">&#9208; Ditangguhkan</span>
-                                    @elseif ($item->approval_status === 'rejected')
+                                    @elseif ($st === 'rejected')
                                         <span class="ink-badge ink-no">&#10007; Ditolak</span>
                                     @endif
                                 </div>

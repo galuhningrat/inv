@@ -702,9 +702,10 @@
         color: #f8fafc;
         border: 1px solid #475569;
         border-radius: 7px;
-        padding: 0.35rem 0.65rem;
-        font-size: 0.78rem;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.74rem;
         font-weight: 700;
+        white-space: nowrap;
         cursor: pointer;
     }
     .sheet-zoom-btn.is-active {
@@ -726,7 +727,15 @@
         width: 820px !important;
         max-width: 820px !important;
         margin: 0 !important;
+        padding: 2rem 2.25rem !important;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+    }
+    .mobile-sheet-scale-host .stti-signatures,
+    .sheet-zoom-stage .stti-signatures {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 1.5rem !important;
+        margin-top: 2rem !important;
     }
 
     @media screen and (max-width: 768px) {
@@ -1013,7 +1022,7 @@
 
 <div id="sheetZoomModal" class="sheet-zoom-modal no-print" role="dialog" aria-modal="true">
     <div class="sheet-zoom-toolbar">
-        <span style="font-size: 0.82rem; font-weight: 700;">Form Pengajuan ({{ $assetRequest->request_id }})</span>
+        <span style="font-size: 0.8rem; font-weight: 700; white-space: nowrap;">{{ $assetRequest->request_id }}</span>
         <div class="sheet-zoom-controls">
             <button type="button" class="sheet-zoom-btn" data-zoom="100" onclick="setSheetZoom(100)">100%</button>
             <button type="button" class="sheet-zoom-btn is-active" data-zoom="160" onclick="setSheetZoom(160)">160%</button>

@@ -118,23 +118,29 @@ class AssetRequestPolicy
 
     public function approveItem(User $user, AssetRequest $assetRequest, AssetRequestItem $item): bool
     {
+        $itemUnitId = (int) ($item->unit_id ?? $assetRequest->unit_id);
+        $status = strtolower(trim((string) ($item->approval_status ?? 'pending'))) ?: 'pending';
+
         return in_array($user->level, config('permissions.abilities.assetRequests.approve', []), true)
             && $assetRequest->status === 'Diverifikasi'
             && $assetRequest->requester_id !== $user->id
             && $assetRequest->verified_by !== $user->id
             && $item->asset_request_id === $assetRequest->id
-            && (int) $item->unit_id === (int) $assetRequest->unit_id
-            && $item->approval_status === 'pending';
+            && $itemUnitId === (int) $assetRequest->unit_id
+            && $status === 'pending';
     }
 
     public function approveServiceItem(User $user, AssetRequest $assetRequest, ServiceRequestItem $item): bool
     {
+        $itemUnitId = (int) ($item->unit_id ?? $assetRequest->unit_id);
+        $status = strtolower(trim((string) ($item->approval_status ?? 'pending'))) ?: 'pending';
+
         return in_array($user->level, config('permissions.abilities.assetRequests.approve', []), true)
             && $assetRequest->status === 'Diverifikasi'
             && $assetRequest->requester_id !== $user->id
             && $assetRequest->verified_by !== $user->id
             && $item->asset_request_id === $assetRequest->id
-            && (int) $item->unit_id === (int) $assetRequest->unit_id
-            && $item->approval_status === 'pending';
+            && $itemUnitId === (int) $assetRequest->unit_id
+            && $status === 'pending';
     }
 }

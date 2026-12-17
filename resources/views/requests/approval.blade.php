@@ -516,12 +516,12 @@
 
     <div class="official-letter-sheet">
         <div class="letterhead-box">
-            <img src="{{ asset('images/logo-stti.png') }}" alt="Logo STTI Cirebon" class="letterhead-logo" onerror="this.style.display='none'">
+            <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI Cirebon" class="letterhead-logo">
             <div class="letterhead-text">
-                <h1 class="letterhead-inst">Sekolah Tinggi Teknologi Indonesia Cirebon</h1>
+                <h1 class="letterhead-inst">Sekolah Tinggi Teknologi Indonesia (STT Indonesia)</h1>
                 <p class="letterhead-sub">
-                    Jl. Perjuangan No. 10B, Karyamulya, Kec. Kesambi, Kota Cirebon, Jawa Barat 45135<br>
-                    Sistem Informasi Inventaris dan Administrasi Aset (SINADAS)
+                    Jalan Raya Cirebon Kuningan Desa Kondangsari RT/RW 04/12 Kec. Beber Kab. Cirebon - Jawa Barat<br>
+                    Telp: 0813 9263 7640 &nbsp;&nbsp;&nbsp; E-mail: akademik@stti.ac.id
                 </p>
             </div>
         </div>

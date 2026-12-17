@@ -520,16 +520,9 @@
     </div>
 
     <div class="official-letter-sheet">
-        <div class="letterhead-box">
-            <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI Cirebon" class="letterhead-logo">
-            <div class="letterhead-text">
-                <h1 class="letterhead-inst">Sekolah Tinggi Teknologi Indonesia (STT Indonesia)</h1>
-                <p class="letterhead-sub">
-                    Jalan Raya Cirebon Kuningan Desa Kondangsari RT/RW 04/12 Kec. Beber Kab. Cirebon - Jawa Barat<br>
-                    Telp: 0813 9263 7640 &nbsp;&nbsp;&nbsp; E-mail: akademik@stti.ac.id
-                </p>
-            </div>
-        </div>
+        <header class="req-letterhead" style="margin-bottom: 1.1rem; text-align: center;">
+            <img src="{{ asset('assets/kop-surat-stti-asli.jpg') }}" alt="Kop Surat Resmi Sekolah Tinggi Teknologi Indonesia" style="width: 100%; max-height: 145px; object-fit: contain; display: block; margin: 0 auto;">
+        </header>
 
         <div class="letter-doc-heading">
             <h2>Lembar Persetujuan Pengajuan Kebutuhan Barang &amp; Jasa</h2>

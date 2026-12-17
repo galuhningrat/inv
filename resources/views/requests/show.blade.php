@@ -557,6 +557,82 @@
             max-width: 100% !important;
         }
     }
+    .wf-mobile-timeline {
+        display: none;
+    }
+    @media (max-width: 768px) {
+        .workflow-history-card .wf-desktop-table {
+            display: none !important;
+        }
+        .workflow-history-card .wf-mobile-timeline {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.65rem !important;
+            padding: 0.85rem !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        .wf-m-card {
+            background: var(--light-bg, #f8fafc);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-left: 3.5px solid #2563eb;
+            border-radius: 10px;
+            padding: 0.75rem 0.85rem;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .wf-m-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.35rem;
+        }
+        .wf-m-time {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary, #64748b);
+        }
+        .wf-m-actor {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            background: rgba(37, 99, 235, 0.1);
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+        }
+        .wf-m-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-primary, #1e293b);
+            line-height: 1.38;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        .wf-m-notes {
+            margin-top: 0.45rem;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            color: var(--text-secondary, #475569);
+            background: var(--card-bg, #ffffff);
+            padding: 0.5rem 0.65rem;
+            border-radius: 7px;
+            border: 1px solid var(--border-color, #e2e8f0);
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+        body.dark-mode .wf-m-card {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        body.dark-mode .wf-m-notes {
+            background: #1e293b;
+            border-color: #334155;
+        }
+    }
 </style>
 @endpush
 
@@ -767,7 +843,37 @@
             <div class="table-header">
                 <h3 class="table-title">Riwayat Workflow</h3>
             </div>
-            <div class="table-wrapper">
+            <div class="wf-mobile-timeline">
+                @foreach ($assetRequest->decisionEvents as $event)
+                    @php
+                        $eventItem = $event->assetRequestItem ?? $event->serviceRequestItem;
+                        $eventAction = match ($event->action) {
+                            'item_approved' => 'Item Disetujui',
+                            'item_rejected' => 'Item Ditolak',
+                            'item_deferred' => 'Item Ditangguhkan',
+                            'service_item_approved' => 'Jasa Disetujui',
+                            'service_item_rejected' => 'Jasa Ditolak',
+                            'service_item_deferred' => 'Jasa Ditangguhkan',
+                            'verified' => 'Diverifikasi',
+                            'rejected' => 'Ditolak',
+                            'disbursed' => 'Dana Dicairkan',
+                            'confirmed' => 'Penerimaan Fisik Dikonfirmasi',
+                            default => str($event->action)->replace('_', ' ')->title(),
+                        };
+                    @endphp
+                    <div class="wf-m-card">
+                        <div class="wf-m-top">
+                            <span class="wf-m-time">{{ $event->created_at?->format('d F Y H:i') ?? '-' }}</span>
+                            <span class="wf-m-actor">{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</span>
+                        </div>
+                        <div class="wf-m-title">{{ $eventItem ? $eventAction . ' — ' . $eventItem->item_name : $eventAction }}</div>
+                        @if ($event->notes && trim($event->notes) !== '-')
+                            <div class="wf-m-notes">{{ $event->notes }}</div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+            <div class="table-wrapper wf-desktop-table">
                 <table class="data-table">
                     <thead>
                         <tr>

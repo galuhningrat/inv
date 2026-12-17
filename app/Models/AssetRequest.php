@@ -211,7 +211,7 @@ class AssetRequest extends Model
 
     public function isAssetRequest(): bool
     {
-        return $this->request_type === self::TYPE_ASET;
+        return ! $this->isServiceRequest();
     }
 
     // ============================================================

@@ -407,13 +407,13 @@
             display: flex !important;
             flex-direction: column !important;
             align-items: stretch !important;
-            gap: 0.65rem !important;
+            gap: 0.5rem !important;
             width: 100% !important;
-            margin-top: 1.15rem !important;
-            padding: 1rem !important;
+            margin-top: 1rem !important;
+            padding: 0.75rem !important;
             background: var(--light-bg, #f8fafc) !important;
             border: 1px solid var(--border-color, #e2e8f0) !important;
-            border-radius: 12px !important;
+            border-radius: 10px !important;
         }
         .workflow-actions-bar > form:has(button.btn-primary) {
             order: 1 !important;
@@ -423,18 +423,18 @@
         }
         .workflow-actions-bar > button.btn-danger {
             order: 3 !important;
-            margin-top: 0.45rem !important;
+            margin-top: 0.3rem !important;
         }
         .workflow-actions-bar > a.btn,
         .workflow-actions-bar > button.btn,
         .workflow-actions-bar > form,
         .workflow-actions-bar > form > button.btn {
             width: 100% !important;
-            min-height: 46px !important;
-            padding: 0.65rem 1rem !important;
-            font-size: 0.9rem !important;
+            min-height: 38px !important;
+            padding: 0.45rem 0.85rem !important;
+            font-size: 0.8125rem !important;
             font-weight: 600 !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             justify-content: center !important;
         }
         body.dark-mode .workflow-actions-bar {

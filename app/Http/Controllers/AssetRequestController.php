@@ -1301,7 +1301,7 @@ class AssetRequestController extends Controller
     private function decideItem(AssetRequest $assetRequest, AssetRequestItem $item, string $action, ?string $notes): AssetRequestDecisionEvent
     {
         abort_unless((int) $item->asset_request_id === (int) $assetRequest->id, 404);
-        abort_unless((int) $item->unit_id === (int) $assetRequest->unit_id, 409, 'Unit item tidak sesuai dengan unit pengajuan.');
+        abort_unless((int) ($item->unit_id ?? $assetRequest->unit_id) === (int) $assetRequest->unit_id, 409, 'Unit item tidak sesuai dengan unit pengajuan.');
         $fromStatus = $item->approval_status;
         $item->update([
             'approval_status' => $action,
@@ -1315,7 +1315,7 @@ class AssetRequestController extends Controller
     private function decideServiceItem(AssetRequest $assetRequest, ServiceRequestItem $item, string $action, ?string $notes): AssetRequestDecisionEvent
     {
         abort_unless((int) $item->asset_request_id === (int) $assetRequest->id, 404);
-        abort_unless((int) $item->unit_id === (int) $assetRequest->unit_id, 409, 'Unit item jasa tidak sesuai dengan unit pengajuan.');
+        abort_unless((int) ($item->unit_id ?? $assetRequest->unit_id) === (int) $assetRequest->unit_id, 409, 'Unit item jasa tidak sesuai dengan unit pengajuan.');
         $fromStatus = $item->approval_status;
         $item->update([
             'approval_status' => $action,
@@ -1336,7 +1336,7 @@ class AssetRequestController extends Controller
             abort(409, 'Pengajuan tidak memiliki item untuk diputuskan.');
         }
 
-        if ($allItems->contains(fn ($item) => $item->approval_status === 'pending')) {
+        if ($allItems->contains(fn ($item) => strtolower(trim((string) ($item->approval_status ?? 'pending'))) === 'pending')) {
             return null;
         }
 

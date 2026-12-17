@@ -255,11 +255,12 @@ class AssetRequest extends Model
     {
         $allItems = $this->items->concat($this->serviceItems);
 
+        $norm = fn($s) => strtolower(trim((string) ($s ?? 'pending'))) ?: 'pending';
         return [
-            'pending' => $allItems->where('approval_status', 'pending')->count(),
-            'approved' => $allItems->where('approval_status', 'approved')->count(),
-            'rejected' => $allItems->where('approval_status', 'rejected')->count(),
-            'deferred' => $allItems->where('approval_status', 'deferred')->count(),
+            'pending' => $allItems->filter(fn($i) => $norm($i->approval_status) === 'pending')->count(),
+            'approved' => $allItems->filter(fn($i) => $norm($i->approval_status) === 'approved')->count(),
+            'rejected' => $allItems->filter(fn($i) => $norm($i->approval_status) === 'rejected')->count(),
+            'deferred' => $allItems->filter(fn($i) => $norm($i->approval_status) === 'deferred')->count(),
         ];
     }
 

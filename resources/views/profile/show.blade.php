@@ -312,25 +312,28 @@
         const sigInput = document.getElementById('signatureDataInput');
         if (!canvas || !sigForm || !sigInput) return;
 
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { desynchronized: true });
         let isDrawing = false;
         let hasStrokes = false;
+        let points = [];
+        let lastWidth = 2.6;
 
         function setupCanvasResolution() {
             const rect = canvas.getBoundingClientRect();
             if (rect.width === 0 || rect.height === 0) return;
 
-            const dpr = Math.max(window.devicePixelRatio || 1, 1);
-            // Simpan goresan sementara jika sudah ada sebelum resize
+            const dpr = Math.max(window.devicePixelRatio || 1, 3);
             const prevData = hasStrokes ? canvas.toDataURL('image/png') : null;
 
             canvas.width = Math.round(rect.width * dpr);
             canvas.height = Math.round(rect.height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            ctx.lineWidth = 2.6;
             ctx.strokeStyle = '#0f172a';
+            ctx.fillStyle = '#0f172a';
 
             if (prevData) {
                 const img = new Image();
@@ -341,15 +344,11 @@
 
         function getPoint(e) {
             const rect = canvas.getBoundingClientRect();
-            if (e.touches && e.touches.length > 0) {
-                return {
-                    x: e.touches[0].clientX - rect.left,
-                    y: e.touches[0].clientY - rect.top
-                };
-            }
+            const src = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
             return {
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top
+                x: src.clientX - rect.left,
+                y: src.clientY - rect.top,
+                t: performance.now()
             };
         }
 
@@ -357,25 +356,56 @@
             if (e.cancelable) e.preventDefault();
             isDrawing = true;
             hasStrokes = true;
-            const pt = getPoint(e);
+            points = [getPoint(e)];
+            lastWidth = 2.6;
+
             ctx.beginPath();
-            ctx.moveTo(pt.x, pt.y);
-            ctx.lineTo(pt.x + 0.1, pt.y + 0.1);
-            ctx.stroke();
+            ctx.arc(points[0].x, points[0].y, lastWidth / 2, 0, Math.PI * 2);
+            ctx.fill();
         }
 
         function moveDraw(e) {
             if (!isDrawing) return;
             if (e.cancelable) e.preventDefault();
+
             const pt = getPoint(e);
-            ctx.lineTo(pt.x, pt.y);
+            const prev = points[points.length - 1];
+            const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+            if (dist < 1.2) return;
+
+            points.push(pt);
+            if (points.length < 3) return;
+
+            const p1 = points[points.length - 2];
+            const p2 = points[points.length - 1];
+            const p0 = points[points.length - 3];
+
+            const mid1 = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+            const mid2 = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+
+            const dt = Math.max(1, p2.t - p1.t);
+            const velocity = dist / dt;
+            const targetWidth = Math.max(1.85, Math.min(3.15, 3.1 - velocity * 0.45));
+            lastWidth = lastWidth * 0.65 + targetWidth * 0.35;
+
+            ctx.lineWidth = lastWidth;
+            ctx.beginPath();
+            ctx.moveTo(mid1.x, mid1.y);
+            ctx.quadraticCurveTo(p1.x, p1.y, mid2.x, mid2.y);
             ctx.stroke();
         }
 
         function stopDraw() {
             if (!isDrawing) return;
+            if (points.length === 2) {
+                ctx.lineWidth = lastWidth;
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                ctx.lineTo(points[1].x, points[1].y);
+                ctx.stroke();
+            }
             isDrawing = false;
-            ctx.closePath();
+            points = [];
         }
 
         canvas.addEventListener('pointerdown', startDraw);
@@ -389,6 +419,7 @@
             const rect = canvas.getBoundingClientRect();
             ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
             hasStrokes = false;
+            points = [];
             sigInput.value = '';
         };
 

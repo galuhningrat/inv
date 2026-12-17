@@ -681,7 +681,7 @@
                                 <div class="ajuan-item-actions">
                                     @can('approveItem', [$assetRequest, $item])
                                         @if ($item->approval_status === 'pending')
-                                            <form method="POST" action="{{ route('requests.items.approve', [$assetRequest, $item]) }}">
+                                            <form method="POST" action="{{ route('requests.approve-item', [$assetRequest, $item]) }}">
                                                 @csrf
                                                 <input type="hidden" name="action" value="approved">
                                                 <button type="submit" class="btn btn-success">✓ Setujui</button>
@@ -776,7 +776,7 @@
                                     <div class="ajuan-item-actions">
                                         @can('approveServiceItem', [$assetRequest, $item])
                                             @if ($item->approval_status === 'pending')
-                                                <form method="POST" action="{{ route('requests.service-items.approve', [$assetRequest, $item]) }}">
+                                                <form method="POST" action="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}">
                                                     @csrf
                                                     <input type="hidden" name="action" value="approved">
                                                     <button type="submit" class="btn btn-success">✓ Setujui</button>

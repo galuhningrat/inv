@@ -726,7 +726,7 @@
         <h2>FORM<br>PENGAJUAN KEBUTUHAN BARANG</h2>
         <div class="req-doc-meta-pill no-print">
             No. Pengajuan: <strong>{{ $assetRequest->request_id }}</strong>
-            &nbsp;·&nbsp;
+             | 
             <span class="status-badge {{ $statusClass }}">{{ $assetRequest->status_label }}</span>
         </div>
     </div>
@@ -923,13 +923,13 @@
                         </div>
                         <div class="wf-step-content">
                             <div class="wf-step-header">
-                                <span class="wf-step-date">{{ $event->created_at?->format('d M Y · H:i') ?? '-' }}</span>
+                                <span class="wf-step-date">{{ $event->created_at?->format('d M Y, H:i') ?? '-' }}</span>
                                 <span class="wf-step-user">
                                     <span class="wf-step-avatar">{{ $actorInitial }}</span>
                                     {{ $actorName }}
                                 </span>
                             </div>
-                            <div class="wf-step-heading">{{ $eventItem ? $eventAction . ' · ' . $eventItem->item_name : $eventAction }}</div>
+                            <div class="wf-step-heading">{{ $eventItem ? $eventAction . ' - ' . $eventItem->item_name : $eventAction }}</div>
                             @if ($event->notes && trim($event->notes) !== '-')
                                 <div class="wf-step-quote">“{{ $event->notes }}”</div>
                             @endif
@@ -971,7 +971,7 @@
                                             default => str($event->action)->replace('_', ' ')->title(),
                                         };
                                     @endphp
-                                    {{ $eventItem ? $eventAction . ' · ' . $eventItem->item_name : $eventAction }}
+                                    {{ $eventItem ? $eventAction . ' - ' . $eventItem->item_name : $eventAction }}
                                 </td>
                                 <td>{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</td>
                                 <td>{{ $event->notes ?: '—' }}</td>
@@ -991,7 +991,7 @@
                     <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px;">
                         <div>
                             <strong>{{ $rcp->receipt_number }}</strong>
-                            <span style="color: var(--text-secondary); font-size: 0.85rem;"> · {{ $rcp->received_date->format('d M Y') }} · Penerima: {{ $rcp->receiver_name }}</span>
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;"> - {{ $rcp->received_date->format('d M Y') }} - Penerima: {{ $rcp->receiver_name }}</span>
                         </div>
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
                             <a href="{{ route('asset-receipts.pdf', $rcp) }}" class="btn btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.82rem;">🖨️ Cetak Form PDF</a>

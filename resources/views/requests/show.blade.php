@@ -1288,7 +1288,7 @@
         </div></div>
 
         @can('confirmPhysical', $assetRequest)
-            <form method="POST" action="{{ route('requests.confirm-physical', $assetRequest) }}">
+            <form method="POST" action="{{ route('requests.confirm', $assetRequest) }}">
                 @csrf
                 <button type="submit" class="btn btn-primary">✓ Konfirmasi Fisik</button>
             </form>

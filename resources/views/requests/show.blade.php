@@ -869,20 +869,24 @@
     .sheet-zoom-stage .stti-items-table td:nth-child(7) { width: 22% !important; }
     /* ==================== PENGESAHAN TANDA TANGAN SEJAJAR LURUS (DESKTOP & PRINT) ==================== */
     .stti-signatures {
-        display: table !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        align-items: stretch !important;
+        gap: 1rem !important;
         width: 100% !important;
-        table-layout: fixed !important;
         margin-top: 1.75rem !important;
         text-align: center !important;
     }
     .stti-sig-col {
-        display: table-cell !important;
-        width: 33.333% !important;
-        vertical-align: bottom !important;
-        padding: 0 0.75rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+        padding: 0 0.5rem !important;
     }
     .stti-sig-head {
-        min-height: 2.5rem !important;
+        min-height: 1.6rem !important;
         line-height: 1.3 !important;
         margin-bottom: 0.25rem !important;
         word-break: normal !important;
@@ -894,7 +898,8 @@
         align-items: center !important;
         justify-content: center !important;
         height: 74px !important;
-        margin: 0 auto 0.2rem !important;
+        width: 100% !important;
+        margin: 0 auto 0.25rem !important;
     }
     .dig-sig-img {
         max-height: 68px !important;
@@ -916,9 +921,6 @@
     @media print {
         .dig-sig-box {
             display: none !important;
-        }
-        .stti-sig-head {
-            min-height: 2.3rem !important;
         }
         .stti-sig-name {
             margin-top: 3.6rem !important;

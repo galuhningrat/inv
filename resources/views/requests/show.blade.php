@@ -810,44 +810,49 @@
     .mobile-sheet-scale-host .stti-items-table,
     .sheet-zoom-stage .stti-items-table {
         width: 100% !important;
-        table-layout: auto !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
         border-collapse: collapse !important;
     }
     .mobile-sheet-scale-host .stti-items-table th,
     .mobile-sheet-scale-host .stti-items-table td,
     .sheet-zoom-stage .stti-items-table th,
     .sheet-zoom-stage .stti-items-table td {
-        width: auto !important;
         min-width: 0 !important;
+        padding: 0.42rem 0.38rem !important;
+        font-size: 0.76rem !important;
         white-space: normal !important;
         word-break: normal !important;
         overflow-wrap: break-word !important;
-        padding: 0.45rem 0.5rem !important;
-        font-size: 0.82rem !important;
     }
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(1),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(1),
+    .sheet-zoom-stage .stti-items-table th:nth-child(1),
+    .sheet-zoom-stage .stti-items-table td:nth-child(1) { width: 5% !important; }
     .mobile-sheet-scale-host .stti-items-table th:nth-child(2),
     .mobile-sheet-scale-host .stti-items-table td:nth-child(2),
     .sheet-zoom-stage .stti-items-table th:nth-child(2),
-    .sheet-zoom-stage .stti-items-table td:nth-child(2) {
-        min-width: 195px !important;
-    }
+    .sheet-zoom-stage .stti-items-table td:nth-child(2) { width: 26% !important; }
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(3),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(3),
+    .sheet-zoom-stage .stti-items-table th:nth-child(3),
+    .sheet-zoom-stage .stti-items-table td:nth-child(3) { width: 9% !important; }
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(4),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(4),
+    .sheet-zoom-stage .stti-items-table th:nth-child(4),
+    .sheet-zoom-stage .stti-items-table td:nth-child(4) { width: 9% !important; }
     .mobile-sheet-scale-host .stti-items-table th:nth-child(5),
     .mobile-sheet-scale-host .stti-items-table td:nth-child(5),
+    .sheet-zoom-stage .stti-items-table th:nth-child(5),
+    .sheet-zoom-stage .stti-items-table td:nth-child(5) { width: 14% !important; white-space: nowrap !important; }
     .mobile-sheet-scale-host .stti-items-table th:nth-child(6),
     .mobile-sheet-scale-host .stti-items-table td:nth-child(6),
-    .sheet-zoom-stage .stti-items-table th:nth-child(5),
-    .sheet-zoom-stage .stti-items-table td:nth-child(5),
     .sheet-zoom-stage .stti-items-table th:nth-child(6),
-    .sheet-zoom-stage .stti-items-table td:nth-child(6) {
-        white-space: nowrap !important;
-    }
-    .mobile-sheet-scale-host .stti-items-table th:last-child,
-    .mobile-sheet-scale-host .stti-items-table td:last-child,
-    .sheet-zoom-stage .stti-items-table th:last-child,
-    .sheet-zoom-stage .stti-items-table td:last-child {
-        min-width: 175px !important;
-        width: 175px !important;
-    }
+    .sheet-zoom-stage .stti-items-table td:nth-child(6) { width: 15% !important; white-space: nowrap !important; }
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(7),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(7),
+    .sheet-zoom-stage .stti-items-table th:nth-child(7),
+    .sheet-zoom-stage .stti-items-table td:nth-child(7) { width: 22% !important; }
 </style>
 @endpush
 

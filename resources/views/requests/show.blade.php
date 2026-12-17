@@ -929,7 +929,7 @@
                                     {{ $actorName }}
                                 </span>
                             </div>
-                            <div class="wf-step-heading">{{ $eventItem ? $eventAction . ' — ' . $eventItem->item_name : $eventAction }}</div>
+                            <div class="wf-step-heading">{{ $eventItem ? $eventAction . ' · ' . $eventItem->item_name : $eventAction }}</div>
                             @if ($event->notes && trim($event->notes) !== '-')
                                 <div class="wf-step-quote">“{{ $event->notes }}”</div>
                             @endif
@@ -961,14 +961,17 @@
                                             'service_item_approved' => 'Jasa Disetujui',
                                             'service_item_rejected' => 'Jasa Ditolak',
                                             'service_item_deferred' => 'Jasa Ditangguhkan',
-                                'verified' => 'Diverifikasi',
+                                'verified' => 'Pengajuan Diverifikasi',
+                                            'request_decisions_completed' => 'Seluruh Keputusan Item Selesai',
+                                            'item_rolled_over' => 'Item Dialihkan (Rollover)',
+                                            'service_item_rolled_over' => 'Jasa Dialihkan (Rollover)',
                                 'rejected' => 'Ditolak',
                                 'disbursed' => 'Dana Dicairkan',
                                 'confirmed' => 'Penerimaan Fisik Dikonfirmasi',
                                             default => str($event->action)->replace('_', ' ')->title(),
                                         };
                                     @endphp
-                                    {{ $eventItem ? $eventAction . ' — ' . $eventItem->item_name : $eventAction }}
+                                    {{ $eventItem ? $eventAction . ' · ' . $eventItem->item_name : $eventAction }}
                                 </td>
                                 <td>{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</td>
                                 <td>{{ $event->notes ?: '—' }}</td>

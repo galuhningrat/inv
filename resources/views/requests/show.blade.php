@@ -1255,3 +1255,79 @@ function closeRejectModal() {
 }
 </script>
 @endpush
+
+<script>
+    window.fitMobileSheetPreview = function () {
+        const host = document.getElementById('mobileSheetScaleHost');
+        const scrollBox = document.getElementById('mobileSheetScrollBox');
+        if (!host || !scrollBox) return;
+        const sheet = host.querySelector('.req-paper-sheet');
+        if (!sheet) return;
+
+        if (window.innerWidth > 768) {
+            host.style.width = '';
+            host.style.height = '';
+            sheet.style.transform = '';
+            return;
+        }
+
+        const paperWidth = 820;
+        const availableWidth = Math.max(260, scrollBox.clientWidth - 10);
+        const scale = availableWidth / paperWidth;
+        const paperHeight = Math.max(980, sheet.scrollHeight);
+
+        host.style.width = Math.round(paperWidth * scale) + 'px';
+        host.style.height = Math.round(paperHeight * scale) + 'px';
+        sheet.style.transform = 'scale(' + scale + ')';
+    };
+
+    window.setSheetZoom = function (percent) {
+        const stage = document.getElementById('sheetZoomStage');
+        const viewport = document.getElementById('sheetZoomViewport');
+        if (!stage || !viewport) return;
+        const sheet = stage.querySelector('.req-paper-sheet');
+        if (!sheet) return;
+
+        document.querySelectorAll('.sheet-zoom-btn[data-zoom]').forEach(btn => {
+            btn.classList.toggle('is-active', Number(btn.dataset.zoom) === percent);
+        });
+
+        const paperWidth = 820;
+        const baseScale = Math.max(280, viewport.clientWidth - 24) / paperWidth;
+        const finalScale = baseScale * (percent / 100);
+        const paperHeight = Math.max(980, sheet.scrollHeight);
+
+        stage.style.width = Math.round(paperWidth * finalScale) + 'px';
+        stage.style.height = Math.round(paperHeight * finalScale) + 'px';
+        sheet.style.transformOrigin = 'top left';
+        sheet.style.transform = 'scale(' + finalScale + ')';
+    };
+
+    window.openSheetZoomModal = function () {
+        if (window.innerWidth > 768) return;
+        const modal = document.getElementById('sheetZoomModal');
+        const stage = document.getElementById('sheetZoomStage');
+        const sourceSheet = document.querySelector('#mobileSheetScaleHost .req-paper-sheet');
+        if (!modal || !stage || !sourceSheet) return;
+
+        stage.innerHTML = '';
+        const clone = sourceSheet.cloneNode(true);
+        clone.style.position = 'static';
+        stage.appendChild(clone);
+
+        modal.style.display = 'flex';
+        window.setSheetZoom(160);
+    };
+
+    window.closeSheetZoomModal = function () {
+        const modal = document.getElementById('sheetZoomModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    window.addEventListener('load', window.fitMobileSheetPreview);
+    window.addEventListener('resize', window.fitMobileSheetPreview);
+    document.addEventListener('DOMContentLoaded', () => {
+        window.fitMobileSheetPreview();
+        setTimeout(window.fitMobileSheetPreview, 150);
+    });
+</script>

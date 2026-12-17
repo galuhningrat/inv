@@ -791,13 +791,22 @@
         }
     }
     @media print {
-        .mobile-sheet-image-box,
-        .sheet-zoom-modal {
+        .sheet-zoom-modal,
+        .mobile-sheet-image-header {
             display: none !important;
         }
+        .mobile-sheet-image-box,
+        .mobile-sheet-preview-scroll,
         .mobile-sheet-scale-host {
+            display: block !important;
+            position: static !important;
             width: 100% !important;
             height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
             overflow: visible !important;
         }
         .mobile-sheet-scale-host .req-paper-sheet {
@@ -805,6 +814,8 @@
             transform: none !important;
             width: 100% !important;
             max-width: 100% !important;
+            border: none !important;
+            box-shadow: none !important;
         }
     }
     .mobile-sheet-scale-host .stti-items-table,
@@ -900,8 +911,8 @@
     <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Form Pengajuan</button>
 </div>
 
-<div id="mobileSheetImageBox" class="mobile-sheet-image-box no-print">
-    <div class="mobile-sheet-image-header">
+<div id="mobileSheetImageBox" class="mobile-sheet-image-box">
+    <div class="mobile-sheet-image-header no-print">
         <span class="mobile-sheet-hint">Pratinjau Form Pengajuan (cubit / tap untuk perbesar)</span>
         <button type="button" class="btn btn-primary" style="padding: 0.35rem 0.7rem; font-size: 0.76rem; border-radius: 7px; white-space: nowrap;" onclick="openSheetZoomModal()">Perbesar Gambar</button>
     </div>

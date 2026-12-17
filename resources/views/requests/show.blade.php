@@ -807,6 +807,47 @@
             max-width: 100% !important;
         }
     }
+    .mobile-sheet-scale-host .stti-items-table,
+    .sheet-zoom-stage .stti-items-table {
+        width: 100% !important;
+        table-layout: auto !important;
+        border-collapse: collapse !important;
+    }
+    .mobile-sheet-scale-host .stti-items-table th,
+    .mobile-sheet-scale-host .stti-items-table td,
+    .sheet-zoom-stage .stti-items-table th,
+    .sheet-zoom-stage .stti-items-table td {
+        width: auto !important;
+        min-width: 0 !important;
+        white-space: normal !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        padding: 0.45rem 0.5rem !important;
+        font-size: 0.82rem !important;
+    }
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(2),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(2),
+    .sheet-zoom-stage .stti-items-table th:nth-child(2),
+    .sheet-zoom-stage .stti-items-table td:nth-child(2) {
+        min-width: 195px !important;
+    }
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(5),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(5),
+    .mobile-sheet-scale-host .stti-items-table th:nth-child(6),
+    .mobile-sheet-scale-host .stti-items-table td:nth-child(6),
+    .sheet-zoom-stage .stti-items-table th:nth-child(5),
+    .sheet-zoom-stage .stti-items-table td:nth-child(5),
+    .sheet-zoom-stage .stti-items-table th:nth-child(6),
+    .sheet-zoom-stage .stti-items-table td:nth-child(6) {
+        white-space: nowrap !important;
+    }
+    .mobile-sheet-scale-host .stti-items-table th:last-child,
+    .mobile-sheet-scale-host .stti-items-table td:last-child,
+    .sheet-zoom-stage .stti-items-table th:last-child,
+    .sheet-zoom-stage .stti-items-table td:last-child {
+        min-width: 175px !important;
+        width: 175px !important;
+    }
 </style>
 @endpush
 
@@ -974,8 +1015,19 @@
                     <td class="num">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
                     <td>
                         {{ $item->reason ?: $assetRequest->reason }}
-                        @if ($item->approval_status !== 'pending')
-                            <div style="font-size: 0.78rem; font-weight: 700;">[{{ $item->approval_status_label }}]</div>
+                        @php
+                            $cleanLabel = trim(preg_replace('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}\x{FE0F}]/u', '', (string) $item->approval_status_label));
+                            $stColor = match (strtolower((string) $item->approval_status)) {
+                                'approved' => 'color: #15803d; background: #dcfce7; border: 1px solid #86efac;',
+                                'rejected' => 'color: #b91c1c; background: #fee2e2; border: 1px solid #fca5a5;',
+                                'deferred' => 'color: #b45309; background: #fef3c7; border: 1px solid #fcd34d;',
+                                default => 'color: #475569; background: #f1f5f9; border: 1px solid #cbd5e1;',
+                            };
+                        @endphp
+                        @if (strtolower((string) $item->approval_status) !== 'pending')
+                            <div style="margin-top: 0.25rem;">
+                                <span style="display: inline-block; padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; {{ $stColor }}">{{ $cleanLabel }}</span>
+                            </div>
                         @endif
                     </td>
                 </tr>

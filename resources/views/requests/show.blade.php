@@ -867,85 +867,56 @@
     .mobile-sheet-scale-host .stti-items-table td:nth-child(7),
     .sheet-zoom-stage .stti-items-table th:nth-child(7),
     .sheet-zoom-stage .stti-items-table td:nth-child(7) { width: 22% !important; }
-    /* ==================== TANDA TANGAN DIGITAL LAYAR (NO-PRINT) ==================== */
+    /* ==================== PENGESAHAN TANDA TANGAN SEJAJAR LURUS (DESKTOP & PRINT) ==================== */
+    .stti-signatures {
+        display: table !important;
+        width: 100% !important;
+        table-layout: fixed !important;
+        margin-top: 1.75rem !important;
+        text-align: center !important;
+    }
+    .stti-sig-col {
+        display: table-cell !important;
+        width: 33.333% !important;
+        vertical-align: bottom !important;
+        padding: 0 0.75rem !important;
+    }
+    .stti-sig-head {
+        min-height: 2.5rem !important;
+        line-height: 1.3 !important;
+        margin-bottom: 0.25rem !important;
+    }
     .dig-sig-box {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 70px;
-        margin: 0.45rem auto 0.25rem;
-        padding: 0.3rem 0.5rem;
-        position: relative;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 74px !important;
+        margin: 0 auto 0.2rem !important;
     }
-    .dig-sig-script {
-        font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive;
-        font-size: 1.48rem;
-        font-weight: 700;
-        color: #1e3a8a;
-        line-height: 1.1;
-        transform: rotate(-3deg);
-        user-select: none;
+    .dig-sig-img {
+        max-height: 68px !important;
+        max-width: 170px !important;
+        object-fit: contain !important;
+        display: block !important;
     }
-    .dig-sig-meta {
-        margin-top: 0.22rem;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 0.62rem;
-        font-weight: 600;
-        color: #047857;
-        background: rgba(16, 185, 129, 0.09);
-        border: 1px solid rgba(16, 185, 129, 0.28);
-        border-radius: 4px;
-        padding: 0.08rem 0.42rem;
-        line-height: 1.25;
-    }
-    .dig-sig-wait {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 0.68rem;
-        font-style: italic;
-        color: #94a3b8;
-    }
-    .dig-sig-stamp {
-        position: absolute;
-        left: 6%;
-        top: 6px;
-        padding: 0.14rem 0.42rem;
-        border: 1.5px solid rgba(29, 78, 216, 0.55);
-        border-radius: 4px;
-        color: rgba(29, 78, 216, 0.72);
-        font-family: 'Times New Roman', serif;
-        font-size: 0.56rem;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        transform: rotate(-8deg);
-        pointer-events: none;
+    .stti-sig-name {
+        margin-top: 0 !important;
+        padding-bottom: 0.2rem !important;
+        border-bottom: 1.5px solid #1e293b !important;
+        display: inline-block !important;
+        min-width: 150px !important;
+        font-weight: 700 !important;
     }
     @media print {
         .dig-sig-box {
             display: none !important;
         }
+        .stti-sig-head {
+            min-height: 2.3rem !important;
+        }
         .stti-sig-name {
             margin-top: 3.6rem !important;
-        }
-    }
-    .req-digital-sig-img {
-        max-height: 64px;
-        max-width: 170px;
-        object-fit: contain;
-        display: block;
-        margin: 0 auto 0.2rem;
-    }
-    .req-sig-meta {
-        font-size: 0.7rem;
-        color: #475569;
-        line-height: 1.25;
-    }
-    @media print {
-        .req-digital-sig-img,
-        .req-sig-meta,
-        .req-sig-missing {
-            display: none !important;
+            min-width: 135px !important;
         }
     }
 </style>
@@ -1155,18 +1126,49 @@
 
     {{-- PENGESAHAN TANDA TANGAN SESUAI TEMPLATE RESMI STTI --}}
     @php
-        $requesterName = optional($assetRequest->requester)->name ?? '-';
-        $verifierName = optional($assetRequest->verifier)->name ?? 'Pak Rizal';
-        $approverName = optional($assetRequest->approver)->name ?? 'Muhammad Sugiarto, M.M';
+        $requesterUser = $assetRequest->requester;
+        $verifierUser = $assetRequest->verifier;
+        $approverUser = $assetRequest->approver ?? \App\Models\User::where('level', 'Rektor')->first();
+
+        $requesterName = optional($requesterUser)->name ?? '-';
+        $verifierName = optional($verifierUser)->name ?? '';
+        $approverName = optional($approverUser)->name ?? 'Muhammad Sugiarto, M.M';
+
+        $requesterSigUrl = optional($requesterUser)->signature_url;
+        $verifierSigUrl = optional($verifierUser)->signature_url;
+        $approverSigUrl = optional($approverUser)->signature_url;
+
         $isApprovedFinal = in_array($assetRequest->status, ['Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Selesai'], true) || !is_null($assetRequest->approved_at);
     @endphp
     <div class="stti-signatures">
         <div class="stti-sig-col">
             <div class="stti-sig-head">Dibuat :</div>
             <div class="dig-sig-box no-print">
-                <div class="dig-sig-script">{{ \Illuminate\Support\Str::words($requesterName, 2, '') }}</div>
-                <div class="dig-sig-meta">TTD Digital ({{ $assetRequest->created_at?->format('d/m/Y H:i') }})</div>
+                @if ($requesterSigUrl)
+                    <img src="{{ $requesterSigUrl }}" alt="TTD {{ $requesterName }}" class="dig-sig-img">
+                @endif
             </div>
+            <div class="stti-sig-name">{{ $requesterName }}</div>
+        </div>
+        <div class="stti-sig-col">
+            <div class="stti-sig-head">Penanggung<br>Jawab</div>
+            <div class="dig-sig-box no-print">
+                @if ($assetRequest->verified_at && $verifierSigUrl)
+                    <img src="{{ $verifierSigUrl }}" alt="TTD {{ $verifierName }}" class="dig-sig-img">
+                @endif
+            </div>
+            <div class="stti-sig-name">{{ $verifierName !== '' ? $verifierName : "\u{00A0}" }}</div>
+        </div>
+        <div class="stti-sig-col">
+            <div class="stti-sig-head">Disetujui :<br>Ketua STTI</div>
+            <div class="dig-sig-box no-print">
+                @if ($isApprovedFinal && $approverSigUrl)
+                    <img src="{{ $approverSigUrl }}" alt="TTD {{ $approverName }}" class="dig-sig-img">
+                @endif
+            </div>
+            <div class="stti-sig-name solid-under">{{ $approverName }}</div>
+        </div>
+    </div>
             <div class="stti-sig-name">{{ $requesterName }}</div>
         </div>
         <div class="stti-sig-col">

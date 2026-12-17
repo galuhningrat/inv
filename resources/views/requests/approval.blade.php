@@ -5,281 +5,316 @@
 
 @push('styles')
 <style>
-    /* ==================== KANVAS LEMBAR KERTAS AJUAN ==================== */
-    .paper-sheet-wrap {
-        max-width: 1060px;
+    /* ==================== MODERN EDITORIAL PAPER SHEET ==================== */
+    .modern-sheet-stage {
+        max-width: 1040px;
         margin: 0 auto;
-        position: relative;
+        padding-bottom: 1.5rem;
     }
-    .paper-sheet {
+    .modern-paper {
+        position: relative;
         background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
-        border-radius: 14px;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05);
+        border: 1px solid rgba(148, 163, 184, 0.32);
+        border-radius: 18px;
+        box-shadow:
+            0 1px 2px rgba(15, 23, 42, 0.04),
+            0 12px 32px -8px rgba(15, 23, 42, 0.08);
         overflow: hidden;
-        position: relative;
     }
-    .paper-sheet::before {
-        content: "";
-        display: block;
-        height: 6px;
-        background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+    .modern-paper-accent {
+        height: 5px;
+        background: linear-gradient(90deg, #2563eb 0%, #3b82f6 50%, #06b6d4 100%);
     }
-    .paper-head {
+
+    /* Header Dokumen */
+    .mp-header {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.75rem 1rem;
-        padding: 1.25rem 1.75rem;
-        border-bottom: 1px dashed var(--border-color, #cbd5e1);
-        background: var(--card-bg, #ffffff);
+        gap: 1rem;
+        padding: 1.5rem 1.75rem 1.25rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
     }
-    .paper-head-title {
-        display: flex;
-        flex-direction: column;
-        gap: 0.2rem;
-    }
-    .paper-doc-tag {
+    .mp-doc-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
         font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.08em;
         text-transform: uppercase;
+        letter-spacing: 0.08em;
         color: #2563eb;
+        margin-bottom: 0.3rem;
     }
-    .paper-head-title h3 {
+    .mp-doc-title {
         margin: 0;
-        font-size: 1.2rem;
+        font-size: 1.45rem;
         font-weight: 800;
+        letter-spacing: -0.02em;
         color: var(--text-primary);
+        line-height: 1.2;
     }
-    .paper-head-actions {
+    .mp-header-right {
         display: flex;
         align-items: center;
         gap: 0.65rem;
         flex-wrap: wrap;
     }
-    .paper-body {
+    .mp-pill-counter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.42rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: rgba(245, 158, 11, 0.12);
+        color: #b45309;
+        border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .mp-body {
         padding: 1.5rem 1.75rem;
     }
 
-    /* Blok Identitas & Ringkasan Anggaran Lembar Ajuan */
-    .paper-meta-grid {
+    /* Bento Metadata Grid */
+    .mp-bento-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1.15fr 0.85fr;
         gap: 1rem;
         margin-bottom: 1.25rem;
     }
-    .paper-meta-box {
+    .mp-bento-card {
         background: var(--light-bg, #f8fafc);
         border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 10px;
-        padding: 0.95rem 1.15rem;
-        display: grid;
-        gap: 0.4rem;
-        font-size: 0.9rem;
-    }
-    .paper-meta-row {
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
         display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.55rem;
+    }
+    .mp-kv-row {
+        display: flex;
+        align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
+        font-size: 0.88rem;
     }
-    .paper-meta-label {
+    .mp-kv-label {
         color: var(--text-secondary, #64748b);
         font-weight: 500;
     }
-    .paper-meta-value {
+    .mp-kv-val {
         font-weight: 700;
         color: var(--text-primary);
         text-align: right;
+        font-variant-numeric: tabular-nums;
     }
 
-    /* Ringkasan 4 Status Keputusan */
-    .paper-status-strip {
+    /* 4 KPI Status Strip */
+    .mp-kpi-strip {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.65rem;
-        margin-bottom: 1.5rem;
-    }
-    .paper-stat-pill {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.45rem;
-        padding: 0.55rem 0.75rem;
-        border-radius: 9px;
-        font-size: 0.82rem;
-        font-weight: 700;
-        border: 1px solid transparent;
-    }
-    .pill-pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-    .pill-approved { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
-    .pill-rejected { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
-    .pill-deferred { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
-
-    /* Seksi Unit Pengaju */
-    .unit-sheet-section {
+        gap: 0.75rem;
         margin-bottom: 1.75rem;
     }
-    .unit-sheet-banner {
+    .mp-kpi-tile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.75rem 0.95rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        background: var(--card-bg, #ffffff);
+    }
+    .mp-kpi-left {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+    .mp-kpi-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .mp-kpi-num {
+        font-size: 1.05rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    .kpi-pending .mp-kpi-dot { background: #f59e0b; }
+    .kpi-pending .mp-kpi-num { color: #b45309; }
+    .kpi-approved .mp-kpi-dot { background: #10b981; }
+    .kpi-approved .mp-kpi-num { color: #047857; }
+    .kpi-rejected .mp-kpi-dot { background: #ef4444; }
+    .kpi-rejected .mp-kpi-num { color: #b91c1c; }
+    .kpi-deferred .mp-kpi-dot { background: #f97316; }
+    .kpi-deferred .mp-kpi-num { color: #c2410c; }
+
+    /* Unit Group Header */
+    .mp-unit-group {
+        margin-bottom: 1.75rem;
+    }
+    .mp-unit-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.5rem;
-        padding: 0.7rem 1rem;
-        background: var(--light-bg, #f1f5f9);
-        border: 1px solid var(--border-color, #cbd5e1);
-        border-left: 4px solid #2563eb;
-        border-radius: 9px;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: rgba(37, 99, 235, 0.05);
+        border: 1px solid rgba(37, 99, 235, 0.16);
         margin-bottom: 0.85rem;
     }
-    .unit-sheet-banner.is-service {
-        border-left-color: #7c3aed;
+    .mp-unit-bar.is-service {
         background: rgba(124, 58, 237, 0.06);
+        border-color: rgba(124, 58, 237, 0.2);
+    }
+    .mp-unit-title {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-primary);
     }
 
-    /* ==================== KARTU ITEM AJUAN (BEBAS TERPOTONG DI DESKTOP & MOBILE) ==================== */
-    .ajuan-items-stack {
+    /* ==================== KARTU ITEM AJUAN MODERN ==================== */
+    .mp-items-list {
         display: flex;
         flex-direction: column;
-        gap: 0.85rem;
+        gap: 0.9rem;
     }
     .ajuan-item-card {
         position: relative;
         background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #cbd5e1);
-        border-left: 4px solid #94a3b8;
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) 168px;
         gap: 1rem 1.25rem;
         align-items: center;
-        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
         overflow: hidden;
     }
     .ajuan-item-card:hover {
-        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+        border-color: rgba(37, 99, 235, 0.35);
+        box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
     }
 
-    /* Representasi Visual Status: DISETUJUI */
+    /* Status Visual States */
     .ajuan-item-card.state-approved {
-        background: linear-gradient(135deg, rgba(22, 163, 74, 0.06) 0%, var(--card-bg, #ffffff) 65%);
-        border-color: #86efac;
-        border-left: 5px solid #16a34a;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, var(--card-bg, #ffffff) 60%);
+        border-color: rgba(16, 185, 129, 0.45);
+        box-shadow: inset 4px 0 0 #10b981;
     }
-    /* Representasi Visual Status: DITANGGUHKAN */
     .ajuan-item-card.state-deferred {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.09) 0%, var(--card-bg, #ffffff) 65%);
-        border-color: #fcd34d;
-        border-left: 5px solid #d97706;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.09) 0%, var(--card-bg, #ffffff) 60%);
+        border-color: rgba(245, 158, 11, 0.45);
+        box-shadow: inset 4px 0 0 #f59e0b;
     }
-    /* Representasi Visual Status: DITOLAK / DICORET */
     .ajuan-item-card.state-rejected {
-        background: linear-gradient(135deg, rgba(220, 38, 38, 0.06) 0%, var(--card-bg, #ffffff) 65%);
-        border-color: #fca5a5;
-        border-left: 5px solid #dc2626;
-        opacity: 0.86;
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.06) 0%, var(--card-bg, #ffffff) 60%);
+        border-color: rgba(239, 68, 68, 0.4);
+        box-shadow: inset 4px 0 0 #ef4444;
+        opacity: 0.85;
     }
     .ajuan-item-card.state-rejected .ajuan-item-title {
         text-decoration: line-through;
-        text-decoration-color: #dc2626;
+        text-decoration-color: #ef4444;
         text-decoration-thickness: 2.5px;
-        color: var(--text-secondary, #64748b);
+        color: var(--text-secondary);
     }
 
-    /* Garis Coret Merah Dinamis Saat Diklik Tolak */
+    /* Efek Coret Merah & Kertas Diremas ke Kanan */
     .strike-slash-line {
         position: absolute;
         top: 50%;
-        left: 3%;
+        left: 2%;
         width: 0%;
         height: 3px;
-        background: #dc2626;
-        box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
-        transform: rotate(-1.5deg);
+        border-radius: 999px;
+        background: linear-gradient(90deg, #dc2626, #ef4444);
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+        transform: rotate(-1.2deg);
         z-index: 5;
         pointer-events: none;
-        transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .ajuan-item-card.is-striking .strike-slash-line {
-        width: 94%;
+        width: 96%;
     }
-
-    /* Animasi Kertas Diremas Tangan & Terlempar ke Kanan */
     @keyframes crumpleTossRight {
         0% {
             transform: scale(1) rotate(0deg) translateX(0);
-            border-radius: 12px;
+            border-radius: 14px;
             opacity: 1;
-            filter: contrast(1);
         }
         35% {
-            transform: scale(0.84, 0.76) rotate(4deg) translateX(18px);
-            border-radius: 34% 66% 42% 58% / 55% 35% 65% 45%;
-            box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.22), 0 10px 20px rgba(15, 23, 42, 0.15);
-            filter: contrast(1.08);
+            transform: scale(0.85, 0.76) rotate(3.5deg) translateX(16px);
+            border-radius: 36% 64% 40% 60% / 55% 35% 65% 45%;
+            box-shadow: inset 0 0 26px rgba(15, 23, 42, 0.2), 0 12px 24px rgba(15, 23, 42, 0.14);
         }
-        65% {
-            transform: scale(0.56, 0.52) rotate(14deg) translateX(110px);
+        68% {
+            transform: scale(0.55, 0.5) rotate(13deg) translateX(120px);
             border-radius: 58% 42% 65% 35% / 40% 60% 40% 60%;
-            opacity: 0.85;
+            opacity: 0.82;
         }
         100% {
-            transform: scale(0.32, 0.3) rotate(28deg) translateX(340px);
+            transform: scale(0.28, 0.26) rotate(26deg) translateX(360px);
             border-radius: 50%;
-            opacity: 0.15;
+            opacity: 0.1;
         }
     }
     .ajuan-item-card.is-crumpling-right {
-        animation: crumpleTossRight 0.58s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+        animation: crumpleTossRight 0.56s cubic-bezier(0.32, 0, 0.67, 0) forwards;
         pointer-events: none;
     }
-
     @media (prefers-reduced-motion: reduce) {
         .ajuan-item-card.is-crumpling-right {
             animation: none !important;
-            opacity: 0.55;
+            opacity: 0.5;
         }
         .strike-slash-line {
             transition: none !important;
         }
     }
 
-    /* Stempel Visual Status */
+    /* Stempel Keputusan Modern */
     .decision-stamp {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.32rem 0.75rem;
-        border-radius: 6px;
-        font-size: 0.76rem;
+        padding: 0.28rem 0.65rem;
+        border-radius: 7px;
+        font-size: 0.72rem;
         font-weight: 800;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        border: 2px solid currentColor;
+        border: 1.5px solid currentColor;
     }
-    .stamp-approved {
-        color: #15803d;
-        background: #dcfce7;
-        transform: rotate(-1.5deg);
-    }
-    .stamp-deferred {
-        color: #b45309;
-        background: #fef3c7;
-    }
-    .stamp-rejected {
-        color: #b91c1c;
-        background: #fee2e2;
-        transform: rotate(-1.5deg);
-    }
+    .stamp-approved { color: #047857; background: #d1fae5; transform: rotate(-1deg); }
+    .stamp-deferred { color: #b45309; background: #fef3c7; }
+    .stamp-rejected { color: #b91c1c; background: #fee2e2; transform: rotate(-1deg); }
 
     .ajuan-item-main {
         min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
+        gap: 0.45rem;
     }
     .ajuan-item-top {
         display: flex;
@@ -293,40 +328,41 @@
         justify-content: center;
         width: 24px;
         height: 24px;
-        border-radius: 6px;
-        background: var(--light-bg, #e2e8f0);
-        color: var(--text-primary);
+        border-radius: 7px;
+        background: rgba(37, 99, 235, 0.1);
+        color: #1d4ed8;
         font-size: 0.78rem;
         font-weight: 800;
         flex-shrink: 0;
     }
     .ajuan-item-title {
-        font-size: 1rem;
+        font-size: 1.02rem;
         font-weight: 700;
         color: var(--text-primary);
         margin: 0;
     }
     .ajuan-item-spec {
-        font-size: 0.84rem;
+        font-size: 0.85rem;
         color: var(--text-secondary);
-        line-height: 1.4;
+        line-height: 1.45;
     }
     .ajuan-item-reason {
         font-size: 0.82rem;
         color: var(--text-secondary);
-        font-style: italic;
         background: var(--light-bg, #f8fafc);
-        padding: 0.4rem 0.65rem;
-        border-radius: 6px;
-        border-left: 2px solid #cbd5e1;
+        padding: 0.45rem 0.75rem;
+        border-radius: 8px;
+        border-left: 3px solid #94a3b8;
+        line-height: 1.4;
     }
     .ajuan-item-pricing {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem 1.25rem;
-        margin-top: 0.25rem;
+        gap: 0.45rem 1.25rem;
+        margin-top: 0.2rem;
         font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
     }
     .ajuan-subtotal-chip {
         font-weight: 800;
@@ -334,87 +370,83 @@
         color: var(--text-primary);
     }
     .ajuan-notes-callout {
-        margin-top: 0.35rem;
-        padding: 0.45rem 0.7rem;
-        border-radius: 7px;
+        margin-top: 0.25rem;
+        padding: 0.45rem 0.75rem;
+        border-radius: 8px;
         font-size: 0.82rem;
-        font-weight: 500;
     }
-    .notes-deferred {
-        background: #fef3c7;
-        color: #92400e;
-        border-left: 3px solid #f59e0b;
-    }
-    .notes-rejected {
-        background: #fee2e2;
-        color: #991b1b;
-        border-left: 3px solid #dc2626;
-    }
+    .notes-deferred { background: #fef3c7; color: #92400e; border-left: 3px solid #f59e0b; }
+    .notes-rejected { background: #fee2e2; color: #991b1b; border-left: 3px solid #ef4444; }
 
-    /* Kolom Tombol Keputusan Item */
+    /* Kolom Tombol Keputusan */
     .ajuan-item-actions {
         display: flex;
         flex-direction: column;
         gap: 0.45rem;
-        min-width: 148px;
-        flex-shrink: 0;
+        width: 100%;
     }
     .ajuan-item-actions form,
     .ajuan-item-actions .btn {
         width: 100%;
+        margin: 0;
     }
     .ajuan-item-actions .btn {
+        display: inline-flex;
+        align-items: center;
         justify-content: center;
-        padding: 0.45rem 0.8rem;
+        gap: 0.35rem;
+        padding: 0.48rem 0.75rem;
         font-size: 0.82rem;
         font-weight: 600;
-        border-radius: 8px;
-        min-height: 36px;
+        border-radius: 9px;
+        min-height: 38px;
+        white-space: nowrap;
     }
-    .btn-warning {
-        background: #f59e0b;
-        color: #ffffff;
-    }
-    .btn-warning:hover {
-        background: #d97706;
-    }
+    .btn-warning { background: #f59e0b; color: #ffffff; }
+    .btn-warning:hover { background: #d97706; }
 
-    /* Ringkasan Total Bawah Kertas Ajuan */
-    .paper-total-bar {
+    /* Footer Ringkasan Anggaran */
+    .mp-footer-summary {
         display: flex;
-        justify-content: flex-end;
+        align-items: center;
+        justify-content: space-between;
         flex-wrap: wrap;
-        gap: 1.5rem 2.5rem;
-        margin-top: 1.25rem;
-        padding: 1.1rem 1.35rem;
+        gap: 1rem 2rem;
+        margin-top: 1.5rem;
+        padding: 1.15rem 1.35rem;
         background: var(--light-bg, #f8fafc);
-        border: 1px solid var(--border-color, #cbd5e1);
-        border-radius: 10px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
     }
-    .paper-total-item {
+    .mp-totals-pair {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 2.25rem;
+        margin-left: auto;
+    }
+    .mp-total-block {
         text-align: right;
+        font-variant-numeric: tabular-nums;
     }
-    .paper-total-label {
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: var(--text-secondary);
+    .mp-total-label {
+        font-size: 0.74rem;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
     }
-    .paper-total-num {
-        font-size: 1.2rem;
+    .mp-total-amount {
+        font-size: 1.25rem;
         font-weight: 800;
         margin-top: 0.15rem;
     }
 
-    /* Modal Alasan Penolakan / Penangguhan */
+    /* Modal Alasan */
     .modal {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
+        inset: 0;
         background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(3px);
         justify-content: center;
         align-items: center;
         z-index: 100005;
@@ -423,10 +455,10 @@
     .modal-content {
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color);
-        border-radius: 14px;
+        border-radius: 16px;
         width: 100%;
         max-width: 460px;
-        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+        box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
         overflow: hidden;
     }
     .modal-header {
@@ -436,9 +468,7 @@
         padding: 1rem 1.25rem;
         border-bottom: 1px solid var(--border-color);
     }
-    .modal-body {
-        padding: 1.25rem;
-    }
+    .modal-body { padding: 1.25rem; }
     .modal-footer {
         display: flex;
         justify-content: flex-end;
@@ -455,137 +485,117 @@
         line-height: 1;
     }
 
-    body.dark-mode .paper-sheet,
-    body.dark-mode .paper-head,
-    body.dark-mode .ajuan-item-card {
+    /* Dark Mode */
+    body.dark-mode .modern-paper,
+    body.dark-mode .mp-kpi-tile,
+    body.dark-mode .ajuan-item-card,
+    body.dark-mode .modal-content {
         background: #1e293b;
         border-color: #334155;
     }
-    body.dark-mode .paper-meta-box,
-    body.dark-mode .unit-sheet-banner,
+    body.dark-mode .mp-bento-card,
     body.dark-mode .ajuan-item-reason,
-    body.dark-mode .paper-total-bar {
+    body.dark-mode .mp-footer-summary {
         background: #0f172a;
         border-color: #334155;
-    }
-    body.dark-mode .ajuan-item-card.state-approved {
-        background: linear-gradient(135deg, rgba(22, 163, 74, 0.16) 0%, #1e293b 70%);
-        border-color: #15803d;
-    }
-    body.dark-mode .ajuan-item-card.state-deferred {
-        background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, #1e293b 70%);
-        border-color: #b45309;
-    }
-    body.dark-mode .ajuan-item-card.state-rejected {
-        background: linear-gradient(135deg, rgba(220, 38, 38, 0.16) 0%, #1e293b 70%);
-        border-color: #b91c1c;
     }
 
     /* ==================== RESPONSIF MOBILE (<= 768px) ==================== */
     @media (max-width: 768px) {
-        .paper-head {
-            padding: 1rem;
-        }
-        .paper-head-actions {
-            width: 100%;
-            justify-content: space-between;
-        }
-        .paper-body {
-            padding: 1rem;
-        }
-        .paper-meta-grid {
-            grid-template-columns: 1fr;
-            gap: 0.65rem;
-        }
-        .paper-status-strip {
+        .mp-header { padding: 1rem 1.1rem; }
+        .mp-doc-title { font-size: 1.25rem; }
+        .mp-header-right { width: 100%; justify-content: space-between; }
+        .mp-body { padding: 1rem 1.1rem; }
+        .mp-bento-grid { grid-template-columns: 1fr; gap: 0.7rem; }
+        .mp-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+        .mp-kpi-tile { padding: 0.65rem 0.75rem; }
+        .ajuan-item-card { grid-template-columns: 1fr; padding: 1rem; gap: 0.85rem; }
+        .ajuan-item-actions {
+            display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0.5rem;
-        }
-        .ajuan-item-card {
-            grid-template-columns: 1fr;
-            padding: 0.9rem 1rem;
-            gap: 0.85rem;
-        }
-        .ajuan-item-actions {
-            width: 100%;
-            min-width: 0;
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.45rem;
-            padding-top: 0.65rem;
+            padding-top: 0.75rem;
             border-top: 1px dashed var(--border-color, #cbd5e1);
         }
-        .ajuan-item-actions .btn {
-            min-height: 40px;
-            padding: 0.4rem 0.35rem;
-            font-size: 0.78rem;
-        }
-        .paper-total-bar {
-            justify-content: space-between;
-            gap: 1rem;
-        }
-        .paper-total-item {
-            text-align: left;
-        }
+        .ajuan-item-actions > form { grid-column: 1 / -1; }
+        .ajuan-item-actions .btn { min-height: 42px; font-size: 0.84rem; }
+        .mp-footer-summary { flex-direction: column-reverse; align-items: stretch; }
+        .mp-totals-pair { margin-left: 0; justify-content: space-between; width: 100%; }
+        .mp-total-block { text-align: left; }
+        .mp-footer-summary > a.btn { width: 100%; justify-content: center; min-height: 42px; }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="paper-sheet-wrap">
-    <div class="paper-sheet">
-        {{-- Kop Lembar Kertas Ajuan --}}
-        <div class="paper-head">
-            <div class="paper-head-title">
-                <span class="paper-doc-tag">Lembar Tinjauan & Persetujuan Pengajuan</span>
-                <h3>{{ $assetRequest->request_id }}</h3>
+<div class="modern-sheet-stage">
+    <div class="modern-paper">
+        <div class="modern-paper-accent"></div>
+
+        {{-- Kop Lembar Ajuan --}}
+        <div class="mp-header">
+            <div>
+                <div class="mp-doc-eyebrow">Lembar Tinjauan & Persetujuan Pengajuan</div>
+                <h3 class="mp-doc-title">{{ $assetRequest->request_id }}</h3>
             </div>
-            <div class="paper-head-actions">
-                <span class="status-badge borrowed">{{ $assetRequest->approval_summary['pending'] }} item menunggu tinjauan</span>
+            <div class="mp-header-right">
+                <span class="mp-pill-counter">{{ $assetRequest->approval_summary['pending'] }} item menunggu</span>
                 <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">← Kembali</a>
             </div>
         </div>
 
-        <div class="paper-body">
-            {{-- Informasi Pengaju & Ringkasan Anggaran --}}
-            <div class="paper-meta-grid">
-                <div class="paper-meta-box">
-                    <div class="paper-meta-row">
-                        <span class="paper-meta-label">Pengaju</span>
-                        <span class="paper-meta-value">{{ $assetRequest->requester->name }}</span>
+        <div class="mp-body">
+            {{-- Bento Identitas & Ringkasan Dana --}}
+            <div class="mp-bento-grid">
+                <div class="mp-bento-card">
+                    <div class="mp-kv-row">
+                        <span class="mp-kv-label">Pengaju</span>
+                        <span class="mp-kv-val">{{ $assetRequest->requester->name }}</span>
                     </div>
-                    <div class="paper-meta-row">
-                        <span class="paper-meta-label">Unit Pengusul</span>
-                        <span class="paper-meta-value">{{ $assetRequest->unit->name ?? '-' }}</span>
+                    <div class="mp-kv-row">
+                        <span class="mp-kv-label">Unit Pengusul</span>
+                        <span class="mp-kv-val">{{ $assetRequest->unit->name ?? '-' }}</span>
                     </div>
-                    <div class="paper-meta-row">
-                        <span class="paper-meta-label">Periode Ajuan</span>
-                        <span class="paper-meta-value">{{ $assetRequest->period_month ?? now()->month }}/{{ $assetRequest->period_year ?? now()->year }}</span>
+                    <div class="mp-kv-row">
+                        <span class="mp-kv-label">Periode Ajuan</span>
+                        <span class="mp-kv-val">{{ $assetRequest->period_month ?? now()->month }}/{{ $assetRequest->period_year ?? now()->year }}</span>
                     </div>
                 </div>
-                <div class="paper-meta-box">
-                    <div class="paper-meta-row">
-                        <span class="paper-meta-label">Total Estimasi Ajuan</span>
-                        <span class="paper-meta-value">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</span>
+                <div class="mp-bento-card">
+                    <div class="mp-kv-row">
+                        <span class="mp-kv-label">Total Estimasi Ajuan</span>
+                        <span class="mp-kv-val">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</span>
                     </div>
-                    <div class="paper-meta-row">
-                        <span class="paper-meta-label">Total Dana Disetujui</span>
-                        <span class="paper-meta-value" style="color: #16a34a;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</span>
+                    <div class="mp-kv-row">
+                        <span class="mp-kv-label">Total Dana Disetujui</span>
+                        <span class="mp-kv-val" style="color: #059669;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</span>
                     </div>
-                    <div class="paper-meta-row">
-                        <span class="paper-meta-label">Status Dokumen</span>
-                        <span class="paper-meta-value">{{ $assetRequest->status }}</span>
+                    <div class="mp-kv-row">
+                        <span class="mp-kv-label">Status Dokumen</span>
+                        <span class="mp-kv-val">{{ $assetRequest->status }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- Strip 4 Indikator Status Item --}}
+            {{-- Strip 4 KPI Keputusan --}}
             @php $summary = $assetRequest->approval_summary; @endphp
-            <div class="paper-status-strip">
-                <div class="paper-stat-pill pill-pending">⏳ Menunggu: {{ $summary['pending'] }}</div>
-                <div class="paper-stat-pill pill-approved">✓ Disetujui: {{ $summary['approved'] }}</div>
-                <div class="paper-stat-pill pill-rejected">✗ Ditolak: {{ $summary['rejected'] }}</div>
-                <div class="paper-stat-pill pill-deferred">⏸ Ditangguhkan: {{ $summary['deferred'] }}</div>
+            <div class="mp-kpi-strip">
+                <div class="mp-kpi-tile kpi-pending">
+                    <div class="mp-kpi-left"><span class="mp-kpi-dot"></span>Menunggu</div>
+                    <div class="mp-kpi-num">{{ $summary['pending'] }}</div>
+                </div>
+                <div class="mp-kpi-tile kpi-approved">
+                    <div class="mp-kpi-left"><span class="mp-kpi-dot"></span>Disetujui</div>
+                    <div class="mp-kpi-num">{{ $summary['approved'] }}</div>
+                </div>
+                <div class="mp-kpi-tile kpi-rejected">
+                    <div class="mp-kpi-left"><span class="mp-kpi-dot"></span>Ditolak</div>
+                    <div class="mp-kpi-num">{{ $summary['rejected'] }}</div>
+                </div>
+                <div class="mp-kpi-tile kpi-deferred">
+                    <div class="mp-kpi-left"><span class="mp-kpi-dot"></span>Ditangguhkan</div>
+                    <div class="mp-kpi-num">{{ $summary['deferred'] }}</div>
+                </div>
             </div>
 
             {{-- ===== Daftar Item Ajuan per Unit ===== --}}
@@ -604,18 +614,18 @@
                     $unitApproved = $items->where('approval_status', 'approved')->sum(fn($i) => $i->subtotal);
                 @endphp
 
-                <section class="unit-sheet-section">
-                    <div class="unit-sheet-banner">
-                        <div>
-                            <strong>🏢 {{ $unitName }}</strong>
-                            <span style="color: var(--text-secondary); font-size: 0.85rem;"> ({{ $items->count() }} item — Est. Rp {{ number_format($unitTotal, 0, ',', '.') }})</span>
-                        </div>
+                <section class="mp-unit-group">
+                    <div class="mp-unit-bar">
+                        <h4 class="mp-unit-title">
+                            <span>{{ $unitName }}</span>
+                            <span style="font-weight: 500; color: var(--text-secondary); font-size: 0.84rem;">({{ $items->count() }} item · Est. Rp {{ number_format($unitTotal, 0, ',', '.') }})</span>
+                        </h4>
                         @if ($unitApproved > 0)
                             <span class="status-badge available">Disetujui: Rp {{ number_format($unitApproved, 0, ',', '.') }}</span>
                         @endif
                     </div>
 
-                    <div class="ajuan-items-stack">
+                    <div class="mp-items-list">
                         @foreach ($items as $item)
                             @php
                                 $stateClass = match ($item->approval_status) {
@@ -658,7 +668,7 @@
 
                                     @if ($item->rolled_from_item_id)
                                         <div style="font-size: 0.8rem; color: var(--text-secondary);">
-                                            🔄 Rollover dari periode sebelumnya
+                                            Rollover dari periode sebelumnya
                                             @if ($item->rolledFrom && $item->rolledFrom->approval_notes)
                                                 — Catatan: {{ $item->rolledFrom->approval_notes }}
                                             @endif
@@ -681,7 +691,7 @@
                                 <div class="ajuan-item-actions">
                                     @can('approveItem', [$assetRequest, $item])
                                         @if ($item->approval_status === 'pending')
-                                            <form method="POST" action="{{ route('requests.approve-item', [$assetRequest, $item]) }}">
+                                            <form method="POST" action="{{ route('requests.items.approve', [$assetRequest, $item]) }}">
                                                 @csrf
                                                 <input type="hidden" name="action" value="approved">
                                                 <button type="submit" class="btn btn-success">✓ Setujui</button>
@@ -698,14 +708,14 @@
                     </div>
                 </section>
             @empty
-                <div class="paper-meta-box" style="text-align: center; color: var(--text-secondary);">
+                <div class="mp-bento-card" style="text-align: center; color: var(--text-secondary);">
                     Tidak ada item barang pada pengajuan ini.
                 </div>
             @endforelse
 
             {{-- ===== Daftar Item Jasa (Jika Ada) ===== --}}
             @if ($assetRequest->serviceItems->isNotEmpty())
-                <h4 style="margin: 1.5rem 0 0.85rem;">🛠️ Usulan Jasa & Layanan</h4>
+                <h4 style="margin: 1.5rem 0 0.85rem;">Usulan Jasa & Layanan</h4>
                 @php
                     $serviceItemsByUnit = $assetRequest->serviceItems
                         ->groupBy(function ($item) use ($assetRequest) {
@@ -718,15 +728,15 @@
                         $unitName = $units[$unitId] ?? ($assetRequest->unit->name ?? 'Unit Tidak Diketahui');
                         $unitTotal = $items->sum(fn($i) => $i->subtotal);
                     @endphp
-                    <section class="unit-sheet-section">
-                        <div class="unit-sheet-banner is-service">
-                            <div>
-                                <strong>🏢 {{ $unitName }}</strong>
-                                <span style="color: var(--text-secondary); font-size: 0.85rem;"> ({{ $items->count() }} jasa — Est. Rp {{ number_format($unitTotal, 0, ',', '.') }})</span>
-                            </div>
+                    <section class="mp-unit-group">
+                        <div class="mp-unit-bar is-service">
+                            <h5 class="mp-unit-title">
+                                <span>{{ $unitName }}</span>
+                                <span style="font-weight: 500; color: var(--text-secondary); font-size: 0.84rem;">({{ $items->count() }} jasa · Est. Rp {{ number_format($unitTotal, 0, ',', '.') }})</span>
+                            </h5>
                         </div>
 
-                        <div class="ajuan-items-stack">
+                        <div class="mp-items-list">
                             @foreach ($items as $item)
                                 @php
                                     $stateClass = match ($item->approval_status) {
@@ -776,7 +786,7 @@
                                     <div class="ajuan-item-actions">
                                         @can('approveServiceItem', [$assetRequest, $item])
                                             @if ($item->approval_status === 'pending')
-                                                <form method="POST" action="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}">
+                                                <form method="POST" action="{{ route('requests.service-items.approve', [$assetRequest, $item]) }}">
                                                     @csrf
                                                     <input type="hidden" name="action" value="approved">
                                                     <button type="submit" class="btn btn-success">✓ Setujui</button>
@@ -795,20 +805,19 @@
                 @endforeach
             @endif
 
-            {{-- Footer Ringkasan Total Lembar Ajuan --}}
-            <div class="paper-total-bar">
-                <div class="paper-total-item">
-                    <div class="paper-total-label">Total Estimasi Keseluruhan</div>
-                    <div class="paper-total-num">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</div>
-                </div>
-                <div class="paper-total-item">
-                    <div class="paper-total-label">Total Dana Disetujui</div>
-                    <div class="paper-total-num" style="color: #16a34a;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</div>
-                </div>
-            </div>
-
-            <div style="margin-top: 1.25rem;">
+            {{-- Footer Total & Navigasi Kembali --}}
+            <div class="mp-footer-summary">
                 <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">← Kembali ke Detail Pengajuan</a>
+                <div class="mp-totals-pair">
+                    <div class="mp-total-block">
+                        <div class="mp-total-label">Total Estimasi Keseluruhan</div>
+                        <div class="mp-total-amount">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</div>
+                    </div>
+                    <div class="mp-total-block">
+                        <div class="mp-total-label">Total Dana Disetujui</div>
+                        <div class="mp-total-amount" style="color: #059669;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -891,6 +900,7 @@ function showActionModal(itemId, action, itemType = 'asset') {
         : `/requests/${assetRequestId}/items/${itemId}/approve`;
 
     modal.style.display = 'flex';
+    document.getElementById('approval_notes_modal').value = '';
     setTimeout(() => document.getElementById('approval_notes_modal')?.focus(), 50);
 }
 

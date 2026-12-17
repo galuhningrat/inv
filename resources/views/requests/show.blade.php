@@ -671,6 +671,9 @@
     }
             /* ==================== MOBILE ZOOMABLE PAPER SHEET PREVIEW ==================== */
     .mobile-sheet-image-box {
+        display: block;
+    }
+    .mobile-sheet-image-header {
         display: none;
     }
     .sheet-zoom-modal {
@@ -749,7 +752,7 @@
             box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
         .mobile-sheet-image-header {
-            display: flex;
+            display: flex !important;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;

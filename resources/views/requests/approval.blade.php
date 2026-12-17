@@ -504,6 +504,11 @@
 @endphp
 
 <div class="desk-workspace">
+    @if ($errors->any())
+        <div style="margin-bottom: 1rem; padding: 0.85rem 1.1rem; background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; border-radius: 8px; font-size: 0.88rem; font-weight: 600;">
+            {{ $errors->first() }}
+        </div>
+    @endif
     <div class="desk-top-bar">
         <div class="desk-status-pills">
             <span class="desk-pill dp-wait">&#9203; Menunggu: {{ $pendingCount }}</span>
@@ -625,8 +630,8 @@
                                         <input type="hidden" name="action" value="approved">
                                         <button type="submit" class="btn btn-success">&#10003; Setujui</button>
                                     </form>
-                                    <button type="button" class="btn btn-danger" onclick="animatePaperReject({{ $item->id }}, 'asset')">&#10007; Tolak</button>
-                                    <button type="button" class="btn btn-warning" onclick="animatePaperDefer({{ $item->id }}, 'asset')">&#9208; Tangguhkan</button>
+                                    <button type="button" class="btn btn-danger" data-url="{{ route('requests.approve-item', [$assetRequest, $item]) }}" onclick="animatePaperReject({{ $item->id }}, 'asset', this.dataset.url)">&#10007; Tolak</button>
+                                    <button type="button" class="btn btn-warning" data-url="{{ route('requests.approve-item', [$assetRequest, $item]) }}" onclick="animatePaperDefer({{ $item->id }}, 'asset', this.dataset.url)">&#9208; Tangguhkan</button>
                                 @else
                                     <span style="text-align: center; font-size: 0.78rem; font-weight: 600; color: #64748b;">Tercatat di Surat</span>
                                 @endif
@@ -712,8 +717,8 @@
                                             <input type="hidden" name="action" value="approved">
                                             <button type="submit" class="btn btn-success">&#10003; Setujui</button>
                                         </form>
-                                        <button type="button" class="btn btn-danger" onclick="animatePaperReject({{ $item->id }}, 'service')">&#10007; Tolak</button>
-                                        <button type="button" class="btn btn-warning" onclick="animatePaperDefer({{ $item->id }}, 'service')">&#9208; Tangguhkan</button>
+                                        <button type="button" class="btn btn-danger" data-url="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}" onclick="animatePaperReject({{ $item->id }}, 'service', this.dataset.url)">&#10007; Tolak</button>
+                                        <button type="button" class="btn btn-warning" data-url="{{ route('requests.approve-service-item', [$assetRequest, $item]) }}" onclick="animatePaperDefer({{ $item->id }}, 'service', this.dataset.url)">&#9208; Tangguhkan</button>
                                     @else
                                         <span style="text-align: center; font-size: 0.78rem; font-weight: 600; color: #64748b;">Tercatat di Surat</span>
                                     @endif

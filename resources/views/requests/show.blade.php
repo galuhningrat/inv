@@ -442,6 +442,82 @@
             border-color: #334155 !important;
         }
     }
+    @media (max-width: 768px) {
+        .workflow-history-card .table-wrapper {
+            padding: 0.75rem 0.9rem !important;
+            overflow: visible !important;
+        }
+        .workflow-history-card .data-table,
+        .workflow-history-card .data-table tbody,
+        .workflow-history-card .data-table tr,
+        .workflow-history-card .data-table td {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            white-space: normal !important;
+        }
+        .workflow-history-card .data-table thead {
+            display: none !important;
+        }
+        .workflow-history-card .data-table tr {
+            position: relative !important;
+            background: var(--light-bg, #f8fafc) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            border-left: 3.5px solid #2563eb !important;
+            border-radius: 10px !important;
+            padding: 0.75rem 0.85rem !important;
+            margin-bottom: 0.65rem !important;
+        }
+        .workflow-history-card .data-table td {
+            border: none !important;
+            padding: 0 !important;
+        }
+        /* Baris 1: Waktu (kiri) & Aktor (kanan) */
+        .workflow-history-card .data-table td:nth-child(1) {
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin-bottom: 0.25rem !important;
+        }
+        .workflow-history-card .data-table td:nth-child(3) {
+            display: inline-block !important;
+            width: auto !important;
+            font-size: 0.73rem !important;
+            font-weight: 700 !important;
+            color: #1d4ed8 !important;
+            background: rgba(37, 99, 235, 0.09) !important;
+            padding: 0.15rem 0.55rem !important;
+            border-radius: 999px !important;
+            margin-bottom: 0.4rem !important;
+        }
+        /* Baris 2: Tindakan */
+        .workflow-history-card .data-table td:nth-child(2) {
+            font-size: 0.88rem !important;
+            font-weight: 700 !important;
+            color: var(--text-primary, #1e293b) !important;
+            line-height: 1.35 !important;
+            margin-bottom: 0.35rem !important;
+        }
+        /* Baris 3: Catatan lebar penuh */
+        .workflow-history-card .data-table td:nth-child(4) {
+            font-size: 0.8rem !important;
+            line-height: 1.45 !important;
+            color: var(--text-secondary, #475569) !important;
+            background: var(--card-bg, #ffffff) !important;
+            padding: 0.5rem 0.65rem !important;
+            border-radius: 7px !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            overflow-wrap: anywhere !important;
+        }
+        body.dark-mode .workflow-history-card .data-table tr {
+            background: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .workflow-history-card .data-table td:nth-child(4) {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+    }
 </style>
 @endpush
 
@@ -648,7 +724,7 @@
 {{-- PANEL WORKFLOW, ARSIP FPB & TOMBOL AKSI (NON-CETAK) --}}
 <div class="req-action-panel no-print">
     @if ($assetRequest->decisionEvents->isNotEmpty())
-        <div class="data-table-container" style="margin-bottom: 1.5rem;">
+        <div class="data-table-container workflow-history-card" style="margin-bottom: 1.5rem;">
             <div class="table-header">
                 <h3 class="table-title">Riwayat Workflow</h3>
             </div>

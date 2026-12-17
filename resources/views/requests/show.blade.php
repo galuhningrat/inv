@@ -396,25 +396,52 @@
         }
     }
     @media (max-width: 768px) {
-        .workflow-history-section .table-wrapper,
-        .workflow-history-section > div {
+        .workflow-history-section {
             overflow-x: auto !important;
             -webkit-overflow-scrolling: touch !important;
         }
         .workflow-history-section table {
             min-width: 520px !important;
         }
+        body:has(.workflow-actions-bar) .footer {
+            padding-bottom: 8.5rem !important;
+        }
         .workflow-actions-bar {
-            flex-direction: column !important;
-            align-items: stretch !important;
+            position: fixed !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            z-index: 9990 !important;
+            margin: 0 !important;
+            padding: 0.7rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom, 0px)) !important;
+            background: var(--card-bg, #ffffff) !important;
+            border-top: 1px solid var(--border-color, #e2e8f0) !important;
+            box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.1) !important;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.5rem !important;
         }
         .workflow-actions-bar > a.btn,
         .workflow-actions-bar > button.btn,
-        .workflow-actions-bar > form,
-        .workflow-actions-bar > form > button.btn {
+        .workflow-actions-bar > form {
             width: 100% !important;
-            min-height: 44px !important;
+            margin: 0 !important;
+        }
+        .workflow-actions-bar > form > button.btn,
+        .workflow-actions-bar > a.btn,
+        .workflow-actions-bar > button.btn {
+            width: 100% !important;
+            min-height: 42px !important;
+            font-size: 0.82rem !important;
+            padding: 0.45rem 0.6rem !important;
             justify-content: center !important;
+        }
+        .workflow-actions-bar > form:has(button.btn-primary) {
+            grid-column: 1 / -1 !important;
+        }
+        body.dark-mode .workflow-actions-bar {
+            background: #1e293b !important;
+            border-color: #334155 !important;
         }
     }
 </style>

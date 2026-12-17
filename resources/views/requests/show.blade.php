@@ -1299,7 +1299,7 @@
         @endcan
 
         @can('receive', $assetRequest)
-            <a href="{{ route('requests.receive.create', $assetRequest) }}" class="btn btn-primary">Registrasi Aset</a>
+            <a href="{{ route('requests.receive.form', $assetRequest) }}" class="btn btn-primary">Registrasi Aset</a>
         @endcan
     </div>
 </div>

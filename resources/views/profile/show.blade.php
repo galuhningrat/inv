@@ -304,5 +304,124 @@
     };
     profileThemeToggle?.addEventListener('click', () => window.setTimeout(syncProfileTheme, 0));
     syncProfileTheme();
+
+    // ==================== KANVAS GORESAN TANDA TANGAN DIGITAL ====================
+    (function () {
+        const canvas = document.getElementById('signatureCanvas');
+        const sigForm = document.getElementById('signatureForm');
+        const sigInput = document.getElementById('signatureDataInput');
+        if (!canvas || !sigForm || !sigInput) return;
+
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let hasStrokes = false;
+
+        function setupCanvasResolution() {
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+
+            const dpr = Math.max(window.devicePixelRatio || 1, 1);
+            // Simpan goresan sementara jika sudah ada sebelum resize
+            const prevData = hasStrokes ? canvas.toDataURL('image/png') : null;
+
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = '#0f172a';
+
+            if (prevData) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+                img.src = prevData;
+            }
+        }
+
+        function getPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.touches && e.touches.length > 0) {
+                return {
+                    x: e.touches[0].clientX - rect.left,
+                    y: e.touches[0].clientY - rect.top
+                };
+            }
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function startDraw(e) {
+            if (e.cancelable) e.preventDefault();
+            isDrawing = true;
+            hasStrokes = true;
+            const pt = getPoint(e);
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+            ctx.lineTo(pt.x + 0.1, pt.y + 0.1);
+            ctx.stroke();
+        }
+
+        function moveDraw(e) {
+            if (!isDrawing) return;
+            if (e.cancelable) e.preventDefault();
+            const pt = getPoint(e);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.stroke();
+        }
+
+        function stopDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        canvas.addEventListener('pointerdown', startDraw);
+        canvas.addEventListener('pointermove', moveDraw);
+        window.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('touchstart', startDraw, { passive: false });
+        canvas.addEventListener('touchmove', moveDraw, { passive: false });
+        canvas.addEventListener('touchend', stopDraw);
+
+        window.clearSignaturePad = function () {
+            const rect = canvas.getBoundingClientRect();
+            ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
+            hasStrokes = false;
+            sigInput.value = '';
+        };
+
+        window.openSignatureEditor = function () {
+            const savedPanel = document.getElementById('savedSignaturePanel');
+            const editorPanel = document.getElementById('signatureEditorPanel');
+            if (savedPanel) savedPanel.style.display = 'none';
+            if (editorPanel) editorPanel.style.display = 'block';
+            requestAnimationFrame(() => {
+                setupCanvasResolution();
+                window.clearSignaturePad();
+            });
+        };
+
+        window.cancelSignatureEditor = function () {
+            const savedPanel = document.getElementById('savedSignaturePanel');
+            const editorPanel = document.getElementById('signatureEditorPanel');
+            if (editorPanel) editorPanel.style.display = 'none';
+            if (savedPanel) savedPanel.style.display = 'block';
+        };
+
+        sigForm.addEventListener('submit', function (e) {
+            if (!hasStrokes) {
+                e.preventDefault();
+                alert('Silakan goreskan tanda tangan Anda terlebih dahulu di kotak yang tersedia.');
+                return;
+            }
+            sigInput.value = canvas.toDataURL('image/png');
+        });
+
+        window.addEventListener('load', setupCanvasResolution);
+        window.addEventListener('resize', setupCanvasResolution);
+        setTimeout(setupCanvasResolution, 80);
+    })();
 </script>
 @endpush

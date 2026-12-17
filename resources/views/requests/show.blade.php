@@ -1166,7 +1166,7 @@
             <div class="stti-sig-name">{{ $verifierName !== '' ? $verifierName : "\u{00A0}" }}</div>
         </div>
         <div class="stti-sig-col">
-            <div class="stti-sig-head">Disetujui :<br>Ketua STTI</div>
+            <div class="stti-sig-head">Disetujui : Ketua STTI</div>
             <div class="dig-sig-box no-print">
                 @if ($isApprovedFinal && $approverSigUrl)
                     <img src="{{ $approverSigUrl }}" alt="TTD {{ $approverName }}" class="dig-sig-img">

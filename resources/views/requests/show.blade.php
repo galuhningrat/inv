@@ -567,70 +567,106 @@
         .workflow-history-card .wf-mobile-timeline {
             display: flex !important;
             flex-direction: column !important;
-            gap: 0.65rem !important;
-            padding: 0.85rem !important;
+            padding: 1rem 1rem 0.65rem !important;
             width: 100% !important;
-            max-width: 100% !important;
             box-sizing: border-box !important;
         }
-        .wf-m-card {
-            background: var(--light-bg, #f8fafc);
-            border: 1px solid var(--border-color, #e2e8f0);
-            border-left: 3.5px solid #2563eb;
-            border-radius: 10px;
-            padding: 0.75rem 0.85rem;
-            width: 100%;
-            max-width: 100%;
-            box-sizing: border-box;
+        .wf-step {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr);
+            gap: 0.75rem;
+            position: relative;
         }
-        .wf-m-top {
+        .wf-step-rail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .wf-step-node {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+        .wf-step-line {
+            width: 2px;
+            flex: 1;
+            min-height: 18px;
+            background: linear-gradient(180deg, rgba(148, 163, 184, 0.45), rgba(148, 163, 184, 0.15));
+            margin: 4px 0;
+        }
+        .tone-ok .wf-step-node   { background: #dcfce7; color: #15803d; border: 1.5px solid #86efac; }
+        .tone-no .wf-step-node   { background: #fee2e2; color: #b91c1c; border: 1.5px solid #fca5a5; }
+        .tone-hold .wf-step-node { background: #fef3c7; color: #b45309; border: 1.5px solid #fcd34d; }
+        .tone-info .wf-step-node { background: #dbeafe; color: #1d4ed8; border: 1.5px solid #93c5fd; }
+
+        .wf-step-content {
+            padding-bottom: 1.15rem;
+            min-width: 0;
+        }
+        .wf-step:last-child .wf-step-content {
+            padding-bottom: 0.35rem;
+        }
+        .wf-step-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 0.35rem;
-            margin-bottom: 0.35rem;
+            margin-bottom: 0.25rem;
         }
-        .wf-m-time {
-            font-size: 0.72rem;
+        .wf-step-date {
+            font-size: 0.71rem;
             font-weight: 600;
             color: var(--text-secondary, #64748b);
+            font-variant-numeric: tabular-nums;
         }
-        .wf-m-actor {
+        .wf-step-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
             font-size: 0.72rem;
-            font-weight: 700;
-            color: #1d4ed8;
-            background: rgba(37, 99, 235, 0.1);
-            padding: 0.15rem 0.55rem;
-            border-radius: 999px;
+            font-weight: 600;
+            color: var(--text-secondary, #475569);
         }
-        .wf-m-title {
-            font-size: 0.86rem;
+        .wf-step-avatar {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.14);
+            color: #1d4ed8;
+            font-size: 0.62rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wf-step-heading {
+            font-size: 0.87rem;
             font-weight: 700;
             color: var(--text-primary, #1e293b);
             line-height: 1.38;
             overflow-wrap: break-word;
             word-break: break-word;
         }
-        .wf-m-notes {
-            margin-top: 0.45rem;
-            font-size: 0.8rem;
+        .wf-step-quote {
+            margin-top: 0.38rem;
+            padding: 0.42rem 0.65rem;
+            font-size: 0.79rem;
+            font-style: italic;
             line-height: 1.45;
             color: var(--text-secondary, #475569);
-            background: var(--card-bg, #ffffff);
-            padding: 0.5rem 0.65rem;
-            border-radius: 7px;
-            border: 1px solid var(--border-color, #e2e8f0);
+            background: rgba(148, 163, 184, 0.09);
+            border-left: 2.5px solid rgba(100, 116, 139, 0.45);
+            border-radius: 0 8px 8px 0;
             overflow-wrap: break-word;
             word-break: break-word;
-        }
-        body.dark-mode .wf-m-card {
-            background: #0f172a;
-            border-color: #334155;
-        }
-        body.dark-mode .wf-m-notes {
-            background: #1e293b;
-            border-color: #334155;
         }
     }
 </style>
@@ -847,29 +883,57 @@
                 @foreach ($assetRequest->decisionEvents as $event)
                     @php
                         $eventItem = $event->assetRequestItem ?? $event->serviceRequestItem;
-                        $eventAction = match ($event->action) {
+                        $act = (string) $event->action;
+                        $eventAction = match ($act) {
                             'item_approved' => 'Item Disetujui',
                             'item_rejected' => 'Item Ditolak',
                             'item_deferred' => 'Item Ditangguhkan',
                             'service_item_approved' => 'Jasa Disetujui',
                             'service_item_rejected' => 'Jasa Ditolak',
                             'service_item_deferred' => 'Jasa Ditangguhkan',
-                            'verified' => 'Diverifikasi',
-                            'rejected' => 'Ditolak',
+                            'verified' => 'Pengajuan Diverifikasi',
+                            'rejected' => 'Pengajuan Ditolak',
                             'disbursed' => 'Dana Dicairkan',
                             'confirmed' => 'Penerimaan Fisik Dikonfirmasi',
-                            default => str($event->action)->replace('_', ' ')->title(),
+                            'request_decisions_completed' => 'Seluruh Keputusan Item Selesai',
+                            'item_rolled_over', 'service_item_rolled_over' => 'Item Dialihkan (Rollover)',
+                            default => str($act)->replace('_', ' ')->title(),
                         };
+                        $tone = match (true) {
+                            str_contains($act, 'approved') || $act === 'disbursed' || $act === 'confirmed' || $act === 'request_decisions_completed' => 'ok',
+                            str_contains($act, 'rejected') => 'no',
+                            str_contains($act, 'deferred') || str_contains($act, 'rolled_over') => 'hold',
+                            default => 'info',
+                        };
+                        $symbol = match ($tone) {
+                            'ok' => '✓',
+                            'no' => '✗',
+                            'hold' => '⏸',
+                            default => '•',
+                        };
+                        $actorName = optional($event->actor)->name ?? 'Sistem';
+                        $actorInitial = mb_strtoupper(mb_substr(trim($actorName), 0, 1)) ?: 'S';
                     @endphp
-                    <div class="wf-m-card">
-                        <div class="wf-m-top">
-                            <span class="wf-m-time">{{ $event->created_at?->format('d F Y H:i') ?? '-' }}</span>
-                            <span class="wf-m-actor">{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</span>
+                    <div class="wf-step tone-{{ $tone }}">
+                        <div class="wf-step-rail">
+                            <span class="wf-step-node">{{ $symbol }}</span>
+                            @if (!$loop->last)
+                                <span class="wf-step-line"></span>
+                            @endif
                         </div>
-                        <div class="wf-m-title">{{ $eventItem ? $eventAction . ' — ' . $eventItem->item_name : $eventAction }}</div>
-                        @if ($event->notes && trim($event->notes) !== '-')
-                            <div class="wf-m-notes">{{ $event->notes }}</div>
-                        @endif
+                        <div class="wf-step-content">
+                            <div class="wf-step-header">
+                                <span class="wf-step-date">{{ $event->created_at?->format('d M Y · H:i') ?? '-' }}</span>
+                                <span class="wf-step-user">
+                                    <span class="wf-step-avatar">{{ $actorInitial }}</span>
+                                    {{ $actorName }}
+                                </span>
+                            </div>
+                            <div class="wf-step-heading">{{ $eventItem ? $eventAction . ' — ' . $eventItem->item_name : $eventAction }}</div>
+                            @if ($event->notes && trim($event->notes) !== '-')
+                                <div class="wf-step-quote">“{{ $event->notes }}”</div>
+                            @endif
+                        </div>
                     </div>
                 @endforeach
             </div>

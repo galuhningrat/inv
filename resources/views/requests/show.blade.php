@@ -669,130 +669,124 @@
             word-break: break-word;
         }
     }
-    .stti-mobile-items {
+        /* ==================== MOBILE ZOOMABLE SHEET IMAGE PREVIEW ==================== */
+    .mobile-sheet-image-box {
         display: none;
     }
+    .sheet-zoom-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.92);
+        z-index: 100020;
+        flex-direction: column;
+    }
+    .sheet-zoom-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.7rem 1rem;
+        background: #0f172a;
+        color: #f8fafc;
+        border-bottom: 1px solid #334155;
+        flex-shrink: 0;
+    }
+    .sheet-zoom-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .sheet-zoom-btn {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 7px;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    .sheet-zoom-viewport {
+        flex: 1;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y pinch-zoom;
+        padding: 1rem;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+    .sheet-zoom-viewport img {
+        display: block;
+        width: 100%;
+        max-width: none;
+        height: auto;
+        border-radius: 6px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        transform-origin: top left;
+        transition: width 0.18s ease;
+    }
+
     @media screen and (max-width: 768px) {
-        .stti-desktop-items-wrap {
-            display: none !important;
-        }
-        .stti-mobile-items {
-            display: flex !important;
-            flex-direction: column;
-            gap: 0.6rem;
-            margin-bottom: 1.25rem;
-        }
-        .stti-m-item {
-            background: #f8fafc;
+        .mobile-sheet-image-box.is-ready {
+            display: block !important;
+            background: #ffffff;
             border: 1px solid #cbd5e1;
-            border-radius: 9px;
-            padding: 0.7rem 0.8rem;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            border-radius: 12px;
+            padding: 0.75rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
         }
-        .stti-m-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 0.5rem;
-        }
-        .stti-m-head .status-badge {
-            white-space: nowrap !important;
-            flex-shrink: 0 !important;
-            padding: 0.2rem 0.5rem !important;
-            font-size: 0.65rem !important;
-        }
-        .stti-m-title {
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #0f172a;
-            line-height: 1.35;
-        }
-        .stti-m-num {
-            color: #2563eb;
-            margin-right: 0.2rem;
-        }
-        .stti-m-spec {
-            font-size: 0.77rem;
-            color: #475569;
-            margin-top: 0.2rem;
-            line-height: 1.35;
-        }
-        .stti-m-calc {
+        .mobile-sheet-image-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 0.5rem;
-            margin-top: 0.45rem;
-            padding-top: 0.4rem;
-            border-top: 1px dashed #cbd5e1;
-            font-size: 0.78rem;
-            color: #334155;
-            font-variant-numeric: tabular-nums;
+            margin-bottom: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #cbd5e1;
         }
-        .stti-m-calc strong {
-            font-size: 0.86rem;
-            color: #0f172a;
-        }
-        .stti-m-reason {
-            margin-top: 0.3rem;
+        .mobile-sheet-hint {
             font-size: 0.74rem;
-            color: #64748b;
-            font-style: italic;
+            color: #475569;
+            font-weight: 600;
         }
-        .stti-m-total {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.75rem 0.9rem;
-            background: #eff6ff;
-            border: 1.5px solid #93c5fd;
-            border-radius: 9px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 0.82rem;
-            font-weight: 700;
-            color: #1e3a8a;
-            font-variant-numeric: tabular-nums;
+        .mobile-sheet-preview-scroll {
+            width: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y pinch-zoom;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
         }
-        .stti-m-total strong {
-            font-size: 0.98rem;
+        .mobile-sheet-preview-scroll img {
+            display: block;
+            width: 100%;
+            height: auto;
+            cursor: zoom-in;
         }
-        /* Rapikan tabel identitas atas agar tidak terpotong di tepi kiri/kanan HP */
-        .stti-info-table {
-            font-size: 0.76rem !important;
-        }
-        .stti-info-table td:first-child {
-            width: 36% !important;
-            padding: 0.4rem 0.45rem !important;
-        }
-        .stti-info-table td:last-child {
-            width: 64% !important;
-            padding: 0.4rem 0.45rem !important;
-        }
-        /* Susun tanda tangan tetap 3 kolom sejajar kompak di kaki surat mobile */
-        .stti-signatures {
-            display: grid !important;
-            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-            gap: 0.4rem !important;
-            margin-top: 1.1rem !important;
-            font-size: 0.72rem !important;
-        }
-        .stti-sig-col {
-            min-height: 78px !important;
-            display: flex !important;
-            flex-direction: column !important;
-            justify-content: space-between !important;
-        }
-        .stti-sig-name {
-            margin-top: 1.75rem !important;
-            font-size: 0.74rem !important;
+        .req-paper-sheet.is-captured-hidden {
+            position: fixed !important;
+            left: -9999px !important;
+            top: 0 !important;
+            width: 820px !important;
+            max-width: 820px !important;
+            visibility: visible !important;
+            z-index: -1 !important;
         }
     }
     @media print {
-        .stti-mobile-items {
+        .mobile-sheet-image-box,
+        .sheet-zoom-modal {
             display: none !important;
         }
-        .stti-desktop-items-wrap {
-            display: block !important;
+        .req-paper-sheet.is-captured-hidden {
+            position: static !important;
+            left: auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
         }
     }
 </style>
@@ -840,6 +834,31 @@
 <div class="req-toolbar-top no-print">
     <a href="{{ route('requests.index') }}" class="btn btn-secondary">← Kembali ke Daftar Pengajuan</a>
     <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Form Pengajuan</button>
+</div>
+
+<div id="mobileSheetImageBox" class="mobile-sheet-image-box no-print">
+    <div class="mobile-sheet-image-header">
+        <span class="mobile-sheet-hint">Pratinjau Form Pengajuan (cubit / tap untuk perbesar)</span>
+        <button type="button" class="btn btn-primary" style="padding: 0.35rem 0.7rem; font-size: 0.76rem; border-radius: 7px;" onclick="openSheetZoomModal()">Perbesar Gambar</button>
+    </div>
+    <div class="mobile-sheet-preview-scroll">
+        <img id="mobileSheetPreviewImg" alt="Pratinjau Tabel Form Pengajuan" onclick="openSheetZoomModal()">
+    </div>
+</div>
+
+<div id="sheetZoomModal" class="sheet-zoom-modal no-print" role="dialog" aria-modal="true">
+    <div class="sheet-zoom-toolbar">
+        <span style="font-size: 0.82rem; font-weight: 700;">Form Pengajuan ({{ $assetRequest->request_id }})</span>
+        <div class="sheet-zoom-controls">
+            <button type="button" class="sheet-zoom-btn" onclick="setSheetZoom(100)">100%</button>
+            <button type="button" class="sheet-zoom-btn" onclick="setSheetZoom(160)">160%</button>
+            <button type="button" class="sheet-zoom-btn" onclick="setSheetZoom(220)">220%</button>
+            <button type="button" class="sheet-zoom-btn" style="background: #dc2626; border-color: #ef4444;" onclick="closeSheetZoomModal()">Tutup</button>
+        </div>
+    </div>
+    <div class="sheet-zoom-viewport">
+        <img id="sheetZoomFullImg" alt="Form Pengajuan Resolusi Penuh">
+    </div>
 </div>
 
 <article class="req-paper-sheet" aria-label="Form Pengajuan Kebutuhan Barang STTI">
@@ -925,67 +944,7 @@
 
     {{-- TABEL RINCIAN BARANG YANG DIBUTUHKAN --}}
     <div class="stti-section-label">RINCIAN BARANG YANG DIBUTUHKAN</div>
-
-    <div class="stti-mobile-items no-print">
-        @php $mNo = 1; @endphp
-        @foreach ($allItems as $item)
-            @php
-                $st = strtolower(trim((string) ($item->approval_status ?? 'pending')));
-                $badgeCls = match ($st) {
-                    'approved' => 'available',
-                    'rejected' => 'maintenance',
-                    'deferred' => 'borrowed',
-                    default => 'pending',
-                };
-            @endphp
-            <div class="stti-m-item">
-                <div class="stti-m-head">
-                    <div class="stti-m-title">
-                        <span class="stti-m-num">{{ $mNo++ }}.</span>
-                        <span>{{ $item->item_name }}</span>
-                    </div>
-                    @if ($st !== 'pending')
-                        <span class="status-badge {{ $badgeCls }}" style="font-size: 0.68rem;">{{ $item->approval_status_label }}</span>
-                    @endif
-                </div>
-                @if ($item->specification)
-                    <div class="stti-m-spec">{{ $item->specification }}</div>
-                @endif
-                <div class="stti-m-calc">
-                    <span>{{ $item->quantity }} {{ $item->unit }} &times; {{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}</span>
-                    <strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong>
-                </div>
-                <div class="stti-m-reason">
-                    {{ $item->reason ?: $assetRequest->reason }}
-                </div>
-            </div>
-        @endforeach
-
-        @foreach ($allServices as $srv)
-            <div class="stti-m-item">
-                <div class="stti-m-head">
-                    <div class="stti-m-title">
-                        <span class="stti-m-num">{{ $mNo++ }}.</span>
-                        <span>{{ $srv->item_name }} <em>(Jasa)</em></span>
-                    </div>
-                </div>
-                <div class="stti-m-calc">
-                    <span>{{ $srv->quantity }} {{ $srv->unit }} &times; {{ $srv->estimated_price_per_unit ? 'Rp ' . number_format($srv->estimated_price_per_unit, 0, ',', '.') : '-' }}</span>
-                    <strong>Rp {{ number_format($srv->subtotal, 0, ',', '.') }}</strong>
-                </div>
-                <div class="stti-m-reason">
-                    {{ $srv->reason ?: $assetRequest->reason }}
-                </div>
-            </div>
-        @endforeach
-
-        <div class="stti-m-total">
-            <span>TOTAL ESTIMASI</span>
-            <strong>Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</strong>
-        </div>
-    </div>
-
-    <div class="table-wrapper stti-desktop-items-wrap" style="overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:1.5rem;">
+    <div class="table-wrapper" style="overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:1.5rem;">
     <table class="stti-items-table" style="margin-bottom:0;">
         <thead>
             <tr>

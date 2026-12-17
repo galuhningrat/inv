@@ -5,112 +5,76 @@
 
 @push('styles')
 <style>
-    /* ==================== MEJA KERJA & LEMBAR SURAT BERKOP RESMI ==================== */
+    /* ==================== DESKTOP PLATFORM ERGONOMICS ==================== */
     .desk-workspace {
         max-width: 1020px;
         margin: 0 auto;
-        padding: 0.25rem 0 2rem;
+        padding: 0 0 1.75rem;
     }
     .desk-top-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-bottom: 1rem;
+        gap: 0.65rem;
+        margin-bottom: 0.9rem;
     }
     .desk-status-pills {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.45rem;
     }
     .desk-pill {
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.38rem 0.8rem;
+        gap: 0.35rem;
+        padding: 0.32rem 0.72rem;
         border-radius: 999px;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
         border: 1px solid transparent;
+        font-variant-numeric: tabular-nums;
     }
     .dp-wait { background: #fef3c7; color: #92400e; border-color: #fde68a; }
     .dp-ok   { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
     .dp-no   { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
     .dp-hold { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
 
-    /* Lembar Kertas Fisik */
+    .desk-top-bar .btn {
+        padding: 0.42rem 0.85rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
+    }
+
+    /* Lembar Surat Resmi */
     .official-letter-sheet {
         position: relative;
-        background: #fffdf9;
+        background: #ffffff;
         color: #1e293b;
         border: 1px solid #cbd5e1;
-        border-radius: 6px;
+        border-radius: 10px;
         box-shadow:
-            0 1px 2px rgba(15, 23, 42, 0.06),
-            0 14px 34px -10px rgba(15, 23, 42, 0.14),
-            6px 6px 0 -1px #f1f5f9,
-            6px 6px 0 0 #cbd5e1;
-        padding: 2rem 2.25rem;
+            0 1px 3px rgba(15, 23, 42, 0.05),
+            0 12px 28px -10px rgba(15, 23, 42, 0.1),
+            5px 5px 0 -1px #f8fafc,
+            5px 5px 0 0 #cbd5e1;
+        padding: 1.75rem 2rem;
         overflow: hidden;
     }
     body.dark-mode .official-letter-sheet {
         background: #1e293b;
         color: #f1f5f9;
         border-color: #475569;
-        box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.45);
-    }
-
-    /* Kop Surat Resmi STTI */
-    .letterhead-box {
-        display: flex;
-        align-items: center;
-        gap: 1.25rem;
-        padding-bottom: 1rem;
-        border-bottom: 3px double #1e293b;
-        margin-bottom: 1.25rem;
-    }
-    body.dark-mode .letterhead-box {
-        border-bottom-color: #94a3b8;
-    }
-    .letterhead-logo {
-        width: 68px;
-        height: 68px;
-        object-fit: contain;
-        flex-shrink: 0;
-    }
-    .letterhead-text {
-        flex: 1;
-        text-align: center;
-        padding-right: 68px;
-    }
-    .letterhead-inst {
-        font-family: 'Times New Roman', Georgia, serif;
-        font-size: 1.22rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        margin: 0;
-        line-height: 1.2;
-    }
-    .letterhead-sub {
-        font-family: 'Times New Roman', Georgia, serif;
-        font-size: 0.84rem;
-        margin: 0.2rem 0 0;
-        color: #475569;
-        line-height: 1.35;
-    }
-    body.dark-mode .letterhead-sub {
-        color: #cbd5e1;
+        box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.45);
     }
 
     .letter-doc-heading {
         text-align: center;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1.15rem;
     }
     .letter-doc-heading h2 {
         font-family: 'Times New Roman', Georgia, serif;
-        font-size: 1.08rem;
+        font-size: 1.05rem;
         font-weight: 800;
         text-transform: uppercase;
         text-decoration: underline;
@@ -118,49 +82,73 @@
         margin: 0 0 0.25rem;
     }
     .letter-doc-heading span {
-        font-family: monospace;
-        font-size: 0.86rem;
+        display: inline-block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.8rem;
         font-weight: 700;
         color: #2563eb;
+        background: rgba(37, 99, 235, 0.08);
+        padding: 0.15rem 0.6rem;
+        border-radius: 6px;
     }
 
-    /* Blok Identitas Surat */
-    .letter-meta-table {
-        width: 100%;
-        border-collapse: collapse;
+    /* Grid Identitas Surat (Platform-Adaptive: 2 Pasang di Desktop, 1 Kolom Bersih di Mobile) */
+    .letter-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.45rem 2rem;
+        padding: 0.85rem 1rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
         margin-bottom: 1.25rem;
-        font-size: 0.88rem;
+        font-size: 0.85rem;
     }
-    .letter-meta-table td {
-        padding: 0.3rem 0.4rem;
-        vertical-align: top;
+    body.dark-mode .letter-meta-grid {
+        background: #0f172a;
+        border-color: #334155;
+    }
+    .letter-meta-pair {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.2rem 0;
+        border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+    }
+    .letter-meta-pair:nth-last-child(-n+2) {
+        border-bottom: none;
     }
     .letter-meta-label {
-        width: 145px;
-        color: #475569;
+        color: #64748b;
         font-weight: 600;
+        font-size: 0.8rem;
     }
-    body.dark-mode .letter-meta-label {
-        color: #94a3b8;
+    .letter-meta-val {
+        font-weight: 700;
+        text-align: right;
     }
 
-    /* ==================== BARIS ITEM DI ATAS KERTAS SURAT ==================== */
+    /* Header Unit & Tabel Item */
     .letter-unit-divider {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.5rem;
-        padding: 0.55rem 0.85rem;
-        background: rgba(30, 64, 175, 0.07);
-        border: 1px solid rgba(30, 64, 175, 0.22);
+        gap: 0.4rem;
+        padding: 0.55rem 0.9rem;
+        background: rgba(30, 64, 175, 0.06);
+        border: 1px solid rgba(30, 64, 175, 0.2);
         border-bottom: none;
+        border-radius: 8px 8px 0 0;
         font-weight: 700;
-        font-size: 0.9rem;
+        font-size: 0.86rem;
     }
     .letter-items-paper {
-        border: 1px solid #94a3b8;
-        margin-bottom: 1.35rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 0 0 8px 8px;
+        margin-bottom: 1.25rem;
+        overflow: hidden;
     }
     body.dark-mode .letter-items-paper {
         border-color: #475569;
@@ -169,13 +157,12 @@
     .paper-row-item {
         position: relative;
         display: grid;
-        grid-template-columns: 38px minmax(0, 1fr) 175px;
-        gap: 0.85rem 1rem;
-        padding: 0.95rem 1rem;
-        border-bottom: 1px solid #cbd5e1;
-        background: transparent;
+        grid-template-columns: 30px minmax(0, 1fr) 136px;
+        gap: 0.75rem 1rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid #e2e8f0;
         align-items: center;
-        transition: background-color 0.25s ease, opacity 0.25s ease;
+        transition: background-color 0.22s ease, opacity 0.22s ease;
         overflow: hidden;
     }
     .paper-row-item:last-child {
@@ -185,105 +172,70 @@
         border-bottom-color: #334155;
     }
 
-    /* Status Permanen di Kertas */
-    .paper-row-item.is-approved {
-        background: rgba(22, 163, 74, 0.08);
-    }
-    .paper-row-item.is-deferred {
-        background: rgba(245, 158, 11, 0.1);
-    }
-    .paper-row-item.is-rejected {
-        background: rgba(220, 38, 38, 0.06);
-        opacity: 0.82;
-    }
+    .paper-row-item.is-approved { background: rgba(22, 163, 74, 0.07); }
+    .paper-row-item.is-deferred { background: rgba(245, 158, 11, 0.09); }
+    .paper-row-item.is-rejected { background: rgba(220, 38, 38, 0.05); opacity: 0.84; }
     .paper-row-item.is-rejected .row-item-title {
         text-decoration: line-through;
         text-decoration-color: #dc2626;
-        text-decoration-thickness: 2.5px;
+        text-decoration-thickness: 2px;
         color: #64748b;
     }
 
-    /* ==================== 3 ANIMASI REPRESENTATIF KEPUTUSAN ==================== */
-    /* 1. ANIMASI SETUJUI: Stempel Tinta Basah Menghantam Kertas */
+    /* 3 Animasi Keputusan Kertas */
     @keyframes stampSlam {
-        0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+        0% { transform: scale(2.3) rotate(-14deg); opacity: 0; }
         55% { transform: scale(0.92) rotate(-3deg); opacity: 1; }
-        78% { transform: scale(1.04) rotate(-2deg); }
         100% { transform: scale(1) rotate(-2deg); opacity: 1; }
     }
     @keyframes approveGlow {
-        0% { background-color: rgba(22, 163, 74, 0.32); }
-        100% { background-color: rgba(22, 163, 74, 0.08); }
+        0% { background-color: rgba(22, 163, 74, 0.28); }
+        100% { background-color: rgba(22, 163, 74, 0.07); }
     }
-    .paper-row-item.anim-approve {
-        animation: approveGlow 0.75s ease-out forwards;
-    }
+    .paper-row-item.anim-approve { animation: approveGlow 0.7s ease-out forwards; }
     .live-approve-stamp {
         position: absolute;
-        right: 195px;
+        right: 155px;
         top: 50%;
-        margin-top: -18px;
-        padding: 0.3rem 0.85rem;
-        border: 2.5px solid #15803d;
-        border-radius: 6px;
+        margin-top: -16px;
+        padding: 0.25rem 0.75rem;
+        border: 2px solid #15803d;
+        border-radius: 5px;
         color: #15803d;
-        background: rgba(220, 252, 231, 0.92);
+        background: rgba(220, 252, 231, 0.94);
         font-family: 'Times New Roman', serif;
         font-weight: 900;
-        font-size: 0.85rem;
-        letter-spacing: 0.08em;
+        font-size: 0.8rem;
+        letter-spacing: 0.07em;
         text-transform: uppercase;
         pointer-events: none;
         z-index: 10;
-        animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: stampSlam 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
-    /* 2. ANIMASI TOLAK: Coret Pena Merah + Kertas Diremas & Terbuang ke Kanan */
     .red-pen-slash {
         position: absolute;
         top: 48%;
         left: 2%;
         width: 0%;
-        height: 3.5px;
+        height: 3px;
         background: #dc2626;
-        box-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+        box-shadow: 0 0 8px rgba(220, 38, 38, 0.55);
         transform: rotate(-1.2deg);
         z-index: 8;
         pointer-events: none;
-        transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .paper-row-item.anim-strike .red-pen-slash {
-        width: 96%;
-    }
+    .paper-row-item.anim-strike .red-pen-slash { width: 96%; }
     @keyframes paperCrumpleTossRight {
-        0% {
-            transform: scale(1) rotate(0deg) translateX(0);
-            border-radius: 0;
-            opacity: 1;
-        }
-        35% {
-            transform: scale(0.84, 0.72) rotate(3.5deg) translateX(20px);
-            border-radius: 36% 64% 42% 58% / 55% 35% 65% 45%;
-            box-shadow: inset 0 0 28px rgba(15, 23, 42, 0.28), 0 12px 24px rgba(15, 23, 42, 0.18);
-            background: #f1f5f9;
-        }
-        70% {
-            transform: scale(0.5, 0.46) rotate(15deg) translateX(150px);
-            border-radius: 60% 40% 64% 36% / 42% 58% 42% 58%;
-            opacity: 0.8;
-        }
-        100% {
-            transform: scale(0.22, 0.2) rotate(28deg) translateX(420px);
-            border-radius: 50%;
-            opacity: 0.05;
-        }
+        0% { transform: scale(1) rotate(0deg) translateX(0); opacity: 1; }
+        35% { transform: scale(0.84, 0.72) rotate(3.5deg) translateX(20px); border-radius: 36% 64% 42% 58% / 55% 35% 65% 45%; box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.25); background: #f1f5f9; }
+        70% { transform: scale(0.5, 0.46) rotate(15deg) translateX(150px); border-radius: 60% 40% 64% 36% / 42% 58% 42% 58%; opacity: 0.8; }
+        100% { transform: scale(0.22, 0.2) rotate(28deg) translateX(420px); border-radius: 50%; opacity: 0.05; }
     }
     .paper-row-item.anim-crumple-right {
-        animation: paperCrumpleTossRight 0.58s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+        animation: paperCrumpleTossRight 0.56s cubic-bezier(0.32, 0, 0.67, 0) forwards;
         pointer-events: none;
     }
-
-    /* 3. ANIMASI TANGGUHKAN: Lipat Sudut Kertas (Dog-Ear Fold) & Sorotan Amber */
     .paper-dog-ear {
         position: absolute;
         top: 0;
@@ -293,18 +245,16 @@
         border-style: solid;
         border-width: 0 0 0 0;
         border-color: transparent #d97706 transparent transparent;
-        box-shadow: -3px 3px 6px rgba(180, 83, 9, 0.25);
+        box-shadow: -2px 2px 5px rgba(180, 83, 9, 0.22);
         z-index: 9;
         pointer-events: none;
-        transition: border-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: border-width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .paper-row-item.anim-fold .paper-dog-ear,
     .paper-row-item.is-deferred .paper-dog-ear {
-        border-width: 0 34px 34px 0;
+        border-width: 0 28px 28px 0;
     }
-    .paper-row-item.anim-fold {
-        background-color: rgba(245, 158, 11, 0.22);
-    }
+    .paper-row-item.anim-fold { background-color: rgba(245, 158, 11, 0.2); }
 
     @media (prefers-reduced-motion: reduce) {
         .paper-row-item.anim-crumple-right { animation: none !important; opacity: 0.5; }
@@ -312,31 +262,35 @@
     }
 
     .row-no {
-        font-weight: 800;
-        font-size: 0.9rem;
+        font-weight: 700;
+        font-size: 0.84rem;
         text-align: center;
-        color: #475569;
+        color: #64748b;
     }
     .row-item-title {
-        font-size: 1rem;
+        font-size: 0.95rem;
         font-weight: 700;
-        margin: 0 0 0.25rem;
+        margin: 0;
     }
     .row-item-meta {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.4rem 1rem;
-        font-size: 0.84rem;
+        gap: 0.35rem 1.15rem;
+        font-size: 0.8rem;
         margin-top: 0.35rem;
+        color: #475569;
         font-variant-numeric: tabular-nums;
     }
+    body.dark-mode .row-item-meta { color: #cbd5e1; }
+    .row-item-meta strong { color: var(--text-primary); }
+
     .ink-badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.3rem;
-        padding: 0.22rem 0.6rem;
+        gap: 0.28rem;
+        padding: 0.18rem 0.52rem;
         border-radius: 5px;
-        font-size: 0.72rem;
+        font-size: 0.68rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -346,10 +300,11 @@
     .ink-no { color: #b91c1c; background: #fee2e2; }
     .ink-hold { color: #b45309; background: #fef3c7; }
 
+    /* Tombol Aksi Berprofil Ramping & Proporsional di Desktop */
     .row-actions {
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
+        gap: 0.35rem;
         width: 100%;
     }
     .row-actions form,
@@ -361,37 +316,63 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.35rem;
-        padding: 0.42rem 0.65rem;
-        font-size: 0.8rem;
+        gap: 0.3rem;
+        padding: 0.32rem 0.6rem;
+        font-size: 0.76rem;
         font-weight: 600;
-        border-radius: 7px;
-        min-height: 35px;
+        border-radius: 6px;
+        min-height: 30px;
+        line-height: 1.2;
         white-space: nowrap;
     }
     .btn-warning { background: #f59e0b; color: #fff; }
     .btn-warning:hover { background: #d97706; }
 
+    /* Footer Total & Pengesahan */
     .letter-bottom-grid {
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 1.5rem;
-        margin-top: 1.25rem;
-        padding-top: 1rem;
-        border-top: 2px solid #1e293b;
+        gap: 1rem;
+        margin-top: 1.15rem;
+        padding-top: 0.95rem;
+        border-top: 2px solid #cbd5e1;
     }
-    body.dark-mode .letter-bottom-grid {
-        border-top-color: #64748b;
+    .letter-bottom-grid .btn {
+        padding: 0.42rem 0.85rem;
+        font-size: 0.8rem;
+        border-radius: 8px;
     }
     .letter-totals-box {
         display: flex;
-        gap: 2rem;
+        gap: 1.75rem;
         flex-wrap: wrap;
         font-variant-numeric: tabular-nums;
     }
+    .letter-sig-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+        padding-top: 1.15rem;
+        border-top: 1px dashed #cbd5e1;
+        text-align: center;
+        font-family: 'Times New Roman', Georgia, serif;
+        font-size: 0.88rem;
+    }
+    .letter-sig-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 92px;
+    }
+    .letter-sig-name {
+        font-weight: 700;
+        text-decoration: underline;
+    }
 
+    /* Modal */
     .modal {
         position: fixed;
         inset: 0;
@@ -407,7 +388,7 @@
         border: 1px solid var(--border-color);
         border-radius: 14px;
         width: 100%;
-        max-width: 460px;
+        max-width: 450px;
         box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
         overflow: hidden;
     }
@@ -415,80 +396,142 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1rem 1.25rem;
+        padding: 0.95rem 1.2rem;
         border-bottom: 1px solid var(--border-color);
     }
-    .modal-body { padding: 1.25rem; }
+    .modal-body { padding: 1.15rem 1.2rem; }
     .modal-footer {
         display: flex;
         justify-content: flex-end;
-        gap: 0.55rem;
-        padding: 0.9rem 1.25rem;
+        gap: 0.5rem;
+        padding: 0.85rem 1.2rem;
         border-top: 1px solid var(--border-color);
     }
     .close-modal {
         background: none;
         border: none;
-        font-size: 1.45rem;
+        font-size: 1.4rem;
         cursor: pointer;
         color: var(--text-secondary);
         line-height: 1;
     }
 
+    /* ==================== MOBILE TOUCH ERGONOMICS (<= 768px) ==================== */
     @media (max-width: 768px) {
         .official-letter-sheet {
-            padding: 1.15rem 1rem;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+            padding: 1rem 0.9rem;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
         }
-        .letterhead-box {
-            flex-direction: column;
-            text-align: center;
-            gap: 0.5rem;
+        .req-letterhead img {
+            max-height: 82px !important;
         }
-        .letterhead-logo {
-            width: 52px;
-            height: 52px;
-        }
-        .letterhead-text {
-            padding-right: 0;
-        }
-        .letterhead-inst {
-            font-size: 0.98rem;
+        .letter-doc-heading h2 {
+            font-size: 0.92rem;
+            line-height: 1.35;
         }
         .desk-status-pills {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.4rem;
             width: 100%;
         }
         .desk-pill {
             justify-content: center;
+            font-size: 0.74rem;
+            padding: 0.32rem 0.5rem;
+        }
+        .desk-top-bar > a.btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 36px;
+            font-size: 0.78rem;
+        }
+        /* Identitas Surat 1 Kolom Bersih di Mobile */
+        .letter-meta-grid {
+            grid-template-columns: 1fr;
+            gap: 0.25rem;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.8rem;
+        }
+        .letter-meta-pair:nth-last-child(-n+2) {
+            border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+        }
+        .letter-meta-pair:last-child {
+            border-bottom: none;
+        }
+        .letter-unit-divider {
+            font-size: 0.8rem;
+            padding: 0.5rem 0.75rem;
         }
         .paper-row-item {
             grid-template-columns: 1fr;
-            padding: 0.9rem;
-            gap: 0.75rem;
+            padding: 0.85rem 0.8rem;
+            gap: 0.65rem;
         }
         .row-no {
             display: none;
         }
+        .row-item-title {
+            font-size: 0.9rem;
+        }
+        .row-item-meta {
+            flex-direction: column;
+            gap: 0.2rem;
+            font-size: 0.78rem;
+        }
+        /* Segmented 3-Column Touch Bar (Setujui | Tolak | Tunda sejajar 1 baris proporsional) */
         .row-actions {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.45rem;
-            padding-top: 0.65rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.4rem;
+            padding-top: 0.6rem;
             border-top: 1px dashed #cbd5e1;
         }
-        .row-actions > form {
-            grid-column: 1 / -1;
-        }
         .row-actions .btn {
-            min-height: 40px;
-            font-size: 0.82rem;
+            min-height: 36px;
+            padding: 0.35rem 0.3rem;
+            font-size: 0.74rem;
+            border-radius: 7px;
+        }
+        .letter-bottom-grid {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 0.85rem;
+        }
+        .letter-bottom-grid > a.btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 38px;
+        }
+        .letter-totals-box {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        .letter-totals-box > div {
+            text-align: left !important;
+            background: #f8fafc;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        body.dark-mode .letter-totals-box > div {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .letter-sig-grid {
+            font-size: 0.78rem;
+            gap: 0.5rem;
+        }
+        .letter-sig-col {
+            min-height: 76px;
         }
         .live-approve-stamp {
-            right: 1rem;
-            top: 1rem;
+            right: 0.75rem;
+            top: 0.75rem;
             margin-top: 0;
+            font-size: 0.72rem;
         }
     }
 </style>
@@ -529,20 +572,24 @@
             <span>Nomor Dokumen: {{ $assetRequest->request_id }}</span>
         </div>
 
-        <table class="letter-meta-table">
-            <tr>
-                <td class="letter-meta-label">Nama Pengaju</td>
-                <td>: <strong>{{ $assetRequest->requester->name }}</strong></td>
-                <td class="letter-meta-label">Periode Ajuan</td>
-                <td>: <strong>{{ $assetRequest->period_month ?? now()->month }}/{{ $assetRequest->period_year ?? now()->year }}</strong></td>
-            </tr>
-            <tr>
-                <td class="letter-meta-label">Unit / Bagian</td>
-                <td>: <strong>{{ $assetRequest->unit->name ?? '-' }}</strong></td>
-                <td class="letter-meta-label">Status Dokumen</td>
-                <td>: <strong>{{ $assetRequest->status }}</strong></td>
-            </tr>
-        </table>
+        <div class="letter-meta-grid">
+            <div class="letter-meta-pair">
+                <span class="letter-meta-label">Nama Pengaju</span>
+                <span class="letter-meta-val">{{ $assetRequest->requester->name }}</span>
+            </div>
+            <div class="letter-meta-pair">
+                <span class="letter-meta-label">Periode Ajuan</span>
+                <span class="letter-meta-val">{{ $assetRequest->period_month ?? now()->month }}/{{ $assetRequest->period_year ?? now()->year }}</span>
+            </div>
+            <div class="letter-meta-pair">
+                <span class="letter-meta-label">Unit / Bagian</span>
+                <span class="letter-meta-val">{{ $assetRequest->unit->name ?? '-' }}</span>
+            </div>
+            <div class="letter-meta-pair">
+                <span class="letter-meta-label">Status Dokumen</span>
+                <span class="letter-meta-val">{{ $assetRequest->status }}</span>
+            </div>
+        </div>
 
         @php
             $itemsByUnit = $assetRequest->items
@@ -736,20 +783,22 @@
                 </div>
             </div>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px dashed #cbd5e1; text-align: center; font-family: 'Times New Roman', Georgia, serif; font-size: 0.9rem;">
-            <div>
+        <div class="letter-sig-grid">
+            <div class="letter-sig-col">
                 <div>Dibuat :</div>
-                <div style="margin-top: 3rem; font-weight: 700; text-decoration: underline;">{{ $assetRequest->requester->name ?? '-' }}</div>
+                <div class="letter-sig-name">{{ $assetRequest->requester->name ?? '-' }}</div>
             </div>
-            <div>
+            <div class="letter-sig-col">
                 <div>Penanggung Jawab :</div>
-                <div style="margin-top: 3rem; font-weight: 700; text-decoration: underline;">{{ $assetRequest->verifier->name ?? 'Sarpras' }}</div>
+                <div class="letter-sig-name">{{ $assetRequest->verifier->name ?? 'Sarpras' }}</div>
             </div>
-            <div>
+            <div class="letter-sig-col">
                 <div>Disetujui :<br>Ketua STTI</div>
-                <div style="margin-top: 2rem; font-weight: 700; text-decoration: underline;">{{ $assetRequest->approver->name ?? auth()->user()->name }}</div>
+                <div class="letter-sig-name">{{ $assetRequest->approver->name ?? auth()->user()->name }}</div>
             </div>
         </div>
+    </div>
+</div>
     </div>
 </div>
 

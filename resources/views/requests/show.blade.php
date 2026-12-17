@@ -396,20 +396,34 @@
         }
     }
     @media (max-width: 768px) {
-        .workflow-history-section {
+        .workflow-history-section table {
+            display: block !important;
+            width: 100% !important;
             overflow-x: auto !important;
             -webkit-overflow-scrolling: touch !important;
-        }
-        .workflow-history-section table {
-            min-width: 520px !important;
+            white-space: nowrap !important;
         }
         .workflow-actions-bar {
             display: flex !important;
             flex-direction: column !important;
             align-items: stretch !important;
-            gap: 0.6rem !important;
+            gap: 0.65rem !important;
             width: 100% !important;
-            margin-top: 1rem !important;
+            margin-top: 1.15rem !important;
+            padding: 1rem !important;
+            background: var(--light-bg, #f8fafc) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            border-radius: 12px !important;
+        }
+        .workflow-actions-bar > form:has(button.btn-primary) {
+            order: 1 !important;
+        }
+        .workflow-actions-bar > a.btn {
+            order: 2 !important;
+        }
+        .workflow-actions-bar > button.btn-danger {
+            order: 3 !important;
+            margin-top: 0.45rem !important;
         }
         .workflow-actions-bar > a.btn,
         .workflow-actions-bar > button.btn,
@@ -419,8 +433,13 @@
             min-height: 46px !important;
             padding: 0.65rem 1rem !important;
             font-size: 0.9rem !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
             justify-content: center !important;
-            margin: 0 !important;
+        }
+        body.dark-mode .workflow-actions-bar {
+            background: #0f172a !important;
+            border-color: #334155 !important;
         }
     }
 </style>

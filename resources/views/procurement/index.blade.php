@@ -242,9 +242,11 @@
             </p>
         </div>
         <div class="proc-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-            @can('create', [App\Models\ProcurementOffer::class, $assetRequest])
-            <a href="{{ route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran</a>
-            @endcan
+            @if(!$offers->contains('is_selected', true))
+                @can('create', [App\Models\ProcurementOffer::class, $assetRequest])
+                <a href="{{ route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran</a>
+                @endcan
+            @endif
             @can('view', $assetRequest)
             <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Pengajuan</a>
             @endcan
@@ -313,7 +315,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($assetRequest->items as $reqItem)
+                    @foreach($assetRequest->items->where('approval_status', 'approved') as $reqItem)
                     <tr>
                         <td>
                             <div style="font-weight: 700;">{{ $reqItem->item_name }}</div>
@@ -410,7 +412,7 @@
                 </div>
 
                 <div class="proc-vc-items">
-                    @foreach($assetRequest->items as $reqItem)
+                    @foreach($assetRequest->items->where('approval_status', 'approved') as $reqItem)
                     @php
                         $offerItem = $offer->items->where('asset_request_item_id', $reqItem->id)->first();
                     @endphp

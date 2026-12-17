@@ -743,6 +743,20 @@
                 </div>
             </div>
         </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px dashed #cbd5e1; text-align: center; font-family: 'Times New Roman', Georgia, serif; font-size: 0.9rem;">
+            <div>
+                <div>Dibuat :</div>
+                <div style="margin-top: 3rem; font-weight: 700; text-decoration: underline;">{{ $assetRequest->requester->name ?? '-' }}</div>
+            </div>
+            <div>
+                <div>Penanggung Jawab :</div>
+                <div style="margin-top: 3rem; font-weight: 700; text-decoration: underline;">{{ $assetRequest->verifier->name ?? 'Sarpras' }}</div>
+            </div>
+            <div>
+                <div>Disetujui :<br>Ketua STTI</div>
+                <div style="margin-top: 2rem; font-weight: 700; text-decoration: underline;">{{ $assetRequest->approver->name ?? auth()->user()->name }}</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -758,7 +772,7 @@
             <div class="modal-body">
                 <div class="form-group" style="margin: 0;">
                     <label class="form-label">Catatan / Alasan Keputusan *</label>
-                    <textarea id="approval_notes_modal" name="notes" class="form-control" rows="3" required></textarea>
+                    <textarea id="approval_notes_modal" name="approval_notes" class="form-control" rows="3" minlength="3" placeholder="Tuliskan catatan alasan keputusan (minimal 3 karakter)..." required></textarea>
                 </div>
             </div>
             <div class="modal-footer">

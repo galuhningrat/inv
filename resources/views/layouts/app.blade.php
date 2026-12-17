@@ -1410,6 +1410,387 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
     @include('partials.mobile-ux')
+<!-- SINADAS UNIVERSAL TABLE PREVIEW & PRINT START -->
+<style>
+    .sinadas-tbl-toolbar {
+        display: none;
+    }
+    .sinadas-global-zoom-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.94);
+        z-index: 100030;
+        flex-direction: column;
+    }
+    .sinadas-gz-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.65rem 0.95rem;
+        background: #0f172a;
+        color: #f8fafc;
+        border-bottom: 1px solid #334155;
+        flex-shrink: 0;
+    }
+    .sinadas-gz-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 135px;
+    }
+    .sinadas-gz-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .sinadas-gz-btn {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 7px;
+        padding: 0.34rem 0.52rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+    .sinadas-gz-btn.is-active {
+        background: #2563eb;
+        border-color: #3b82f6;
+    }
+    .sinadas-gz-viewport {
+        flex: 1;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y pinch-zoom;
+        padding: 0.9rem;
+    }
+    .sinadas-gz-stage {
+        position: relative;
+        transform-origin: top left;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    @media screen and (max-width: 768px) {
+        .sinadas-tbl-toolbar {
+            display: flex !important;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.85rem;
+            background: var(--light-bg, #f8fafc);
+            border-bottom: 1px dashed var(--border-color, #cbd5e1);
+        }
+        .sinadas-tbl-hint {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary, #475569);
+        }
+        .sinadas-tbl-btns {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-shrink: 0;
+        }
+        .sinadas-tbl-mini-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sinadas-tbl-mini-btn.is-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        body.dark-mode .sinadas-tbl-toolbar {
+            background: #0f172a;
+            border-bottom-color: #334155;
+        }
+        body.dark-mode .sinadas-tbl-mini-btn {
+            background: #1e293b;
+            border-color: #475569;
+            color: #f1f5f9;
+        }
+
+        .sinadas-scaled-tbl-scroll {
+            width: 100%;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y pinch-zoom;
+            padding: 0.45rem;
+            background: #f1f5f9;
+            cursor: zoom-in;
+        }
+        body.dark-mode .sinadas-scaled-tbl-scroll {
+            background: #0f172a;
+        }
+        .sinadas-scaled-tbl-host {
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 8px;
+        }
+        .sinadas-scaled-tbl-host > .table-wrapper {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 860px !important;
+            max-width: 860px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+            transform-origin: top left !important;
+        }
+        .sinadas-scaled-tbl-host .data-table {
+            width: 860px !important;
+            min-width: 860px !important;
+            max-width: 860px !important;
+            margin: 0 !important;
+        }
+    }
+
+    @media print {
+        .sinadas-tbl-toolbar,
+        .sinadas-global-zoom-modal,
+        .navbar,
+        .sidebar,
+        .sidebar-overlay,
+        .footer,
+        .no-print,
+        .btn,
+        form[method="GET"] {
+            display: none !important;
+        }
+        .main-content,
+        .content-area {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .sinadas-scaled-tbl-scroll,
+        .sinadas-scaled-tbl-host,
+        .sinadas-scaled-tbl-host > .table-wrapper {
+            position: static !important;
+            transform: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            overflow: visible !important;
+            background: transparent !important;
+        }
+        .sinadas-scaled-tbl-host .data-table {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            font-size: 9.5pt !important;
+        }
+        .data-table-container {
+            box-shadow: none !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .sinadas-print-only-active {
+            display: block !important;
+        }
+        body.sinadas-printing-single .content-area > *:not(.sinadas-print-target) {
+            display: none !important;
+        }
+    }
+</style>
+
+<div id="sinadasGlobalZoomModal" class="sinadas-global-zoom-modal no-print" role="dialog" aria-modal="true">
+    <div class="sinadas-gz-bar">
+        <span id="sinadasGzTitle" class="sinadas-gz-title">Pratinjau Tabel</span>
+        <div class="sinadas-gz-actions">
+            <button type="button" class="sinadas-gz-btn" data-gz="100" onclick="setSinadasGlobalZoom(100)">100%</button>
+            <button type="button" class="sinadas-gz-btn is-active" data-gz="160" onclick="setSinadasGlobalZoom(160)">160%</button>
+            <button type="button" class="sinadas-gz-btn" data-gz="220" onclick="setSinadasGlobalZoom(220)">220%</button>
+            <button type="button" class="sinadas-gz-btn" style="background: #0284c7; border-color: #0ea5e9;" onclick="printSinadasGlobalZoom()">Cetak</button>
+            <button type="button" class="sinadas-gz-btn" style="background: #dc2626; border-color: #ef4444;" onclick="closeSinadasGlobalZoom()">Tutup</button>
+        </div>
+    </div>
+    <div class="sinadas-gz-viewport" id="sinadasGzViewport">
+        <div id="sinadasGzStage" class="sinadas-gz-stage"></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    let activeZoomSource = null;
+
+    function initUniversalTablePreviews() {
+        const containers = document.querySelectorAll('.data-table-container');
+        containers.forEach((container) => {
+            if (container.closest('#mobileSheetScaleHost') || container.classList.contains('workflow-history-card')) return;
+            const wrapper = container.querySelector(':scope > .table-wrapper');
+            if (!wrapper || !wrapper.querySelector('table')) return;
+
+            if (!container.dataset.sinadasPreviewReady) {
+                container.dataset.sinadasPreviewReady = '1';
+                const titleEl = container.querySelector('.table-title');
+                const titleText = titleEl ? titleEl.textContent.trim() : 'Tabel Data';
+
+                const toolbar = document.createElement('div');
+                toolbar.className = 'sinadas-tbl-toolbar no-print';
+                toolbar.innerHTML = `
+                    <span class="sinadas-tbl-hint">Pratinjau Tabel (tap / cubit)</span>
+                    <div class="sinadas-tbl-btns">
+                        <button type="button" class="sinadas-tbl-mini-btn is-primary" data-act="zoom">Perbesar</button>
+                        <button type="button" class="sinadas-tbl-mini-btn" data-act="print">Cetak</button>
+                    </div>
+                `;
+
+                const scrollBox = document.createElement('div');
+                scrollBox.className = 'sinadas-scaled-tbl-scroll';
+
+                const host = document.createElement('div');
+                host.className = 'sinadas-scaled-tbl-host';
+
+                wrapper.parentNode.insertBefore(toolbar, wrapper);
+                wrapper.parentNode.insertBefore(scrollBox, wrapper);
+                scrollBox.appendChild(host);
+                host.appendChild(wrapper);
+
+                toolbar.querySelector('[data-act="zoom"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.openSinadasGlobalZoom(wrapper, titleText);
+                });
+                toolbar.querySelector('[data-act="print"]').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    window.printSinadasContainer(container);
+                });
+                scrollBox.addEventListener('click', (e) => {
+                    if (window.innerWidth <= 768 && !e.target.closest('a, button, input, select, form')) {
+                        window.openSinadasGlobalZoom(wrapper, titleText);
+                    }
+                });
+            }
+        });
+        scaleAllUniversalPreviews();
+    }
+
+    function scaleAllUniversalPreviews() {
+        const hosts = document.querySelectorAll('.sinadas-scaled-tbl-host');
+        hosts.forEach(host => {
+            const wrapper = host.querySelector(':scope > .table-wrapper');
+            const scrollBox = host.parentElement;
+            if (!wrapper || !scrollBox) return;
+
+            if (window.innerWidth > 768) {
+                host.style.width = '';
+                host.style.height = '';
+                wrapper.style.transform = '';
+                return;
+            }
+
+            const virtualWidth = 860;
+            const availWidth = Math.max(260, scrollBox.clientWidth - 10);
+            const scale = availWidth / virtualWidth;
+            const virtualHeight = Math.max(180, wrapper.scrollHeight);
+
+            host.style.width = Math.round(virtualWidth * scale) + 'px';
+            host.style.height = Math.round(virtualHeight * scale) + 'px';
+            wrapper.style.transform = 'scale(' + scale + ')';
+        });
+    }
+
+    window.openSinadasGlobalZoom = function (wrapperEl, titleText) {
+        const modal = document.getElementById('sinadasGlobalZoomModal');
+        const stage = document.getElementById('sinadasGzStage');
+        const titleNode = document.getElementById('sinadasGzTitle');
+        if (!modal || !stage || !wrapperEl) return;
+
+        activeZoomSource = wrapperEl.closest('.data-table-container') || wrapperEl;
+        if (titleNode) titleNode.textContent = titleText || 'Pratinjau Tabel';
+        stage.innerHTML = '';
+
+        const clone = wrapperEl.cloneNode(true);
+        clone.style.position = 'static';
+        clone.style.width = '860px';
+        clone.style.maxWidth = '860px';
+        clone.style.transformOrigin = 'top left';
+        stage.appendChild(clone);
+
+        modal.style.display = 'flex';
+        window.setSinadasGlobalZoom(150);
+    };
+
+    window.setSinadasGlobalZoom = function (percent) {
+        const stage = document.getElementById('sinadasGzStage');
+        const viewport = document.getElementById('sinadasGzViewport');
+        if (!stage || !viewport) return;
+        const inner = stage.firstElementChild;
+        if (!inner) return;
+
+        document.querySelectorAll('.sinadas-gz-btn[data-gz]').forEach(btn => {
+            btn.classList.toggle('is-active', Number(btn.dataset.gz) === percent);
+        });
+
+        const virtualWidth = 860;
+        const baseScale = Math.max(280, viewport.clientWidth - 24) / virtualWidth;
+        const finalScale = baseScale * (percent / 100);
+        const virtualHeight = Math.max(220, inner.scrollHeight);
+
+        stage.style.width = Math.round(virtualWidth * finalScale) + 'px';
+        stage.style.height = Math.round(virtualHeight * finalScale) + 'px';
+        inner.style.transform = 'scale(' + finalScale + ')';
+    };
+
+    window.closeSinadasGlobalZoom = function () {
+        const modal = document.getElementById('sinadasGlobalZoomModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    window.printSinadasContainer = function (containerEl) {
+        if (!containerEl) {
+            window.print();
+            return;
+        }
+        document.body.classList.add('sinadas-printing-single');
+        containerEl.classList.add('sinadas-print-target');
+        setTimeout(() => {
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('sinadas-printing-single');
+                containerEl.classList.remove('sinadas-print-target');
+            }, 300);
+        }, 80);
+    };
+
+    window.printSinadasGlobalZoom = function () {
+        window.closeSinadasGlobalZoom();
+        window.printSinadasContainer(activeZoomSource);
+    };
+
+    window.addEventListener('load', initUniversalTablePreviews);
+    window.addEventListener('resize', scaleAllUniversalPreviews);
+    document.addEventListener('DOMContentLoaded', () => {
+        initUniversalTablePreviews();
+        setTimeout(scaleAllUniversalPreviews, 250);
+    });
+})();
+</script>
+<!-- SINADAS UNIVERSAL TABLE PREVIEW & PRINT END -->
 </body>
 
 </html>

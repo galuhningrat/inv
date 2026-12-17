@@ -880,7 +880,7 @@
                 <h3 class="table-title">Riwayat Workflow</h3>
             </div>
             <div class="wf-mobile-timeline">
-                @foreach ($assetRequest->decisionEvents as $event)
+                @foreach ($assetRequest->decisionEvents->reject(fn($e) => in_array($e->action, ['item_rolled_over', 'service_item_rolled_over'], true)) as $event)
                     @php
                         $eventItem = $event->assetRequestItem ?? $event->serviceRequestItem;
                         $itemName = $eventItem?->item_name;
@@ -946,30 +946,28 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach ($assetRequest->decisionEvents as $event)
+                        @foreach ($assetRequest->decisionEvents->reject(fn($e) => in_array($e->action, ['item_rolled_over', 'service_item_rolled_over'], true)) as $event)
                             <tr>
                                 <td>{{ $event->created_at?->format('d F Y H:i') ?? '-' }}</td>
-                                <td>
+                                                                <td>
                                     @php
-                                        $eventItem = $event->assetRequestItem ?? $event->serviceRequestItem;
-                                        $eventAction = match ($event->action) {
-                                            'item_approved' => 'Item Disetujui',
-                                            'item_rejected' => 'Item Ditolak',
-                                            'item_deferred' => 'Item Ditangguhkan',
-                                            'service_item_approved' => 'Jasa Disetujui',
-                                            'service_item_rejected' => 'Jasa Ditolak',
-                                            'service_item_deferred' => 'Jasa Ditangguhkan',
-                                'verified' => 'Pengajuan Diverifikasi',
-                                            'request_decisions_completed' => 'Seluruh Keputusan Item Selesai',
-                                            'item_rolled_over' => 'Item Dialihkan (Rollover)',
-                                            'service_item_rolled_over' => 'Jasa Dialihkan (Rollover)',
-                                'rejected' => 'Ditolak',
-                                'disbursed' => 'Dana Dicairkan',
-                                'confirmed' => 'Penerimaan Fisik Dikonfirmasi',
-                                            default => str($event->action)->replace('_', ' ')->title(),
+                                        $rowItem = $event->assetRequestItem ?? $event->serviceRequestItem;
+                                        $rowItemName = $rowItem ? $rowItem->item_name : null;
+                                        $rowAction = (string) $event->action;
+                                        $rowText = match ($rowAction) {
+                                            'item_approved', 'service_item_approved' => $rowItemName ? "Asik! {$rowItemName} udah disetujui" : "Asik! Itemnya udah disetujui",
+                                            'item_rejected', 'service_item_rejected' => $rowItemName ? "Yah, {$rowItemName} belum bisa disetujui" : "Yah, itemnya belum bisa disetujui",
+                                            'item_deferred', 'service_item_deferred' => $rowItemName ? "{$rowItemName} ditunda dulu ya" : "Itemnya ditunda dulu ya",
+                                            'item_rolled_over', 'service_item_rolled_over' => $rowItemName ? "{$rowItemName} dialihin ke periode berikutnya" : "Itemnya dialihin ke periode berikutnya",
+                                            'verified' => "Oke, pengajuan udah dicek dan diverifikasi",
+                                            'rejected' => "Yah, pengajuannya belum bisa disetujui",
+                                            'disbursed' => "Sip, dananya udah cair nih",
+                                            'confirmed' => "Mantap, barangnya udah diterima",
+                                            'request_decisions_completed' => "Beres! Semua item udah selesai diputusin",
+                                            default => str($rowAction)->replace('_', ' ')->title(),
                                         };
                                     @endphp
-                                    {{ $eventSentence }}
+                                    {{ $rowText }}
                                 </td>
                                 <td>{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</td>
                                 <td>{{ $event->notes ?: '—' }}</td>

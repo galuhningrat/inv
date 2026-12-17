@@ -1,136 +1,389 @@
 @extends('layouts.app')
 
 @section('title', 'Perbandingan Penawaran')
+@section('page-title', 'Perbandingan Penawaran')
+
+@push('styles')
+<style>
+    .proc-body {
+        padding: 1.5rem 1.75rem;
+    }
+    .proc-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .proc-summary-card {
+        background: var(--light-bg, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        font-size: 0.88rem;
+    }
+    .proc-kv {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    .proc-kv-label {
+        color: var(--text-secondary, #64748b);
+        font-weight: 500;
+    }
+    .proc-kv-val {
+        font-weight: 700;
+        color: var(--text-primary);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Empty State */
+    .proc-empty-state {
+        text-align: center;
+        padding: 2.75rem 1.5rem;
+        background: var(--light-bg, #f8fafc);
+        border: 1.5px dashed var(--border-color, #cbd5e1);
+        border-radius: 14px;
+    }
+    .proc-empty-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 0.85rem;
+        border-radius: 14px;
+        background: rgba(37, 99, 235, 0.1);
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Desktop Matrix Table */
+    .proc-mobile-cards {
+        display: none;
+    }
+    .proc-matrix-table th,
+    .proc-matrix-table td {
+        padding: 0.75rem 0.9rem;
+        font-size: 0.85rem;
+        vertical-align: middle;
+        font-variant-numeric: tabular-nums;
+    }
+    .proc-row-muted {
+        background: var(--light-bg, #f8fafc);
+    }
+    .proc-row-total {
+        background: rgba(37, 99, 235, 0.08);
+    }
+    .proc-winner-banner {
+        background: rgba(16, 185, 129, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        border-radius: 12px;
+        padding: 1.15rem 1.35rem;
+        margin-top: 1.5rem;
+        color: #065f46;
+    }
+    body.dark-mode .proc-winner-banner {
+        color: #a7f3d0;
+    }
+
+    /* Modal */
+    .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+        justify-content: center;
+        align-items: center;
+        z-index: 10005;
+        padding: 1rem;
+    }
+    .modal-content {
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .modal-body { padding: 1.25rem; }
+    .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding: 0.9rem 1.25rem;
+        border-top: 1px solid var(--border-color);
+    }
+    .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.45rem;
+        cursor: pointer;
+        color: var(--text-secondary);
+        line-height: 1;
+    }
+
+    /* ==================== MOBILE ADAPTIVE (<= 768px) ==================== */
+    @media (max-width: 768px) {
+        .proc-header {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 0.75rem;
+            padding: 1rem !important;
+        }
+        .proc-header-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.45rem;
+            width: 100%;
+        }
+        .proc-header-actions .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 38px;
+            font-size: 0.82rem;
+        }
+        .proc-body {
+            padding: 1rem;
+        }
+        .proc-summary-grid {
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+        .proc-desktop-matrix {
+            display: none !important;
+        }
+        .proc-mobile-cards {
+            display: flex !important;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+        .proc-vendor-card {
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .proc-vendor-card.is-winner {
+            border: 2px solid #10b981;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, var(--card-bg, #ffffff) 60%);
+        }
+        .proc-vc-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px dashed var(--border-color, #cbd5e1);
+            margin-bottom: 0.65rem;
+        }
+        .proc-vc-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.82rem;
+        }
+        .proc-vc-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.45rem 0.65rem;
+            background: var(--light-bg, #f8fafc);
+            border-radius: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+        .proc-vc-totals {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            padding: 0.65rem 0.75rem;
+            background: rgba(37, 99, 235, 0.06);
+            border-radius: 9px;
+            font-size: 0.82rem;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 0.75rem;
+        }
+        .proc-vc-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        .proc-vc-actions .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 38px;
+            font-size: 0.82rem;
+        }
+    }
+</style>
+@endpush
 
 @section('content')
 <div class="data-table-container">
-    <div class="table-header">
-        <h3 class="table-title">Perbandingan Penawaran Vendor</h3>
-        <div style="display: flex; gap: 0.5rem;">
+    <div class="table-header proc-header">
+        <div>
+            <h3 class="table-title" style="margin: 0;">Perbandingan Penawaran Vendor</h3>
+            <p style="margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--text-secondary);">
+                Evaluasi harga dan penawaran vendor untuk {{ $assetRequest->request_id }}
+            </p>
+        </div>
+        <div class="proc-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             @can('create', [App\Models\ProcurementOffer::class, $assetRequest])
             <a href="{{ route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran</a>
             @endcan
             @can('view', $assetRequest)
-            <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">← Kembali ke Pengajuan</a>
+            <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Pengajuan</a>
             @endcan
         </div>
     </div>
 
-    <div style="padding: 2rem;">
-        <div style="background: #eff6ff; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div>
-                    <p style="margin: 0;"><strong>Pengajuan ID:</strong> {{ $assetRequest->request_id }}</p>
-                    <p style="margin: 0;"><strong>Pengaju:</strong> {{ $assetRequest->requester->name }}</p>
+    <div class="proc-body">
+        {{-- Kartu Ringkasan Pengajuan --}}
+        <div class="proc-summary-grid">
+            <div class="proc-summary-card">
+                <div class="proc-kv">
+                    <span class="proc-kv-label">Pengajuan ID</span>
+                    <span class="proc-kv-val">{{ $assetRequest->request_id }}</span>
                 </div>
-                <div>
-                    <p style="margin: 0;"><strong>Total Estimasi:</strong> Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</p>
-                    <p style="margin: 0;"><strong>Total Vendor:</strong> {{ $offers->count() }} Penawaran Masuk</p>
+                <div class="proc-kv">
+                    <span class="proc-kv-label">Pengaju</span>
+                    <span class="proc-kv-val">{{ $assetRequest->requester->name }}</span>
+                </div>
+            </div>
+            <div class="proc-summary-card">
+                <div class="proc-kv">
+                    <span class="proc-kv-label">Total Estimasi</span>
+                    <span class="proc-kv-val">Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</span>
+                </div>
+                <div class="proc-kv">
+                    <span class="proc-kv-label">Total Vendor</span>
+                    <span class="proc-kv-val">{{ $offers->count() }} Penawaran Masuk</span>
                 </div>
             </div>
         </div>
 
         @if($offers->isEmpty())
-        <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
-            <p style="font-size: 2rem;">📭</p>
-            <p>Belum ada penawaran vendor untuk pengajuan ini.</p>
+        <div class="proc-empty-state">
+            <div class="proc-empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </div>
+            <h4 style="margin: 0 0 0.35rem; font-size: 1rem; color: var(--text-primary);">Belum ada penawaran vendor</h4>
+            <p style="margin: 0 auto 1.15rem; max-width: 420px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;">
+                Belum ada penawaran vendor yang tercatat untuk pengajuan ini. Silakan masukkan minimal satu penawaran untuk mulai membandingkan harga.
+            </p>
+            @can('create', [App\Models\ProcurementOffer::class, $assetRequest])
+            <a href="{{ route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran Vendor</a>
+            @endcan
         </div>
         @else
-        <div class="table-wrapper">
-            <table class="data-table" style="min-width: 1000px;">
+
+        {{-- ==================== DESKTOP: MATRIKS PERBANDINGAN VENDOR ==================== --}}
+        <div class="table-wrapper proc-desktop-matrix">
+            <table class="data-table proc-matrix-table">
                 <thead>
                     <tr>
-                        <th style="width: 200px;">Komponen</th>
+                        <th style="min-width: 220px;">Komponen</th>
                         @foreach($offers as $offer)
-                        <th style="text-align: center; background: {{ $offer->is_selected ? '#d1fae5' : 'transparent' }};">
-                            <strong>{{ $offer->vendor_name }}</strong><br>
-                            <small style="font-weight: normal; color: var(--text-secondary);">
-                                {{ $offer->offer_number ?: 'Tanpa No. Surat' }}<br>
-                                Tgl: {{ $offer->offer_date->format('d/m/Y') }}
-                            </small>
+                        <th style="min-width: 195px; {{ $offer->is_selected ? 'background: rgba(16, 185, 129, 0.14);' : '' }}">
+                            <div style="font-weight: 800; color: var(--text-primary);">{{ $offer->vendor_name }}</div>
+                            <div style="font-size: 0.74rem; font-weight: 500; color: var(--text-secondary); margin-top: 0.15rem;">
+                                {{ $offer->offer_number ?: 'Tanpa No. Surat' }} &middot; {{ $offer->offer_date->format('d/m/Y') }}
+                            </div>
                             @if($offer->is_selected)
-                            <br><span class="status-badge available" style="margin-top: 0.5rem;">✅ TERPILIH</span>
+                            <div style="margin-top: 0.35rem;">
+                                <span class="status-badge available" style="font-size: 0.68rem;">TERPILIH</span>
+                            </div>
                             @endif
                         </th>
                         @endforeach
                     </tr>
                 </thead>
                 <tbody>
-                    {{-- Per Item --}}
                     @foreach($assetRequest->items as $reqItem)
                     <tr>
                         <td>
-                            {{ $reqItem->item_name }}<br>
-                            <small style="color: var(--text-secondary);">Qty: {{ $reqItem->quantity }} {{ $reqItem->unit }}</small>
+                            <div style="font-weight: 700;">{{ $reqItem->item_name }}</div>
+                            <div style="font-size: 0.76rem; color: var(--text-secondary);">{{ $reqItem->quantity }} {{ $reqItem->unit }}</div>
                         </td>
                         @foreach($offers as $offer)
                         @php
-                        $offerItem = $offer->items->where('asset_request_item_id', $reqItem->id)->first();
+                            $offerItem = $offer->items->where('asset_request_item_id', $reqItem->id)->first();
                         @endphp
-                        <td style="text-align: right;">
+                        <td>
                             @if($offerItem)
-                            <strong>Rp {{ number_format($offerItem->unit_price, 0, ',', '.') }}</strong> / unit<br>
-                            <small style="color: var(--text-secondary);">
-                                Subtotal: Rp {{ number_format($offerItem->subtotal, 0, ',', '.') }}
-                            </small>
+                                <div style="font-weight: 700;">Rp {{ number_format($offerItem->subtotal, 0, ',', '.') }}</div>
+                                <div style="font-size: 0.74rem; color: var(--text-secondary);">@ Rp {{ number_format($offerItem->unit_price, 0, ',', '.') }} / unit</div>
                             @else
-                            -
+                                <span style="color: var(--text-secondary);">-</span>
                             @endif
                         </td>
                         @endforeach
                     </tr>
                     @endforeach
 
-                    {{-- Ringkasan Biaya --}}
-                    <tr style="background: #f8fafc;">
+                    <tr class="proc-row-muted">
                         <td><strong>Pajak Keseluruhan</strong></td>
                         @foreach($offers as $offer)
-                        <td style="text-align: right;">Rp {{ number_format($offer->tax_amount, 0, ',', '.') }}</td>
+                        <td><strong>Rp {{ number_format($offer->tax_amount, 0, ',', '.') }}</strong></td>
                         @endforeach
                     </tr>
-                    <tr style="background: #f8fafc;">
+                    <tr class="proc-row-muted">
                         <td><strong>Ongkos Kirim</strong></td>
                         @foreach($offers as $offer)
-                        <td style="text-align: right;">Rp {{ number_format($offer->shipping_cost, 0, ',', '.') }}</td>
+                        <td><strong>Rp {{ number_format($offer->shipping_cost, 0, ',', '.') }}</strong></td>
                         @endforeach
                     </tr>
-                    <tr style="background: #e2e8f0;">
-                        <td><strong>TOTAL PENAWARAN</strong></td>
+                    <tr class="proc-row-total">
+                        <td><strong style="color: #1d4ed8;">TOTAL PENAWARAN</strong></td>
                         @foreach($offers as $offer)
-                        <td style="text-align: right; font-size: 1.1rem; color: var(--primary-color);">
-                            <strong>Rp {{ number_format($offer->total_price, 0, ',', '.') }}</strong>
+                        <td>
+                            <strong style="font-size: 0.96rem; color: {{ $offer->is_selected ? '#059669' : '#1d4ed8' }};">
+                                Rp {{ number_format($offer->total_price, 0, ',', '.') }}
+                            </strong>
                         </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <td><strong>Dokumen</strong></td>
+                        <td><strong>Dokumen Penawaran</strong></td>
                         @foreach($offers as $offer)
-                        <td style="text-align: center;">
+                        <td>
                             @if($offer->quotation_file)
-                            @can('download', $offer)
-                            <a href="{{ route('procurement.download-quotation', $offer) }}" target="_blank" class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.25rem 0.5rem;">📄 Lihat</a>
+                                @can('download', $offer)
+                                <a href="{{ route('procurement.download', $offer) }}" class="btn btn-secondary" style="padding: 0.3rem 0.65rem; font-size: 0.76rem;">Unduh Dokumen</a>
+                                @else
+                                <span style="font-size: 0.78rem; color: var(--text-secondary);">Tersedia</span>
+                                @endcan
                             @else
-                            -
-                            @endcan
-                            @else
-                            -
+                                <span style="font-size: 0.78rem; color: var(--text-secondary);">Tidak ada file</span>
                             @endif
                         </td>
                         @endforeach
                     </tr>
-
-                    {{-- Aksi Penetapan --}}
                     @if(!$offers->contains('is_selected', true))
                     <tr>
-                        <td><strong>Aksi</strong></td>
+                        <td><strong>Keputusan</strong></td>
                         @foreach($offers as $offer)
-                        <td style="text-align: center;">
+                        <td>
                             @can('select', $offer)
-                            <button type="button" class="btn btn-success" onclick="showSelectModal({{ $offer->id }}, '{{ $offer->vendor_name }}')">
+                            <button type="button" class="btn btn-success" style="padding: 0.35rem 0.7rem; font-size: 0.78rem;" onclick="showSelectModal({{ $offer->id }}, '{{ addslashes($offer->vendor_name) }}')">
                                 Pilih Vendor Ini
                             </button>
                             @else
-                            -
+                            <span style="font-size: 0.78rem; color: var(--text-secondary);">Menunggu penetapan</span>
                             @endcan
                         </td>
                         @endforeach
@@ -140,36 +393,117 @@
             </table>
         </div>
 
-        {{-- Tampilkan Alasan jika sudah dipilih --}}
+        {{-- ==================== MOBILE: KARTU PERBANDINGAN PER VENDOR ==================== --}}
+        <div class="proc-mobile-cards">
+            @foreach($offers as $offer)
+            <div class="proc-vendor-card {{ $offer->is_selected ? 'is-winner' : '' }}">
+                <div class="proc-vc-head">
+                    <div>
+                        <div style="font-weight: 800; font-size: 0.95rem; color: var(--text-primary);">{{ $offer->vendor_name }}</div>
+                        <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 0.15rem;">
+                            {{ $offer->offer_number ?: 'Tanpa No. Surat' }} &middot; {{ $offer->offer_date->format('d/m/Y') }}
+                        </div>
+                    </div>
+                    @if($offer->is_selected)
+                    <span class="status-badge available" style="font-size: 0.68rem;">TERPILIH</span>
+                    @endif
+                </div>
+
+                <div class="proc-vc-items">
+                    @foreach($assetRequest->items as $reqItem)
+                    @php
+                        $offerItem = $offer->items->where('asset_request_item_id', $reqItem->id)->first();
+                    @endphp
+                    <div class="proc-vc-item-row">
+                        <div>
+                            <div style="font-weight: 700;">{{ $reqItem->item_name }}</div>
+                            <div style="font-size: 0.73rem; color: var(--text-secondary);">{{ $reqItem->quantity }} {{ $reqItem->unit }}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            @if($offerItem)
+                                <div style="font-weight: 700;">Rp {{ number_format($offerItem->subtotal, 0, ',', '.') }}</div>
+                                <div style="font-size: 0.72rem; color: var(--text-secondary);">@ Rp {{ number_format($offerItem->unit_price, 0, ',', '.') }}</div>
+                            @else
+                                <span>-</span>
+                            @endif
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+
+                <div class="proc-vc-totals">
+                    <div class="proc-kv">
+                        <span class="proc-kv-label">Pajak</span>
+                        <span class="proc-kv-val">Rp {{ number_format($offer->tax_amount, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="proc-kv">
+                        <span class="proc-kv-label">Ongkos Kirim</span>
+                        <span class="proc-kv-val">Rp {{ number_format($offer->shipping_cost, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="proc-kv" style="padding-top: 0.3rem; border-top: 1px dashed rgba(37, 99, 235, 0.25);">
+                        <strong style="color: #1d4ed8;">Total Penawaran</strong>
+                        <strong style="font-size: 0.94rem; color: {{ $offer->is_selected ? '#059669' : '#1d4ed8' }};">
+                            Rp {{ number_format($offer->total_price, 0, ',', '.') }}
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="proc-vc-actions">
+                    @if($offer->quotation_file)
+                        @can('download', $offer)
+                        <a href="{{ route('procurement.download', $offer) }}" class="btn btn-secondary">Unduh Dokumen Penawaran</a>
+                        @endcan
+                    @endif
+                    @if(!$offers->contains('is_selected', true))
+                        @can('select', $offer)
+                        <button type="button" class="btn btn-success" onclick="showSelectModal({{ $offer->id }}, '{{ addslashes($offer->vendor_name) }}')">
+                            Pilih Vendor Ini
+                        </button>
+                        @endcan
+                    @endif
+                </div>
+            </div>
+            @endforeach
+        </div>
+
+        {{-- Banner Vendor Terpilih --}}
         @php $selected = $offers->where('is_selected', true)->first(); @endphp
         @if($selected)
-        <div style="background: #ecfdf5; border: 1px solid #10b981; border-radius: 8px; padding: 1.5rem; margin-top: 2rem;">
-            <h4 style="margin: 0 0 0.5rem; color: #065f46;">✅ Vendor Terpilih: {{ $selected->vendor_name }}</h4>
-            <p style="margin: 0; color: #065f46;"><strong>Alasan Pemilihan:</strong> {{ $selected->selection_reason }}</p>
-            <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: #047857;">
-                Ditetapkan oleh: {{ $selected->selector->name ?? '-' }} pada {{ $selected->selected_at->format('d F Y H:i') }}
-            </p>
+        <div class="proc-winner-banner">
+            <div style="font-weight: 800; font-size: 0.95rem; margin-bottom: 0.35rem;">
+                Vendor Terpilih: {{ $selected->vendor_name }}
+            </div>
+            <div style="font-size: 0.85rem; margin-bottom: 0.3rem;">
+                <strong>Alasan Pemilihan:</strong> {{ $selected->selection_reason }}
+            </div>
+            <div style="font-size: 0.78rem; opacity: 0.85;">
+                Ditetapkan oleh {{ $selected->selector->name ?? '-' }} pada {{ $selected->selected_at->format('d F Y H:i') }}
+            </div>
         </div>
         @endif
         @endif
     </div>
 </div>
 
-{{-- Modal Penetapan --}}
+{{-- Modal Penetapan Vendor --}}
 <div id="selectModal" class="modal" style="display: none;">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 class="modal-title">Tetapkan Vendor</h3>
-            <button class="close-modal" onclick="closeSelectModal()">×</button>
+            <h3 style="margin: 0; font-size: 1rem;">Tetapkan Vendor</h3>
+            <button type="button" class="close-modal" onclick="closeSelectModal()">&times;</button>
         </div>
         <form id="selectForm" method="POST">
             @csrf
             <div class="modal-body">
-                <p>Anda akan menetapkan <strong id="vendorNameDisplay"></strong> sebagai vendor pemenang.</p>
-                <div class="form-group">
-                    <label>Alasan Pemilihan <span style="color:red;">*</span></label>
-                    <textarea name="selection_reason" class="form-control" rows="3" required placeholder="Jelaskan alasan memilih vendor ini (misal: kualitas terbaik, garansi lebih lama, atau termurah)."></textarea>
-                    <small style="color: var(--text-secondary);">Wajib diisi, terutama jika memilih vendor yang bukan termurah.</small>
+                <p style="margin: 0 0 0.85rem; font-size: 0.88rem;">
+                    Anda akan menetapkan <strong id="vendorNameDisplay"></strong> sebagai vendor pemenang.
+                </p>
+                <div class="form-group" style="margin: 0;">
+                    <label class="form-label">Alasan Pemilihan *</label>
+                    <textarea name="selection_reason" class="form-control" rows="3" required></textarea>
+                    <small style="color: var(--text-secondary); display: block; margin-top: 0.3rem;">
+                        Wajib diisi sebagai dasar pertanggungjawaban pengadaan.
+                    </small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -183,14 +517,13 @@
 
 @push('scripts')
 <script>
-    function showSelectModal(offerId, vendorName) {
-        document.getElementById('selectForm').action = `/procurement/${offerId}/select`;
-        document.getElementById('vendorNameDisplay').innerText = vendorName;
-        document.getElementById('selectModal').style.display = 'flex';
-    }
-
-    function closeSelectModal() {
-        document.getElementById('selectModal').style.display = 'none';
-    }
+function showSelectModal(offerId, vendorName) {
+    document.getElementById('selectForm').action = `/procurement/${offerId}/select`;
+    document.getElementById('vendorNameDisplay').innerText = vendorName;
+    document.getElementById('selectModal').style.display = 'flex';
+}
+function closeSelectModal() {
+    document.getElementById('selectModal').style.display = 'none';
+}
 </script>
 @endpush

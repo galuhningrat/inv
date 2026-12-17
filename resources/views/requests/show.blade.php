@@ -956,7 +956,11 @@
         </tr>
         <tr>
             <td>Estimasi Anggaran Total</td>
-            <td><strong>Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</strong></td>
+            <td>Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</td>
+        </tr>
+        <tr>
+            <td>Anggaran Disetujui</td>
+            <td><strong style="color: #15803d;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</strong></td>
         </tr>
         <tr>
             <td>Jenis Barang</td>
@@ -1239,11 +1243,11 @@
         </div>
     @endif
 
-    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; align-items: center;">
+            @if (in_array($assetRequest->status, ['Disetujui', 'Dana Cair']))
             @can('show-procurement-offer-management-link')
                 @can('viewAny', [App\Models\ProcurementOffer::class, $assetRequest])
-                    <a href="{{ route('procurement.index', $assetRequest) }}" class="btn btn-primary">💰 Kelola Penawaran Vendor</a>
+                    <a href="{{ route('procurement.index', $assetRequest) }}" class="btn btn-secondary">Kelola Penawaran Vendor</a>
                 @endcan
             @endcan
         @endif
@@ -1290,7 +1294,7 @@
         @can('confirmPhysical', $assetRequest)
             <form method="POST" action="{{ route('requests.confirm', $assetRequest) }}">
                 @csrf
-                <button type="submit" class="btn btn-primary">✓ Konfirmasi Fisik</button>
+                <button type="submit" class="btn btn-success" onclick="return confirm('Konfirmasi seluruh barang yang disetujui telah diterima secara fisik?')">✓ Konfirmasi Fisik</button>
             </form>
         @endcan
 

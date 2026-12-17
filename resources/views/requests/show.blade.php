@@ -669,6 +669,126 @@
             word-break: break-word;
         }
     }
+    .stti-mobile-items {
+        display: none;
+    }
+    @media screen and (max-width: 768px) {
+        .stti-desktop-items-wrap {
+            display: none !important;
+        }
+        .stti-mobile-items {
+            display: flex !important;
+            flex-direction: column;
+            gap: 0.6rem;
+            margin-bottom: 1.25rem;
+        }
+        .stti-m-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 0.7rem 0.8rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .stti-m-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .stti-m-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.35;
+        }
+        .stti-m-num {
+            color: #2563eb;
+            margin-right: 0.2rem;
+        }
+        .stti-m-spec {
+            font-size: 0.77rem;
+            color: #475569;
+            margin-top: 0.2rem;
+            line-height: 1.35;
+        }
+        .stti-m-calc {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.45rem;
+            padding-top: 0.4rem;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.78rem;
+            color: #334155;
+            font-variant-numeric: tabular-nums;
+        }
+        .stti-m-calc strong {
+            font-size: 0.86rem;
+            color: #0f172a;
+        }
+        .stti-m-reason {
+            margin-top: 0.3rem;
+            font-size: 0.74rem;
+            color: #64748b;
+            font-style: italic;
+        }
+        .stti-m-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0.9rem;
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 9px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #1e3a8a;
+            font-variant-numeric: tabular-nums;
+        }
+        .stti-m-total strong {
+            font-size: 0.98rem;
+        }
+        /* Rapikan tabel identitas atas agar tidak terpotong di tepi kiri/kanan HP */
+        .stti-info-table {
+            font-size: 0.76rem !important;
+        }
+        .stti-info-table td:first-child {
+            width: 36% !important;
+            padding: 0.4rem 0.45rem !important;
+        }
+        .stti-info-table td:last-child {
+            width: 64% !important;
+            padding: 0.4rem 0.45rem !important;
+        }
+        /* Susun tanda tangan tetap 3 kolom sejajar kompak di kaki surat mobile */
+        .stti-signatures {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.4rem !important;
+            margin-top: 1.1rem !important;
+            font-size: 0.72rem !important;
+        }
+        .stti-sig-col {
+            min-height: 78px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+        }
+        .stti-sig-name {
+            margin-top: 1.75rem !important;
+            font-size: 0.74rem !important;
+        }
+    }
+    @media print {
+        .stti-mobile-items {
+            display: none !important;
+        }
+        .stti-desktop-items-wrap {
+            display: block !important;
+        }
+    }
 </style>
 @endpush
 
@@ -799,7 +919,67 @@
 
     {{-- TABEL RINCIAN BARANG YANG DIBUTUHKAN --}}
     <div class="stti-section-label">RINCIAN BARANG YANG DIBUTUHKAN</div>
-    <div class="table-wrapper" style="overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:1.5rem;">
+
+    <div class="stti-mobile-items no-print">
+        @php $mNo = 1; @endphp
+        @foreach ($allItems as $item)
+            @php
+                $st = strtolower(trim((string) ($item->approval_status ?? 'pending')));
+                $badgeCls = match ($st) {
+                    'approved' => 'available',
+                    'rejected' => 'maintenance',
+                    'deferred' => 'borrowed',
+                    default => 'pending',
+                };
+            @endphp
+            <div class="stti-m-item">
+                <div class="stti-m-head">
+                    <div class="stti-m-title">
+                        <span class="stti-m-num">{{ $mNo++ }}.</span>
+                        <span>{{ $item->item_name }}</span>
+                    </div>
+                    @if ($st !== 'pending')
+                        <span class="status-badge {{ $badgeCls }}" style="font-size: 0.68rem;">{{ $item->approval_status_label }}</span>
+                    @endif
+                </div>
+                @if ($item->specification)
+                    <div class="stti-m-spec">{{ $item->specification }}</div>
+                @endif
+                <div class="stti-m-calc">
+                    <span>{{ $item->quantity }} {{ $item->unit }} &times; {{ $item->estimated_price_per_unit ? 'Rp ' . number_format($item->estimated_price_per_unit, 0, ',', '.') : '-' }}</span>
+                    <strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong>
+                </div>
+                <div class="stti-m-reason">
+                    {{ $item->reason ?: $assetRequest->reason }}
+                </div>
+            </div>
+        @endforeach
+
+        @foreach ($allServices as $srv)
+            <div class="stti-m-item">
+                <div class="stti-m-head">
+                    <div class="stti-m-title">
+                        <span class="stti-m-num">{{ $mNo++ }}.</span>
+                        <span>{{ $srv->item_name }} <em>(Jasa)</em></span>
+                    </div>
+                </div>
+                <div class="stti-m-calc">
+                    <span>{{ $srv->quantity }} {{ $srv->unit }} &times; {{ $srv->estimated_price_per_unit ? 'Rp ' . number_format($srv->estimated_price_per_unit, 0, ',', '.') : '-' }}</span>
+                    <strong>Rp {{ number_format($srv->subtotal, 0, ',', '.') }}</strong>
+                </div>
+                <div class="stti-m-reason">
+                    {{ $srv->reason ?: $assetRequest->reason }}
+                </div>
+            </div>
+        @endforeach
+
+        <div class="stti-m-total">
+            <span>TOTAL ESTIMASI</span>
+            <strong>Rp {{ number_format($assetRequest->total_estimated_price, 0, ',', '.') }}</strong>
+        </div>
+    </div>
+
+    <div class="table-wrapper stti-desktop-items-wrap" style="overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:1.5rem;">
     <table class="stti-items-table" style="margin-bottom:0;">
         <thead>
             <tr>

@@ -883,20 +883,18 @@
                 @foreach ($assetRequest->decisionEvents as $event)
                     @php
                         $eventItem = $event->assetRequestItem ?? $event->serviceRequestItem;
+                        $itemName = $eventItem?->item_name;
                         $act = (string) $event->action;
-                        $eventAction = match ($act) {
-                            'item_approved' => 'Item Disetujui',
-                            'item_rejected' => 'Item Ditolak',
-                            'item_deferred' => 'Item Ditangguhkan',
-                            'service_item_approved' => 'Jasa Disetujui',
-                            'service_item_rejected' => 'Jasa Ditolak',
-                            'service_item_deferred' => 'Jasa Ditangguhkan',
-                            'verified' => 'Pengajuan Diverifikasi',
-                            'rejected' => 'Pengajuan Ditolak',
-                            'disbursed' => 'Dana Dicairkan',
-                            'confirmed' => 'Penerimaan Fisik Dikonfirmasi',
-                            'request_decisions_completed' => 'Seluruh Keputusan Item Selesai',
-                            'item_rolled_over', 'service_item_rolled_over' => 'Item Dialihkan (Rollover)',
+                        $eventSentence = match ($act) {
+                            'item_approved', 'service_item_approved' => $itemName ? "Asik! {$itemName} udah disetujui" : "Asik! Itemnya udah disetujui",
+                            'item_rejected', 'service_item_rejected' => $itemName ? "Yah, {$itemName} belum bisa disetujui" : "Yah, itemnya belum bisa disetujui",
+                            'item_deferred', 'service_item_deferred' => $itemName ? "{$itemName} ditunda dulu ya" : "Itemnya ditunda dulu ya",
+                            'item_rolled_over', 'service_item_rolled_over' => $itemName ? "{$itemName} dialihin ke periode berikutnya" : "Itemnya dialihin ke periode berikutnya",
+                            'verified' => "Oke, pengajuan udah dicek dan diverifikasi",
+                            'rejected' => "Yah, pengajuannya belum bisa disetujui",
+                            'disbursed' => "Sip, dananya udah cair nih",
+                            'confirmed' => "Mantap, barangnya udah diterima",
+                            'request_decisions_completed' => "Beres! Semua item udah selesai diputusin",
                             default => str($act)->replace('_', ' ')->title(),
                         };
                         $tone = match (true) {
@@ -929,7 +927,7 @@
                                     {{ $actorName }}
                                 </span>
                             </div>
-                            <div class="wf-step-heading">{{ $eventItem ? $eventAction . ' - ' . $eventItem->item_name : $eventAction }}</div>
+                            <div class="wf-step-heading">{{ $eventSentence }}</div>
                             @if ($event->notes && trim($event->notes) !== '-')
                                 <div class="wf-step-quote">“{{ $event->notes }}”</div>
                             @endif
@@ -971,7 +969,7 @@
                                             default => str($event->action)->replace('_', ' ')->title(),
                                         };
                                     @endphp
-                                    {{ $eventItem ? $eventAction . ' - ' . $eventItem->item_name : $eventAction }}
+                                    {{ $eventSentence }}
                                 </td>
                                 <td>{{ optional($event->actor)->name ?? 'Pengguna dihapus' }}</td>
                                 <td>{{ $event->notes ?: '—' }}</td>

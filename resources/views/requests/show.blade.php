@@ -929,6 +929,25 @@
             margin-top: 3.6rem !important;
         }
     }
+    .req-digital-sig-img {
+        max-height: 64px;
+        max-width: 170px;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto 0.2rem;
+    }
+    .req-sig-meta {
+        font-size: 0.7rem;
+        color: #475569;
+        line-height: 1.25;
+    }
+    @media print {
+        .req-digital-sig-img,
+        .req-sig-meta,
+        .req-sig-missing {
+            display: none !important;
+        }
+    }
 </style>
 @endpush
 

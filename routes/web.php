@@ -40,6 +40,7 @@ Route::get('/scan/{token}', [QrCodeScanController::class, 'show'])
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/signature', [ProfileController::class, 'updateSignature'])->name('profile.signature.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->middleware('throttle:5,1')->name('profile.password.update');
     Route::get('/profile/notifications', [ProfileEmailNotificationController::class, 'show'])->name('profile.notifications.edit');

@@ -20,6 +20,7 @@ class User extends Authenticatable
         'password',
         'level',
         'avatar',
+        'signature_path',
         'status',
         'unit_id',
     ];
@@ -69,6 +70,18 @@ class User extends Authenticatable
         );
     }
 
+    protected function signatureUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                if ($this->signature_path && Storage::disk('public')->exists($this->signature_path)) {
+                    return Storage::url($this->signature_path);
+                }
+
+                return null;
+            },
+        );
+    }
     public function assetRequests()
     {
         return $this->hasMany(AssetRequest::class, 'requester_id');

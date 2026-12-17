@@ -59,6 +59,62 @@
         .profile-form-actions { justify-content: stretch; }
         .profile-form-actions .btn { flex: 1; min-height: 44px; }
     }
+    .sig-pad-shell {
+        border: 1.5px dashed #94a3b8;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 0.75rem;
+        margin-top: 0.5rem;
+    }
+    .sig-pad-canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 190px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+        touch-action: none;
+    }
+    .sig-pad-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+    }
+    .sig-pad-baseline {
+        position: absolute;
+        left: 10%;
+        right: 10%;
+        bottom: 34px;
+        border-bottom: 1px dashed #cbd5e1;
+        pointer-events: none;
+    }
+    .sig-saved-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: #ffffff;
+        margin-bottom: 0.75rem;
+    }
+    .sig-saved-box img {
+        max-height: 115px;
+        max-width: 100%;
+        object-fit: contain;
+    }
+    .sig-pad-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+    }
 </style>
 @endpush
 
@@ -77,10 +133,10 @@
         <img class="profile-avatar" src="{{ $user->avatar_url }}" alt="Foto profil {{ $user->name }}">
         <div class="profile-hero-copy">
             <h2>{{ $user->name }}</h2>
-            <p>{{ '@' . $user->username }} · {{ $user->email }}</p>
+            <p>{{ '@' . $user->username }} - {{ $user->email }}</p>
             <span class="profile-role-pill">{{ $user->level }}</span>
             @if ($user->unit)
-                <p>{{ $user->unit->type }} · {{ $user->unit->name }}</p>
+                <p>{{ $user->unit->type }} - {{ $user->unit->name }}</p>
             @endif
         </div>
     </section>
@@ -88,6 +144,7 @@
     <div class="profile-layout">
         <nav class="profile-section-nav profile-card" aria-label="Bagian profil">
             <a href="#identity">Ringkasan &amp; Identitas</a>
+            <a href="#signature">Tanda Tangan Digital</a>
             <a href="#security">Keamanan Akun</a>
             <a href="#notifications">Pengaturan Email</a>
             <a href="#preferences">Preferensi Tampilan</a>
@@ -125,6 +182,56 @@
                     </div>
                     <div class="profile-form-actions"><button class="btn btn-primary" type="submit">Simpan identitas</button></div>
                 </form>
+            </section>
+
+                        <section class="profile-card" id="signature" aria-labelledby="signature-heading">
+                <h2 id="signature-heading">Tanda Tangan Digital</h2>
+                <p class="profile-card-intro">
+                    Goreskan tanda tangan Anda menggunakan mouse (di desktop) atau jari (di ponsel). Tanda tangan ini akan otomatis terpasang pada dokumen pengajuan digital Anda dan tidak ikut tercetak pada versi kertas fisik.
+                </p>
+
+                @if ($user->signature_url)
+                    <div id="savedSignaturePanel">
+                        <div class="sig-saved-box">
+                            <img src="{{ $user->signature_url }}" alt="Tanda tangan digital {{ $user->name }}">
+                            <span style="margin-top: 0.45rem; font-size: 0.76rem; font-weight: 600; color: #047857;">
+                                Tanda tangan digital aktif dan siap digunakan
+                            </span>
+                        </div>
+                        <div class="profile-form-actions" style="margin-top: 0.5rem;">
+                            <button type="button" class="btn btn-secondary" onclick="openSignatureEditor()">Edit / Ulangi Tanda Tangan</button>
+                        </div>
+                    </div>
+                @endif
+
+                <div id="signatureEditorPanel" style="{{ $user->signature_url ? 'display: none;' : '' }}">
+                    <form id="signatureForm" method="POST" action="{{ route('profile.signature.update') }}">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="signature_data" id="signatureDataInput">
+
+                        <div class="sig-pad-shell">
+                            <div class="sig-pad-canvas-wrap">
+                                <canvas id="signatureCanvas" class="sig-pad-canvas"></canvas>
+                                <div class="sig-pad-baseline"></div>
+                            </div>
+                            <div class="sig-pad-toolbar">
+                                <span style="font-size: 0.78rem; color: #64748b;">Goreskan tanda tangan di atas garis bantu</span>
+                                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-secondary" onclick="clearSignaturePad()">Ulangi Goresan</button>
+                                    @if ($user->signature_url)
+                                        <button type="button" class="btn btn-secondary" onclick="cancelSignatureEditor()">Batal Edit</button>
+                                    @endif
+                                    <button type="submit" class="btn btn-primary">Simpan Tanda Tangan</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        @error('signature_data')
+                            <div style="color: #dc2626; font-size: 0.8rem; margin-top: 0.45rem;">{{ $message }}</div>
+                        @enderror
+                    </form>
+                </div>
             </section>
 
             <section class="profile-card" id="security" aria-labelledby="security-heading">
@@ -165,7 +272,7 @@
                 <div class="profile-theme-row">
                     <div>
                         <strong>Tema aplikasi</strong>
-                        <p id="profile-theme-state">Memuat preferensi tema…</p>
+                        <p id="profile-theme-state">Memuat preferensi tema...</p>
                     </div>
                     <button type="button" class="btn btn-secondary" id="profile-theme-toggle" onclick="toggleDarkMode()" aria-pressed="false">Ganti tema</button>
                 </div>

@@ -413,7 +413,7 @@
             padding: 0.75rem !important;
             background: var(--light-bg, #f8fafc) !important;
             border: 1px solid var(--border-color, #e2e8f0) !important;
-            border-radius: 10px !important;
+            border-radius: 10px !important; box-sizing: border-box !important; max-width: 100% !important;
         }
         .workflow-actions-bar > form:has(button.btn-primary) {
             order: 1 !important;
@@ -443,9 +443,13 @@
         }
     }
     @media (max-width: 768px) {
+        .workflow-history-card,
         .workflow-history-card .table-wrapper {
-            padding: 0.75rem 0.9rem !important;
-            overflow: visible !important;
+            padding: 0.75rem 0.85rem !important;
+            overflow-x: hidden !important;
+            max-width: 100% !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
         }
         .workflow-history-card .data-table,
         .workflow-history-card .data-table tbody,
@@ -464,7 +468,7 @@
             background: var(--light-bg, #f8fafc) !important;
             border: 1px solid var(--border-color, #e2e8f0) !important;
             border-left: 3.5px solid #2563eb !important;
-            border-radius: 10px !important;
+            border-radius: 10px !important; box-sizing: border-box !important; max-width: 100% !important;
             padding: 0.75rem 0.85rem !important;
             margin-bottom: 0.65rem !important;
         }

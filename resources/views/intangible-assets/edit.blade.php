@@ -41,21 +41,37 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="status">Status Administratif <span style="color:red;">*</span></label>
-                        @php $currentStatus = old('status', $intangibleAsset->status); @endphp
+                        @php
+                            $currentStatus = old('status', $intangibleAsset->status);
+                            $isExpiredLocked = ($intangibleAsset->status === 'Kadaluarsa' || ($intangibleAsset->expiry_date && $intangibleAsset->expiry_date->isPast()))
+                                && auth()->user()?->level !== 'Admin';
+                        @endphp
                         <select id="status" name="status" class="form-control" required>
-                            <option value="Aktif" {{ $currentStatus === 'Aktif' ? 'selected' : '' }}>Aktif</option>
-                            <option value="Belum Aktif" {{ $currentStatus === 'Belum Aktif' ? 'selected' : '' }}>Belum Aktif
+                            <option value="Aktif" {{ $currentStatus === 'Aktif' ? 'selected' : '' }} {{ $isExpiredLocked ? 'disabled' : '' }}>
+                                Aktif {{ $isExpiredLocked ? '(Terkunci — Wajib Melalui Pengajuan Perpanjangan)' : '' }}
                             </option>
-                            <option value="Ditangguhkan" {{ $currentStatus === 'Ditangguhkan' ? 'selected' : '' }}>
-                                Ditangguhkan</option>
-                            <option value="Dihentikan" {{ $currentStatus === 'Dihentikan' ? 'selected' : '' }}>Dihentikan
-                            </option>
-                            <option value="Kadaluarsa" {{ $currentStatus === 'Kadaluarsa' ? 'selected' : '' }}>Kadaluarsa
-                            </option>
+                            <option value="Belum Aktif" {{ $currentStatus === 'Belum Aktif' ? 'selected' : '' }}>Belum Aktif</option>
+                            <option value="Ditangguhkan" {{ $currentStatus === 'Ditangguhkan' ? 'selected' : '' }}>Ditangguhkan</option>
+                            <option value="Dihentikan" {{ $currentStatus === 'Dihentikan' ? 'selected' : '' }}>Dihentikan</option>
+                            <option value="Kadaluarsa" {{ $currentStatus === 'Kadaluarsa' ? 'selected' : '' }}>Kadaluarsa</option>
                         </select>
-                        <small style="display: block; margin-top: 0.25rem; color: #64748b; font-size: 0.8rem;">
-                            Status operasional/administratif (terpisah dari status masa berlaku otomatis).
-                        </small>
+                        @error('status')
+                            <div style="color: #dc2626; font-size: 0.8rem; margin-top: 0.35rem; font-weight: 600;">{{ $message }}</div>
+                        @enderror
+                        @if ($isExpiredLocked)
+                            <div style="margin-top: 0.55rem; padding: 0.65rem 0.85rem; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; font-size: 0.8rem; color: #92400e; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                                <span>Aset sudah kedaluwarsa. Untuk mengaktifkan kembali, ajukan perpanjangan melalui alur persetujuan terlebih dahulu.</span>
+                                @can('create', App\Models\AssetRequest::class)
+                                    <a href="{{ route('requests.create', ['renew_intangible' => $intangibleAsset->id]) }}" class="btn btn-primary" style="padding: 0.32rem 0.7rem; font-size: 0.76rem; white-space: nowrap;">
+                                        Ajukan Perpanjangan
+                                    </a>
+                                @endcan
+                            </div>
+                        @else
+                            <small style="display: block; margin-top: 0.25rem; color: #64748b; font-size: 0.8rem;">
+                                Status operasional/administratif (terpisah dari status masa berlaku otomatis).
+                            </small>
+                        @endif
                     </div>
                 </div>
 

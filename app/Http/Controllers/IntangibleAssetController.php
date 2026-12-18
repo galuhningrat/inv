@@ -299,7 +299,23 @@ class IntangibleAssetController extends Controller
 
     public function edit(IntangibleAsset $intangibleAsset)
     {
-        $this->authorize('update', $intangibleAsset);
+                $this->authorize('update', $intangibleAsset);
+
+        $wasExpired = $intangibleAsset->status === 'Kadaluarsa'
+            || ($intangibleAsset->expiry_date && $intangibleAsset->expiry_date->isPast());
+        $isNonAdmin = ! in_array($request->user()?->level, ['Admin'], true);
+        if ($wasExpired && $isNonAdmin && $request->input('status') === 'Aktif') {
+            $linkedRequestId = (int) $request->input('asset_request_id');
+            $hasCompletedRenewal = $linkedRequestId > 0 && \App\Models\AssetRequest::whereKey($linkedRequestId)
+                ->whereIn('status', ['Dikonfirmasi', 'Diterima', 'Selesai'])
+                ->exists();
+
+            if (! $hasCompletedRenewal) {
+                return back()->withInput()->withErrors([
+                    'status' => 'Aset yang sudah kedaluwarsa tidak dapat diaktifkan kembali secara manual. Silakan ajukan perpanjangan terlebih dahulu melalui tombol Perpanjang.',
+                ]);
+            }
+        }
 
         $units = Unit::whereNotNull('category')->orderBy('category')->orderBy('name')->get();
         $fundingSources = IntangibleAsset::FUNDING_SOURCES;
@@ -334,7 +350,23 @@ class IntangibleAssetController extends Controller
 
     public function update(Request $request, IntangibleAsset $intangibleAsset)
     {
-        $this->authorize('update', $intangibleAsset);
+                $this->authorize('update', $intangibleAsset);
+
+        $wasExpired = $intangibleAsset->status === 'Kadaluarsa'
+            || ($intangibleAsset->expiry_date && $intangibleAsset->expiry_date->isPast());
+        $isNonAdmin = ! in_array($request->user()?->level, ['Admin'], true);
+        if ($wasExpired && $isNonAdmin && $request->input('status') === 'Aktif') {
+            $linkedRequestId = (int) $request->input('asset_request_id');
+            $hasCompletedRenewal = $linkedRequestId > 0 && \App\Models\AssetRequest::whereKey($linkedRequestId)
+                ->whereIn('status', ['Dikonfirmasi', 'Diterima', 'Selesai'])
+                ->exists();
+
+            if (! $hasCompletedRenewal) {
+                return back()->withInput()->withErrors([
+                    'status' => 'Aset yang sudah kedaluwarsa tidak dapat diaktifkan kembali secara manual. Silakan ajukan perpanjangan terlebih dahulu melalui tombol Perpanjang.',
+                ]);
+            }
+        }
 
         $category = $request->input('category');
         $schema = IntangibleAsset::getSchema($category);

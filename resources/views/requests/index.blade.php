@@ -293,34 +293,34 @@
             </div>
         </div>
 
-        <div id="catalogStage2" class="catalog-stage" style="display: none;">
+                <div id="catalogStage2" class="catalog-stage" style="display: none;">
             <button type="button" class="catalog-back" onclick="showTypeStage()">&larr; Kembali ke pilihan kategori</button>
             <div class="catalog-grid catalog-grid-sm">
-                <a href="{{ route('requests.create', ['type' => 'jasa', 'category' => 'maintenance_repair']) }}" class="catalog-card catalog-card-sm">
+                <a href="{{ route('requests.create-service', ['category' => 'pemeliharaan']) }}" class="catalog-card catalog-card-sm">
                     <div class="catalog-card-text">
                         <strong>Jasa Pemeliharaan &amp; Perbaikan</strong>
                         <small>Servis dan perbaikan aset yang mengalami kendala</small>
                     </div>
                 </a>
-                <a href="{{ route('requests.create', ['type' => 'jasa', 'category' => 'installation_setup']) }}" class="catalog-card catalog-card-sm">
+                <a href="{{ route('requests.create-service', ['category' => 'instalasi']) }}" class="catalog-card catalog-card-sm">
                     <div class="catalog-card-text">
                         <strong>Jasa Instalasi &amp; Pemasangan</strong>
                         <small>Pemasangan perangkat keras atau jaringan baru</small>
                     </div>
                 </a>
-                <a href="{{ route('requests.create', ['type' => 'jasa', 'category' => 'training_certification']) }}" class="catalog-card catalog-card-sm">
+                <a href="{{ route('requests.create-service', ['category' => 'pelatihan']) }}" class="catalog-card catalog-card-sm">
                     <div class="catalog-card-text">
                         <strong>Jasa Pelatihan &amp; Sertifikasi</strong>
                         <small>Pelatihan teknis, lokakarya, atau uji kompetensi</small>
                     </div>
                 </a>
-                <a href="{{ route('requests.create', ['type' => 'jasa', 'category' => 'rental']) }}" class="catalog-card catalog-card-sm">
+                <a href="{{ route('requests.create-service', ['category' => 'sewa']) }}" class="catalog-card catalog-card-sm">
                     <div class="catalog-card-text">
                         <strong>Jasa Sewa</strong>
                         <small>Penyewaan peralatan, ruangan, atau kendaraan operasional</small>
                     </div>
                 </a>
-                <a href="{{ route('requests.create', ['type' => 'jasa', 'category' => 'consulting']) }}" class="catalog-card catalog-card-sm">
+                <a href="{{ route('requests.create-service', ['category' => 'konsultasi']) }}" class="catalog-card catalog-card-sm">
                     <div class="catalog-card-text">
                         <strong>Jasa Konsultasi</strong>
                         <small>Pendampingan teknis dan studi kelayakan</small>
@@ -329,6 +329,7 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 @endsection
 

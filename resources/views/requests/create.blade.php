@@ -10,7 +10,7 @@
         $isDomainCat = stripos((string) $renewAsset->category, 'domain') !== false;
         $renewPrefill = [
             'item_type' => 'Non-Fisik',
-            'sifat_barang' => 'Lisensi / Langganan',
+            'sifat_barang' => \App\Models\AssetRequestItem::SIFAT_BARANG_NON_FISIK[0] ?? 'Lisensi / Hak Akses',
             'item_name' => $renewAsset->name,
             'specification' => 'Perpanjangan masa berlaku (' . $renewAsset->asset_code . ')',
             'category' => $renewAsset->category,
@@ -353,11 +353,20 @@
 
                     <span class="item-badge">{{ $index + 1 }}</span>
 
+                    @php
+                        $isRenewalLocked = !empty($renewAsset) && $index === 0;
+                    @endphp
                     {{-- ===== PEMILIH JENIS ASET ===== --}}
-                    <div class="item-type-picker">
-                        <div class="item-type-option {{ $isPhysical ? 'active' : '' }}"
+                    <div class="item-type-picker" data-renewal-locked="{{ $isRenewalLocked ? '1' : '0' }}">
+                        <div class="item-type-option {{ $isPhysical ? 'active' : '' }} {{ $isRenewalLocked ? 'is-locked-disabled' : '' }}"
                             data-index="{{ $index }}" data-value="Fisik"
-                            onclick="selectItemType({{ $index }}, 'Fisik')">
+                            @if ($isRenewalLocked)
+                                aria-disabled="true"
+                                title="Terkunci pada Aset Non-Fisik untuk perpanjangan"
+                                style="opacity: 0.45; cursor: not-allowed; pointer-events: none; background: #f1f5f9;"
+                            @else
+                                onclick="selectItemType({{ $index }}, 'Fisik')"
+                            @endif>
                             <span class="item-type-icon">📦</span>
                             <span class="item-type-text">
                                 <strong>Aset Fisik</strong>

@@ -208,10 +208,14 @@ class AssetRequestController extends Controller
         }
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $user = Auth::user();
         $this->authorize('create', AssetRequest::class);
+        $renewAsset = null;
+        if ($request->filled('renew_intangible')) {
+            $renewAsset = \App\Models\IntangibleAsset::find((int) $request->query('renew_intangible'));
+        }
         $assetTypes = AssetType::all();
         $priorities = ['Normal', 'Mendesak', 'Sangat Mendesak'];
         $alasanOptions = ['Pengadaan Baru', 'Penggantian', 'Pengisian Kembali'];
@@ -234,7 +238,7 @@ class AssetRequestController extends Controller
         $sifatBarangFisik = AssetRequestItem::SIFAT_BARANG_FISIK;
         $sifatBarangNonFisik = AssetRequestItem::SIFAT_BARANG_NON_FISIK;
 
-        return view('requests.create', compact(
+        return view('requests.create', compact('renewAsset', 
             'assetTypes',
             'priorities',
             'alasanOptions',

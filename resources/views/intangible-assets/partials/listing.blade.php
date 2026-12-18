@@ -126,7 +126,7 @@
                         <th>Hak / Lisensi</th>
                         <th>Masa Berlaku</th>
                         <th>Status</th>
-                        <th>Aksi</th>
+                        <th style="width: 215px; white-space: nowrap;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -171,11 +171,18 @@
                                     {{ $item->status }}
                                 </span>
                             </td>
-                            <td>
-                                <div style="display: flex; gap: 0.25rem;">
+                            <td style="white-space: nowrap;">
+                                <div style="display: inline-flex; align-items: center; gap: 0.3rem; flex-wrap: nowrap;">
+                                    @if ($item->license_type !== 'Perpetual' || $item->status === 'Kadaluarsa')
+                                        @can('create', App\Models\AssetRequest::class)
+                                            <a href="{{ route('requests.create', ['renew_intangible' => $item->id]) }}" class="btn btn-primary"
+                                                style="padding: 0.34rem 0.6rem; font-size: 0.76rem; white-space: nowrap;">Perpanjang</a>
+                                        @endcan
+                                    @endif
+
                                     @can('view', $item)
                                         <a href="{{ route('intangible-assets.show', $item) }}" class="btn btn-secondary"
-                                            style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Detail</a>
+                                            style="padding: 0.34rem 0.6rem; font-size: 0.76rem; white-space: nowrap;">Detail</a>
                                     @endcan
 
                                     @can('delete', $item)
@@ -184,7 +191,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-danger"
-                                            style="padding: 0.4rem 0.8rem; font-size: 0.85rem; background-color: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                            style="padding: 0.34rem 0.6rem; font-size: 0.76rem; background-color: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap;">
                                             Hapus
                                         </button>
                                     </form>

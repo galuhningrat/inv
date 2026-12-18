@@ -4,6 +4,26 @@
 @section('page-title', 'Ajukan Aset Baru')
 
 @section('content')
+@php
+    $renewPrefill = null;
+    if (!empty($renewAsset)) {
+        $isDomainCat = stripos((string) $renewAsset->category, 'domain') !== false;
+        $renewPrefill = [
+            'item_type' => 'Non-Fisik',
+            'sifat_barang' => 'Lisensi / Langganan',
+            'item_name' => $renewAsset->name,
+            'specification' => 'Perpanjangan masa berlaku (' . $renewAsset->asset_code . ')',
+            'category' => $renewAsset->category,
+            'quantity' => 1,
+            'unit' => $isDomainCat ? 'Domain' : 'Lisensi',
+            'estimated_price_per_unit' => $renewAsset->price ? (int) $renewAsset->price : '',
+            'unit_id' => $renewAsset->unit_id ?? auth()->user()->unit_id,
+            'priority' => $renewAsset->status === 'Kadaluarsa' ? 'Mendesak' : 'Normal',
+            'alasan_pengajuan' => 'Pengisian Kembali',
+            'reason' => 'Perpanjangan masa berlaku ' . $renewAsset->name . ' (' . $renewAsset->asset_code . ')' . ($renewAsset->expiry_date ? ' yang berakhir pada ' . $renewAsset->expiry_date->format('d M Y') : ''),
+        ];
+    }
+@endphp
 {{-- ============================================================ --}}
 {{-- CSS UNTUK KARTU PILIHAN YANG AESTHETIC --}}
 {{-- ============================================================ --}}
@@ -228,7 +248,7 @@
         </p>
     </div>
 
-    @php $oldItems = old('items', [[]]); @endphp
+    @php $oldItems = old('items', $renewPrefill ? [$renewPrefill] : [[]]); @endphp
     <div style="padding: 2rem;">
         {{-- ============ TEMPLATE OPSI ============ --}}
         <template id="assetTypeOptionsTemplate">

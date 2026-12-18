@@ -1199,6 +1199,39 @@
 
 {{-- PANEL WORKFLOW, ARSIP FPB & TOMBOL AKSI (NON-CETAK) --}}
 <div class="req-action-panel no-print">
+    @php
+        $approvedAssetItems = $assetRequest->items->where('approval_status', 'approved');
+        $hasPartialProgress = in_array($assetRequest->status, ['Dikonfirmasi', 'Diterima', 'Selesai'], true) && $approvedAssetItems->isNotEmpty();
+        $totalApprovedUnits = $approvedAssetItems->sum('quantity');
+        $totalReceivedUnits = $approvedAssetItems->sum(fn ($it) => min((int) $it->quantity, (int) ($it->received_quantity ?? 0)));
+        $remainingUnits = max(0, $totalApprovedUnits - $totalReceivedUnits);
+    @endphp
+
+    @if ($hasPartialProgress && $remainingUnits > 0)
+        <div style="margin-bottom: 1.25rem; padding: 1rem 1.2rem; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <strong style="font-size: 0.92rem; color: #b45309;">Status Penerimaan Bertahap: {{ $totalReceivedUnits }} dari {{ $totalApprovedUnits }} Unit Diterima</strong>
+                <span class="status-badge borrowed" style="font-size: 0.72rem;">Sisa {{ $remainingUnits }} Unit Menunggu Pengiriman</span>
+            </div>
+            <p style="margin: 0 0 0.65rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
+                Barang yang sudah tiba telah tercatat dan memiliki Form Penerimaan Barang (FPB) tersendiri. Apabila barang susulan telah tiba, klik tombol <strong>Registrasi Aset</strong> di bawah untuk mencatat sisa unit yang belum diterima.
+            </p>
+            <div style="display: grid; gap: 0.35rem; font-size: 0.8rem;">
+                @foreach ($approvedAssetItems as $it)
+                    @php
+                        $recQty = min((int) $it->quantity, (int) ($it->received_quantity ?? 0));
+                        $remQty = max(0, (int) $it->quantity - $recQty);
+                    @endphp
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.38rem 0.65rem; background: var(--card-bg, #ffffff); border: 1px solid var(--border-color, #e2e8f0); border-radius: 7px;">
+                        <span><strong>{{ $it->item_name }}</strong></span>
+                        <span style="font-variant-numeric: tabular-nums; font-weight: 600; color: {{ $remQty === 0 ? '#15803d' : '#b45309' }};">
+                            {{ $recQty }}/{{ $it->quantity }} {{ $it->unit }} {{ $remQty === 0 ? '(Lengkap)' : "(Sisa {$remQty} {$it->unit})" }}
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
     @if ($assetRequest->decisionEvents->isNotEmpty())
         <div class="data-table-container workflow-history-card" style="margin-bottom: 1.5rem;">
             <div class="table-header">

@@ -230,17 +230,17 @@
         {{-- Panduan Perbedaan Tiket Pemeliharaan vs Pengajuan Jasa --}}
         <div class="mnt-guide-box">
             <div>
-                <strong>Alur Verifikasi Tiket:</strong> Setelah disimpan, tiket akan berstatus <strong>"Menunggu Verifikasi"</strong>. Kalab / PJ Sarpras / Admin akan memeriksa laporan sebelum diteruskan ke Tim Pemeliharaan untuk penanganan teknis.
+                <strong>Info Alur Laporan:</strong> Setelah dikirim, laporanmu masuk dengan status <strong>"Menunggu Verifikasi"</strong> dan akan dicek dulu oleh Kalab, PJ Sarpras, atau Admin sebelum ditangani Tim Pemeliharaan.
             </div>
             <div class="mnt-guide-grid">
                 <div class="mnt-guide-pill">
                     <strong style="color: var(--primary-color);">Kapan pakai form ini?</strong><br>
-                    Untuk pelaporan kerusakan aset, inspeksi teknis, perawatan rutin internal, atau insiden darurat yang langsung mengubah status operasional aset.
+                    Pakai form ini kalau mau lapor aset rusak, minta pengecekan teknisi kampus, perawatan rutin, atau lapor insiden darurat.
                 </div>
                 <div class="mnt-guide-pill" style="display: flex; flex-direction: column; justify-content: space-between; gap: 0.5rem;">
                     <div>
                         <strong style="color: #7c3aed;">Butuh persetujuan anggaran vendor?</strong><br>
-                        Jika perbaikan memerlukan pencairan dana atau persetujuan Rektor terlebih dahulu, gunakan Pengajuan Jasa.
+                        Kalau perbaikannya butuh anggaran vendor dan persetujuan Rektor dulu, pakainya menu Pengajuan Jasa ya.
                     </div>
                     @can('create', App\Models\AssetRequest::class)
                         <div>
@@ -292,7 +292,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <small class="mnt-helper-text">Ketik kata kunci bebas urutan (misal: TI 0849 atau Laptop), lalu klik aset pada daftar.</small>
+                    <small class="mnt-helper-text">Ketik kode atau nama asetnya (bebas urutan, misal: TI 0849 atau Laptop), lalu pilih dari daftar.</small>
                     @error('asset_id')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
                     @enderror

@@ -1122,7 +1122,11 @@
                 <tr>
                     <td class="center">{{ $rowNo++ }}</td>
                     <td>
-                        <strong>{{ $srv->item_name }}</strong> <em>(Jasa)</em>
+                        @php
+    $catSlug = $srv->service_category ?? $assetRequest->service_category ?? null;
+    $catText = $catSlug ? (\App\Models\ServiceRequestItem::CATEGORIES[$catSlug] ?? $catSlug) : 'Jasa';
+@endphp
+<strong>{{ $srv->item_name }}</strong> <em>({{ $catText }})</em>
                         @php
                             $sd = is_array($srv->service_data) ? $srv->service_data : [];
                             $detailLines = [];

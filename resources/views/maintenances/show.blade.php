@@ -3,13 +3,13 @@
 @section('page-title', 'Tiket Pemeliharaan')
 @section('content')
 <div class="data-table-container" style="max-width:1100px;margin:auto">
-    <div class="table-header"><h3 class="table-title">{{ $maintenance->maintenance_id }} · {{ $maintenance->type }}</h3><a href="{{ route('maintenances.index') }}" class="btn btn-secondary">Kembali</a></div>
+    <div class="table-header"><h3 class="table-title">{{ $maintenance->maintenance_id }} | {{ $maintenance->type }}</h3><a href="{{ route('maintenances.index') }}" class="btn btn-secondary">Kembali</a></div>
     <div style="padding:1.25rem">
         @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
         @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
         <h3>{{ $maintenance->asset->name }} ({{ $maintenance->asset->asset_id }})</h3>
-        <p>Unit: {{ $maintenance->asset->unit?->name ?? '-' }} · Lokasi: {{ $maintenance->asset->location_detail ?? $maintenance->asset->location ?? '-' }}</p>
-        <p>Status: <span class="status-badge {{ $maintenance->status_badge_class }}">{{ $maintenance->status }}</span> · Dilaporkan oleh {{ $maintenance->recorder?->name ?? '-' }} pada {{ $maintenance->created_at?->format('d/m/Y H:i') }}</p>
+        <p>Unit: {{ $maintenance->asset->unit?->name ?? '-' }} | Lokasi: {{ $maintenance->asset->location_detail ?? $maintenance->asset->location ?? '-' }}</p>
+        <p>Status: <span class="status-badge {{ $maintenance->status_badge_class }}">{{ $maintenance->status }}</span> | Dilaporkan oleh {{ $maintenance->recorder?->name ?? '-' }} pada {{ $maintenance->created_at?->format('d/m/Y H:i') }}</p>
         <p>{{ $maintenance->description }}</p>
 
         @php $incident = $maintenance->incident; @endphp
@@ -20,16 +20,16 @@
             @endphp
             <section style="padding:1rem;background:#fff7ed;border-radius:8px;margin:1rem 0">
                 <h4>Laporan Insiden Emergency</h4>
-                <p>Deteksi: {{ $incident->detected_at?->format('d/m/Y H:i') }} · {{ $incident->location }} · Urgensi {{ $incident->urgency }}</p>
+                <p>Deteksi: {{ $incident->detected_at?->format('d/m/Y H:i') }} | {{ $incident->location }} | Urgensi {{ $incident->urgency }}</p>
                 <p>Kronologi: {{ $incident->chronology }}</p>
-                <p>Kondisi: {{ $incident->incident_condition ?? '-' }} · Dampak: {{ $incident->operational_impact ?? '-' }}</p>
-                <p>Konfirmasi unit: {{ $incident->unit_confirmed_at?->format('d/m/Y H:i') ?? 'Belum' }} · Aktivasi Sarpras: {{ $incident->emergency_activated_at?->format('d/m/Y H:i') ?? 'Belum' }}</p>
+                <p>Kondisi: {{ $incident->incident_condition ?? '-' }} | Dampak: {{ $incident->operational_impact ?? '-' }}</p>
+                <p>Konfirmasi unit: {{ $incident->unit_confirmed_at?->format('d/m/Y H:i') ?? 'Belum' }} | Aktivasi Sarpras: {{ $incident->emergency_activated_at?->format('d/m/Y H:i') ?? 'Belum' }}</p>
                 @if($incident->emergency_activated_at)
                     <p>Indikator audit: deteksi {{ $detectedMinutes !== null && $detectedMinutes < 15 ? 'di bawah 15 menit' : 'di atas/tepat 15 menit' }}; aktivasi {{ $activationMinutes < 30 ? 'di bawah 30 menit' : 'di atas/tepat 30 menit' }}. Indikator ini tidak menjamin SLA otomatis.</p>
                 @endif
-                <p>Pelaksana: {{ $incident->technician_type ?? '-' }} · {{ $incident->technician?->name ?? $incident->technician_name ?? $incident->vendor_name ?? '-' }} {{ $incident->technician_contact ?? $incident->vendor_contact }}</p>
+                <p>Pelaksana: {{ $incident->technician_type ?? '-' }} | {{ $incident->technician?->name ?? $incident->technician_name ?? $incident->vendor_name ?? '-' }} {{ $incident->technician_contact ?? $incident->vendor_contact }}</p>
                 <p>Tindakan darurat: {{ $incident->emergency_actions ?? '-' }}</p>
-                <p>Rekomendasi: {{ $incident->recommendation ?? '-' }} · Keputusan Rektor: {{ $incident->rector_decision ?? 'Menunggu review' }}</p>
+                <p>Rekomendasi: {{ $incident->recommendation ?? '-' }} | Keputusan Rektor: {{ $incident->rector_decision ?? 'Menunggu review' }}</p>
                 @if($incident->rector_notes)<p>Catatan Rektor: {{ $incident->rector_notes }}</p>@endif
             </section>
         @endif
@@ -117,11 +117,11 @@
                 </form>
             @endcan
             @foreach($maintenance->attachments as $attachment)
-                <p>{{ $attachment->category }} — <a href="{{ route('maintenances.attachments.download', [$maintenance, $attachment]) }}">{{ $attachment->original_name }}</a></p>
+                <p>{{ $attachment->category }} - <a href="{{ route('maintenances.attachments.download', [$maintenance, $attachment]) }}">{{ $attachment->original_name }}</a></p>
             @endforeach
         </section>
-        <section><h4>Rincian biaya</h4><ul>@forelse($maintenance->costItems as $item)<li>{{ $item->category }}: {{ $item->description }} × {{ $item->quantity }} — Rp {{ number_format($item->subtotal,0,',','.') }}</li>@empty<li>Belum ada rincian biaya.</li>@endforelse</ul><strong>Total: Rp {{ number_format($maintenance->cost,0,',','.') }}</strong></section>
-        <section><h4>Riwayat</h4>@foreach($maintenance->logs as $log)<p>{{ $log->created_at?->format('d/m/Y H:i') }} · {{ $log->user?->name ?? 'Sistem' }} · {{ $log->old_status }} → {{ $log->new_status }} · {{ $log->notes }}</p>@endforeach</section>
+        <section><h4>Rincian biaya</h4><ul>@forelse($maintenance->costItems as $item)<li>{{ $item->category }}: {{ $item->description }} × {{ $item->quantity }} - Rp {{ number_format($item->subtotal,0,',','.') }}</li>@empty<li>Belum ada rincian biaya.</li>@endforelse</ul><strong>Total: Rp {{ number_format($maintenance->cost,0,',','.') }}</strong></section>
+        <section><h4>Riwayat</h4>@foreach($maintenance->logs as $log)<p>{{ $log->created_at?->format('d/m/Y H:i') }} | {{ $log->user?->name ?? 'Sistem' }} | {{ $log->old_status }} → {{ $log->new_status }} | {{ $log->notes }}</p>@endforeach</section>
         <div class="btn-group">
             @if($maintenance->status === 'Selesai')<a class="btn btn-secondary" href="{{ route('maintenances.pdf', [$maintenance, 'record']) }}">Berita Acara PDF</a>@endif
             @if($maintenance->type === 'Emergensi' && $maintenance->incident?->rector_decided_at)<a class="btn btn-secondary" href="{{ route('maintenances.pdf', [$maintenance, 'emergency']) }}">Laporan Insiden PDF</a>@endif

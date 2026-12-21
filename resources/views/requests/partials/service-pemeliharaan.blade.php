@@ -204,12 +204,12 @@
 <div class="form-row">
     <div class="form-group">
         <label for="maintenance-start-{{ $index }}">Tanggal Mulai <span style="color: #dc2626;">*</span></label>
-        <input id="maintenance-start-{{ $index }}" type="date" name="items[{{ $index }}][service_data][start_date]" class="form-control"
+        <input id="maintenance-start-{{ $index }}" type="date" min="2020-01-01" max="2099-12-31" name="items[{{ $index }}][service_data][start_date]" class="form-control"
             value="{{ data_get($oldItem, 'service_data.start_date', '') }}" required>
     </div>
     <div class="form-group">
         <label for="maintenance-end-{{ $index }}">Tanggal Selesai <span style="color: #dc2626;">*</span></label>
-        <input id="maintenance-end-{{ $index }}" type="date" name="items[{{ $index }}][service_data][end_date]" class="form-control"
+        <input id="maintenance-end-{{ $index }}" type="date" min="2020-01-01" max="2099-12-31" name="items[{{ $index }}][service_data][end_date]" class="form-control"
             value="{{ data_get($oldItem, 'service_data.end_date', '') }}" required>
     </div>
 </div>

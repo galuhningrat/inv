@@ -1020,7 +1020,13 @@
         </tr>
         <tr>
             <td>Anggaran Disetujui</td>
-            <td><strong style="color: #15803d;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</strong></td>
+            <td>
+                @if (in_array($assetRequest->status, ['Pending', 'Diverifikasi'], true))
+                    <span style="color: #64748b; font-style: italic;">Menunggu Persetujuan</span>
+                @else
+                    <strong style="color: #15803d;">Rp {{ number_format($assetRequest->approved_total, 0, ',', '.') }}</strong>
+                @endif
+            </td>
         </tr>
         <tr>
             <td>Jenis Barang</td>
@@ -1115,7 +1121,29 @@
             @foreach ($allServices as $srv)
                 <tr>
                     <td class="center">{{ $rowNo++ }}</td>
-                    <td>{{ $srv->item_name }} <em>(Jasa)</em></td>
+                    <td>
+                        {{ $srv->item_name }} <em>(Jasa)</em>
+                        @if ($srv->specification)
+                            <div style="font-size: 0.8rem;">({{ $srv->specification }})</div>
+                        @endif
+                        @php
+                            $sd = is_array($srv->service_data) ? $srv->service_data : [];
+                            $sdParts = [];
+                            if (!empty($sd['maintenance_type'])) $sdParts[] = 'Jenis: ' . $sd['maintenance_type'];
+                            if (!empty($sd['location'])) $sdParts[] = 'Lokasi: ' . $sd['location'];
+                            if (!empty($sd['participant_count'])) $sdParts[] = 'Peserta: ' . $sd['participant_count'] . ' orang';
+                            if (!empty($sd['certification_target'])) $sdParts[] = 'Target: ' . $sd['certification_target'];
+                            if (!empty($sd['duration']) && !empty($sd['duration_unit'])) $sdParts[] = 'Durasi: ' . $sd['duration'] . ' ' . $sd['duration_unit'];
+                            if (!empty($sd['topic'])) $sdParts[] = 'Topik: ' . $sd['topic'];
+                            if (!empty($sd['duration_days'])) $sdParts[] = 'Durasi: ' . $sd['duration_days'] . ' hari';
+                            if (!empty($sd['start_date']) && !empty($sd['end_date'])) $sdParts[] = 'Jadwal: ' . $sd['start_date'] . ' s/d ' . $sd['end_date'];
+                            if (!empty($sd['schedule_start']) && !empty($sd['schedule_end'])) $sdParts[] = 'Jadwal: ' . $sd['schedule_start'] . ' s/d ' . $sd['schedule_end'];
+                            if (!empty($sd['target_date'])) $sdParts[] = 'Target Selesai: ' . $sd['target_date'];
+                        @endphp
+                        @if (!empty($sdParts))
+                            <div style="font-size: 0.78rem; color: #334155; margin-top: 0.2rem;">{{ implode(' | ', $sdParts) }}</div>
+                        @endif
+                    </td>
                     <td class="center">{{ $srv->quantity }}</td>
                     <td class="center">{{ $srv->unit }}</td>
                     <td class="num">{{ $srv->estimated_price_per_unit ? 'Rp ' . number_format($srv->estimated_price_per_unit, 0, ',', '.') : '-' }}</td>

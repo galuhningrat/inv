@@ -457,5 +457,127 @@
             updateRentalDuration(row);
         });
         associateValidationErrors();
+
+        // ==================== AUTO-SAVE DRAFT UNTUK SEMUA FORM JASA ====================
+        (function () {
+            const SVC_DRAFT_KEY = 'sinadas_service_draft_' + ACTIVE_SERVICE_CATEGORY;
+            const formEl = document.getElementById('serviceForm');
+            const statusEl = document.getElementById('svcDraftStatus');
+            const clearBtn = document.getElementById('svcClearDraftBtn');
+            const hasServerOld = {{ $errors->any() ? 'true' : 'false' }};
+            let draftTimer = null;
+
+            function collectServiceDraft() {
+                const rows = Array.from(document.querySelectorAll('#itemsContainer .item-row'));
+                return rows.map((row) => {
+                    const fields = {};
+                    row.querySelectorAll('input[name], select[name], textarea[name]').forEach((el) => {
+                        if (!el.name || el.type === 'file') return;
+                        // Simpan nama field relatif tanpa indeks (misal: [item_name] atau [service_data][location])
+                        const relKey = el.name.replace(/^items\[\d+\]/, '');
+                        fields[relKey] = el.value;
+                    });
+                    return fields;
+                });
+            }
+
+            function saveServiceDraft() {
+                if (!formEl) return;
+                const payload = collectServiceDraft();
+                const hasAnyValue = payload.some(row =>
+                    Object.entries(row).some(([k, v]) => k !== '[quantity]' && k !== '[unit]' && k !== '[priority]' && String(v || '').trim() !== '')
+                );
+                if (!hasAnyValue) return;
+
+                try {
+                    localStorage.setItem(SVC_DRAFT_KEY, JSON.stringify(payload));
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, '0');
+                    const mm = String(now.getMinutes()).padStart(2, '0');
+                    if (statusEl) statusEl.textContent = `Draft tersimpan otomatis (${hh}:${mm})`;
+                    if (clearBtn) clearBtn.style.display = 'inline-flex';
+                } catch (e) {}
+            }
+
+            function restoreServiceDraft() {
+                if (hasServerOld || !formEl) return;
+                try {
+                    const raw = localStorage.getItem(SVC_DRAFT_KEY);
+                    if (!raw) return;
+                    const savedRows = JSON.parse(raw);
+                    if (!Array.isArray(savedRows) || savedRows.length === 0) return;
+
+                    // Tambahkan baris item jika draft memiliki lebih dari 1 item
+                    while (document.querySelectorAll('#itemsContainer .item-row').length < savedRows.length) {
+                        addItemRow();
+                    }
+
+                    const domRows = document.querySelectorAll('#itemsContainer .item-row');
+                    savedRows.forEach((fields, idx) => {
+                        const row = domRows[idx];
+                        if (!row) return;
+                        Object.entries(fields).forEach(([relKey, val]) => {
+                            const target = Array.from(row.querySelectorAll('input[name], select[name], textarea[name]'))
+                                .find(el => el.name.replace(/^items\[\d+\]/, '') === relKey);
+                            if (target && val !== null && val !== undefined) {
+                                target.value = val;
+                            }
+                        });
+
+                        // Sinkronkan tampilan Searchable Asset Combobox bila ada asset_id tersimpan
+                        const combo = row.querySelector('[data-asset-combo]');
+                        const assetSelect = combo?.querySelector('[data-asset-select]');
+                        const searchInp = combo?.querySelector('[data-asset-search]');
+                        const clrBtn = combo?.querySelector('[data-asset-clear]');
+                        if (assetSelect && assetSelect.value && searchInp) {
+                            const opt = assetSelect.options[assetSelect.selectedIndex];
+                            if (opt) {
+                                searchInp.value = `${opt.dataset.code || ''} - ${opt.dataset.name || opt.textContent.trim()}`;
+                                clrBtn?.classList.add('is-visible');
+                            }
+                            if (typeof window.fillAssetInfo === 'function') {
+                                window.fillAssetInfo('', assetSelect);
+                            }
+                        }
+
+                        updateSubtotal(row);
+                        validateDateRange(row);
+                        updateRentalDuration(row);
+                    });
+
+                    if (statusEl) statusEl.textContent = 'Draft sebelumnya dipulihkan';
+                    if (clearBtn) clearBtn.style.display = 'inline-flex';
+                } catch (e) {}
+            }
+
+            window.clearServiceFormDraft = function () {
+                if (!confirm('Hapus draft pengajuan jasa yang tersimpan dan kosongkan form?')) return;
+                localStorage.removeItem(SVC_DRAFT_KEY);
+                window.location.reload();
+            };
+
+            function triggerDebouncedSave() {
+                clearTimeout(draftTimer);
+                draftTimer = setTimeout(saveServiceDraft, 450);
+            }
+
+            document.addEventListener('input', (e) => {
+                if (e.target.closest('#serviceForm')) triggerDebouncedSave();
+            });
+            document.addEventListener('change', (e) => {
+                if (e.target.closest('#serviceForm')) triggerDebouncedSave();
+            });
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('.asset-combo-option') || e.target.closest('.asset-combo-clear') || e.target.closest('[data-remove-service-item]')) {
+                    triggerDebouncedSave();
+                }
+            });
+
+            formEl?.addEventListener('submit', () => {
+                localStorage.removeItem(SVC_DRAFT_KEY);
+            });
+
+            restoreServiceDraft();
+        })();
     </script>
 @endpush

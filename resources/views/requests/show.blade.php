@@ -1122,38 +1122,42 @@
                 <tr>
                     <td class="center">{{ $rowNo++ }}</td>
                     <td>
-                        {{ $srv->item_name }} <em>(Jasa)</em>
-                        @if ($srv->specification)
-                            <div style="font-size: 0.8rem; color: #111827 !important;">({{ $srv->specification }})</div>
-                        @endif
+                        <strong>{{ $srv->item_name }}</strong> <em>(Jasa)</em>
                         @php
                             $sd = is_array($srv->service_data) ? $srv->service_data : [];
-                            $sdParts = [];
+                            $detailLines = [];
+                            if ($srv->specification) {
+                                $detailLines[] = 'Spesifikasi: ' . $srv->specification;
+                            }
                             if (!empty($sd['asset_id'])) {
                                 $relAsset = $srv->relatedAsset ?? \App\Models\Asset::find($sd['asset_id']);
                                 if ($relAsset) {
-                                    $sdParts[] = 'Aset: ' . $relAsset->asset_id;
+                                    $detailLines[] = 'Kode Aset: ' . $relAsset->asset_id;
                                 }
                             }
-                            if (!empty($sd['maintenance_type'])) $sdParts[] = 'Jenis: ' . $sd['maintenance_type'];
-                            if (!empty($sd['location'])) $sdParts[] = 'Lokasi: ' . $sd['location'];
-                            if (!empty($sd['participant_count'])) $sdParts[] = 'Peserta: ' . $sd['participant_count'] . ' orang';
-                            if (!empty($sd['certification_target'])) $sdParts[] = 'Target: ' . $sd['certification_target'];
-                            if (!empty($sd['duration']) && !empty($sd['duration_unit'])) $sdParts[] = 'Durasi: ' . $sd['duration'] . ' ' . $sd['duration_unit'];
-                            if (!empty($sd['topic'])) $sdParts[] = 'Topik: ' . $sd['topic'];
-                            if (!empty($sd['duration_days'])) $sdParts[] = 'Durasi: ' . $sd['duration_days'] . ' hari';
+                            if (!empty($sd['maintenance_type'])) $detailLines[] = 'Jenis: ' . $sd['maintenance_type'];
+                            if (!empty($sd['location'])) $detailLines[] = 'Lokasi: ' . $sd['location'];
+                            if (!empty($sd['participant_count'])) $detailLines[] = 'Peserta: ' . $sd['participant_count'] . ' orang';
+                            if (!empty($sd['certification_target'])) $detailLines[] = 'Target: ' . $sd['certification_target'];
+                            if (!empty($sd['duration']) && !empty($sd['duration_unit'])) $detailLines[] = 'Durasi: ' . $sd['duration'] . ' ' . $sd['duration_unit'];
+                            if (!empty($sd['topic'])) $detailLines[] = 'Topik: ' . $sd['topic'];
+                            if (!empty($sd['duration_days'])) $detailLines[] = 'Durasi: ' . $sd['duration_days'] . ' hari';
                             if (!empty($sd['start_date']) && !empty($sd['end_date'])) {
-                                $sdParts[] = 'Jadwal: ' . \Carbon\Carbon::parse($sd['start_date'])->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($sd['end_date'])->format('d/m/Y');
+                                $detailLines[] = 'Jadwal: ' . \Carbon\Carbon::parse($sd['start_date'])->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($sd['end_date'])->format('d/m/Y');
                             }
                             if (!empty($sd['schedule_start']) && !empty($sd['schedule_end'])) {
-                                $sdParts[] = 'Jadwal: ' . \Carbon\Carbon::parse($sd['schedule_start'])->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($sd['schedule_end'])->format('d/m/Y');
+                                $detailLines[] = 'Jadwal: ' . \Carbon\Carbon::parse($sd['schedule_start'])->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($sd['schedule_end'])->format('d/m/Y');
                             }
                             if (!empty($sd['target_date'])) {
-                                $sdParts[] = 'Target Selesai: ' . \Carbon\Carbon::parse($sd['target_date'])->format('d/m/Y');
+                                $detailLines[] = 'Target Selesai: ' . \Carbon\Carbon::parse($sd['target_date'])->format('d/m/Y');
                             }
                         @endphp
-                        @if (!empty($sdParts))
-                            <div style="font-size: 0.78rem; color: #111827 !important; margin-top: 0.25rem; line-height: 1.35;">{{ implode(' | ', $sdParts) }}</div>
+                        @if (!empty($detailLines))
+                            <ul style="margin: 0.25rem 0 0; padding-left: 1rem; font-size: 0.78rem; color: #111827 !important; line-height: 1.4;">
+                                @foreach ($detailLines as $line)
+                                    <li>{{ $line }}</li>
+                                @endforeach
+                            </ul>
                         @endif
                     </td>
                     <td class="center">{{ $srv->quantity }}</td>

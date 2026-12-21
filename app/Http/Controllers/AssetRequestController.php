@@ -123,7 +123,7 @@ class AssetRequestController extends Controller
             $rule .= match ($type) {
                 'integer' => '|integer',
                 'numeric' => '|numeric',
-                'date' => '|date',
+                'date' => '|date_format:Y-m-d',
                 'url' => '|url',
                 default => '|string|max:1000',
             };
@@ -135,11 +135,68 @@ class AssetRequestController extends Controller
             $rules["items.*.service_data.$field"] = $rule;
         }
 
+        $datePairs = [
+            'pemeliharaan' => ['end_date' => 'start_date'],
+            'pelatihan' => ['schedule_end' => 'schedule_start'],
+            'sewa' => ['end_date' => 'start_date'],
+        ];
+        foreach ($datePairs[$category] ?? [] as $endDate => $startDate) {
+            $rules["items.*.service_data.$endDate"] .= "|after_or_equal:items.*.service_data.$startDate";
+        }
+
         if ($category === 'pemeliharaan') {
             $rules['items.*.service_data.asset_id'] = 'required|exists:assets,id';
         }
 
-        $validated = $request->validate($rules);
+        $validationMessages = [
+            'items.*.item_name.required' => 'Nama jasa wajib diisi.',
+            'items.*.quantity.required' => 'Jumlah wajib diisi.',
+            'items.*.quantity.integer' => 'Jumlah harus berupa bilangan bulat.',
+            'items.*.quantity.min' => 'Jumlah minimal 1.',
+            'items.*.unit.required' => 'Satuan wajib diisi.',
+            'items.*.estimated_price_per_unit.numeric' => 'Estimasi harga satuan harus berupa angka.',
+            'items.*.estimated_price_per_unit.min' => 'Estimasi harga satuan tidak boleh negatif.',
+            'items.*.unit_id.required' => 'Unit tujuan layanan wajib dipilih.',
+            'items.*.unit_id.exists' => 'Unit tujuan layanan tidak ditemukan.',
+            'items.*.priority.required' => 'Prioritas wajib dipilih.',
+            'items.*.reason.required' => 'Alasan atau latar belakang pengajuan wajib diisi.',
+        ];
+        $serviceFieldLabels = [
+            'pemeliharaan' => ['asset_id' => 'Aset', 'maintenance_type' => 'Jenis pemeliharaan', 'location' => 'Lokasi spesifik', 'start_date' => 'Tanggal mulai', 'end_date' => 'Tanggal selesai'],
+            'instalasi' => ['location' => 'Lokasi instalasi', 'target_date' => 'Target tanggal selesai'],
+            'pelatihan' => ['participant_count' => 'Jumlah peserta', 'certification_target' => 'Target sertifikasi', 'schedule_start' => 'Jadwal mulai', 'schedule_end' => 'Jadwal selesai'],
+            'sewa' => ['start_date' => 'Tanggal mulai sewa', 'end_date' => 'Tanggal selesai sewa', 'duration' => 'Durasi sewa', 'duration_unit' => 'Satuan durasi'],
+            'konsultasi' => ['topic' => 'Topik konsultasi', 'duration_days' => 'Durasi konsultasi'],
+        ];
+        foreach ($schema as $field => $fieldRules) {
+            $label = $serviceFieldLabels[$category][$field] ?? ucfirst(str_replace('_', ' ', $field));
+            $key = "items.*.service_data.$field";
+            $validationMessages["$key.required"] = "$label wajib diisi.";
+            $validationMessages["$key.integer"] = "$label harus berupa bilangan bulat.";
+            if (isset($fieldRules['min'])) {
+                $validationMessages["$key.min"] = "$label minimal {$fieldRules['min']}.";
+            }
+            $validationMessages["$key.in"] = "$label tidak sesuai pilihan yang tersedia.";
+            $validationMessages["$key.date_format"] = "$label harus menggunakan tanggal yang valid.";
+        }
+        foreach ([['pemeliharaan', 'end_date'], ['pelatihan', 'schedule_end'], ['sewa', 'end_date']] as [$dateCategory, $endDate]) {
+            if ($category === $dateCategory) {
+                $validationMessages["items.*.service_data.$endDate.after_or_equal"] = 'Tanggal selesai harus sama dengan atau setelah tanggal mulai.';
+            }
+        }
+
+        $validated = $request->validate($rules, $validationMessages);
+
+        if ($category === 'sewa') {
+            foreach ($validated['items'] as $idx => $item) {
+                $serviceData = $item['service_data'] ?? [];
+                if (($serviceData['duration_unit'] ?? null) === 'Hari') {
+                    $start = Carbon::parse($serviceData['start_date'])->startOfDay();
+                    $end = Carbon::parse($serviceData['end_date'])->startOfDay();
+                    $validated['items'][$idx]['service_data']['duration'] = (int) $start->diffInDays($end) + 1;
+                }
+            }
+        }
 
         $requestUnitId = (int) $validated['items'][0]['unit_id'];
 

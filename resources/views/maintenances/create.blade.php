@@ -5,30 +5,64 @@
 
 @push('styles')
 <style>
+    .mnt-form-body {
+        padding: 1.5rem 1.75rem;
+    }
     .mnt-guide-box {
         background: rgba(37, 99, 235, 0.06);
         border: 1px solid rgba(37, 99, 235, 0.24);
-        border-radius: 10px;
-        padding: 1rem 1.25rem;
-        margin-bottom: 1.5rem;
-        font-size: 0.86rem;
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 1.35rem;
+        font-size: 0.85rem;
         line-height: 1.5;
         color: var(--text-primary);
     }
     .mnt-guide-grid {
         display: grid;
-        grid-template-columns: 1.4fr 1fr;
-        gap: 1rem;
-        margin-top: 0.65rem;
-        padding-top: 0.65rem;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 0.85rem;
+        margin-top: 0.7rem;
+        padding-top: 0.7rem;
         border-top: 1px dashed rgba(37, 99, 235, 0.25);
-        font-size: 0.82rem;
+        font-size: 0.81rem;
     }
     .mnt-guide-pill {
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #cbd5e1);
-        border-radius: 8px;
-        padding: 0.65rem 0.85rem;
+        border-radius: 9px;
+        padding: 0.75rem 0.9rem;
+        line-height: 1.45;
+    }
+    .mnt-guide-btn {
+        padding: 0.34rem 0.75rem;
+        font-size: 0.78rem;
+        border-radius: 7px;
+    }
+    .mnt-form-body .form-group label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+    }
+    .mnt-form-body .form-control {
+        font-size: 0.88rem;
+        min-height: 40px;
+    }
+    .mnt-helper-text {
+        display: block;
+        margin-top: 0.3rem;
+        color: var(--text-secondary);
+        font-size: 0.76rem;
+        line-height: 1.35;
+    }
+    .mnt-footer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
     }
     .mnt-asset-combo {
         position: relative;
@@ -68,7 +102,7 @@
         left: 0;
         right: 0;
         top: calc(100% + 4px);
-        max-height: 295px;
+        max-height: 280px;
         overflow-y: auto;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #cbd5e1);
@@ -119,9 +153,67 @@
         color: var(--text-secondary, #64748b);
         margin-top: 0.15rem;
     }
+
     @media (max-width: 768px) {
+        .mnt-create-header {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 0.6rem;
+            padding: 0.9rem 1rem !important;
+        }
+        .mnt-create-header .table-title {
+            display: none;
+        }
+        .mnt-create-header .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 38px;
+            font-size: 0.82rem;
+        }
+        .mnt-form-body {
+            padding: 0.95rem 1rem 4.25rem;
+        }
+        .mnt-guide-box {
+            padding: 0.85rem 0.95rem;
+            font-size: 0.8rem;
+            margin-bottom: 1.1rem;
+        }
         .mnt-guide-grid {
             grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+        .mnt-guide-pill {
+            padding: 0.65rem 0.8rem;
+            font-size: 0.78rem;
+        }
+        .mnt-guide-btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 36px;
+        }
+        .mnt-form-body .form-group {
+            margin-bottom: 0.8rem;
+        }
+        .mnt-form-body .form-group label {
+            font-size: 0.82rem;
+        }
+        .mnt-form-body .form-control {
+            font-size: 0.85rem;
+            min-height: 40px;
+        }
+        .mnt-helper-text {
+            font-size: 0.73rem;
+        }
+        .mnt-footer-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+        .mnt-footer-actions .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 40px;
+            font-size: 0.84rem;
         }
     }
 </style>
@@ -129,11 +221,11 @@
 
 @section('content')
 <div class="data-table-container">
-    <div class="table-header">
+    <div class="table-header mnt-create-header">
         <h3 class="table-title">Catat Pemeliharaan</h3>
         <a href="{{ route('maintenances.index') }}" class="btn btn-secondary">&larr; Kembali</a>
     </div>
-    <div style="padding: 1.75rem;">
+    <div class="mnt-form-body">
 
         {{-- Panduan Perbedaan Tiket Pemeliharaan vs Pengajuan Jasa --}}
         <div class="mnt-guide-box">
@@ -152,7 +244,7 @@
                     </div>
                     @can('create', App\Models\AssetRequest::class)
                         <div>
-                            <a href="{{ route('requests.create-service', ['category' => 'pemeliharaan']) }}" class="btn btn-secondary" style="padding: 0.28rem 0.65rem; font-size: 0.76rem;">
+                            <a href="{{ route('requests.create-service', ['category' => 'pemeliharaan']) }}" class="btn btn-secondary mnt-guide-btn">
                                 Buka Pengajuan Jasa Pemeliharaan
                             </a>
                         </div>
@@ -200,7 +292,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <small style="color: var(--text-secondary); font-size: 0.75rem;">Ketik kata kunci bebas urutan (misal: TI 0849 atau Laptop), lalu klik aset pada daftar.</small>
+                    <small class="mnt-helper-text">Ketik kata kunci bebas urutan (misal: TI 0849 atau Laptop), lalu klik aset pada daftar.</small>
                     @error('asset_id')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
                     @enderror

@@ -206,13 +206,20 @@
             padding: 1rem 1rem 4.25rem;
         }
         .brw-form-header {
-            flex-direction: column;
-            align-items: stretch !important;
-            gap: 0.6rem;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.5rem;
+        }
+        .brw-form-header h3 {
+            font-size: 0.98rem !important;
         }
         .brw-form-header .btn {
-            width: 100%;
-            justify-content: center;
+            width: auto !important;
+            padding: 0.36rem 0.75rem !important;
+            font-size: 0.78rem !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
         }
         .brw-unit-filter-box {
             max-width: 100%;

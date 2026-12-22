@@ -205,11 +205,26 @@
         .brw-form-card {
             padding: 1rem 1rem 4.25rem;
         }
-        .brw-form-header {
+        div.table-header.brw-form-header {
+            display: flex !important;
             flex-direction: row !important;
+            flex-wrap: nowrap !important;
             align-items: center !important;
             justify-content: space-between !important;
-            gap: 0.5rem;
+            gap: 0.5rem !important;
+        }
+        div.table-header.brw-form-header h3 {
+            margin: 0 !important;
+            font-size: 0.96rem !important;
+            line-height: 1.25 !important;
+        }
+        div.table-header.brw-form-header a.btn {
+            width: auto !important;
+            min-width: 0 !important;
+            padding: 0.35rem 0.72rem !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
         }
         .brw-form-header h3 {
             font-size: 0.98rem !important;

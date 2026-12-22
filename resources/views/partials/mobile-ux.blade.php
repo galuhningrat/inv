@@ -507,6 +507,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('DOMContentLoaded', () => {
         bindDynamicEt('sinadasGlobalEtBtn', 'sinadasGlobalEtMenu');
         bindDynamicEt('et-btn', 'et-menu');
+        bindDynamicEt('easyTouchBtn', 'easyTouchMenu');
     });
 })();
 </script>

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BorrowingItem extends Model
 {
-    protected $fillable = ['borrowing_id', 'asset_id', 'asset_code_snapshot', 'asset_name_snapshot', 'owner_unit_id', 'owner_unit_snapshot', 'requested_quantity', 'approved_quantity', 'handed_over_quantity', 'returned_quantity', 'lost_quantity', 'unit', 'item_note', 'handover_condition', 'handover_note'];
+    protected $fillable = ['borrowing_id', 'item_kind', 'room_name', 'asset_id', 'asset_code_snapshot', 'asset_name_snapshot', 'owner_unit_id', 'owner_unit_snapshot', 'requested_quantity', 'approved_quantity', 'handed_over_quantity', 'returned_quantity', 'lost_quantity', 'unit', 'item_note', 'handover_condition', 'handover_note'];
 
     public function borrowing()
     {

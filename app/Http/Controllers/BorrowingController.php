@@ -25,8 +25,8 @@ class BorrowingController extends Controller
         $query = Borrowing::with(['items.asset.batch.assetType', 'requesterUnit']);
         if (in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true)) {
             // institution wide operational/reviewer scope
-        } elseif ($user->level === 'Kalab') {
-            $query->whereHas('items', fn ($q) => $q->where('owner_unit_id', $user->unit_id ?? -1));
+        } elseif (in_array($user->level, ['Kalab', 'Aslab'], true)) {
+            $query->where(fn ($q) => $q->where('owner_unit_id', $user->unit_id ?? -1)->orWhereHas('items', fn ($iq) => $iq->where('owner_unit_id', $user->unit_id ?? -1)));
         } elseif ($user->level === 'Kaprodi') {
             $query->where('requester_unit_id', $user->unit_id ?? -1);
         } else {
@@ -55,23 +55,43 @@ class BorrowingController extends Controller
     {
         Gate::authorize('create', Borrowing::class);
         $availableAssets = Asset::with(['batch.assetType', 'unit'])->where('status', 'Tersedia')->orderBy('asset_id')->get();
+        $units = \App\Models\Unit::orderBy('name')->get();
+        $labLocations = \App\Models\Location::orderBy('name')->get();
+        $serviceRequests = \App\Models\AssetRequest::with('serviceItems')
+            ->where('request_type', 'jasa')
+            ->whereNotIn('status', ['Ditolak', 'Dibatalkan'])
+            ->latest()
+            ->take(40)
+            ->get();
 
-        return view('borrowings.create', compact('availableAssets'));
+        return view('borrowings.create', compact('availableAssets', 'units', 'labLocations', 'serviceRequests'));
     }
 
     public function store(Request $request)
     {
         Gate::authorize('create', Borrowing::class);
-        $data = $request->validate([
+        $category = $request->input('borrowing_category', 'barang');
+        $rules = [
+            'borrowing_category' => 'nullable|in:barang,ruangan,jasa',
+            'owner_unit_id' => 'nullable|integer|exists:units,id',
+            'service_request_id' => 'nullable|integer|exists:asset_requests,id',
+            'room_name' => $category === 'ruangan' ? 'required|string|max:255' : 'nullable|string|max:255',
             'organization_name' => 'required|string|max:255', 'borrower_name' => 'required|string|max:255', 'borrower_phone' => 'required|string|max:40',
             'usage_location' => 'required|string|max:255', 'purpose' => 'required|string|max:5000', 'borrow_date' => 'required|date',
-            'return_date' => 'required|date|after:borrow_date', 'borrower_role' => 'required|in:Dosen,Mahasiswa,Staff,Karyawan',
-            'items' => 'required|array|min:1', 'items.*.asset_id' => 'required|integer|distinct|exists:assets,id',
-            'items.*.quantity' => 'required|integer|in:1', 'items.*.unit' => 'required|string|max:50', 'items.*.note' => 'nullable|string|max:1000',
-        ]);
-        [$borrowing, $event] = DB::transaction(function () use ($request, $data) {
-            $ids = collect($data['items'])->pluck('asset_id')->map(fn ($id) => (int) $id)->sort()->values();
-            $assets = Asset::with(['batch.assetType', 'unit'])->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            'return_date' => 'required|date|after_or_equal:borrow_date', 'borrower_role' => 'required|in:Dosen,Mahasiswa,Staff,Karyawan',
+            'items' => $category === 'barang' ? 'required|array|min:1' : 'nullable|array',
+            'items.*.asset_id' => $category === 'barang' ? 'required|integer|distinct|exists:assets,id' : 'nullable|integer|distinct|exists:assets,id',
+            'items.*.quantity' => 'nullable|integer|in:1', 'items.*.unit' => 'nullable|string|max:50', 'items.*.note' => 'nullable|string|max:1000',
+        ];
+        $data = $request->validate($rules);
+
+        [$borrowing, $event] = DB::transaction(function () use ($request, $data, $category) {
+            $itemRows = collect($data['items'] ?? [])->filter(fn ($r) => ! empty($r['asset_id']))->values();
+            $ids = $itemRows->pluck('asset_id')->map(fn ($id) => (int) $id)->sort()->values();
+            $assets = $ids->isNotEmpty()
+                ? Asset::with(['batch.assetType', 'unit'])->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id')
+                : collect();
+
             if ($assets->count() !== $ids->count()) {
                 throw ValidationException::withMessages(['items' => 'Satu atau lebih aset tidak valid.']);
             }
@@ -80,25 +100,84 @@ class BorrowingController extends Controller
                     throw ValidationException::withMessages(['items' => 'Satu atau lebih aset sudah tidak tersedia pada rentang tanggal tersebut.']);
                 }
             }
+
+            if ($category === 'ruangan' && ! empty($data['room_name'])) {
+                $roomConflict = DB::table('borrowing_items')
+                    ->join('borrowings', 'borrowings.id', '=', 'borrowing_items.borrowing_id')
+                    ->whereNull('borrowings.deleted_at')
+                    ->whereIn('borrowings.status', self::ACTIVE_STATUSES)
+                    ->where('borrowing_items.item_kind', 'ruangan')
+                    ->whereRaw('LOWER(borrowing_items.room_name) = ?', [mb_strtolower(trim($data['room_name']))])
+                    ->whereDate('borrowings.borrow_date', '<=', $data['return_date'])
+                    ->whereDate('borrowings.return_date', '>=', $data['borrow_date'])
+                    ->exists();
+                if ($roomConflict) {
+                    throw ValidationException::withMessages(['room_name' => "Ruangan {$data['room_name']} sudah terjadwal pada rentang tanggal tersebut."]);
+                }
+            }
+
             $user = $request->user();
+            $ownerUnitId = ! empty($data['owner_unit_id'])
+                ? (int) $data['owner_unit_id']
+                : ($assets->first()?->unit_id ?? null);
+            $ownerUnitName = $ownerUnitId ? \App\Models\Unit::whereKey($ownerUnitId)->value('name') : null;
+
             $borrowing = Borrowing::create([
                 'borrower_name' => $data['borrower_name'], 'borrower_role' => $data['borrower_role'], 'borrower_user_id' => $user->id,
-                'requester_unit_id' => $user->unit_id, 'requester_unit_snapshot' => $user->unit?->name, 'organization_name' => $data['organization_name'],
+                'requester_unit_id' => $user->unit_id, 'requester_unit_snapshot' => $user->unit?->name,
+                'owner_unit_id' => $ownerUnitId, 'owner_unit_snapshot' => $ownerUnitName,
+                'borrowing_category' => $category,
+                'service_request_id' => $data['service_request_id'] ?? null,
+                'organization_name' => $data['organization_name'],
                 'borrower_phone' => $data['borrower_phone'], 'usage_location' => $data['usage_location'], 'borrow_date' => $data['borrow_date'],
                 'return_date' => $data['return_date'], 'purpose' => $data['purpose'], 'status' => 'Menunggu Pemeriksaan Sarpras',
-                // Keep old non-null FK for modules not yet migrated; first item is a compatibility pointer only.
-                'asset_id' => $ids->first(),
+                'asset_id' => $ids->first() ?? Asset::value('id'),
             ]);
-            foreach ($data['items'] as $row) {
-                $asset = $assets[(int) $row['asset_id']];
+
+            if ($category === 'ruangan' && ! empty($data['room_name'])) {
                 $borrowing->items()->create([
-                    'asset_id' => $asset->id, 'asset_code_snapshot' => $asset->asset_id, 'asset_name_snapshot' => $asset->batch?->name ?? $asset->name,
-                    'owner_unit_id' => $asset->unit_id, 'owner_unit_snapshot' => $asset->unit?->name, 'requested_quantity' => 1, 'approved_quantity' => 1,
-                    'handed_over_quantity' => 0, 'returned_quantity' => 0, 'unit' => $row['unit'], 'item_note' => $row['note'] ?? null,
+                    'item_kind' => 'ruangan',
+                    'asset_id' => null,
+                    'asset_code_snapshot' => 'RUANG-LAB',
+                    'asset_name_snapshot' => 'Ruangan: ' . trim($data['room_name']),
+                    'room_name' => trim($data['room_name']),
+                    'owner_unit_id' => $ownerUnitId,
+                    'owner_unit_snapshot' => $ownerUnitName,
+                    'requested_quantity' => 1, 'approved_quantity' => 1,
+                    'handed_over_quantity' => 0, 'returned_quantity' => 0,
+                    'unit' => 'Ruangan',
+                    'item_note' => 'Peminjaman ruangan laboratorium / fasilitas unit',
+                ]);
+            } elseif ($category === 'jasa' && $itemRows->isEmpty()) {
+                $srvReq = ! empty($data['service_request_id']) ? \App\Models\AssetRequest::with('serviceItems')->find($data['service_request_id']) : null;
+                $srvLabel = $srvReq ? ($srvReq->request_id . ' - ' . ($srvReq->serviceItems->first()?->item_name ?? 'Pelaksanaan Jasa')) : 'Slot Pemakaian Terkait Jasa';
+                $borrowing->items()->create([
+                    'item_kind' => 'jasa',
+                    'asset_id' => null,
+                    'asset_code_snapshot' => $srvReq?->request_id ?? 'SLOT-JASA',
+                    'asset_name_snapshot' => $srvLabel,
+                    'room_name' => $data['usage_location'],
+                    'owner_unit_id' => $ownerUnitId,
+                    'owner_unit_snapshot' => $ownerUnitName,
+                    'requested_quantity' => 1, 'approved_quantity' => 1,
+                    'handed_over_quantity' => 0, 'returned_quantity' => 0,
+                    'unit' => 'Kegiatan',
+                    'item_note' => 'Pemakaian fasilitas/aset terkait pengajuan jasa',
                 ]);
             }
+
+            foreach ($itemRows as $row) {
+                $asset = $assets[(int) $row['asset_id']];
+                $borrowing->items()->create([
+                    'item_kind' => $category,
+                    'asset_id' => $asset->id, 'asset_code_snapshot' => $asset->asset_id, 'asset_name_snapshot' => $asset->batch?->name ?? $asset->name,
+                    'owner_unit_id' => $asset->unit_id ?? $ownerUnitId, 'owner_unit_snapshot' => $asset->unit?->name ?? $ownerUnitName, 'requested_quantity' => 1, 'approved_quantity' => 1,
+                    'handed_over_quantity' => 0, 'returned_quantity' => 0, 'unit' => $row['unit'] ?? 'unit', 'item_note' => $row['note'] ?? null,
+                ]);
+            }
+
             $event = $this->event($borrowing, 'REQUESTED', null, 'Menunggu Pemeriksaan Sarpras');
-            ActivityLog::record('BORROWING_REQUESTED', "Mengajukan peminjaman {$borrowing->borrowing_id}", 'borrowings');
+            ActivityLog::record('BORROWING_REQUESTED', "Mengajukan peminjaman {$borrowing->borrowing_id} ({$category})", 'borrowings');
 
             return [$borrowing, $event];
         });
@@ -137,7 +216,7 @@ class BorrowingController extends Controller
                 $to = 'Perlu Perbaikan';
             } else {
                 // Null requester unit is treated as cross-unit and requires owner-unit clearance.
-                $cross = $b->requester_unit_id === null || $b->items()->where(fn ($q) => $q->whereNull('owner_unit_id')->orWhere('owner_unit_id', '<>', $b->requester_unit_id))->exists();
+                $cross = $b->borrowing_category === 'ruangan' || $b->requester_unit_id === null || ($b->owner_unit_id && $b->owner_unit_id !== $b->requester_unit_id) || $b->items()->where(fn ($q) => $q->whereNull('owner_unit_id')->orWhere('owner_unit_id', '<>', $b->requester_unit_id))->exists();
                 $to = $cross ? 'Menunggu Persetujuan Kalab' : 'Menunggu Persetujuan Rektor';
                 $b->status = $to;
                 $b->sarpras_notes = $data['notes'] ?? null;

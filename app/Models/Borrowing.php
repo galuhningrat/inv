@@ -26,7 +26,7 @@ class Borrowing extends Model
         'kalab_approved_by',
         'kalab_approved_at',
         'kalab_rejection_notes',
-        'organization_name', 'requester_unit_id', 'requester_unit_snapshot', 'borrower_phone', 'usage_location', 'sarpras_reviewed_by', 'sarpras_reviewed_at',
+        'organization_name', 'requester_unit_id', 'requester_unit_snapshot', 'owner_unit_id', 'owner_unit_snapshot', 'borrowing_category', 'service_request_id', 'borrower_phone', 'usage_location', 'sarpras_reviewed_by', 'sarpras_reviewed_at',
         'sarpras_notes', 'rektor_approved_by', 'rektor_approved_at', 'rektor_rejection_notes',
         'handed_over_by', 'handed_over_at', 'guarantee_description', 'guarantee_returned',
         'compensation_required', 'compensation_amount', 'compensation_set_by', 'compensation_set_at', 'compensation_status',
@@ -107,6 +107,16 @@ class Borrowing extends Model
     public function requesterUnit()
     {
         return $this->belongsTo(Unit::class, 'requester_unit_id');
+    }
+
+    public function ownerUnit()
+    {
+        return $this->belongsTo(Unit::class, 'owner_unit_id');
+    }
+
+    public function serviceRequest()
+    {
+        return $this->belongsTo(AssetRequest::class, 'service_request_id');
     }
 
     public function rektorApprover()

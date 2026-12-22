@@ -296,12 +296,8 @@
                 <div class="brw-meta-label" style="margin-bottom: 0.5rem;">Cetak / Buat Dokumen PDF</div>
                 <div class="brw-doc-buttons">
                     <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'form']) }}">Formulir Peminjaman</a>
-                    @if (in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif', 'Terlambat', 'Proses Pengembalian', 'Perlu Tindak Lanjut', 'Selesai'], true))
-                        <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'handover']) }}">BA Serah Terima</a>
-                    @endif
-                    @if ($borrowing->returns->isNotEmpty() || in_array($borrowing->status, ['Proses Pengembalian', 'Perlu Tindak Lanjut', 'Selesai'], true))
-                        <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'return']) }}">BA Pengembalian</a>
-                    @endif
+                    <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'handover']) }}">BA Serah Terima</a>
+                    <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'return']) }}">BA Pengembalian</a>
                 </div>
             </div>
 

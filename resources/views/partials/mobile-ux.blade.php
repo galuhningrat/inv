@@ -491,20 +491,17 @@ document.addEventListener('DOMContentLoaded', function () {
         const menu = document.getElementById(menuId);
         if (!btn || !menu) return;
 
-        // Pastikan setiap kali menu dibuka atau tombol digeser, posisi menu langsung mengikuti tombol
-        const obs = new MutationObserver(() => {
-            if (menu.classList.contains('active')) {
-                syncEtMenuToButton(btn, menu);
-            }
-        });
-        obs.observe(menu, { attributes: true, attributeFilter: ['class'] });
+        const reposition = () => {
+            const isVisible = menu.classList.contains('active') || getComputedStyle(menu).display !== 'none';
+            if (isVisible) syncEtMenuToButton(btn, menu);
+        };
 
-        btn.addEventListener('pointerup', () => {
-            requestAnimationFrame(() => syncEtMenuToButton(btn, menu));
-        });
-        window.addEventListener('resize', () => {
-            if (menu.classList.contains('active')) syncEtMenuToButton(btn, menu);
-        });
+        const obs = new MutationObserver(reposition);
+        obs.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+
+        btn.addEventListener('click', () => requestAnimationFrame(reposition));
+        btn.addEventListener('pointerup', () => requestAnimationFrame(reposition));
+        window.addEventListener('resize', reposition);
     }
 
     document.addEventListener('DOMContentLoaded', () => {

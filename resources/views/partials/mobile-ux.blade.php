@@ -528,6 +528,9 @@ document.addEventListener('DOMContentLoaded', function () {
         position: relative;
         width: 100%;
     }
+    .sinadas-select-wrap > select {
+        display: none !important;
+    }
     .sinadas-select-trigger {
         width: 100%;
         min-height: 42px;
@@ -796,8 +799,15 @@ const item = document.createElement('div');
 item.className = 'sinadas-select-opt'
 + (opt.value === sel.value && opt.value !== '' ? ' is-selected' : '')
 + (opt.disabled ? ' is-disabled' : '');
-const check = (opt.value === sel.value && opt.value !== '') ? '✓' : '';
-item.innerHTML = '' + txt + '' + check;
+const lbl = document.createElement('span');
+lbl.textContent = txt;
+item.appendChild(lbl);
+if (opt.value === sel.value && opt.value !== '') {
+const chk = document.createElement('span');
+chk.className = 'sinadas-select-check';
+chk.textContent = '✓';
+item.appendChild(chk);
+}
 item.addEventListener('click', function (e) {
 e.stopPropagation();
 if (opt.disabled) return;

@@ -722,7 +722,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (sel.dataset.sinadasEnhanced === '1' || sel.dataset.noCustomSelect === '1') return false;
         if (sel.hasAttribute('data-asset-select') || sel.id === 'asset_id') return false;
         if (sel.closest('.sinadas-select-wrap') || sel.closest('template')) return false;
-        return sel.classList.contains('form-control');
+        return true;
     }
 
     function enhanceSelect(sel) {
@@ -855,7 +855,7 @@ sel.addEventListener('change', syncTriggerText);
 syncTriggerText();
 }
 function scanSelects(root) {
-(root || document).querySelectorAll('select.form-control').forEach(enhanceSelect);
+(root || document).querySelectorAll('select').forEach(enhanceSelect);
 }
 document.addEventListener('click', function (e) {
 if (!e.target.closest('.sinadas-select-wrap')) {

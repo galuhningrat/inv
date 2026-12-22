@@ -1410,6 +1410,138 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
     @include('partials.mobile-ux')
+<style>
+    /* ==================== UNIVERSAL AUTO-EXPANDING INPUT & WRAP SELECT (DESKTOP, TABLET, MOBILE) ==================== */
+    textarea.form-control,
+    textarea.sinadas-chat-input {
+        resize: none;
+        overflow-y: hidden;
+        min-height: 40px;
+        max-height: 185px;
+        line-height: 1.45;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea.sinadas-chat-input {
+        padding-top: 0.52rem;
+        padding-bottom: 0.52rem;
+    }
+    textarea.form-control.is-scrollable,
+    textarea.sinadas-chat-input.is-scrollable {
+        overflow-y: auto;
+    }
+    /* Pastikan teks panjang pada dropdown <select> di Desktop, Tablet, & Mobile tidak terpotong ke samping */
+    select.form-control {
+        white-space: normal !important;
+        height: auto !important;
+        min-height: 40px;
+        line-height: 1.38;
+        padding-top: 0.48rem;
+        padding-bottom: 0.48rem;
+    }
+</style>
+<script>
+(function () {
+    const LONG_TEXT_KEYWORDS = [
+        'item_name', 'specification', 'name', 'title', 'subject',
+        'location', 'location_detail', 'venue', 'topic',
+        'certification_target', 'rental_purpose', 'installation_scope',
+        'output_target', 'description', 'damage_description',
+        'reason', 'notes', 'completion_notes', 'approval_notes',
+        'selection_reason', 'vendor_name', 'address', 'chronology',
+        'operational_impact', 'emergency_actions', 'recommendation'
+    ];
+
+    const EXCLUDED_KEYWORDS = [
+        'email', 'password', 'username', 'code', 'asset_id',
+        'serial', 'phone', 'tel', 'url', 'link', 'number',
+        'offer_number', 'contract_number', 'sku', 'version',
+        'edition', 'quota', 'max_users', 'search', 'date'
+    ];
+
+    function shouldUpgradeTextInput(inp) {
+        if (!inp || inp.tagName !== 'INPUT') return false;
+        const type = (inp.getAttribute('type') || 'text').toLowerCase();
+        if (type !== 'text') return false;
+        if (inp.hasAttribute('list') || inp.hasAttribute('readonly') || inp.disabled) return false;
+        if (inp.dataset.noChatExpand === '1' || inp.hasAttribute('data-asset-search') || inp.id === 'mnt_asset_search') return false;
+        if (inp.closest('.asset-combo') || inp.closest('.mnt-asset-combo') || inp.closest('.search-box')) return false;
+
+        const identifier = `${inp.name || ''} ${inp.id || ''}`.toLowerCase();
+        if (!identifier.trim()) return false;
+        if (EXCLUDED_KEYWORDS.some(ex => identifier.includes(ex))) return false;
+        return LONG_TEXT_KEYWORDS.some(kw => identifier.includes(kw));
+    }
+
+    function autoResizeTextarea(ta) {
+        if (!ta || ta.tagName !== 'TEXTAREA') return;
+        const maxH = 185;
+        ta.style.height = 'auto';
+        const nextH = Math.max(40, ta.scrollHeight);
+        if (nextH > maxH) {
+            ta.style.height = maxH + 'px';
+            ta.classList.add('is-scrollable');
+        } else {
+            ta.style.height = nextH + 'px';
+            ta.classList.remove('is-scrollable');
+        }
+    }
+
+    function upgradeInputElement(inp) {
+        if (!shouldUpgradeTextInput(inp)) return;
+
+        const ta = document.createElement('textarea');
+        ta.rows = 1;
+        ta.value = inp.value;
+
+        Array.from(inp.attributes).forEach(attr => {
+            if (['type', 'value', 'rows'].includes(attr.name.toLowerCase())) return;
+            ta.setAttribute(attr.name, attr.value);
+        });
+
+        ta.classList.add('sinadas-chat-input');
+        ta.dataset.singleLineSubmit = '1';
+
+        inp.parentNode.replaceChild(ta, inp);
+        autoResizeTextarea(ta);
+    }
+
+    function scanAndUpgradeInputs(root = document) {
+        root.querySelectorAll('input[type="text"], input:not([type])').forEach(upgradeInputElement);
+        root.querySelectorAll('textarea').forEach(autoResizeTextarea);
+    }
+
+    document.addEventListener('input', (e) => {
+        if (e.target && e.target.tagName === 'TEXTAREA') {
+            autoResizeTextarea(e.target);
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && e.target?.dataset?.singleLineSubmit === '1') {
+            e.preventDefault();
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        scanAndUpgradeInputs(document);
+
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach(m => {
+                m.addedNodes.forEach(node => {
+                    if (node.nodeType === 1) scanAndUpgradeInputs(node);
+                });
+            });
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
+
+    window.addEventListener('resize', () => {
+        document.querySelectorAll('textarea').forEach(autoResizeTextarea);
+    });
+})();
+</script>
 </body>
 
 </html>

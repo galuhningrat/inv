@@ -778,6 +778,7 @@ document.addEventListener('DOMContentLoaded', function () {
         sel.style.width = '1px';
         sel.style.height = '1px';
         sel.style.opacity = '0';
+        sel.style.setProperty('display', 'none', 'important');
         sel.style.pointerEvents = 'none';
 
         function syncTriggerText() {

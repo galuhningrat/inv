@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Pengajuan Jasa')
-@section('page-title', 'Pengajuan Jasa: ' . $categoryLabel)
+@section('page-title', 'Pengajuan Jasa')
 
 @section('content')
     <style>
@@ -60,10 +60,38 @@
             .service-form-content { padding: 1rem !important; }
             .service-error-summary { margin: 0 1rem 1rem !important; }
         }
+            @media (max-width: 768px) {
+            .svc-create-header {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 0.65rem;
+                padding: 0.9rem 1rem !important;
+            }
+            .svc-create-header .btn {
+                width: 100%;
+                justify-content: center;
+                min-height: 38px;
+                font-size: 0.82rem;
+            }
+            .svc-meta-banner {
+                margin: 0.75rem 1rem 0.25rem !important;
+                padding: 0.75rem 0.9rem !important;
+                font-size: 0.8rem !important;
+            }
+            .svc-form-wrap {
+                padding: 0.75rem 1rem 4rem !important;
+            }
+            .item-row {
+                padding: 0.9rem !important;
+            }
+            .service-fields-wrapper {
+                padding: 0.85rem !important;
+            }
+        }
     </style>
 
     <div class="data-table-container">
-        <div class="table-header">
+        <div class="table-header svc-create-header">
             <div>
                 <span class="service-badge">Jasa</span>
                 <h3 class="table-title" style="margin: 0;">{{ $categoryLabel }}</h3>
@@ -97,7 +125,7 @@
             ];
         @endphp
 
-        <div class="service-form-content" style="padding: 1rem 2rem 2rem;">
+        <div class="service-form-content" class="svc-form-wrap" style="padding: 1rem 2rem 2rem;">
             {{-- ============ TEMPLATE: field spesifik kategori ============ --}}
             <template id="serviceFieldsTemplate">
                 @include('requests.partials.service-' . $category, ['index' => '__INDEX__', 'oldItem' => []])

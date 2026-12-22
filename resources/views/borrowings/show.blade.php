@@ -162,7 +162,30 @@
         gap: 0.4rem;
         margin-bottom: 0.2rem;
     }
+    .brw-body textarea.form-control {
+        font-family: inherit !important;
+        font-size: 0.88rem !important;
+    }
     @media (max-width: 768px) {
+        .brw-show-header {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.5rem !important;
+            padding: 0.85rem 1rem !important;
+        }
+        .brw-show-header .table-title {
+            display: inline-block !important;
+            font-size: 1rem !important;
+        }
+        .brw-show-header .btn {
+            width: auto !important;
+            padding: 0.35rem 0.72rem !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
         .brw-body {
             padding: 1rem;
         }
@@ -174,11 +197,12 @@
         .brw-doc-buttons {
             display: grid;
             grid-template-columns: 1fr;
+            gap: 0.45rem;
         }
         .brw-doc-buttons .btn,
         .brw-form-actions .btn {
             width: 100%;
-            min-height: 42px;
+            min-height: 40px;
             justify-content: center;
         }
         .brw-body .table-wrapper {
@@ -203,7 +227,7 @@
 @endphp
 
 <div class="data-table-container">
-    <div class="table-header">
+    <div class="table-header brw-show-header">
         <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
             <h3 class="table-title" style="margin: 0;">{{ $borrowing->borrowing_id }}</h3>
             <span class="status-badge {{ $statusBadgeClass }}">{{ $displayStatus }}</span>
@@ -271,9 +295,13 @@
             <div>
                 <div class="brw-meta-label" style="margin-bottom: 0.5rem;">Cetak / Buat Dokumen PDF</div>
                 <div class="brw-doc-buttons">
-                    <a class="btn btn-secondary" href="{{ route('borrowings.document', [$borrowing, 'form']) }}">Formulir Peminjaman</a>
-                    <a class="btn btn-secondary" href="{{ route('borrowings.document', [$borrowing, 'handover']) }}">BA Serah Terima</a>
-                    <a class="btn btn-secondary" href="{{ route('borrowings.document', [$borrowing, 'return']) }}">BA Pengembalian</a>
+                    <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'form']) }}">Formulir Peminjaman</a>
+                    @if (in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif', 'Terlambat', 'Proses Pengembalian', 'Perlu Tindak Lanjut', 'Selesai'], true))
+                        <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'handover']) }}">BA Serah Terima</a>
+                    @endif
+                    @if ($borrowing->returns->isNotEmpty() || in_array($borrowing->status, ['Proses Pengembalian', 'Perlu Tindak Lanjut', 'Selesai'], true))
+                        <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'return']) }}">BA Pengembalian</a>
+                    @endif
                 </div>
             </div>
 
@@ -281,7 +309,7 @@
             <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
                 <div class="brw-meta-label" style="margin-bottom: 0.5rem;">Arsip Dokumen Tersimpan</div>
                 <ul class="brw-archive-list">
-                    @foreach($borrowing->documents as $doc)
+                    @foreach($borrowing->documents->sortByDesc('generated_at')->unique('document_type') as $doc)
                     <li>
                         <a href="{{ route('borrowings.document.download', $doc) }}">
                                                     📄 {{ strtoupper($doc->document_type) }} — {{ $doc->generated_at->format('d/m/Y H:i') }}

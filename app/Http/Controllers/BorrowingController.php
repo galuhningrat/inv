@@ -122,6 +122,9 @@ class BorrowingController extends Controller
                 : ($assets->first()?->unit_id ?? null);
             $ownerUnitName = $ownerUnitId ? \App\Models\Unit::whereKey($ownerUnitId)->value('name') : null;
 
+            $isLabOwned = $ownerUnitName && stripos($ownerUnitName, 'Laboratorium') !== false;
+            $initialStatus = $isLabOwned ? 'Menunggu Persetujuan Kalab' : 'Menunggu Pemeriksaan Sarpras';
+
             $borrowing = Borrowing::create([
                 'borrower_name' => $data['borrower_name'], 'borrower_role' => $data['borrower_role'], 'borrower_user_id' => $user->id,
                 'requester_unit_id' => $user->unit_id, 'requester_unit_snapshot' => $user->unit?->name,
@@ -130,7 +133,7 @@ class BorrowingController extends Controller
                 'service_request_id' => $data['service_request_id'] ?? null,
                 'organization_name' => $data['organization_name'],
                 'borrower_phone' => $data['borrower_phone'], 'usage_location' => $data['usage_location'], 'borrow_date' => $data['borrow_date'],
-                'return_date' => $data['return_date'], 'purpose' => $data['purpose'], 'status' => 'Menunggu Pemeriksaan Sarpras',
+                'return_date' => $data['return_date'], 'purpose' => $data['purpose'], 'status' => $initialStatus,
                 'asset_id' => $ids->first() ?? Asset::value('id'),
             ]);
 
@@ -176,7 +179,7 @@ class BorrowingController extends Controller
                 ]);
             }
 
-            $event = $this->event($borrowing, 'REQUESTED', null, 'Menunggu Pemeriksaan Sarpras');
+            $event = $this->event($borrowing, 'REQUESTED', null, $initialStatus);
             ActivityLog::record('BORROWING_REQUESTED', "Mengajukan peminjaman {$borrowing->borrowing_id} ({$category})", 'borrowings');
 
             return [$borrowing, $event];
@@ -534,6 +537,7 @@ class BorrowingController extends Controller
         $fileName = $safeBorrowingId.'-'.$type.'-'.$generatedAt->format('YmdHis').'-'.Str::random(6).'.pdf';
         $path = 'borrowings/'.$borrowing->id.'/'.$fileName;
         abort_unless(Storage::disk('local')->put($path, $contents), 500, 'PDF tidak dapat diarsipkan.');
+        $borrowing->documents()->where('document_type', $type)->delete();
         $borrowing->documents()->create(['generated_by' => auth()->id(), 'document_type' => $type, 'storage_path' => $path, 'sha256' => hash('sha256', $contents), 'generated_at' => $generatedAt]);
         $this->event($borrowing, 'DOCUMENT_GENERATED', $borrowing->status, $borrowing->status, $type);
         ActivityLog::record('BORROWING_DOCUMENT_GENERATED', "Membuat dokumen {$type} {$borrowing->borrowing_id}", 'borrowings');

@@ -966,106 +966,44 @@
             </div>
 
             <!-- Footer -->
-            <footer class="footer footer--dashboard">
-                <div class="footer-content">
-                    <div class="footer-section">
-                        <div class="footer-logo">
-                            <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="footer-logo-img">
-                            <div class="footer-logo-text">
-                                <h3 class="sinadas-brand-title" style="font-size: 1.35rem !important; margin-bottom: 2px;">SINADAS</h3>
-                                <p>Sekolah Tinggi Teknologi Indonesia Cirebon</p>
+            <footer class="footer footer--dashboard sinadas-slim-footer">
+                @php
+                    $footerTotals = \Illuminate\Support\Facades\DB::query()
+                        ->selectSub(\App\Models\Asset::selectRaw('count(*)'), 'assets_count')
+                        ->selectSub(\App\Models\User::selectRaw('count(*)'), 'users_count')
+                        ->first();
+                @endphp
+                <div class="ssf-main">
+                    <div class="ssf-brand">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="ssf-logo">
+                        <div class="ssf-brand-info">
+                            <div class="ssf-title-row">
+                                <strong class="sinadas-brand-title">SINADAS</strong>
+                                <span class="ssf-sep">&middot;</span>
+                                <span class="ssf-inst">STTI Cirebon</span>
                             </div>
-                        </div>
-                        <p class="footer-description">
-                            Sistem Informasi Inventaris dan Administrasi Aset terpadu untuk pencatatan, peminjaman, pemeliharaan, dan pelaporan sarana prasarana STTI Cirebon secara transparan dan akuntabel.
-                        </p>
-                    </div>
-
-                    <div class="footer-section">
-                        <h4 class="footer-title">Tautan Cepat</h4>
-                        <ul class="footer-links">
-                            <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                            @can('access-module', 'assets-inv')
-                                <li><a href="{{ route('assets-inv.index') }}">Master Data Aset</a></li>
-                            @endcan
-                            @can('access-module', 'borrowing')
-                                <li><a href="{{ route('borrowings.index') }}">Peminjaman</a></li>
-                            @endcan
-                            @can('access-module', 'maintenance')
-                                <li><a href="{{ route('maintenances.index') }}">Pemeliharaan</a></li>
-                            @endcan
-                            @can('access-module', 'requests')
-                                <li><a href="{{ route('requests.index') }}">Pengajuan</a></li>
-                            @endcan
-                            @can('access-module', 'reports')
-                                <li><a href="{{ route('reports.index') }}">Laporan</a></li>
-                            @endcan
-                            @can('access-module', 'users')
-                                <li><a href="{{ route('users.index') }}">Manajemen Pengguna</a></li>
-                            @endcan
-                            @can('access-module', 'qr-codes')
-                                <li><a href="{{ route('qrcodes.index') }}">Manajemen QR Code</a></li>
-                            @endcan
-                        </ul>
-                    </div>
-
-                    <div class="footer-section">
-                        <h4 class="footer-title">Kontak</h4>
-                        <div class="footer-contact">
-                            <div class="contact-item">
-                                <span class="contact-icon" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg></span>
-                                <span>akademik@stti.ac.id</span>
-                            </div>
-                            <div class="contact-item">
-                                <span class="contact-icon" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>
-                                <span>081392637640</span>
-                            </div>
-                            <div class="contact-item">
-                                <span class="contact-icon" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
-                                <span>Jalan Raya Cirebon Kuningan Desa Kondangsari</span>
-                            </div>
+                            <div class="ssf-sub">Jl. Raya Cirebon Kuningan, Kondangsari &middot; akademik@stti.ac.id</div>
                         </div>
                     </div>
 
-                    <div class="footer-section">
-                        <h4 class="footer-title">Status Sistem</h4>
-                        <div class="system-status">
-                            <div class="status-item">
-                                <span class="status-dot online"></span>
-                                <span>Sistem: Online</span>
-                            </div>
-                            <div class="status-item">
-                                <span class="status-dot"></span>
-                                <span>Pengguna: <span id="footerUserStatus">{{ auth()->user()->level }}</span></span>
-                            </div>
-                            <div class="status-item">
-                                <span class="status-icon">🕒</span>
-                                <span id="footerServerTime">{{ now()->format('H:i:s') }}</span>
-                            </div>
-                        </div>
+                    <div class="ssf-telemetry">
+                        <span class="ssf-pill ssf-pill-online">
+                            <span class="status-dot online"></span> Online
+                        </span>
+                        <span class="ssf-pill">
+                            Role: <strong id="footerUserStatus">{{ auth()->user()->level }}</strong>
+                        </span>
+                        <span class="ssf-pill">
+                            <span id="footerAssetCount">{{ $footerTotals->assets_count }}</span> Aset &middot;
+                            <span id="footerUserCount">{{ $footerTotals->users_count }}</span> Pengguna
+                        </span>
+                        <span class="ssf-pill ssf-time" id="footerServerTime">{{ now()->format('H:i:s') }}</span>
                     </div>
                 </div>
 
-                <div class="footer-bottom">
-                    <div class="footer-bottom-content">
-                        <div class="copyright">
-                            © {{ date('Y') }} STTI - Sekolah Tinggi Teknologi Indonesia Cirebon. All rights
-                            reserved.
-                        </div>
-                        <div class="footer-meta">
-                            @php
-                                $footerTotals = \Illuminate\Support\Facades\DB::query()
-                                    ->selectSub(\App\Models\Asset::selectRaw('count(*)'), 'assets_count')
-                                    ->selectSub(\App\Models\User::selectRaw('count(*)'), 'users_count')
-                                    ->first();
-                            @endphp
-                            <span id="footerAssetCount">{{ $footerTotals->assets_count }}</span> Aset •
-                            <span id="footerUserCount">{{ $footerTotals->users_count }}</span> Pengguna • v1.0.0
-                            <button class="footer-scroll-top" onclick="scrollToTop()">
-                                <span class="arrow-up">↑</span> Ke Atas
-                            </button>
-                        </div>
-                    </div>
+                <div class="ssf-bottom">
+                    <span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon.</span>
+                    <span>Sistem Inventaris &amp; Administrasi Aset &middot; v1.0.0</span>
                 </div>
             </footer>
 <script>
@@ -2015,6 +1953,135 @@ document.addEventListener('DOMContentLoaded', function () {
             padding: 0.7rem 0.95rem 4.25rem !important;
             font-size: 0.73rem !important;
             line-height: 1.4 !important;
+        }
+    }
+</style>
+<style>
+    /* ==================== ULTRA-SLIM FUNCTIONAL FOOTER (ALL PLATFORMS) ==================== */
+    footer.sinadas-slim-footer {
+        background: var(--card-bg, #ffffff) !important;
+        border-top: 1px solid var(--border-color, #e2e8f0) !important;
+        color: var(--text-secondary, #64748b) !important;
+        padding: 0 !important;
+    }
+    .ssf-main {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 0.75rem 1.25rem !important;
+        padding: 0.85rem 1.75rem !important;
+    }
+    .ssf-brand {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.65rem !important;
+        min-width: 0 !important;
+    }
+    .ssf-logo {
+        width: 30px !important;
+        height: 30px !important;
+        object-fit: contain !important;
+        flex-shrink: 0 !important;
+    }
+    .ssf-title-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.4rem !important;
+        font-size: 0.88rem !important;
+        color: var(--text-primary, #0f172a) !important;
+        line-height: 1.2 !important;
+    }
+    .ssf-title-row .sinadas-brand-title {
+        font-size: 0.96rem !important;
+        letter-spacing: 0.02em !important;
+    }
+    .ssf-inst {
+        font-weight: 600 !important;
+        font-size: 0.82rem !important;
+    }
+    .ssf-sub {
+        font-size: 0.74rem !important;
+        color: var(--text-secondary, #64748b) !important;
+        margin-top: 0.15rem !important;
+        line-height: 1.3 !important;
+    }
+    .ssf-telemetry {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+        font-size: 0.75rem !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .ssf-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.35rem !important;
+        padding: 0.26rem 0.62rem !important;
+        border-radius: 999px !important;
+        background: var(--light-bg, #f8fafc) !important;
+        border: 1px solid var(--border-color, #e2e8f0) !important;
+        color: var(--text-primary, #334155) !important;
+        white-space: nowrap !important;
+    }
+    .ssf-pill-online {
+        color: #15803d !important;
+        background: rgba(16, 185, 129, 0.08) !important;
+        border-color: rgba(16, 185, 129, 0.25) !important;
+        font-weight: 600 !important;
+    }
+    .ssf-bottom {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 0.35rem 1rem !important;
+        padding: 0.55rem 4.75rem 0.55rem 1.75rem !important;
+        background: var(--light-bg, #f8fafc) !important;
+        border-top: 1px solid var(--border-color, #e2e8f0) !important;
+        font-size: 0.73rem !important;
+    }
+
+    body.dark-mode footer.sinadas-slim-footer {
+        background: #0f172a !important;
+        border-top-color: #1e293b !important;
+    }
+    body.dark-mode .ssf-pill {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+    body.dark-mode .ssf-pill-online {
+        color: #6ee7b7 !important;
+        background: rgba(16, 185, 129, 0.14) !important;
+        border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+    body.dark-mode .ssf-bottom {
+        background: #0b1120 !important;
+        border-top-color: #1e293b !important;
+    }
+
+    @media (max-width: 768px) {
+        .ssf-main {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            padding: 0.85rem 1rem !important;
+            gap: 0.65rem !important;
+        }
+        .ssf-telemetry {
+            gap: 0.35rem !important;
+            font-size: 0.71rem !important;
+        }
+        .ssf-pill {
+            padding: 0.22rem 0.52rem !important;
+        }
+        .ssf-bottom {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            padding: 0.6rem 1rem 4.25rem !important;
+            font-size: 0.71rem !important;
+            gap: 0.2rem !important;
         }
     }
 </style>

@@ -1892,6 +1892,132 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 })();
 </script>
+<style>
+    /* ==================== COMPACT RESPONSIVE FOOTER (DESKTOP, TABLET, MOBILE) ==================== */
+    @media (min-width: 1024px) {
+        footer.footer .footer-content {
+            padding: 1.05rem 1.75rem !important;
+            gap: 1.25rem !important;
+        }
+        footer.footer .footer-description {
+            margin-top: 0.45rem !important;
+            font-size: 0.78rem !important;
+            line-height: 1.4 !important;
+        }
+        footer.footer .footer-title {
+            margin-bottom: 0.5rem !important;
+            font-size: 0.88rem !important;
+        }
+        footer.footer .footer-bottom {
+            padding: 0.65rem 4.75rem 0.65rem 1.75rem !important;
+        }
+    }
+
+    @media (min-width: 769px) and (max-width: 1023px) {
+        footer.footer .footer-content {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 1.15rem 1.5rem !important;
+            padding: 1.15rem 1.35rem !important;
+        }
+        footer.footer .footer-links {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.3rem 0.75rem !important;
+        }
+        footer.footer .footer-links li {
+            margin-bottom: 0 !important;
+            font-size: 0.82rem !important;
+        }
+        footer.footer .footer-bottom {
+            padding: 0.75rem 1.35rem !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        footer.footer .footer-content {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.95rem 0.85rem !important;
+            padding: 1rem 0.95rem 0.85rem !important;
+            text-align: left !important;
+        }
+        /* Blok Brand memanjang penuh di atas dengan susunan horizontal ringkas */
+        footer.footer .footer-section:first-child {
+            grid-column: 1 / -1 !important;
+            padding-bottom: 0.75rem !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25) !important;
+        }
+        footer.footer .footer-logo {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 0.65rem !important;
+            text-align: left !important;
+        }
+        footer.footer .footer-logo-img {
+            width: 36px !important;
+            height: 36px !important;
+            margin: 0 !important;
+        }
+        footer.footer .footer-logo-text h3 {
+            font-size: 1.05rem !important;
+            margin: 0 !important;
+        }
+        footer.footer .footer-logo-text p {
+            font-size: 0.74rem !important;
+            margin: 0 !important;
+        }
+        footer.footer .footer-description {
+            font-size: 0.75rem !important;
+            line-height: 1.4 !important;
+            margin-top: 0.45rem !important;
+            padding-inline: 0 !important;
+            text-align: left !important;
+        }
+        /* Tautan Cepat memanjang penuh dalam 2 kolom ringkas */
+        footer.footer .footer-section:nth-child(2) {
+            grid-column: 1 / -1 !important;
+            padding-bottom: 0.75rem !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25) !important;
+        }
+        footer.footer .footer-title {
+            font-size: 0.82rem !important;
+            margin-bottom: 0.45rem !important;
+            padding-bottom: 0.25rem !important;
+        }
+        footer.footer .footer-links {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.28rem 0.65rem !important;
+        }
+        footer.footer .footer-links li {
+            margin-bottom: 0 !important;
+            font-size: 0.78rem !important;
+        }
+        /* Kontak & Status Sistem berdampingan 2 kolom di bawah */
+        footer.footer .footer-contact,
+        footer.footer .system-status {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.35rem !important;
+            font-size: 0.74rem !important;
+        }
+        footer.footer .contact-item,
+        footer.footer .status-item {
+            align-items: flex-start !important;
+            gap: 0.4rem !important;
+            line-height: 1.32 !important;
+            word-break: break-word !important;
+        }
+        footer.footer .footer-bottom {
+            padding: 0.7rem 0.95rem 4.25rem !important;
+            font-size: 0.73rem !important;
+            line-height: 1.4 !important;
+        }
+    }
+</style>
 </body>
 
 </html>

@@ -452,3 +452,66 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+<script>
+(function () {
+    function syncEtMenuToButton(btn, menu) {
+        if (!btn || !menu) return;
+        const rect = btn.getBoundingClientRect();
+        const midX = rect.left + rect.width / 2;
+        const midY = rect.top + rect.height / 2;
+        const isLeft = midX < window.innerWidth / 2;
+        const isTopHalf = midY < window.innerHeight / 2;
+
+        menu.style.position = 'fixed';
+        menu.style.margin = '0';
+
+        // Horizontal anchor: menempel di sisi tombol (kiri atau kanan)
+        if (isLeft) {
+            menu.style.left = Math.max(12, Math.round(rect.left)) + 'px';
+            menu.style.right = 'auto';
+            menu.style.alignItems = 'flex-start';
+            menu.classList.add('snap-left');
+        } else {
+            menu.style.right = Math.max(12, Math.round(window.innerWidth - rect.right)) + 'px';
+            menu.style.left = 'auto';
+            menu.style.alignItems = 'flex-end';
+            menu.classList.remove('snap-left');
+        }
+
+        // Vertical anchor: terbuka ke bawah jika tombol di paruh atas, terbuka ke atas jika tombol di paruh bawah
+        if (isTopHalf) {
+            menu.style.top = Math.min(window.innerHeight - 160, Math.round(rect.bottom + 10)) + 'px';
+            menu.style.bottom = 'auto';
+        } else {
+            menu.style.bottom = Math.min(window.innerHeight - 160, Math.round(window.innerHeight - rect.top + 10)) + 'px';
+            menu.style.top = 'auto';
+        }
+    }
+
+    function bindDynamicEt(btnId, menuId) {
+        const btn = document.getElementById(btnId);
+        const menu = document.getElementById(menuId);
+        if (!btn || !menu) return;
+
+        // Pastikan setiap kali menu dibuka atau tombol digeser, posisi menu langsung mengikuti tombol
+        const obs = new MutationObserver(() => {
+            if (menu.classList.contains('active')) {
+                syncEtMenuToButton(btn, menu);
+            }
+        });
+        obs.observe(menu, { attributes: true, attributeFilter: ['class'] });
+
+        btn.addEventListener('pointerup', () => {
+            requestAnimationFrame(() => syncEtMenuToButton(btn, menu));
+        });
+        window.addEventListener('resize', () => {
+            if (menu.classList.contains('active')) syncEtMenuToButton(btn, menu);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        bindDynamicEt('sinadasGlobalEtBtn', 'sinadasGlobalEtMenu');
+        bindDynamicEt('et-btn', 'et-menu');
+    });
+})();
+</script>

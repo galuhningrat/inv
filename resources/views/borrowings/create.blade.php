@@ -17,6 +17,17 @@
         background: transparent !important;
         box-shadow: none !important;
     }
+    .brw-category-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+    @media (max-width: 640px) {
+        .brw-category-tabs {
+            grid-template-columns: 1fr;
+            gap: 0.45rem;
+        }
+    }
     .brw-cross-unit-bar {
         display: flex;
         align-items: center;
@@ -330,7 +341,7 @@
                 {{-- Pilihan Jenis Objek Peminjaman: Barang, Ruangan Lab, atau Terkait Pengajuan Jasa --}}
         <div style="margin-bottom: 1.15rem; padding: 0.9rem 1rem; background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 10px;">
             <label style="display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.55rem;">Jenis Objek Peminjaman <span style="color: #dc2626;">*</span></label>
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem;" id="brwCategoryTabs">
+            <div class="brw-category-tabs" id="brwCategoryTabs">
                 <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; border: 1.5px solid var(--primary-color); background: rgba(37,99,235,0.08); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700;">
                     <input type="radio" name="borrowing_category" value="barang" checked onchange="switchBorrowingCategory('barang')">
                     <span>Barang / Alat</span>
@@ -468,71 +479,7 @@
                     <span class="brw-item-badge">Aset #1</span>
                     <button type="button" class="btn btn-danger remove-item brw-remove-btn" style="display: none;" aria-label="Hapus item">Hapus</button>
                 </div>
-                        {{-- Pilihan Jenis Objek Peminjaman: Barang, Ruangan Lab, atau Terkait Pengajuan Jasa --}}
-        <div style="margin-bottom: 1.15rem; padding: 0.9rem 1rem; background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 10px;">
-            <label style="display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.55rem;">Jenis Objek Peminjaman <span style="color: #dc2626;">*</span></label>
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem;" id="brwCategoryTabs">
-                <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; border: 1.5px solid var(--primary-color); background: rgba(37,99,235,0.08); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700;">
-                    <input type="radio" name="borrowing_category" value="barang" checked onchange="switchBorrowingCategory('barang')">
-                    <span>Barang / Alat</span>
-                </label>
-                <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); background: var(--card-bg); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;">
-                    <input type="radio" name="borrowing_category" value="ruangan" onchange="switchBorrowingCategory('ruangan')">
-                    <span>Ruangan Lab</span>
-                </label>
-                <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; border: 1px solid var(--border-color); background: var(--card-bg); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;">
-                    <input type="radio" name="borrowing_category" value="jasa" onchange="switchBorrowingCategory('jasa')">
-                    <span>Terkait Jasa</span>
-                </label>
-            </div>
-
-            <div id="brwRoomSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Unit / Laboratorium Pengampu Ruangan <span style="color: #dc2626;">*</span></label>
-                        <select name="owner_unit_id" id="brwOwnerUnitSelect" class="form-control">
-                            <option value="">Pilih Unit Pengampu (misal: Lab Komputer / Elektro)</option>
-                            @foreach ($units as $u)
-                                <option value="{{ $u->id }}">{{ $u->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Nama Ruangan Laboratorium <span style="color: #dc2626;">*</span></label>
-                        <input type="text" name="room_name" id="brwRoomNameInput" class="form-control" list="brwLabRoomsList" placeholder="Contoh: Laboratorium Komputer 1 / Lab Elektro">
-                        <datalist id="brwLabRoomsList">
-                            @foreach ($labLocations as $loc)
-                                <option value="{{ $loc->name }}">
-                            @endforeach
-                        </datalist>
-                    </div>
-                </div>
-            </div>
-
-            <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Referensi Pengajuan Jasa (Opsional)</label>
-                        <select name="service_request_id" class="form-control">
-                            <option value="">-- Pilih Nomor Pengajuan Jasa Terkait --</option>
-                            @foreach ($serviceRequests as $sr)
-                                <option value="{{ $sr->id }}">{{ $sr->request_id }} - {{ $sr->serviceItems->first()?->item_name ?? 'Pengajuan Jasa' }} ({{ $sr->status }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Unit Pemilik Fasilitas / Ruang Terkait</label>
-                        <select name="owner_unit_id" id="brwServiceOwnerUnitSelect" class="form-control" disabled>
-                            <option value="">Pilih Unit Pemilik Fasilitas</option>
-                            @foreach ($units as $u)
-                                <option value="{{ $u->id }}">{{ $u->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="form-row">
+                                <div class="form-row">
                     <div class="form-group" style="flex: 3;">
                         <label>Nama Aset / Kode / Unit Pemilik <span style="color: #dc2626;">*</span></label>
                         <div class="brw-asset-picker" data-brw-picker>
@@ -794,7 +741,7 @@ window.switchBorrowingCategory = function (cat) {
                     {{-- Pilihan Jenis Objek Peminjaman: Barang, Ruangan Lab, atau Terkait Pengajuan Jasa --}}
         <div style="margin-bottom: 1.15rem; padding: 0.9rem 1rem; background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 10px;">
             <label style="display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.55rem;">Jenis Objek Peminjaman <span style="color: #dc2626;">*</span></label>
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem;" id="brwCategoryTabs">
+            <div class="brw-category-tabs" id="brwCategoryTabs">
                 <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; border: 1.5px solid var(--primary-color); background: rgba(37,99,235,0.08); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700;">
                     <input type="radio" name="borrowing_category" value="barang" checked onchange="switchBorrowingCategory('barang')">
                     <span>Barang / Alat</span>

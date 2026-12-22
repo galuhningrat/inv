@@ -491,17 +491,27 @@ document.addEventListener('DOMContentLoaded', function () {
         const menu = document.getElementById(menuId);
         if (!btn || !menu) return;
 
+        let isSyncing = false;
         const reposition = () => {
-            const isVisible = menu.classList.contains('active') || getComputedStyle(menu).display !== 'none';
-            if (isVisible) syncEtMenuToButton(btn, menu);
+            if (isSyncing) return;
+            isSyncing = true;
+            try {
+                syncEtMenuToButton(btn, menu);
+            } finally {
+                requestAnimationFrame(() => { isSyncing = false; });
+            }
         };
 
-        const obs = new MutationObserver(reposition);
-        obs.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+        const obs = new MutationObserver(() => {
+            if (menu.classList.contains('active')) reposition();
+        });
+        obs.observe(menu, { attributes: true, attributeFilter: ['class'] });
 
         btn.addEventListener('click', () => requestAnimationFrame(reposition));
         btn.addEventListener('pointerup', () => requestAnimationFrame(reposition));
-        window.addEventListener('resize', reposition);
+        window.addEventListener('resize', () => {
+            if (menu.classList.contains('active')) reposition();
+        });
     }
 
     document.addEventListener('DOMContentLoaded', () => {

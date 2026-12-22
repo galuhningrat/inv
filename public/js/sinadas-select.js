@@ -5,12 +5,6 @@
     const styleEl = document.createElement('style');
     styleEl.textContent = `
         .sinadas-select-wrap { position: relative; width: 100%; }
-        html body .sinadas-select-wrap > select,
-        html body .sinadas-select-wrap > select.form-control {
-            display: none !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
-        }
         .sinadas-select-trigger {
             width: 100%;
             min-height: 42px;
@@ -176,6 +170,10 @@
         if (!shouldEnhance(sel)) return;
         sel.dataset.sinadasEnhanced = '1';
 
+        const optionsData = Array.from(sel.options).map(function (opt) {
+            return { value: opt.value, text: opt.textContent.trim(), disabled: opt.disabled };
+        });
+
         const wrap = document.createElement('div');
         wrap.className = 'sinadas-select-wrap';
 
@@ -200,7 +198,7 @@
         menu.appendChild(sheetHead);
 
         let searchInput = null;
-        if (sel.options.length > 7) {
+        if (optionsData.length > 7) {
             const searchBox = document.createElement('div');
             searchBox.className = 'sinadas-select-search-box';
             searchInput = document.createElement('input');
@@ -214,10 +212,6 @@
         const listEl = document.createElement('div');
         listEl.className = 'sinadas-select-list';
         menu.appendChild(listEl);
-
-        const optionsData = Array.from(sel.options).map(function (opt) {
-            return { value: opt.value, text: opt.textContent.trim(), disabled: opt.disabled, selected: opt.selected };
-        });
 
         const hidden = document.createElement('input');
         hidden.type = 'hidden';

@@ -281,18 +281,26 @@ class BorrowingController extends Controller
             if ($b->status !== 'Menunggu Persetujuan Kalab') {
                 abort(409);
             }$old = $b->status;
-            $b->status = 'Menunggu Persetujuan Rektor';
+            $ownerLabel = $b->owner_unit_snapshot ?? ($b->items()->whereNotNull('owner_unit_snapshot')->value('owner_unit_snapshot') ?? '');
+            $isLabOwned = stripos($ownerLabel, 'Laboratorium') !== false;
+            $b->status = $isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor';
             $b->kalab_approved_by = $request->user()->id;
             $b->kalab_approved_at = now();
+            if ($isLabOwned) {
+                $b->approved_by = $request->user()->id;
+                $b->approved_at = now();
+            }
             $b->save();
-            $event = $this->event($b, 'KALAB_CLEARED', $old, $b->status);
-            ActivityLog::record('BORROWING_KALAB_CLEARED', "Kalab memberi clearance {$b->borrowing_id}", 'borrowings');
+            $event = $this->event($b, $isLabOwned ? 'LAB_APPROVED' : 'KALAB_CLEARED', $old, $b->status);
+            ActivityLog::record('BORROWING_KALAB_CLEARED', "Unit Lab ({$request->user()->name}) menyetujui {$b->borrowing_id}", 'borrowings');
 
             return $event;
         });
         $this->dispatchBorrowingEmail($event);
 
-        return back()->with('success', 'Clearance Kalab tersimpan; pengajuan diteruskan kepada Rektor.');
+        return back()->with('success', $event->to_status === 'Disetujui'
+            ? 'Peminjaman disetujui oleh Aslab/Kalab dan siap diserahterimakan.'
+            : 'Clearance Kalab tersimpan; pengajuan diteruskan kepada Rektor.');
     }
 
     public function rejectCrossUnit(Request $request, Borrowing $borrowing)

@@ -63,7 +63,7 @@ return [
             'review' => ['Admin', 'Sarpras'],
             'approve' => ['Admin', 'Rektor'],
             'viewUnit' => ['Kalab', 'Aslab'],
-            'approveCrossUnit' => ['Kalab'],
+            'approveCrossUnit' => ['Admin', 'Kalab', 'Aslab'],
             'operateUnit' => ['Kalab', 'Aslab'],
             'academicSanction' => ['Admin', 'Kaprodi'],
         ],

@@ -59,9 +59,13 @@ class BorrowingPolicy
 
     public function approveCrossUnit(User $user, Borrowing $borrowing): bool
     {
-        return $this->has($user, 'approveCrossUnit') && $user->unit_id
-            && $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists()
-            && $borrowing->status === 'Menunggu Persetujuan Kalab';
+        if ($borrowing->status !== 'Menunggu Persetujuan Kalab') return false;
+        if (! $this->has($user, 'approveCrossUnit')) return false;
+        if ($user->level === 'Admin') return true;
+        return $user->unit_id && (
+            $borrowing->owner_unit_id === $user->unit_id
+            || $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists()
+        );
     }
 
     public function rejectCrossUnit(User $user, Borrowing $borrowing): bool

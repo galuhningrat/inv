@@ -597,7 +597,7 @@
         {{-- Timeline Histori --}}
         <h4 class="brw-section-title">Histori Peminjaman</h4>
         <ul class="brw-timeline">
-            @forelse($borrowing->events as $event)
+            @forelse($borrowing->events->reject(fn ($e) => $e->event_type === 'DOCUMENT_GENERATED' || in_array(strtolower(trim((string) $e->notes)), ['form', 'handover', 'return'], true)) as $event)
             <li class="brw-timeline-item">
                 <div class="brw-timeline-head">
                     <div>

@@ -350,10 +350,18 @@
         flex-wrap: wrap;
         font-variant-numeric: tabular-nums;
     }
+    body.dark-mode .letter-doc-heading span {
+        color: #93c5fd;
+        background: rgba(59, 130, 246, 0.2);
+    }
+    .letter-totals-box > div div:last-child {
+        white-space: nowrap;
+    }
     .letter-sig-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
+        align-items: stretch;
+        gap: 0.75rem;
         margin-top: 1.5rem;
         padding-top: 1.15rem;
         border-top: 1px dashed #cbd5e1;
@@ -365,11 +373,36 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        min-height: 92px;
+        align-items: center;
+    }
+    .letter-sig-head {
+        min-height: 1.5rem;
+        line-height: 1.25;
+        white-space: nowrap;
+    }
+    .letter-sig-img-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 68px;
+        width: 100%;
+        margin: 0.2rem auto;
+    }
+    .letter-sig-img-box img {
+        max-height: 62px;
+        max-width: 155px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 3px 6px;
+        border-radius: 6px;
     }
     .letter-sig-name {
         font-weight: 700;
-        text-decoration: underline;
+        padding-bottom: 0.15rem;
+        border-bottom: 1.5px solid currentColor;
+        display: inline-block;
+        min-width: 130px;
+        white-space: nowrap;
     }
 
     /* Modal */
@@ -681,9 +714,11 @@
                 @endforeach
             </div>
         @empty
-            <div style="padding: 1rem; text-align: center; color: #64748b;">
-                Tidak ada item barang pada surat pengajuan ini.
-            </div>
+            @if ($assetRequest->serviceItems->isEmpty())
+                <div style="padding: 1rem; text-align: center; color: #64748b;">
+                    Tidak ada item barang maupun jasa pada surat pengajuan ini.
+                </div>
+            @endif
         @endforelse
 
         @if ($assetRequest->serviceItems->isNotEmpty())
@@ -737,8 +772,45 @@
                                     <div style="font-size: 0.84rem; color: #475569; margin-top: 0.15rem;">{{ $item->specification }}</div>
                                 @endif
 
+                                @php
+                                    $sd = is_array($item->service_data) ? $item->service_data : [];
+                                    $sdDetails = [];
+                                    if (!empty($sd['asset_id'])) {
+                                        $relAsset = $item->relatedAsset ?? \App\Models\Asset::find($sd['asset_id']);
+                                        if ($relAsset) $sdDetails[] = 'Kode Aset: ' . $relAsset->asset_id;
+                                    }
+                                    if (!empty($sd['maintenance_type'])) $sdDetails[] = 'Jenis: ' . $sd['maintenance_type'];
+                                    if (!empty($sd['location'])) $sdDetails[] = 'Lokasi: ' . $sd['location'];
+                                    if (!empty($sd['participant_count'])) $sdDetails[] = 'Peserta: ' . $sd['participant_count'] . ' orang';
+                                    if (!empty($sd['certification_target'])) $sdDetails[] = 'Target: ' . $sd['certification_target'];
+                                    if (!empty($sd['duration']) && !empty($sd['duration_unit'])) $sdDetails[] = 'Durasi: ' . $sd['duration'] . ' ' . $sd['duration_unit'];
+                                    if (!empty($sd['topic'])) $sdDetails[] = 'Topik: ' . $sd['topic'];
+                                    if (!empty($sd['duration_days'])) $sdDetails[] = 'Durasi: ' . $sd['duration_days'] . ' hari';
+                                    if (!empty($sd['start_date']) && !empty($sd['end_date'])) {
+                                        $sdDetails[] = 'Jadwal: ' . \Carbon\Carbon::parse($sd['start_date'])->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($sd['end_date'])->format('d/m/Y');
+                                    }
+                                    if (!empty($sd['schedule_start']) && !empty($sd['schedule_end'])) {
+                                        $sdDetails[] = 'Jadwal: ' . \Carbon\Carbon::parse($sd['schedule_start'])->format('d/m/Y') . ' s/d ' . \Carbon\Carbon::parse($sd['schedule_end'])->format('d/m/Y');
+                                    }
+                                    if (!empty($sd['target_date'])) {
+                                        $sdDetails[] = 'Target Selesai: ' . \Carbon\Carbon::parse($sd['target_date'])->format('d/m/Y');
+                                    }
+                                @endphp
+                                @if (!empty($sdDetails))
+                                    <div style="font-size: 0.8rem; margin-top: 0.25rem; line-height: 1.4;">
+                                        {{ implode(' | ', $sdDetails) }}
+                                    </div>
+                                @endif
+
+                                @if ($item->reason)
+                                    <div style="font-size: 0.82rem; color: #475569; font-style: italic; margin-top: 0.2rem;">
+                                        Keperluan: {{ $item->reason }}
+                                    </div>
+                                @endif
+
                                 <div class="row-item-meta">
                                     <span>Kuantitas: <strong>{{ $item->quantity }} {{ $item->unit }}</strong></span>
+                                    <span>Harga Satuan: <strong>Rp {{ number_format($item->estimated_price_per_unit ?? 0, 0, ',', '.') }}</strong></span>
                                     <span>Jumlah: <strong>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong></span>
                                 </div>
 
@@ -783,22 +855,47 @@
                 </div>
             </div>
         </div>
+        @php
+            $reqUser = $assetRequest->requester;
+            $verUser = $assetRequest->verifier
+                ?? \App\Models\User::where('level', 'PJ Pengadaan')->whereNotNull('signature_path')->first()
+                ?? \App\Models\User::where('level', 'PJ Pengadaan')->first();
+            $appUser = $assetRequest->approver
+                ?? \App\Models\User::where('level', 'Rektor')->whereNotNull('signature_path')->first()
+                ?? \App\Models\User::where('level', 'Rektor')->first();
+
+            $isApprovedState = in_array($assetRequest->status, ['Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Selesai'], true) || !is_null($assetRequest->approved_at);
+            $isVerifiedState = !is_null($assetRequest->verified_at) || in_array($assetRequest->status, ['Diverifikasi', 'Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Selesai'], true);
+        @endphp
         <div class="letter-sig-grid">
             <div class="letter-sig-col">
-                <div>Dibuat :</div>
-                <div class="letter-sig-name">{{ $assetRequest->requester->name ?? '-' }}</div>
+                <div class="letter-sig-head">Dibuat :</div>
+                <div class="letter-sig-img-box">
+                    @if (optional($reqUser)->signature_url)
+                        <img src="{{ $reqUser->signature_url }}" alt="TTD {{ $reqUser->name }}">
+                    @endif
+                </div>
+                <div class="letter-sig-name">{{ optional($reqUser)->name ?? '-' }}</div>
             </div>
             <div class="letter-sig-col">
-                <div>Penanggung Jawab :</div>
-                <div class="letter-sig-name">{{ $assetRequest->verifier->name ?? 'Sarpras' }}</div>
+                <div class="letter-sig-head">Penanggung Jawab :</div>
+                <div class="letter-sig-img-box">
+                    @if ($isVerifiedState && optional($verUser)->signature_url)
+                        <img src="{{ $verUser->signature_url }}" alt="TTD {{ $verUser->name }}">
+                    @endif
+                </div>
+                <div class="letter-sig-name">{{ optional($verUser)->name ?? 'Pak Rizal' }}</div>
             </div>
             <div class="letter-sig-col">
-                <div>Disetujui :<br>Ketua STTI</div>
-                <div class="letter-sig-name">{{ $assetRequest->approver->name ?? auth()->user()->name }}</div>
+                <div class="letter-sig-head">Disetujui : Ketua STTI</div>
+                <div class="letter-sig-img-box">
+                    @if ($isApprovedState && optional($appUser)->signature_url)
+                        <img src="{{ $appUser->signature_url }}" alt="TTD {{ $appUser->name }}">
+                    @endif
+                </div>
+                <div class="letter-sig-name">{{ optional($appUser)->name ?? auth()->user()->name }}</div>
             </div>
         </div>
-    </div>
-</div>
     </div>
 </div>
 
@@ -839,7 +936,7 @@ function animatePaperApprove(event, formEl, itemId, itemType) {
         row.classList.add('anim-approve');
         const stamp = document.createElement('div');
         stamp.className = 'live-approve-stamp';
-        stamp.textContent = '✓ DISETUJUI';
+        stamp.textContent = 'DISETUJUI';
         row.appendChild(stamp);
     }
     formEl.dataset.submitted = '1';
@@ -881,7 +978,7 @@ function openDecisionModal(itemId, action, itemType = 'asset') {
 
     if (action === 'deferred') {
         title.textContent = 'Tangguhkan Item pada Surat Pengajuan';
-        submitBtn.textContent = '⏸ Simpan Penangguhan';
+        submitBtn.textContent = 'Simpan Penangguhan';
         submitBtn.className = 'btn btn-warning';
     } else {
         title.textContent = 'Coret & Tolak Item pada Surat Pengajuan';

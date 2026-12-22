@@ -296,10 +296,21 @@
 </style>
 
 @php
-    $assetCatalogJson = $availableAssets->map(function ($a) {
+    // Ekstrak kode unit dari ID Aset Master Data (format: PREFIX/TAHUN/KODE_UNIT/URUT, misal EQU/2026/TE/0001 -> TE)
+    $extractIdUnitCode = static function (?string $assetCode): string {
+        $parts = explode('/', strtoupper(trim((string) $assetCode)));
+        return $parts[2] ?? '';
+    };
+
+    $assetCatalogJson = $availableAssets->map(function ($a) use ($extractIdUnitCode) {
+        $code = (string) ($a->asset_id ?? '');
+        $prefix = strtoupper(strtok($code, '/') ?: '');
         return [
             'id' => (string) $a->id,
-            'code' => (string) ($a->asset_id ?? ''),
+            'code' => $code,
+            'prefix' => $prefix,
+            'idUnitCode' => $extractIdUnitCode($code),
+            'typeName' => (string) ($a->batch?->assetType?->name ?? '-'),
             'name' => (string) ($a->batch?->name ?? $a->name ?? '-'),
             'unit' => (string) ($a->unit?->name ?? 'Tanpa unit'),
             'location' => (string) ($a->location_detail ?? $a->location ?? '-'),

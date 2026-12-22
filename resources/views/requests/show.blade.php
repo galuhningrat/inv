@@ -1183,8 +1183,12 @@
     {{-- PENGESAHAN TANDA TANGAN SESUAI TEMPLATE RESMI STTI --}}
     @php
         $requesterUser = $assetRequest->requester;
-        $verifierUser = $assetRequest->verifier;
-        $approverUser = $assetRequest->approver ?? \App\Models\User::where('level', 'Rektor')->first();
+        $verifierUser = $assetRequest->verifier
+            ?? \App\Models\User::where('level', 'PJ Pengadaan')->whereNotNull('signature_path')->first()
+            ?? \App\Models\User::where('level', 'PJ Pengadaan')->first();
+        $approverUser = $assetRequest->approver
+            ?? \App\Models\User::where('level', 'Rektor')->whereNotNull('signature_path')->first()
+            ?? \App\Models\User::where('level', 'Rektor')->first();
 
         $requesterName = optional($requesterUser)->name ?? '-';
         $verifierName = optional($verifierUser)->name ?? '';
@@ -1209,7 +1213,7 @@
         <div class="stti-sig-col">
             <div class="stti-sig-head">Penanggung Jawab</div>
             <div class="dig-sig-box no-print">
-                @if ($assetRequest->verified_at && $verifierSigUrl)
+                @if (($assetRequest->verified_at || in_array($assetRequest->status, ['Diverifikasi', 'Disetujui', 'Dana Cair', 'Dikonfirmasi', 'Diterima', 'Selesai'], true)) && $verifierSigUrl)
                     <img src="{{ $verifierSigUrl }}" alt="TTD {{ $verifierName }}" class="dig-sig-img">
                 @endif
             </div>

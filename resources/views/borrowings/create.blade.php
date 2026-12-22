@@ -464,7 +464,7 @@
                 <strong>Pinjam Lintas Prodi / Unit:</strong> Kamu bebas pilih aset dari unit mana aja di kampus, atau saring dulu berdasarkan unit pemiliknya.
             </div>
             <div class="brw-unit-filter-box">
-                <select id="brwGlobalUnitFilter" class="form-control" data-no-custom-select="1">
+                <select id="brwGlobalUnitFilter" class="form-control" aria-label="Saring Unit Pemilik Aset">
                     <option value="">Semua Prodi / Unit Pemilik ({{ $availableAssets->count() }} aset)</option>
                     @foreach ($distinctAssetUnits as $uName)
                         <option value="{{ $uName }}">{{ $uName }}</option>

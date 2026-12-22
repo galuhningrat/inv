@@ -2116,6 +2116,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 </style>
+<script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 </body>
 
 </html>

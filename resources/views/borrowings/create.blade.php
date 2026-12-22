@@ -412,14 +412,26 @@
                 <label>Tanggal Kembali <span style="color: #dc2626;">*</span></label>
                 <input type="date" id="brw_return_date" min="2020-01-01" max="2099-12-31" class="form-control" name="return_date" required value="{{ old('return_date', now('Asia/Jakarta')->addWeek()->toDateString()) }}">
             </div>
+            @php
+                $userLevel = auth()->user()->level ?? '';
+                $defaultBorrowerCategory = match ($userLevel) {
+                    'Mahasiswa', 'Aslab' => 'Mahasiswa',
+                    'Dosen', 'Kaprodi', 'Kalab', 'Rektor' => 'Dosen',
+                    'Karyawan' => 'Karyawan',
+                    default => 'Staff',
+                };
+            @endphp
             <div class="form-group">
                 <label>Kategori Peminjam <span style="color: #dc2626;">*</span></label>
                 <select class="form-control" name="borrower_role" required>
                     <option value="">Pilih Kategori</option>
                     @foreach(['Dosen', 'Mahasiswa', 'Staff', 'Karyawan'] as $role)
-                        <option value="{{ $role }}" @selected(old('borrower_role', auth()->user()->level) === $role)>{{ $role }}</option>
+                        <option value="{{ $role }}" @selected(old('borrower_role', $defaultBorrowerCategory) === $role)>{{ $role }}</option>
                     @endforeach
                 </select>
+                <small style="display: block; margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.74rem;">
+                    Status sivitas peminjam (menentukan alur pertanggungjawaban bila terjadi kerusakan/kehilangan).
+                </small>
             </div>
         </div>
 

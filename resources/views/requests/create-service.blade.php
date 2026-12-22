@@ -438,12 +438,18 @@
         document.addEventListener('input', event => {
             const row = event.target.closest('.item-row');
             if (row && (event.target.matches('[data-service-quantity]') || event.target.matches('[data-service-price]'))) updateSubtotal(row);
-            // Validasi rentang tanggal dijalankan pada event 'change' agar pengetikan digit tanggal tidak terganggu
+            if (row && event.target.type === 'date') {
+                row.querySelectorAll('input[type="date"]').forEach(d => d.setCustomValidity(''));
+                validateDateRange(row);
+            }
             if (row && (event.target.matches('[data-rental-start]') || event.target.matches('[data-rental-end]'))) updateRentalDuration(row);
         });
         document.addEventListener('change', event => {
             const row = event.target.closest('.item-row');
-            // Validasi rentang tanggal dijalankan pada event 'change' agar pengetikan digit tanggal tidak terganggu
+            if (row && event.target.type === 'date') {
+                row.querySelectorAll('input[type="date"]').forEach(d => d.setCustomValidity(''));
+                validateDateRange(row);
+            }
             if (row && (event.target.matches('[data-rental-start]') || event.target.matches('[data-rental-end]') || event.target.matches('[name$="[duration_unit]"]'))) updateRentalDuration(row);
         });
         document.addEventListener('click', event => {
@@ -574,6 +580,7 @@
             });
 
             formEl?.addEventListener('submit', () => {
+                document.querySelectorAll('#itemsContainer .item-row').forEach(validateDateRange);
                 localStorage.removeItem(SVC_DRAFT_KEY);
             });
 

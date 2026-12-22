@@ -68,7 +68,6 @@ document.addEventListener('DOMContentLoaded', function () {
             addEtItem('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>', exportEl.textContent.trim() || 'Ekspor / Cetak', () => window.location.assign(exportEl.href));
         }
 
-        addEtItem('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>', 'Kembali ke Atas', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
         let isDragging = false, hasDragged = false, startX = 0, startY = 0, initLeft = 0, initTop = 0;
         let fadeTimer = setTimeout(() => etBtn.classList.add('faded'), 3000);

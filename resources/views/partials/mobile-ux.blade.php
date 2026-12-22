@@ -875,3 +875,4 @@ if (n.nodeType === 1) scanSelects(n);
 });
 obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
+</script>

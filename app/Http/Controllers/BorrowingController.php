@@ -54,7 +54,11 @@ class BorrowingController extends Controller
     public function create()
     {
         Gate::authorize('create', Borrowing::class);
-        $availableAssets = Asset::with(['batch.assetType', 'unit'])->where('status', 'Tersedia')->orderBy('asset_id')->get();
+        $availableAssets = Asset::with(['batch.assetType', 'unit'])
+            ->where('status', 'Tersedia')
+            ->whereDoesntHave('batch.assetType', fn ($q) => $q->whereIn('code', ['ATK', 'TNH', 'GDG']))
+            ->orderBy('asset_id')
+            ->get();
         $units = \App\Models\Unit::orderBy('name')->get();
         $labLocations = \App\Models\Location::orderBy('name')->get();
         $serviceRequests = \App\Models\AssetRequest::with('serviceItems')

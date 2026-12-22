@@ -215,36 +215,46 @@
         listEl.className = 'sinadas-select-list';
         menu.appendChild(listEl);
 
-        sel.parentNode.insertBefore(wrap, sel);
+        const optionsData = Array.from(sel.options).map(function (opt) {
+            return { value: opt.value, text: opt.textContent.trim(), disabled: opt.disabled, selected: opt.selected };
+        });
+
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        if (sel.id) hidden.id = sel.id;
+        if (sel.name) hidden.name = sel.name;
+        if (sel.required) hidden.required = true;
+        if (sel.disabled) hidden.disabled = true;
+        hidden.value = sel.value;
+        hidden.dataset.sinadasEnhanced = '1';
+
+        sel.parentNode.replaceChild(wrap, sel);
         wrap.appendChild(trigger);
         wrap.appendChild(backdrop);
         wrap.appendChild(menu);
-        wrap.appendChild(sel);
-
-        sel.style.setProperty('display', 'none', 'important');
+        wrap.appendChild(hidden);
 
         function syncText() {
-            const opt = sel.options[sel.selectedIndex];
-            labelSpan.textContent = opt ? opt.textContent.trim() : 'Pilih';
-            trigger.classList.toggle('is-placeholder', !opt || opt.value === '');
-            trigger.disabled = sel.disabled;
-            trigger.style.opacity = sel.disabled ? '0.6' : '1';
+            const found = optionsData.find(function (o) { return o.value === hidden.value; }) || optionsData[0];
+            labelSpan.textContent = found ? found.text : 'Pilih';
+            trigger.classList.toggle('is-placeholder', !found || found.value === '');
+            trigger.disabled = hidden.disabled;
+            trigger.style.opacity = hidden.disabled ? '0.6' : '1';
         }
 
         function render(qRaw) {
             const q = String(qRaw || '').trim().toLowerCase();
             listEl.innerHTML = '';
-            Array.from(sel.options).forEach(function (opt) {
-                const txt = opt.textContent.trim();
-                if (q && opt.value !== '' && !txt.toLowerCase().includes(q)) return;
+            optionsData.forEach(function (opt) {
+                if (q && opt.value !== '' && !opt.text.toLowerCase().includes(q)) return;
                 const item = document.createElement('div');
                 item.className = 'sinadas-select-opt'
-                    + (opt.value === sel.value && opt.value !== '' ? ' is-selected' : '')
+                    + (opt.value === hidden.value && opt.value !== '' ? ' is-selected' : '')
                     + (opt.disabled ? ' is-disabled' : '');
                 const lbl = document.createElement('span');
-                lbl.textContent = txt;
+                lbl.textContent = opt.text;
                 item.appendChild(lbl);
-                if (opt.value === sel.value && opt.value !== '') {
+                if (opt.value === hidden.value && opt.value !== '') {
                     const chk = document.createElement('span');
                     chk.className = 'sinadas-select-check';
                     chk.textContent = '✓';
@@ -253,8 +263,8 @@
                 item.addEventListener('click', function (e) {
                     e.stopPropagation();
                     if (opt.disabled) return;
-                    sel.value = opt.value;
-                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    hidden.value = opt.value;
+                    hidden.dispatchEvent(new Event('change', { bubbles: true }));
                     syncText();
                     close();
                 });
@@ -263,7 +273,7 @@
         }
 
         function open() {
-            if (sel.disabled) return;
+            if (hidden.disabled) return;
             document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
                 if (w !== wrap) w.classList.remove('is-open', 'open-upward');
             });
@@ -291,13 +301,13 @@
             searchInput.addEventListener('click', function (e) { e.stopPropagation(); });
         }
 
-        const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
-        Object.defineProperty(sel, 'value', {
+        const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+        Object.defineProperty(hidden, 'value', {
             get: function () { return desc.get.call(this); },
             set: function (v) { desc.set.call(this, v); syncText(); }
         });
 
-        sel.addEventListener('change', syncText);
+        hidden.addEventListener('change', syncText);
         syncText();
     }
 

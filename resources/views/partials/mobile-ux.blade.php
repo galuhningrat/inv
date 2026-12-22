@@ -462,29 +462,27 @@ document.addEventListener('DOMContentLoaded', function () {
         const isLeft = midX < window.innerWidth / 2;
         const isTopHalf = midY < window.innerHeight / 2;
 
-        menu.style.position = 'fixed';
-        menu.style.margin = '0';
+        menu.style.setProperty('position', 'fixed', 'important');
+        menu.style.setProperty('margin', '0', 'important');
 
-        // Horizontal anchor: menempel di sisi tombol (kiri atau kanan)
         if (isLeft) {
-            menu.style.left = Math.max(12, Math.round(rect.left)) + 'px';
-            menu.style.right = 'auto';
-            menu.style.alignItems = 'flex-start';
+            menu.style.setProperty('left', Math.max(12, Math.round(rect.left)) + 'px', 'important');
+            menu.style.setProperty('right', 'auto', 'important');
+            menu.style.setProperty('align-items', 'flex-start', 'important');
             menu.classList.add('snap-left');
         } else {
-            menu.style.right = Math.max(12, Math.round(window.innerWidth - rect.right)) + 'px';
-            menu.style.left = 'auto';
-            menu.style.alignItems = 'flex-end';
+            menu.style.setProperty('right', Math.max(12, Math.round(window.innerWidth - rect.right)) + 'px', 'important');
+            menu.style.setProperty('left', 'auto', 'important');
+            menu.style.setProperty('align-items', 'flex-end', 'important');
             menu.classList.remove('snap-left');
         }
 
-        // Vertical anchor: terbuka ke bawah jika tombol di paruh atas, terbuka ke atas jika tombol di paruh bawah
         if (isTopHalf) {
-            menu.style.top = Math.min(window.innerHeight - 160, Math.round(rect.bottom + 10)) + 'px';
-            menu.style.bottom = 'auto';
+            menu.style.setProperty('top', Math.min(window.innerHeight - 140, Math.round(rect.bottom + 10)) + 'px', 'important');
+            menu.style.setProperty('bottom', 'auto', 'important');
         } else {
-            menu.style.bottom = Math.min(window.innerHeight - 160, Math.round(window.innerHeight - rect.top + 10)) + 'px';
-            menu.style.top = 'auto';
+            menu.style.setProperty('bottom', Math.min(window.innerHeight - 140, Math.round(window.innerHeight - rect.top + 10)) + 'px', 'important');
+            menu.style.setProperty('top', 'auto', 'important');
         }
     }
 

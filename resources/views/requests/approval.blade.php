@@ -554,11 +554,30 @@
             border-color: #334155;
         }
         .letter-sig-grid {
-            font-size: 0.78rem;
-            gap: 0.5rem;
+            font-size: 0.72rem;
+            gap: 0.35rem;
         }
-        .letter-sig-col {
-            min-height: 76px;
+        .letter-sig-head {
+            white-space: normal !important;
+            min-height: 2.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+        .letter-sig-img-box {
+            height: 54px;
+        }
+        .letter-sig-img-box img {
+            max-height: 48px;
+            max-width: 92%;
+        }
+        .letter-sig-name {
+            min-width: 0 !important;
+            width: 92%;
+            font-size: 0.72rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .live-approve-stamp {
             right: 0.75rem;

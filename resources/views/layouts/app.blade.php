@@ -976,13 +976,16 @@
                 <div class="ssf-main">
                     <div class="ssf-brand">
                         <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="ssf-logo">
-                        <div class="ssf-brand-info">
+                        <div class="ssf-brand-info" style="max-width: 540px;">
                             <div class="ssf-title-row">
                                 <strong class="sinadas-brand-title">SINADAS</strong>
                                 <span class="ssf-sep">&middot;</span>
-                                <span class="ssf-inst">STTI Cirebon</span>
+                                <span class="ssf-inst">Sekolah Tinggi Teknologi Indonesia Cirebon</span>
                             </div>
-                            <div class="ssf-sub">Jl. Raya Cirebon Kuningan, Kondangsari &middot; akademik@stti.ac.id</div>
+                            <div class="ssf-desc" style="font-size: 0.76rem; color: var(--text-secondary); line-height: 1.4; margin-top: 0.25rem;">
+                                Sistem Informasi Inventaris dan Administrasi Aset terpadu untuk pencatatan, peminjaman, pemeliharaan, dan pelaporan sarana prasarana STTI Cirebon secara transparan dan akuntabel.
+                            </div>
+                            <div class="ssf-sub">Jl. Raya Cirebon Kuningan, Desa Kondangsari &middot; akademik@stti.ac.id</div>
                         </div>
                     </div>
 

@@ -521,15 +521,17 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 })();
 </script>
-
 <style>
     /* ==================== GLOBAL MODERN ADAPTIVE SELECT (DESKTOP POPOVER + MOBILE BOTTOM SHEET) ==================== */
     .sinadas-select-wrap {
         position: relative;
         width: 100%;
     }
-    .sinadas-select-wrap > select {
+    html body .sinadas-select-wrap > select,
+    html body .sinadas-select-wrap > select.form-control {
         display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
     }
     .sinadas-select-trigger {
         width: 100%;
@@ -548,7 +550,6 @@ document.addEventListener('DOMContentLoaded', function () {
         align-items: center;
         justify-content: space-between;
         position: relative;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
         word-break: break-word;
     }
     .sinadas-select-trigger:focus,
@@ -618,10 +619,10 @@ document.addEventListener('DOMContentLoaded', function () {
         padding: 0.3rem;
     }
     .sinadas-select-opt {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.65rem;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 0.65rem !important;
         padding: 0.56rem 0.72rem;
         border-radius: 7px;
         font-size: 0.85rem;
@@ -660,35 +661,31 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     @media (max-width: 768px) {
         .sinadas-select-wrap.is-open .sinadas-select-backdrop {
-            display: block;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.52);
+            display: block !important;
+            position: fixed !important;
+            inset: 0 !important;
+            background: rgba(15, 23, 42, 0.55) !important;
             backdrop-filter: blur(2px);
-            z-index: 10048;
+            z-index: 10048 !important;
         }
         .sinadas-select-wrap.is-open .sinadas-select-menu,
         .sinadas-select-wrap.is-open.open-upward .sinadas-select-menu {
-            position: fixed;
-            left: 0;
-            right: 0;
-            top: auto;
-            bottom: 0;
-            border-radius: 18px 18px 0 0;
-            border: none;
-            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
-            z-index: 10050;
-            animation: sinadasSheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes sinadasSheetUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
+            display: block !important;
+            position: fixed !important;
+            left: 0 !important;
+            right: 0 !important;
+            top: auto !important;
+            bottom: 0 !important;
+            border-radius: 18px 18px 0 0 !important;
+            border: none !important;
+            box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.3) !important;
+            z-index: 10050 !important;
         }
         .sinadas-select-sheet-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.85rem 1rem 0.65rem;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 0.85rem 1rem 0.65rem !important;
             border-bottom: 1px solid var(--border-color, #e2e8f0);
             font-weight: 700;
             font-size: 0.92rem;
@@ -704,12 +701,12 @@ document.addEventListener('DOMContentLoaded', function () {
             cursor: pointer;
         }
         .sinadas-select-list {
-            max-height: 56vh;
-            padding: 0.45rem 0.6rem 1.25rem;
+            max-height: 56vh !important;
+            padding: 0.45rem 0.6rem 1.25rem !important;
         }
         .sinadas-select-opt {
-            padding: 0.72rem 0.8rem;
-            font-size: 0.88rem;
+            padding: 0.72rem 0.8rem !important;
+            font-size: 0.88rem !important;
             border-bottom: 1px solid rgba(148, 163, 184, 0.15);
         }
     }
@@ -774,12 +771,7 @@ document.addEventListener('DOMContentLoaded', function () {
         wrap.appendChild(menu);
         wrap.appendChild(sel);
 
-        sel.style.position = 'absolute';
-        sel.style.width = '1px';
-        sel.style.height = '1px';
-        sel.style.opacity = '0';
         sel.style.setProperty('display', 'none', 'important');
-        sel.style.pointerEvents = 'none';
 
         function syncTriggerText() {
             const opt = sel.options[sel.selectedIndex];
@@ -793,97 +785,108 @@ document.addEventListener('DOMContentLoaded', function () {
         function renderOptions(filter) {
             const q = String(filter || '').trim().toLowerCase();
             listEl.innerHTML = '';
-Array.from(sel.options).forEach(function (opt) {
-const txt = opt.textContent.trim();
-if (q && opt.value !== '' && !txt.toLowerCase().includes(q)) return;
-const item = document.createElement('div');
-item.className = 'sinadas-select-opt'
-+ (opt.value === sel.value && opt.value !== '' ? ' is-selected' : '')
-+ (opt.disabled ? ' is-disabled' : '');
-const lbl = document.createElement('span');
-lbl.textContent = txt;
-item.appendChild(lbl);
-if (opt.value === sel.value && opt.value !== '') {
-const chk = document.createElement('span');
-chk.className = 'sinadas-select-check';
-chk.textContent = '✓';
-item.appendChild(chk);
-}
-item.addEventListener('click', function (e) {
-e.stopPropagation();
-if (opt.disabled) return;
-sel.value = opt.value;
-sel.dispatchEvent(new Event('change', { bubbles: true }));
-syncTriggerText();
-closeMenu();
-});
-listEl.appendChild(item);
-});
-}
-function openMenu() {
-if (sel.disabled) return;
-document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
-if (w !== wrap) w.classList.remove('is-open', 'open-upward');
-});
-const rect = trigger.getBoundingClientRect();
-wrap.classList.toggle('open-upward', window.innerWidth > 768 && (window.innerHeight - rect.bottom) < 310);
-if (searchInput) searchInput.value = '';
-renderOptions('');
-wrap.classList.add('is-open');
-if (searchInput && window.innerWidth > 768) {
-setTimeout(function () { searchInput.focus(); }, 25);
-}
-}
-function closeMenu() {
-wrap.classList.remove('is-open', 'open-upward');
-}
-trigger.addEventListener('click', function (e) {
-e.stopPropagation();
-wrap.classList.contains('is-open') ? closeMenu() : openMenu();
-});
-backdrop.addEventListener('click', closeMenu);
-sheetHead.querySelector('.sinadas-select-sheet-close').addEventListener('click', closeMenu);
-if (searchInput) {
-searchInput.addEventListener('input', function () { renderOptions(searchInput.value); });
-searchInput.addEventListener('click', function (e) { e.stopPropagation(); });
-}
-const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
-Object.defineProperty(sel, 'value', {
-get: function () { return valDesc.get.call(this); },
-set: function (v) { valDesc.set.call(this, v); syncTriggerText(); }
-});
-sel.addEventListener('change', syncTriggerText);
-syncTriggerText();
-}
-function scanSelects(root) {
-(root || document).querySelectorAll('select').forEach(enhanceSelect);
-}
-document.addEventListener('click', function (e) {
-if (!e.target.closest('.sinadas-select-wrap')) {
-document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
-w.classList.remove('is-open', 'open-upward');
-});
-}
-});
-document.addEventListener('keydown', function (e) {
-if (e.key === 'Escape') {
-document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
-w.classList.remove('is-open', 'open-upward');
-});
-}
-});
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', function () { scanSelects(document); });
-} else {
-scanSelects(document);
-}
-const obs = new MutationObserver(function (muts) {
-muts.forEach(function (m) {
-m.addedNodes.forEach(function (n) {
-if (n.nodeType === 1) scanSelects(n);
-});
-});
-});
-obs.observe(document.documentElement, { childList: true, subtree: true });
+            Array.from(sel.options).forEach(function (opt) {
+                const txt = opt.textContent.trim();
+                if (q && opt.value !== '' && !txt.toLowerCase().includes(q)) return;
+                const item = document.createElement('div');
+                item.className = 'sinadas-select-opt'
+                    + (opt.value === sel.value && opt.value !== '' ? ' is-selected' : '')
+                    + (opt.disabled ? ' is-disabled' : '');
+                const lbl = document.createElement('span');
+                lbl.textContent = txt;
+                item.appendChild(lbl);
+                if (opt.value === sel.value && opt.value !== '') {
+                    const chk = document.createElement('span');
+                    chk.className = 'sinadas-select-check';
+                    chk.textContent = '✓';
+                    item.appendChild(chk);
+                }
+                item.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (opt.disabled) return;
+                    sel.value = opt.value;
+                    sel.dispatchEvent(new Event('change', { bubbles: true }));
+                    syncTriggerText();
+                    closeMenu();
+                });
+                listEl.appendChild(item);
+            });
+        }
+
+        function openMenu() {
+            if (sel.disabled) return;
+            document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
+                if (w !== wrap) w.classList.remove('is-open', 'open-upward');
+            });
+            const rect = trigger.getBoundingClientRect();
+            wrap.classList.toggle('open-upward', window.innerWidth > 768 && (window.innerHeight - rect.bottom) < 310);
+            if (searchInput) searchInput.value = '';
+            renderOptions('');
+            wrap.classList.add('is-open');
+            if (searchInput && window.innerWidth > 768) {
+                setTimeout(function () { searchInput.focus(); }, 25);
+            }
+        }
+
+        function closeMenu() {
+            wrap.classList.remove('is-open', 'open-upward');
+        }
+
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            wrap.classList.contains('is-open') ? closeMenu() : openMenu();
+        });
+        backdrop.addEventListener('click', closeMenu);
+        sheetHead.querySelector('.sinadas-select-sheet-close').addEventListener('click', closeMenu);
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () { renderOptions(searchInput.value); });
+            searchInput.addEventListener('click', function (e) { e.stopPropagation(); });
+        }
+
+        const valDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        Object.defineProperty(sel, 'value', {
+            get: function () { return valDesc.get.call(this); },
+            set: function (v) { valDesc.set.call(this, v); syncTriggerText(); }
+        });
+
+        sel.addEventListener('change', syncTriggerText);
+        syncTriggerText();
+    }
+
+    function scanSelects(root) {
+        (root || document).querySelectorAll('select').forEach(enhanceSelect);
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.sinadas-select-wrap')) {
+            document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
+                w.classList.remove('is-open', 'open-upward');
+            });
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.sinadas-select-wrap.is-open').forEach(function (w) {
+                w.classList.remove('is-open', 'open-upward');
+            });
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { scanSelects(document); });
+    } else {
+        scanSelects(document);
+    }
+
+    const obs = new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+            m.addedNodes.forEach(function (n) {
+                if (n.nodeType === 1) scanSelects(n);
+            });
+        });
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>

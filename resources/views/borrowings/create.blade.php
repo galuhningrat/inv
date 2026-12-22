@@ -10,6 +10,36 @@
         margin: auto;
         padding: 1.5rem 1.75rem;
     }
+    .brw-form-header {
+        padding: 0 0 1rem !important;
+        margin-bottom: 1.25rem !important;
+        border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .brw-cross-unit-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        margin: 0.65rem 0 0.9rem;
+        background: rgba(37, 99, 235, 0.05);
+        border: 1px solid rgba(37, 99, 235, 0.22);
+        border-radius: 10px;
+    }
+    .brw-cross-unit-info {
+        font-size: 0.82rem;
+        color: var(--text-primary);
+        line-height: 1.4;
+        max-width: 520px;
+    }
+    .brw-unit-filter-box {
+        min-width: 240px;
+        flex: 1;
+        max-width: 320px;
+    }
     .brw-item-card {
         border: 1px solid var(--border-color, #cbd5e1);
         border-radius: 10px;
@@ -33,6 +63,144 @@
         font-size: 0.76rem;
         border-radius: 6px;
     }
+
+    /* Searchable Cross-Unit Asset Picker */
+    .brw-asset-picker {
+        position: relative;
+        width: 100%;
+    }
+    .brw-picker-trigger {
+        width: 100%;
+        min-height: 42px;
+        padding: 0.52rem 2.25rem 0.52rem 0.8rem;
+        background: var(--card-bg, #ffffff);
+        color: var(--text-primary, #0f172a);
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.86rem;
+        line-height: 1.38;
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+    }
+    .brw-picker-trigger.is-placeholder {
+        color: var(--text-secondary, #64748b);
+    }
+    .brw-picker-backdrop {
+        display: none;
+    }
+    .brw-picker-panel {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 5px);
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 11px;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.2);
+        z-index: 10060;
+        display: none;
+        overflow: hidden;
+    }
+    .brw-asset-picker.is-open .brw-picker-panel {
+        display: block;
+    }
+    .brw-asset-picker.is-open.open-upward .brw-picker-panel {
+        top: auto;
+        bottom: calc(100% + 5px);
+    }
+    .brw-picker-sheet-head {
+        display: none;
+    }
+    .brw-picker-search-wrap {
+        padding: 0.55rem 0.65rem;
+        background: var(--light-bg, #f8fafc);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+    .brw-picker-search {
+        width: 100%;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 7px;
+        font-size: 0.84rem;
+        background: var(--card-bg, #ffffff);
+        color: var(--text-primary);
+    }
+    .brw-picker-meta {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.71rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: var(--light-bg, #f8fafc);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+    .brw-picker-list {
+        max-height: 265px;
+        overflow-y: auto;
+        padding: 0.3rem;
+    }
+    .brw-picker-opt {
+        padding: 0.55rem 0.7rem;
+        border-radius: 7px;
+        cursor: pointer;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .brw-picker-opt:last-child {
+        border-bottom: none;
+    }
+    .brw-picker-opt:hover {
+        background: rgba(37, 99, 235, 0.08);
+    }
+    .brw-picker-opt.is-selected {
+        background: rgba(37, 99, 235, 0.14);
+    }
+    .brw-picker-opt.is-duplicate {
+        opacity: 0.48;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+    .brw-opt-title {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.35;
+    }
+    .brw-opt-sub {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.2rem;
+        font-size: 0.73rem;
+        color: var(--text-secondary);
+    }
+    .brw-unit-tag {
+        display: inline-block;
+        padding: 0.12rem 0.48rem;
+        border-radius: 999px;
+        font-size: 0.69rem;
+        font-weight: 700;
+        background: rgba(37, 99, 235, 0.11);
+        color: var(--primary-color, #2563eb);
+    }
+
+    body.dark-mode .brw-picker-trigger,
+    body.dark-mode .brw-picker-panel,
+    body.dark-mode .brw-picker-search {
+        background: #1e293b;
+        color: #f1f5f9;
+        border-color: #334155;
+    }
+    body.dark-mode .brw-picker-search-wrap,
+    body.dark-mode .brw-picker-meta {
+        background: #0f172a;
+        border-bottom-color: #334155;
+    }
+
     @media (max-width: 768px) {
         .brw-form-card {
             padding: 1rem 1rem 4.25rem;
@@ -46,12 +214,75 @@
             width: 100%;
             justify-content: center;
         }
+        .brw-unit-filter-box {
+            max-width: 100%;
+            width: 100%;
+        }
+        .brw-asset-picker.is-open .brw-picker-backdrop {
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 10058;
+        }
+        .brw-asset-picker.is-open .brw-picker-panel,
+        .brw-asset-picker.is-open.open-upward .brw-picker-panel {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: auto;
+            bottom: 0;
+            border-radius: 18px 18px 0 0;
+            border: none;
+            z-index: 10060;
+        }
+        .brw-picker-sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem 0.65rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .brw-picker-close {
+            background: var(--light-bg, #f1f5f9);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .brw-picker-list {
+            max-height: 55vh;
+        }
     }
 </style>
 
+@php
+    $assetCatalogJson = $availableAssets->map(function ($a) {
+        return [
+            'id' => (string) $a->id,
+            'code' => (string) ($a->asset_id ?? ''),
+            'name' => (string) ($a->batch?->name ?? $a->name ?? '-'),
+            'unit' => (string) ($a->unit?->name ?? 'Tanpa unit'),
+            'location' => (string) ($a->location_detail ?? $a->location ?? '-'),
+        ];
+    })->values();
+
+    $distinctAssetUnits = $availableAssets
+        ->map(fn ($a) => (string) ($a->unit?->name ?? 'Tanpa unit'))
+        ->unique()
+        ->sort()
+        ->values();
+@endphp
+
 <div class="data-table-container brw-form-card">
     <div class="table-header brw-form-header">
-        <h3>Data Pemohon &amp; Kegiatan</h3>
+        <h3 style="margin: 0;">Data Pemohon &amp; Kegiatan</h3>
         <a class="btn btn-secondary" href="{{ route('borrowings.index') }}">&larr; Kembali</a>
     </div>
 
@@ -71,7 +302,7 @@
 
         <div class="form-row">
             <div class="form-group">
-                <label>Nama Unit / Organisasi <span style="color: #dc2626;">*</span></label>
+                <label>Nama Unit / Organisasi Pemohon <span style="color: #dc2626;">*</span></label>
                 <input type="text" class="form-control" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required value="{{ old('organization_name', auth()->user()->unit?->name) }}">
                 @error('organization_name')<small class="error-message">{{ $message }}</small>@enderror
             </div>
@@ -111,14 +342,22 @@
             <textarea class="form-control" name="purpose" rows="2" placeholder="Jelaskan kegiatan atau keperluan peminjaman aset ini..." required>{{ old('purpose') }}</textarea>
         </div>
 
-        <h3 style="margin-top: 1.25rem; margin-bottom: 0.5rem;">Daftar Aset yang Dipinjam</h3>
+        <h3 style="margin-top: 1.25rem; margin-bottom: 0.35rem;">Daftar Aset yang Dipinjam</h3>
 
-        <template id="brwAssetOptionsTemplate">
-            <option value="">Pilih aset yang tersedia...</option>
-            @foreach($availableAssets as $asset)
-                <option value="{{ $asset->id }}">{{ $asset->batch?->name ?? $asset->name }} - {{ $asset->asset_id }} ({{ $asset->unit?->name ?? 'Tanpa unit' }})</option>
-            @endforeach
-        </template>
+        {{-- Filter Unit Pemilik Aset untuk memudahkan peminjaman lintas Prodi/Unit --}}
+        <div class="brw-cross-unit-bar">
+            <div class="brw-cross-unit-info">
+                <strong>Peminjaman Lintas Prodi / Unit:</strong> Anda dapat memilih aset dari seluruh unit kampus maupun menyaring berdasarkan unit pemiliknya terlebih dahulu.
+            </div>
+            <div class="brw-unit-filter-box">
+                <select id="brwGlobalUnitFilter" class="form-control" data-no-custom-select="1">
+                    <option value="">Semua Prodi / Unit Pemilik ({{ $availableAssets->count() }} aset)</option>
+                    @foreach ($distinctAssetUnits as $uName)
+                        <option value="{{ $uName }}">{{ $uName }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
 
         <div id="items">
             <div class="borrowing-item brw-item-card">
@@ -128,15 +367,26 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group" style="flex: 3;">
-                        <label>Nama Aset / Kode / Unit <span style="color: #dc2626;">*</span></label>
-                        <select class="form-control" name="items[0][asset_id]" required>
-                            <option value="">Pilih aset yang tersedia...</option>
-                            @foreach($availableAssets as $asset)
-                                <option value="{{ $asset->id }}" @selected(old('items.0.asset_id') == $asset->id)>
-                                    {{ $asset->batch?->name ?? $asset->name }} - {{ $asset->asset_id }} ({{ $asset->unit?->name ?? 'Tanpa unit' }})
-                                </option>
-                            @endforeach
-                        </select>
+                        <label>Nama Aset / Kode / Unit Pemilik <span style="color: #dc2626;">*</span></label>
+                        <div class="brw-asset-picker" data-brw-picker>
+                            <input type="hidden" class="brw-asset-id-input" name="items[0][asset_id]" value="{{ old('items.0.asset_id') }}" required>
+                            <button type="button" class="brw-picker-trigger is-placeholder">
+                                <span class="brw-picker-label">Pilih aset dari seluruh unit...</span>
+                                <span>&#9662;</span>
+                            </button>
+                            <div class="brw-picker-backdrop"></div>
+                            <div class="brw-picker-panel">
+                                <div class="brw-picker-sheet-head">
+                                    <span>Pilih Aset yang Dipinjam</span>
+                                    <button type="button" class="brw-picker-close">&times;</button>
+                                </div>
+                                <div class="brw-picker-search-wrap">
+                                    <input type="text" class="brw-picker-search" placeholder="Ketik nama aset, kode, unit, atau lokasi..." autocomplete="off">
+                                </div>
+                                <div class="brw-picker-meta"></div>
+                                <div class="brw-picker-list"></div>
+                            </div>
+                        </div>
                     </div>
                     <input type="hidden" name="items[0][quantity]" value="1">
                     <div class="form-group">
@@ -164,11 +414,123 @@
 @push('scripts')
 <script>
 (() => {
+    const ASSET_CATALOG = @json($assetCatalogJson).map(a => ({
+        ...a,
+        codeLower: a.code.toLowerCase(),
+        nameLower: a.name.toLowerCase(),
+        unitLower: a.unit.toLowerCase(),
+        haystack: `${a.code} ${a.name} ${a.unit} ${a.location}`.toLowerCase()
+    }));
+
     let n = 1;
     const root = document.getElementById('items');
-    const optionsHtml = document.getElementById('brwAssetOptionsTemplate').innerHTML;
+    const unitFilterEl = document.getElementById('brwGlobalUnitFilter');
     const borrowDate = document.getElementById('brw_borrow_date');
     const returnDate = document.getElementById('brw_return_date');
+
+    function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    }
+
+    function getSelectedAssetIds(excludeHiddenInput = null) {
+        const ids = new Set();
+        root.querySelectorAll('.brw-asset-id-input').forEach(inp => {
+            if (inp !== excludeHiddenInput && inp.value) ids.add(String(inp.value));
+        });
+        return ids;
+    }
+
+    function searchBorrowableAssets(query, unitFilter, limit = 35) {
+        const q = String(query || '').trim().toLowerCase();
+        const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+        const scored = [];
+
+        for (let i = 0; i < ASSET_CATALOG.length; i++) {
+            const it = ASSET_CATALOG[i];
+            if (unitFilter && it.unit !== unitFilter) continue;
+            if (tokens.length > 0 && !tokens.every(t => it.haystack.includes(t))) continue;
+            let score = 10;
+            if (q) {
+                if (it.codeLower.startsWith(q)) score += 100;
+                else if (it.codeLower.includes(q)) score += 80;
+                if (it.nameLower.startsWith(q)) score += 60;
+                else if (it.nameLower.includes(q)) score += 40;
+                if (it.unitLower.includes(q)) score += 25;
+            }
+            scored.push({ it, score });
+        }
+
+        if (q) {
+            scored.sort((a, b) => b.score - a.score || a.it.nameLower.localeCompare(b.it.nameLower));
+        }
+        return {
+            total: scored.length,
+            results: scored.slice(0, limit).map(s => s.it)
+        };
+    }
+
+    function syncPickerDisplay(picker) {
+        const hidden = picker.querySelector('.brw-asset-id-input');
+        const label = picker.querySelector('.brw-picker-label');
+        const trigger = picker.querySelector('.brw-picker-trigger');
+        const found = ASSET_CATALOG.find(a => a.id === String(hidden.value));
+        if (found) {
+            label.textContent = `${found.name} - ${found.code} (${found.unit})`;
+            trigger.classList.remove('is-placeholder');
+        } else {
+            label.textContent = 'Pilih aset dari seluruh unit...';
+            trigger.classList.add('is-placeholder');
+        }
+    }
+
+    function renderPickerList(picker) {
+        const searchInp = picker.querySelector('.brw-picker-search');
+        const metaEl = picker.querySelector('.brw-picker-meta');
+        const listEl = picker.querySelector('.brw-picker-list');
+        const hidden = picker.querySelector('.brw-asset-id-input');
+        const unitFilter = unitFilterEl ? unitFilterEl.value : '';
+        const q = searchInp ? searchInp.value : '';
+        const { total, results } = searchBorrowableAssets(q, unitFilter, 35);
+        const takenIds = getSelectedAssetIds(hidden);
+
+        metaEl.textContent = unitFilter
+            ? `Unit ${unitFilter}: menampilkan ${results.length} dari ${total} aset`
+            : `Lintas semua unit: menampilkan ${results.length} dari ${total} aset tersedia`;
+
+        if (results.length === 0) {
+            listEl.innerHTML = `<div style="padding: 1rem; text-align: center; font-size: 0.82rem; color: var(--text-secondary);">Tidak ada aset tersedia yang cocok dengan pencarian Anda.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = results.map(it => {
+            const isSelected = it.id === String(hidden.value);
+            const isDup = takenIds.has(it.id);
+            return `
+                <div class="brw-picker-opt ${isSelected ? 'is-selected' : ''} ${isDup ? 'is-duplicate' : ''}" data-asset-id="${esc(it.id)}">
+                    <div class="brw-opt-title">${esc(it.name)} <span style="color: var(--primary-color); font-weight: 600;">(${esc(it.code)})</span></div>
+                    <div class="brw-opt-sub">
+                        <span class="brw-unit-tag">${esc(it.unit)}</span>
+                        <span>Lokasi: ${esc(it.location)}</span>
+                        ${isDup ? '<span style="color:#dc2626;font-weight:700;">(Sudah dipilih)</span>' : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function openPicker(picker) {
+        document.querySelectorAll('[data-brw-picker].is-open').forEach(p => { if (p !== picker) p.classList.remove('is-open', 'open-upward'); });
+        const rect = picker.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        picker.classList.toggle('open-upward', window.innerWidth > 768 && spaceBelow < 340);
+        const searchInp = picker.querySelector('.brw-picker-search');
+        if (searchInp) searchInp.value = '';
+        renderPickerList(picker);
+        picker.classList.add('is-open');
+        if (searchInp && window.innerWidth > 768) {
+            setTimeout(() => searchInp.focus(), 25);
+        }
+    }
 
     function syncItemBadges() {
         const cards = root.querySelectorAll('.borrowing-item');
@@ -193,8 +555,40 @@
         syncDates();
     }
 
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('.brw-picker-trigger');
+        if (trigger) {
+            const picker = trigger.closest('[data-brw-picker]');
+            picker.classList.contains('is-open') ? picker.classList.remove('is-open', 'open-upward') : openPicker(picker);
+            return;
+        }
+        const opt = e.target.closest('.brw-picker-opt');
+        if (opt && !opt.classList.contains('is-duplicate')) {
+            const picker = opt.closest('[data-brw-picker]');
+            const hidden = picker.querySelector('.brw-asset-id-input');
+            hidden.value = opt.dataset.assetId;
+            syncPickerDisplay(picker);
+            picker.classList.remove('is-open', 'open-upward');
+            return;
+        }
+        if (e.target.closest('.brw-picker-backdrop') || e.target.closest('.brw-picker-close')) {
+            document.querySelectorAll('[data-brw-picker].is-open').forEach(p => p.classList.remove('is-open', 'open-upward'));
+            return;
+        }
+        if (!e.target.closest('[data-brw-picker]')) {
+            document.querySelectorAll('[data-brw-picker].is-open').forEach(p => p.classList.remove('is-open', 'open-upward'));
+        }
+    });
+
+    document.addEventListener('input', (e) => {
+        const searchInp = e.target.closest('.brw-picker-search');
+        if (searchInp) {
+            renderPickerList(searchInp.closest('[data-brw-picker]'));
+        }
+    });
+
     document.getElementById('add-item').addEventListener('click', () => {
-        const idx = n;
+        const idx = n++;
         const card = document.createElement('div');
         card.className = 'borrowing-item brw-item-card';
         card.innerHTML = `
@@ -204,10 +598,26 @@
             </div>
             <div class="form-row">
                 <div class="form-group" style="flex: 3;">
-                    <label>Nama Aset / Kode / Unit <span style="color: #dc2626;">*</span></label>
-                    <select class="form-control" name="items[${idx}][asset_id]" required>
-                        ${optionsHtml}
-                    </select>
+                    <label>Nama Aset / Kode / Unit Pemilik <span style="color: #dc2626;">*</span></label>
+                    <div class="brw-asset-picker" data-brw-picker>
+                        <input type="hidden" class="brw-asset-id-input" name="items[${idx}][asset_id]" required>
+                        <button type="button" class="brw-picker-trigger is-placeholder">
+                            <span class="brw-picker-label">Pilih aset dari seluruh unit...</span>
+                            <span>&#9662;</span>
+                        </button>
+                        <div class="brw-picker-backdrop"></div>
+                        <div class="brw-picker-panel">
+                            <div class="brw-picker-sheet-head">
+                                <span>Pilih Aset yang Dipinjam</span>
+                                <button type="button" class="brw-picker-close">&times;</button>
+                            </div>
+                            <div class="brw-picker-search-wrap">
+                                <input type="text" class="brw-picker-search" placeholder="Ketik nama aset, kode, unit, atau lokasi..." autocomplete="off">
+                            </div>
+                            <div class="brw-picker-meta"></div>
+                            <div class="brw-picker-list"></div>
+                        </div>
+                    </div>
                 </div>
                 <input type="hidden" name="items[${idx}][quantity]" value="1">
                 <div class="form-group">
@@ -221,7 +631,6 @@
             </div>
         `;
         root.appendChild(card);
-        n++;
         syncItemBadges();
     });
 
@@ -232,6 +641,8 @@
             syncItemBadges();
         }
     });
+
+    root.querySelectorAll('[data-brw-picker]').forEach(syncPickerDisplay);
     syncItemBadges();
 })();
 </script>

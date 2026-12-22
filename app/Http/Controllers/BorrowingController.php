@@ -539,7 +539,6 @@ class BorrowingController extends Controller
         abort_unless(Storage::disk('local')->put($path, $contents), 500, 'PDF tidak dapat diarsipkan.');
         $borrowing->documents()->where('document_type', $type)->delete();
         $borrowing->documents()->create(['generated_by' => auth()->id(), 'document_type' => $type, 'storage_path' => $path, 'sha256' => hash('sha256', $contents), 'generated_at' => $generatedAt]);
-        $this->event($borrowing, 'DOCUMENT_GENERATED', $borrowing->status, $borrowing->status, $type);
         ActivityLog::record('BORROWING_DOCUMENT_GENERATED', "Membuat dokumen {$type} {$borrowing->borrowing_id}", 'borrowings');
 
         return response($contents, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="'.$fileName.'"']);

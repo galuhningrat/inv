@@ -308,6 +308,11 @@
         <a class="btn btn-secondary" href="{{ route('borrowings.index') }}">&larr; Kembali</a>
     </div>
 
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.9rem; margin-bottom: 1rem; background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; font-size: 0.8rem;">
+        <span id="brwDraftStatus" style="color: #15803d; font-weight: 600;">Draft otomatis aktif</span>
+        <button type="button" id="brwClearDraftBtn" class="btn btn-secondary" style="padding: 0.22rem 0.6rem; font-size: 0.74rem; display: none;" onclick="clearBorrowingDraft()">Reset Draft</button>
+    </div>
+
     <form method="POST" action="{{ route('borrowings.store') }}">
         @csrf
 
@@ -898,6 +903,131 @@ window.switchBorrowingCategory = function (cat) {
 
     root.querySelectorAll('[data-brw-picker]').forEach(syncPickerDisplay);
     syncItemBadges();
+
+    // ==================== AUTO-SAVE DRAFT FORM PEMINJAMAN ====================
+    const BRW_DRAFT_KEY = 'sinadas_borrowing_create_draft_v1';
+    const formEl = document.querySelector('form[action*="borrowings"]');
+    const statusEl = document.getElementById('brwDraftStatus');
+    const clearBtn = document.getElementById('brwClearDraftBtn');
+    const hasServerOld = {{ $errors->any() ? 'true' : 'false' }};
+    let saveTimer = null;
+
+    function saveBorrowingDraft() {
+        if (!formEl) return;
+        const category = formEl.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+        const mainFields = {};
+        ['organization_name', 'borrower_name', 'borrower_phone', 'usage_location', 'borrow_date', 'return_date', 'borrower_role', 'purpose', 'room_name', 'service_request_id'].forEach(name => {
+            const el = formEl.querySelector(`[name="${name}"]`);
+            if (el) mainFields[name] = el.value;
+        });
+        mainFields.owner_unit_id = category === 'ruangan'
+            ? (document.getElementById('brwOwnerUnitSelect')?.value || '')
+            : (document.getElementById('brwServiceOwnerUnitSelect')?.value || '');
+
+        const items = Array.from(root.querySelectorAll('.borrowing-item')).map(card => ({
+            asset_id: card.querySelector('.brw-asset-id-input')?.value || '',
+            unit: card.querySelector('input[name$="[unit]"]')?.value || 'unit',
+            note: card.querySelector('input[name$="[note]"]')?.value || ''
+        }));
+
+        const hasData = (mainFields.borrower_phone || '').trim() !== ''
+            || (mainFields.usage_location || '').trim() !== ''
+            || (mainFields.purpose || '').trim() !== ''
+            || (mainFields.room_name || '').trim() !== ''
+            || items.some(it => it.asset_id !== '' || (it.note || '').trim() !== '');
+
+        if (!hasData) return;
+
+        try {
+            localStorage.setItem(BRW_DRAFT_KEY, JSON.stringify({ category, mainFields, items }));
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            if (statusEl) statusEl.textContent = `Draft tersimpan otomatis (${hh}:${mm})`;
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+        } catch (e) {}
+    }
+
+    function restoreBorrowingDraft() {
+        if (hasServerOld || !formEl) return;
+        try {
+            const raw = localStorage.getItem(BRW_DRAFT_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return;
+
+            if (parsed.category) {
+                const radio = formEl.querySelector(`input[name="borrowing_category"][value="${parsed.category}"]`);
+                if (radio) {
+                    radio.checked = true;
+                    window.switchBorrowingCategory(parsed.category);
+                }
+            }
+
+            if (parsed.mainFields) {
+                Object.entries(parsed.mainFields).forEach(([name, val]) => {
+                    if (name === 'owner_unit_id') {
+                        const targetOwner = parsed.category === 'ruangan'
+                            ? document.getElementById('brwOwnerUnitSelect')
+                            : document.getElementById('brwServiceOwnerUnitSelect');
+                        if (targetOwner && val !== undefined) targetOwner.value = val;
+                        return;
+                    }
+                    const el = formEl.querySelector(`[name="${name}"]`);
+                    if (el && val !== undefined && val !== null) {
+                        el.value = val;
+                        if (el.tagName === 'TEXTAREA') el.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
+            }
+
+            if (Array.isArray(parsed.items) && parsed.items.length > 0) {
+                while (root.querySelectorAll('.borrowing-item').length < parsed.items.length) {
+                    document.getElementById('add-item').click();
+                }
+                const cards = root.querySelectorAll('.borrowing-item');
+                parsed.items.forEach((it, idx) => {
+                    const card = cards[idx];
+                    if (!card) return;
+                    const hidden = card.querySelector('.brw-asset-id-input');
+                    const unitInp = card.querySelector('input[name$="[unit]"]');
+                    const noteInp = card.querySelector('input[name$="[note]"]');
+                    const picker = card.querySelector('[data-brw-picker]');
+                    if (hidden) hidden.value = it.asset_id || '';
+                    if (unitInp && it.unit) unitInp.value = it.unit;
+                    if (noteInp) noteInp.value = it.note || '';
+                    if (picker) syncPickerDisplay(picker);
+                });
+            }
+
+            if (statusEl) statusEl.textContent = 'Draft sebelumnya dipulihkan';
+            if (clearBtn) clearBtn.style.display = 'inline-flex';
+        } catch (e) {}
+    }
+
+    window.clearBorrowingDraft = function () {
+        if (!confirm('Hapus draft permohonan peminjaman yang tersimpan dan kosongkan form?')) return;
+        localStorage.removeItem(BRW_DRAFT_KEY);
+        window.location.reload();
+    };
+
+    function queueSaveDraft() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveBorrowingDraft, 450);
+    }
+
+    formEl?.addEventListener('input', queueSaveDraft);
+    formEl?.addEventListener('change', queueSaveDraft);
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.brw-picker-opt') || e.target.closest('.remove-item')) {
+            queueSaveDraft();
+        }
+    });
+    formEl?.addEventListener('submit', () => {
+        localStorage.removeItem(BRW_DRAFT_KEY);
+    });
+
+    restoreBorrowingDraft();
 })();
 </script>
 @endpush

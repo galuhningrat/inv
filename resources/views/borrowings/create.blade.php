@@ -318,7 +318,7 @@
 
         @if ($errors->any())
             <div style="background: #fee2e2; border: 1px solid #f87171; border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem; color: #991b1b; font-size: 0.85rem;">
-                <strong>Mohon periksa kembali isian form:</strong>
+                <strong>Cek lagi beberapa isian di bawah ini ya:</strong>
                 <ul style="margin: 0.4rem 0 0; padding-left: 1.25rem;">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -435,7 +435,7 @@
                     @endforeach
                 </select>
                 <small style="display: block; margin-top: 0.25rem; color: var(--text-secondary); font-size: 0.74rem;">
-                    Status sivitas peminjam (menentukan alur pertanggungjawaban bila terjadi kerusakan/kehilangan).
+                    Pilih status kamu di kampus ya (buat menentukan alur pertanggungjawaban kalau ada kerusakan atau kehilangan).
                 </small>
             </div>
         </div>
@@ -450,7 +450,7 @@
         {{-- Filter Unit Pemilik Aset untuk memudahkan peminjaman lintas Prodi/Unit --}}
         <div class="brw-cross-unit-bar">
             <div class="brw-cross-unit-info">
-                <strong>Peminjaman Lintas Prodi / Unit:</strong> Anda dapat memilih aset dari seluruh unit kampus maupun menyaring berdasarkan unit pemiliknya terlebih dahulu.
+                <strong>Pinjam Lintas Prodi / Unit:</strong> Kamu bebas pilih aset dari unit mana aja di kampus, atau saring dulu berdasarkan unit pemiliknya.
             </div>
             <div class="brw-unit-filter-box">
                 <select id="brwGlobalUnitFilter" class="form-control" data-no-custom-select="1">
@@ -1006,7 +1006,7 @@ window.switchBorrowingCategory = function (cat) {
     }
 
     window.clearBorrowingDraft = function () {
-        if (!confirm('Hapus draft permohonan peminjaman yang tersimpan dan kosongkan form?')) return;
+        if (!confirm('Yakin mau hapus draft peminjaman yang tersimpan dan mulai isi dari awal?')) return;
         localStorage.removeItem(BRW_DRAFT_KEY);
         window.location.reload();
     };

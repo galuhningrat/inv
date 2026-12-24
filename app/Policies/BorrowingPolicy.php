@@ -28,7 +28,8 @@ class BorrowingPolicy
             return true;
         }
         if ($this->has($user, 'viewUnit')) {
-            return $user->unit_id && ($borrowing->owner_unit_id === $user->unit_id || $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists());
+            $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);
+            return ! empty($unitIds) && (in_array($borrowing->owner_unit_id, $unitIds, true) || $borrowing->items()->whereIn('owner_unit_id', $unitIds)->exists());
         }
         if ($this->has($user, 'academicSanction')) {
             return $user->unit_id && $borrowing->requester_unit_id === $user->unit_id;
@@ -62,9 +63,10 @@ class BorrowingPolicy
         if ($borrowing->status !== 'Menunggu Persetujuan Kalab/Aslab') return false;
         if (! $this->has($user, 'approveCrossUnit')) return false;
         if ($user->level === 'Admin') return true;
-        return $user->unit_id && (
-            $borrowing->owner_unit_id === $user->unit_id
-            || $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists()
+        $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);
+        return ! empty($unitIds) && (
+            in_array($borrowing->owner_unit_id, $unitIds, true)
+            || $borrowing->items()->whereIn('owner_unit_id', $unitIds)->exists()
         );
     }
 
@@ -77,14 +79,16 @@ class BorrowingPolicy
     {
         if (! in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima'], true)) return false;
         if ($this->has($user, 'review')) return true;
-        return $this->has($user, 'operateUnit') && $user->unit_id && ($borrowing->owner_unit_id === $user->unit_id || $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists());
+        $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);
+        return $this->has($user, 'operateUnit') && ! empty($unitIds) && (in_array($borrowing->owner_unit_id, $unitIds, true) || $borrowing->items()->whereIn('owner_unit_id', $unitIds)->exists());
     }
 
     public function receiveReturn(User $user, Borrowing $borrowing): bool
     {
         if (! in_array($borrowing->status, ['Dipinjam', 'Aktif', 'Terlambat', 'Proses Pengembalian'], true)) return false;
         if ($this->has($user, 'review')) return true;
-        return $this->has($user, 'operateUnit') && $user->unit_id && ($borrowing->owner_unit_id === $user->unit_id || $borrowing->items()->where('owner_unit_id', $user->unit_id)->exists());
+        $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);
+        return $this->has($user, 'operateUnit') && ! empty($unitIds) && (in_array($borrowing->owner_unit_id, $unitIds, true) || $borrowing->items()->whereIn('owner_unit_id', $unitIds)->exists());
     }
 
     public function compensation(User $user, Borrowing $borrowing): bool

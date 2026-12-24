@@ -2117,6 +2117,44 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
+<style>
+    /* ==================== DARK MODE POLISH: NOTIFICATION PANEL & USER MENU ==================== */
+    body.dark-mode .notification-dropdown,
+    body.dark-mode .notification-panel,
+    body.dark-mode #notificationDropdown,
+    body.dark-mode .user-dropdown-menu,
+    body.dark-mode #userDropdown {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+        box-shadow: 0 16px 36px rgba(2, 6, 23, 0.65) !important;
+    }
+    body.dark-mode .notification-item,
+    body.dark-mode .notification-dropdown li,
+    body.dark-mode #notificationDropdown > div > div {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    body.dark-mode .notification-item strong,
+    body.dark-mode .notification-title,
+    body.dark-mode #notificationDropdown strong {
+        color: #f8fafc !important;
+    }
+    body.dark-mode .notification-item p,
+    body.dark-mode .notification-message,
+    body.dark-mode #notificationDropdown p {
+        color: #cbd5e1 !important;
+    }
+    body.dark-mode .user-dropdown-menu a,
+    body.dark-mode #userDropdown a {
+        color: #e2e8f0 !important;
+    }
+    body.dark-mode .user-dropdown-menu a:hover,
+    body.dark-mode #userDropdown a:hover {
+        background: #1e293b !important;
+    }
+</style>
 </body>
 
 </html>

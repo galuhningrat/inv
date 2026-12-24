@@ -26,7 +26,8 @@ class BorrowingController extends Controller
         if (in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true)) {
             // institution wide operational/reviewer scope
         } elseif (in_array($user->level, ['Kalab', 'Aslab'], true)) {
-            $query->where(fn ($q) => $q->where('owner_unit_id', $user->unit_id ?? -1)->orWhereHas('items', fn ($iq) => $iq->where('owner_unit_id', $user->unit_id ?? -1)));
+            $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);
+            $query->where(fn ($q) => $q->whereIn('owner_unit_id', $unitIds ?: [-1])->orWhereHas('items', fn ($iq) => $iq->whereIn('owner_unit_id', $unitIds ?: [-1])));
         } elseif ($user->level === 'Kaprodi') {
             $query->where('requester_unit_id', $user->unit_id ?? -1);
         } else {

@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (window.innerWidth <= 768 && isListPage) {
         const container = document.querySelector('.data-table-container');
         if (container) {
-            const searchInput = [...container.querySelectorAll('input[type="text"], input[type="search"]')]
+            const searchInput = [...container.querySelectorAll('input[name="q"], input[type="search"], input[type="text"]:not(.sinadas-select-search-input)')]
                 .find(el => /cari|search/i.test(`${el.placeholder} ${el.name} ${el.id}`));
             const filterControls = [...container.querySelectorAll('select, input[type="date"]')]
                 .filter(el => !el.closest('table, .modal, nav'));

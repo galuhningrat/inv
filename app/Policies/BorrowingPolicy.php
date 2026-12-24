@@ -59,7 +59,7 @@ class BorrowingPolicy
 
     public function approveCrossUnit(User $user, Borrowing $borrowing): bool
     {
-        if ($borrowing->status !== 'Menunggu Persetujuan Kalab') return false;
+        if ($borrowing->status !== 'Menunggu Persetujuan Kalab/Aslab') return false;
         if (! $this->has($user, 'approveCrossUnit')) return false;
         if ($user->level === 'Admin') return true;
         return $user->unit_id && (
@@ -100,7 +100,7 @@ class BorrowingPolicy
     public function cancel(User $user, Borrowing $borrowing): bool
     {
         return $borrowing->borrower_user_id === $user->id
-            && in_array($borrowing->status, ['Menunggu Pemeriksaan Sarpras', 'Perlu Perbaikan', 'Diajukan Kembali', 'Menunggu Persetujuan Kalab', 'Menunggu Persetujuan Rektor'], true);
+            && in_array($borrowing->status, ['Menunggu Pemeriksaan Sarpras', 'Perlu Perbaikan', 'Diajukan Kembali', 'Menunggu Persetujuan Kalab/Aslab', 'Menunggu Persetujuan Rektor'], true);
     }
 
     public function revise(User $user, Borrowing $borrowing): bool

@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class BorrowingController extends Controller
 {
-    private const ACTIVE_STATUSES = ['Menunggu Pemeriksaan Sarpras', 'Perlu Perbaikan', 'Diajukan Kembali', 'Menunggu Persetujuan Kalab', 'Menunggu Persetujuan Rektor', 'Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Proses Pengembalian', 'Perlu Tindak Lanjut', 'Aktif', 'Terlambat'];
+    private const ACTIVE_STATUSES = ['Menunggu Pemeriksaan Sarpras', 'Perlu Perbaikan', 'Diajukan Kembali', 'Menunggu Persetujuan Kalab/Aslab', 'Menunggu Persetujuan Rektor', 'Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Proses Pengembalian', 'Perlu Tindak Lanjut', 'Aktif', 'Terlambat'];
 
     public function index(Request $request)
     {
@@ -123,7 +123,7 @@ class BorrowingController extends Controller
             $ownerUnitName = $ownerUnitId ? \App\Models\Unit::whereKey($ownerUnitId)->value('name') : null;
 
             $isLabOwned = $ownerUnitName && stripos($ownerUnitName, 'Laboratorium') !== false;
-            $initialStatus = $isLabOwned ? 'Menunggu Persetujuan Kalab' : 'Menunggu Pemeriksaan Sarpras';
+            $initialStatus = $isLabOwned ? 'Menunggu Persetujuan Kalab/Aslab' : 'Menunggu Pemeriksaan Sarpras';
 
             $borrowing = Borrowing::create([
                 'borrower_name' => $data['borrower_name'], 'borrower_role' => $data['borrower_role'], 'borrower_user_id' => $user->id,
@@ -220,7 +220,7 @@ class BorrowingController extends Controller
             } else {
                 // Null requester unit is treated as cross-unit and requires owner-unit clearance.
                 $cross = $b->borrowing_category === 'ruangan' || $b->requester_unit_id === null || ($b->owner_unit_id && $b->owner_unit_id !== $b->requester_unit_id) || $b->items()->where(fn ($q) => $q->whereNull('owner_unit_id')->orWhere('owner_unit_id', '<>', $b->requester_unit_id))->exists();
-                $to = $cross ? 'Menunggu Persetujuan Kalab' : 'Menunggu Persetujuan Rektor';
+                $to = $cross ? 'Menunggu Persetujuan Kalab/Aslab' : 'Menunggu Persetujuan Rektor';
                 $b->status = $to;
                 $b->sarpras_notes = $data['notes'] ?? null;
                 $event = 'SARPRAS_FORWARDED';
@@ -278,7 +278,7 @@ class BorrowingController extends Controller
         $this->authorize('approveCrossUnit', $borrowing);
         $event = DB::transaction(function () use ($request, $borrowing) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
-            if ($b->status !== 'Menunggu Persetujuan Kalab') {
+            if ($b->status !== 'Menunggu Persetujuan Kalab/Aslab') {
                 abort(409);
             }$old = $b->status;
             $ownerLabel = $b->owner_unit_snapshot ?? ($b->items()->whereNotNull('owner_unit_snapshot')->value('owner_unit_snapshot') ?? '');
@@ -300,7 +300,7 @@ class BorrowingController extends Controller
 
         return back()->with('success', $event->to_status === 'Disetujui'
             ? 'Peminjaman disetujui oleh Aslab/Kalab dan siap diserahterimakan.'
-            : 'Clearance Kalab tersimpan; pengajuan diteruskan kepada Rektor.');
+            : 'Persetujuan Kalab / Aslab tersimpan; pengajuan diteruskan kepada Rektor.');
     }
 
     public function rejectCrossUnit(Request $request, Borrowing $borrowing)

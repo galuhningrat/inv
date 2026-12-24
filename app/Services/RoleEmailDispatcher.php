@@ -85,7 +85,7 @@ class RoleEmailDispatcher
         }
 
         if ($event->event === 'SARPRAS_FORWARDED') {
-            if ($borrowing->status === 'Menunggu Persetujuan Kalab') {
+            if ($borrowing->status === 'Menunggu Persetujuan Kalab/Aslab') {
                 $this->dispatchToBorrowingKalabs($borrowing, $event, $title, $summary);
             } else {
                 $this->dispatchToBorrowingRoles($borrowing, $event, ['Rektor'], $title, $summary);
@@ -328,7 +328,7 @@ class RoleEmailDispatcher
         return match ($event->event) {
             'REQUESTED' => ['Pengajuan peminjaman baru', 'Ada pengajuan peminjaman yang menunggu pemeriksaan Sarpras.'],
             'RETURNED_FOR_REVISION' => ['Pengajuan peminjaman perlu diperbaiki', 'Pengajuan peminjaman dikembalikan untuk diperbaiki.'],
-            'SARPRAS_FORWARDED' => $borrowing->status === 'Menunggu Persetujuan Kalab'
+            'SARPRAS_FORWARDED' => $borrowing->status === 'Menunggu Persetujuan Kalab/Aslab'
                 ? ['Peminjaman menunggu clearance unit', 'Pengajuan lintas-unit menunggu pemeriksaan Kalab pemilik aset.']
                 : ['Peminjaman menunggu keputusan Rektor', 'Pengajuan peminjaman telah diperiksa dan menunggu keputusan Rektor.'],
             'RESUBMITTED' => ['Perbaikan pengajuan peminjaman', 'Pemohon telah mengirim kembali perbaikan pengajuan untuk diperiksa.'],

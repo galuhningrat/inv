@@ -266,6 +266,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     @stack('styles')
     <style>
@@ -358,6 +359,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -541,6 +543,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -594,6 +597,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
@@ -644,6 +648,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -693,6 +698,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <style>
         /* Haluskan transisi perpindahan halaman & cegah layout shift avatar/logo saat refresh */
@@ -743,6 +749,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <script>
         // Prefetch halaman tujuan seketika saat jari menyentuh atau kursor mengarah ke tautan internal (perpindahan halaman instan)
@@ -856,6 +863,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -915,6 +923,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -962,6 +971,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
 </head>
 
@@ -1798,6 +1808,7 @@
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
 <script>
 (function () {
@@ -2060,6 +2071,7 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
 <script>
 (function () {
@@ -2315,6 +2327,7 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -2519,6 +2532,7 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -2586,6 +2600,7 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #cbd5e1 !important;
         }
     }
+.sinadas-mobile-only-date { display: none !important; }
 </style>
 <script>
 (function () {

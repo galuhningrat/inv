@@ -987,8 +987,6 @@
                         </p>
                         <div class="ssf-contact">
                             <span>Jl. Raya Cirebon Kuningan, Desa Kondangsari</span>
-                            <span>|</span>
-                            <a href="mailto:akademik@stti.ac.id">akademik@stti.ac.id</a>
                         </div>
                     </div>
 
@@ -999,9 +997,8 @@
                     </div>
                 </div>
 
-                <div class="ssf-bottom">
+                <div class="ssf-bottom" style="justify-content: center !important; text-align: center !important; padding-left: 1.25rem !important; padding-right: 1.25rem !important;">
                     <span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
-                    <span class="ssf-ver">SINADAS Enterprise &mdash; v1.0.0</span>
                 </div>
             </footer>
 <script>

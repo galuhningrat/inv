@@ -1935,14 +1935,14 @@
                 <div class="navbar-nav">
                     <div class="sinadas-mobile-clock-wrap">
                         <button type="button" class="sinadas-analog-btn" id="sinadasAnalogClockBtn" aria-label="Waktu & Tanggal">
-                            <svg viewBox="0 0 36 36" width="22" height="22">
-                                <circle cx="18" cy="18" r="15.5" fill="var(--light-bg, #f1f5f9)" stroke="var(--border-color, #cbd5e1)" stroke-width="1.5"/>
-                                <circle cx="18" cy="18" r="11" fill="var(--card-bg, #ffffff)"/>
-                                <line id="clkHourHand" x1="18" y1="18" x2="18" y2="10.5" stroke="var(--text-primary, #0f172a)" stroke-width="2.4" stroke-linecap="round"/>
-                                <line id="clkMinHand" x1="18" y1="18" x2="18" y2="7.5" stroke="var(--text-primary, #0f172a)" stroke-width="1.8" stroke-linecap="round"/>
-                                <line id="clkSecHand" x1="18" y1="20.5" x2="18" y2="6.5" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round"/>
-                                <circle cx="18" cy="18" r="1.6" fill="var(--text-primary, #0f172a)"/>
-                                <circle cx="18" cy="18" r="0.7" fill="#ffffff"/>
+                            <svg viewBox="0 0 36 36" width="29" height="29" style="display:block;">
+                                <circle cx="18" cy="18" r="16.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+                                <circle cx="18" cy="18" r="10.5" fill="var(--card-bg, #ffffff)"/>
+                                <line id="clkHourHand" x1="18" y1="18" x2="18" y2="9.5" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+                                <line id="clkMinHand" x1="18" y1="18" x2="18" y2="5.5" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+                                <line id="clkSecHand" x1="18" y1="21" x2="18" y2="4.5" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
+                                <circle cx="18" cy="18" r="2.1" fill="#0f172a"/>
+                                <circle cx="18" cy="18" r="0.85" fill="#ffffff"/>
                             </svg>
                         </button>
                         <div class="sinadas-analog-popover" id="sinadasAnalogPopover">

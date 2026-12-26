@@ -3,8 +3,15 @@
 
 <head>
     <style>
+        /* Critical Anti-Flash Rules (dieksekusi sebelum <body> dirender) */
         img[src*="logo-stti.png"] { max-width: 44px !important; max-height: 44px !important; width: auto; height: auto; }
         .navbar-nav img, .user-avatar { width: 36px !important; height: 36px !important; object-fit: cover; border-radius: 50%; }
+        .sinadas-mobile-clock-wrap { display: none; }
+        @media (max-width: 540px) {
+            .sinadas-nav-datetime { display: none !important; }
+            .sinadas-mobile-clock-wrap { display: inline-flex !important; align-items: center !important; }
+            .sinadas-analog-btn { width: 38px !important; height: 38px !important; }
+        }
     </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">

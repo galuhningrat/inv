@@ -317,7 +317,44 @@
             @endif
         </div>
 
-        {{-- Batalkan Pengajuan --}}
+        <div class="card" style="margin-top: 16px;">
+    <div class="card-header">
+        <h4 style="margin: 0;">Dokumen &amp; Berita Acara Terpadu</h4>
+    </div>
+    <div class="card-body" style="display: flex; flex-direction: column; gap: 12px;">
+        @php
+            $latestDocsByType = $borrowing->documents->sortByDesc('generated_at')->unique('document_type')->keyBy('document_type');
+            $docRows = [
+                ['type' => 'form', 'title' => 'Formulir Permohonan Peminjaman', 'desc' => 'Surat pengajuan resmi peminjam & unit pemilik', 'route' => 'borrowings.documents.form'],
+                ['type' => 'handover', 'title' => 'Berita Acara Serah Terima (BAST)', 'desc' => 'Bukti penyerahan & kondisi awal objek pinjaman', 'route' => 'borrowings.documents.handover'],
+                ['type' => 'return', 'title' => 'Berita Acara Pengembalian', 'desc' => 'Inspeksi pengembalian & status tindak lanjut', 'route' => 'borrowings.documents.return'],
+            ];
+        @endphp
+
+        @foreach ($docRows as $dr)
+            @php $archived = $latestDocsByType->get($dr['type']); @endphp
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px;">
+                <div>
+                    <div style="font-weight: 700;">{{ $dr['title'] }}</div>
+                    <div style="font-size: 0.82rem; color: var(--text-secondary, #64748b);">
+                        {{ $dr['desc'] }}
+                        @if ($archived)
+                            &middot; Terakhir dibuat {{ optional($archived->generated_at)->format('d/m/Y H:i') }}
+                        @endif
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    @if ($archived)
+                        <span class="status-badge available">Arsip</span>
+                    @endif
+                    <a href="{{ route($dr['route'], $borrowing) }}" target="_blank" class="btn btn-secondary btn-sm">Cetak PDF</a>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</div>
+
+{{-- Batalkan Pengajuan --}}
         @can('cancel', $borrowing)
         <form method="POST" action="{{ route('borrowings.cancel', $borrowing) }}" style="margin-top: 1rem;">
             @csrf

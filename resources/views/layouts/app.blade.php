@@ -2179,7 +2179,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
         if (dateEl) dateEl.textContent = dateStr;
-        const mobDateEl = document.getElementById('navbarMobileDate');
+        let mobDateEl = document.getElementById('navbarMobileDate');
+        if (!mobDateEl) {
+            const titleEl = document.querySelector('.top-navbar .page-title, .navbar .page-title, #pageTitle, .page-title');
+            if (titleEl && titleEl.parentElement) {
+                titleEl.parentElement.style.display = 'flex';
+                titleEl.parentElement.style.flexDirection = 'column';
+                titleEl.parentElement.style.justifyContent = 'center';
+                mobDateEl = document.createElement('span');
+                mobDateEl.id = 'navbarMobileDate';
+                mobDateEl.className = 'sinadas-mobile-only-date';
+                titleEl.insertAdjacentElement('afterend', mobDateEl);
+            }
+        }
         if (mobDateEl) mobDateEl.textContent = dateStr;
     }
     updateSplitFooterClock();

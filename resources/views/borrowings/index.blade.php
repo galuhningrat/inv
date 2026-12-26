@@ -193,6 +193,20 @@
         .brw-actions-cell .btn-ux,
         .brw-actions-cell form { width: 100% !important; }
     }
+        .brw-index-table tbody td:nth-child(2),
+        .brw-index-table tbody td:nth-child(3) {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.2rem !important;
+            text-align: left !important;
+        }
+        .brw-index-table tbody td:nth-child(2) .brw-td-val,
+        .brw-index-table tbody td:nth-child(3) .brw-td-val {
+            text-align: left !important;
+            width: 100% !important;
+            overflow-wrap: break-word !important;
+        }
+    }
     @media (min-width: 769px) {
         .brw-mobile-status-inline { display: none !important; }
     }

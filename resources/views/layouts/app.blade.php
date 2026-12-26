@@ -2000,7 +2000,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         .sinadas-mobile-only-date {
             display: block !important;
-            font-size: 0.72rem !important;
+            font-size: 0.66rem !important;
             font-weight: 500 !important;
             color: var(--text-secondary, #64748b) !important;
             margin-top: 0.1rem !important;
@@ -2065,7 +2065,7 @@ document.addEventListener('DOMContentLoaded', function () {
         flex-wrap: wrap !important;
         gap: 0.15rem 0.5rem !important;
         margin-top: 0.22rem !important;
-        font-size: 0.72rem !important;
+        font-size: 0.66rem !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-contact a {
@@ -2097,7 +2097,7 @@ document.addEventListener('DOMContentLoaded', function () {
         padding: 0.52rem 5.5rem 0.52rem 1.75rem !important;
         background: var(--light-bg, #f8fafc) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
-        font-size: 0.72rem !important;
+        font-size: 0.66rem !important;
         margin: 0 !important;
     }
     .ssf-ver {
@@ -2181,15 +2181,19 @@ document.addEventListener('DOMContentLoaded', function () {
         if (dateEl) dateEl.textContent = dateStr;
         let mobDateEl = document.getElementById('navbarMobileDate');
         if (!mobDateEl) {
-            const titleEl = document.querySelector('.top-navbar .page-title, .navbar .page-title, #pageTitle, .page-title');
+            const titleEl = document.querySelector('#pageTitle, .page-title');
             if (titleEl && titleEl.parentElement) {
-                titleEl.parentElement.style.display = 'flex';
-                titleEl.parentElement.style.flexDirection = 'column';
-                titleEl.parentElement.style.justifyContent = 'center';
+                const wrapper = document.createElement('div');
+                wrapper.style.display = 'flex';
+                wrapper.style.flexDirection = 'column';
+                wrapper.style.justifyContent = 'center';
+                wrapper.style.minWidth = '0';
+                titleEl.parentElement.insertBefore(wrapper, titleEl);
+                wrapper.appendChild(titleEl);
                 mobDateEl = document.createElement('span');
                 mobDateEl.id = 'navbarMobileDate';
                 mobDateEl.className = 'sinadas-mobile-only-date';
-                titleEl.insertAdjacentElement('afterend', mobDateEl);
+                wrapper.appendChild(mobDateEl);
             }
         }
         if (mobDateEl) mobDateEl.textContent = dateStr;

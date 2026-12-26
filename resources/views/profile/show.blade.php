@@ -214,13 +214,21 @@
     .profile-field input[type="password"] {
         width: 100%;
         min-height: 44px;
-        padding: 0.55rem 0.8rem;
-        border: 1px solid var(--border-color);
-        border-radius: 9px;
+        padding: 0.58rem 0.85rem;
+        border: 1.5px solid var(--border-color, #cbd5e1);
+        border-radius: 10px;
         background: var(--card-bg, #ffffff);
-        color: var(--text-primary);
-        font: inherit;
-        font-size: 0.88rem;
+        color: var(--text-primary, #0f172a);
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+        font-size: 0.9rem !important;
+        font-weight: 500;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .profile-field input[type="text"]:focus,
+    .profile-field input[type="password"]:focus {
+        outline: none;
+        border-color: var(--primary-color, #2563eb);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     body.dark-mode .profile-field input[type="text"],
     body.dark-mode .profile-field input[type="password"] {
@@ -292,27 +300,34 @@
         max-width: 540px;
     }
     .profile-password-control {
+        position: relative;
         display: flex;
-        gap: 0.5rem;
+        align-items: center;
     }
     .profile-password-control input {
-        flex: 1;
-        min-width: 0;
+        width: 100%;
+        padding-right: 2.85rem !important;
     }
     .profile-password-toggle {
-        min-width: 82px;
-        min-height: 44px;
-        border: 1px solid var(--border-color);
-        border-radius: 9px;
-        background: var(--light-bg, #f8fafc);
-        color: var(--text-primary);
-        font-size: 0.8rem;
-        font-weight: 600;
+        position: absolute;
+        right: 0.35rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--text-secondary, #64748b);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
-    body.dark-mode .profile-password-toggle {
-        background: #0f172a;
-        border-color: #334155;
+    .profile-password-toggle:hover {
+        background: rgba(148, 163, 184, 0.15);
+        color: var(--text-primary);
     }
 
     .profile-notification-row {
@@ -552,11 +567,20 @@
                             <div class="sig-pad-toolbar">
                                 <small style="color:#475569;">Goreskan tanda tangan di atas garis bantu</small>
                                 <div class="sig-pad-actions">
-                                    <button type="button" class="btn btn-secondary" onclick="clearSignaturePad()">Ulangi Goresan</button>
+                                    <button type="button" class="btn btn-secondary" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;" onclick="clearSignaturePad()" title="Ulangi Goresan">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                                        <span>Ulangi</span>
+                                    </button>
                                     @if ($user->signature_url)
-                                        <button type="button" class="btn btn-secondary" onclick="cancelSignatureEditor()">Batal Edit</button>
+                                        <button type="button" class="btn btn-secondary" style="display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;" onclick="cancelSignatureEditor()" title="Batal Edit">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                            <span>Batal</span>
+                                        </button>
                                     @endif
-                                    <button type="submit" class="btn btn-primary">Simpan Tanda Tangan</button>
+                                    <button type="submit" class="btn btn-primary" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;" title="Simpan Tanda Tangan">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                        <span>Simpan</span>
+                                    </button>
                                 </div>
                             </div>
                         </div>

@@ -93,7 +93,7 @@
             font-size: 0.8rem !important;
             white-space: nowrap !important;
         }
-        .brw-index-table-wrap { overflow-x: visible !important; }
+        .brw-index-table-wrap { overflow: hidden !important; width: 100% !important; } .brw-index-table tbody { overflow: hidden !important; box-sizing: border-box !important; } .brw-index-table tbody tr { box-sizing: border-box !important; max-width: 100% !important; }
         .brw-index-table,
         .brw-index-table tbody {
             display: block !important;

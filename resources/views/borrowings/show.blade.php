@@ -333,6 +333,27 @@
             margin: 0 !important;
         }
     }
+    @media (max-width: 768px) {
+        .sinadas-sticky-header,
+        .sinadas-sticky-thead,
+        .sticky-table-header,
+        [class*="sticky-thead"],
+        [class*="sticky-header-clone"],
+        .data-table-container > table thead,
+        body > div[style*="position: fixed"] table thead {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        .brw-show-header {
+            background: var(--card-bg, #ffffff) !important;
+        }
+        body.dark-mode .brw-show-header {
+            background: #1e293b !important;
+            border-bottom-color: #334155 !important;
+        }
+    }
 </style>
 @endpush
 

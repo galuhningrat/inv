@@ -1954,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 </style>
 <style>
-    /* ==================== CENTERED BRAND & SINGLE-LINE TELEMETRY FOOTER ==================== */
+    /* ==================== COMPACT CENTERED FOOTER ==================== */
     footer.sinadas-slim-footer {
         background: var(--card-bg, #ffffff) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
@@ -1967,46 +1967,50 @@ document.addEventListener('DOMContentLoaded', function () {
         flex-direction: column !important;
         align-items: center !important;
         text-align: center !important;
-        gap: 1.15rem !important;
-        padding: 1.5rem 1.25rem 1.35rem !important;
+        gap: 0.65rem !important;
+        padding: 0.85rem 1.25rem 0.75rem !important;
     }
     .ssf-brand {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         text-align: center !important;
-        gap: 0.3rem !important;
-        max-width: 640px !important;
+        gap: 0.15rem !important;
+        max-width: 660px !important;
         width: 100% !important;
     }
     .ssf-logo {
-        width: 46px !important;
-        height: 46px !important;
+        width: 34px !important;
+        height: 34px !important;
         object-fit: contain !important;
-        margin-bottom: 0.25rem !important;
+        margin-bottom: 0.15rem !important;
     }
     .ssf-title {
-        font-size: 1.12rem !important;
+        font-size: 1rem !important;
         letter-spacing: 0.04em !important;
+        line-height: 1.2 !important;
     }
     .ssf-badge-inst {
-        font-size: 0.88rem !important;
+        font-size: 0.8rem !important;
         font-weight: 700 !important;
         color: var(--text-primary, #0f172a) !important;
+        line-height: 1.25 !important;
     }
     .ssf-desc {
-        margin: 0.35rem 0 0 !important;
-        font-size: 0.78rem !important;
-        line-height: 1.55 !important;
+        margin: 0.22rem 0 0 !important;
+        font-size: 0.74rem !important;
+        line-height: 1.4 !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-contact {
         display: flex !important;
-        flex-direction: column !important;
+        flex-direction: row !important;
         align-items: center !important;
-        gap: 0.15rem !important;
-        margin-top: 0.4rem !important;
-        font-size: 0.75rem !important;
+        justify-content: center !important;
+        flex-wrap: wrap !important;
+        gap: 0.15rem 0.65rem !important;
+        margin-top: 0.25rem !important;
+        font-size: 0.72rem !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-contact a {
@@ -2015,33 +2019,33 @@ document.addEventListener('DOMContentLoaded', function () {
         font-weight: 600 !important;
     }
     .ssf-telemetry {
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        text-align: center !important;
-        gap: 0.22rem !important;
-        padding-top: 0.9rem !important;
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(135px, auto)) !important;
+        justify-content: center !important;
+        column-gap: 1.75rem !important;
+        row-gap: 0.12rem !important;
+        padding-top: 0.55rem !important;
         border-top: 1px dashed var(--border-color, #cbd5e1) !important;
         width: 100% !important;
-        max-width: 420px !important;
-        font-size: 0.78rem !important;
+        max-width: 440px !important;
+        font-size: 0.74rem !important;
         font-variant-numeric: tabular-nums !important;
     }
     .ssf-line {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 0.38rem !important;
-        line-height: 1.4 !important;
+        gap: 0.35rem !important;
+        line-height: 1.32 !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-clock-time {
-        font-size: 0.88rem !important;
+        font-size: 0.82rem !important;
         font-weight: 700 !important;
         color: var(--text-primary, #0f172a) !important;
     }
     .ssf-clock-date {
-        font-size: 0.77rem !important;
+        font-size: 0.74rem !important;
         font-weight: 600 !important;
         color: var(--text-primary, #334155) !important;
     }
@@ -2058,11 +2062,11 @@ document.addEventListener('DOMContentLoaded', function () {
         align-items: center !important;
         justify-content: space-between !important;
         flex-wrap: wrap !important;
-        gap: 0.35rem 1rem !important;
-        padding: 0.75rem 5.5rem 0.75rem 1.75rem !important;
+        gap: 0.25rem 1rem !important;
+        padding: 0.55rem 5.5rem 0.55rem 1.75rem !important;
         background: var(--light-bg, #f8fafc) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
-        font-size: 0.74rem !important;
+        font-size: 0.72rem !important;
     }
     .ssf-ver {
         font-weight: 600 !important;
@@ -2097,8 +2101,8 @@ document.addEventListener('DOMContentLoaded', function () {
             flex-direction: column !important;
             align-items: center !important;
             text-align: center !important;
-            padding: 0.8rem 1rem 4.75rem !important;
-            gap: 0.25rem !important;
+            padding: 0.6rem 1rem 4.35rem !important;
+            gap: 0.15rem !important;
         }
     }
 </style>

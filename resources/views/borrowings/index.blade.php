@@ -168,7 +168,7 @@
             color: var(--primary-color, #2563eb);
             white-space: nowrap;
         }
-        .brw-mobile-card-top .status-badge {
+        .brw-mobile-card-top .status-badge { display: inline-flex !important;
             white-space: normal !important;
             text-align: right !important;
             line-height: 1.25 !important;
@@ -253,7 +253,7 @@
                         <td data-label="No. Peminjaman">
                             <div class="brw-mobile-card-top">
                                 <strong class="brw-code">{{ $borrowing->borrowing_id }}</strong>
-                                <span class="status-badge {{ $badgeClass }} brw-mobile-status-inline">{{ $badgeLabel }}</span>
+                                <span class="status-badge {{ $badgeClass }} brw-mobile-status-inline" style="display: none;">{{ $badgeLabel }}</span>
                             </div>
                         </td>
                         <td data-label="Peminjam / Unit">

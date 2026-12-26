@@ -325,9 +325,9 @@
         @php
             $latestDocsByType = $borrowing->documents->sortByDesc('generated_at')->unique('document_type')->keyBy('document_type');
             $docRows = [
-                ['type' => 'form', 'title' => 'Formulir Permohonan Peminjaman', 'desc' => 'Surat pengajuan resmi peminjam & unit pemilik', 'route' => 'borrowings.documents.form'],
-                ['type' => 'handover', 'title' => 'Berita Acara Serah Terima (BAST)', 'desc' => 'Bukti penyerahan & kondisi awal objek pinjaman', 'route' => 'borrowings.documents.handover'],
-                ['type' => 'return', 'title' => 'Berita Acara Pengembalian', 'desc' => 'Inspeksi pengembalian & status tindak lanjut', 'route' => 'borrowings.documents.return'],
+                ['type' => 'form', 'title' => 'Formulir Permohonan Peminjaman', 'desc' => 'Surat pengajuan resmi peminjam & unit pemilik'],
+                ['type' => 'handover', 'title' => 'Berita Acara Serah Terima (BAST)', 'desc' => 'Bukti penyerahan & kondisi awal objek pinjaman'],
+                ['type' => 'return', 'title' => 'Berita Acara Pengembalian', 'desc' => 'Inspeksi pengembalian & status tindak lanjut'],
             ];
         @endphp
 
@@ -347,7 +347,7 @@
                     @if ($archived)
                         <span class="status-badge available">Arsip</span>
                     @endif
-                    <a href="{{ route($dr['route'], $borrowing) }}" target="_blank" class="btn btn-secondary btn-sm">Cetak PDF</a>
+                    <a href="{{ route('borrowings.document', [$borrowing, $dr['type']]) }}" target="_blank" class="btn btn-secondary btn-sm">Cetak PDF</a>
                 </div>
             </div>
         @endforeach

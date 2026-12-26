@@ -266,17 +266,17 @@
                             <div class="brw-actions-cell">
                                 <a href="{{ route('borrowings.show', $borrowing) }}" class="btn-ux btn-ux-secondary">Detail</a>
 
-                                @if(in_array($borrowing->status, ['Menunggu Persetujuan Kalab/Aslab', 'Menunggu Persetujuan Rektor'], true))
-                                    <form method="POST" action="{{ route('borrowings.approve', $borrowing) }}">
+                                @can('approveCrossUnit', $borrowing)
+                                    <form method="POST" action="{{ route('borrowings.approve-cross-unit', $borrowing) }}">
                                         @csrf
                                         <button type="submit" class="btn-ux btn-ux-primary">Setujui</button>
                                     </form>
-                                    <form method="POST" action="{{ route('borrowings.reject', $borrowing) }}" onsubmit="return confirmReject(this);">
+                                    <form method="POST" action="{{ route('borrowings.reject-cross-unit', $borrowing) }}" onsubmit="return confirmReject(this);">
                                         @csrf
-                                        <input type="hidden" name="reason" value="">
+                                        <input type="hidden" name="kalab_rejection_notes" value="Ditolak Kalab/Aslab">
                                         <button type="submit" class="btn-ux btn-ux-danger">Tolak</button>
                                     </form>
-                                @endif
+                                @endcan
                             </div>
                         </td>
                     </tr>
@@ -303,7 +303,7 @@ function confirmReject(form) {
         window.alert('Alasan penolakan harus diisi.');
         return false;
     }
-    const input = form.querySelector('input[name="reason"]');
+    const input = form.querySelector('input[name="kalab_rejection_notes"]');
     if (input) input.value = trimmed;
     return true;
 }

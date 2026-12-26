@@ -252,6 +252,20 @@
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
     @stack('styles')
     <style>
@@ -317,6 +331,20 @@
             }
         }
         .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+    .ssf-mobile-date {
         display: none;
     }
     @media (max-width: 540px) {
@@ -499,6 +527,20 @@
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -525,6 +567,20 @@
             color-scheme: dark;
         }
         .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+    .ssf-mobile-date {
         display: none;
     }
     @media (max-width: 540px) {
@@ -574,6 +630,20 @@
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -596,6 +666,20 @@
             }
         }
         .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+    .ssf-mobile-date {
         display: none;
     }
     @media (max-width: 540px) {
@@ -632,6 +716,20 @@
             flex-shrink: 0 !important;
         }
         .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+    .ssf-mobile-date {
         display: none;
     }
     @media (max-width: 540px) {
@@ -744,6 +842,20 @@
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -789,6 +901,20 @@
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -809,6 +935,20 @@
             background: #0f172a !important;
         }
         .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+    .ssf-mobile-date {
         display: none;
     }
     @media (max-width: 540px) {
@@ -1138,7 +1278,7 @@
                 </div>
 
                 <div class="ssf-bottom" style="justify-content: center !important; text-align: center !important; padding-left: 1.25rem !important; padding-right: 1.25rem !important;">
-                    <span class="ssf-mobile-date" id="footerMobileDate"></span><span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
+                    <span class="ssf-mobile-date" id="footerMobileDate"></span><span class="ssf-mobile-date" id="footerMobileDate"></span><span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
                 </div>
             </footer>
 <script>
@@ -1644,6 +1784,20 @@
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -1877,6 +2031,20 @@ document.addEventListener('DOMContentLoaded', function () {
         line-height: 1.38;
         padding-top: 0.48rem;
         padding-bottom: 0.48rem;
+    }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
     }
     .ssf-mobile-date {
         display: none;
@@ -2133,6 +2301,20 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -2323,6 +2505,20 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #cbd5e1 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -2361,6 +2557,20 @@ document.addEventListener('DOMContentLoaded', function () {
     body.dark-mode .user-dropdown-menu a:hover,
     body.dark-mode #userDropdown a:hover {
         background: #1e293b !important;
+    }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
     }
     .ssf-mobile-date {
         display: none;

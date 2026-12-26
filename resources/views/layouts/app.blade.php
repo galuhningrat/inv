@@ -976,40 +976,30 @@
                 <div class="ssf-main">
                     <div class="ssf-brand">
                         <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Cirebon" class="ssf-logo">
-                        <div class="ssf-brand-info">
-                            <div class="ssf-brand-head">
-                                <strong class="sinadas-brand-title">SINADAS</strong>
-                                <span class="ssf-badge-inst">Sekolah Tinggi Teknologi Indonesia Cirebon</span>
-                            </div>
-                            <p class="ssf-desc">
-                                Sistem Informasi Inventaris dan Administrasi Aset terpadu untuk pencatatan, peminjaman, pemeliharaan, dan pelaporan sarana prasarana STTI Cirebon secara transparan dan akuntabel.
-                            </p>
-                            <div class="ssf-contact">
-                                <span>Jl. Raya Cirebon Kuningan, Desa Kondangsari</span>
-                                <span class="ssf-sep">|</span>
-                                <a href="mailto:akademik@stti.ac.id">akademik@stti.ac.id</a>
-                            </div>
+                        <strong class="sinadas-brand-title ssf-title">SINADAS</strong>
+                        <div class="ssf-badge-inst">Sekolah Tinggi Teknologi Indonesia Cirebon</div>
+                        <p class="ssf-desc">
+                            Sistem Informasi Inventaris dan Administrasi Aset terpadu untuk pencatatan, peminjaman, pemeliharaan, dan pelaporan sarana prasarana STTI Cirebon secara transparan dan akuntabel.
+                        </p>
+                        <div class="ssf-contact">
+                            <span>Jl. Raya Cirebon Kuningan, Desa Kondangsari</span>
+                            <a href="mailto:akademik@stti.ac.id">akademik@stti.ac.id</a>
                         </div>
                     </div>
 
                     <div class="ssf-telemetry">
-                        <div class="ssf-line ssf-clock" id="footerServerTime">{{ now('Asia/Jakarta')->format('H:i:s') }} WIB</div>
-                        <div class="ssf-line ssf-meta-row">
-                            <span class="ssf-online"><span class="status-dot online"></span> Sistem Online</span>
-                            <span class="ssf-sep">|</span>
-                            <span>Role: <strong id="footerUserStatus">{{ auth()->user()->level }}</strong></span>
-                        </div>
-                        <div class="ssf-line ssf-meta-row">
-                            <span><strong id="footerAssetCount">{{ number_format($footerTotals->assets_count, 0, ',', '.') }}</strong> Aset</span>
-                            <span class="ssf-sep">|</span>
-                            <span><strong id="footerUserCount">{{ $footerTotals->users_count }}</strong> Pengguna</span>
-                        </div>
+                        <div class="ssf-line ssf-clock-time" id="footerServerClock">{{ now('Asia/Jakarta')->format('H.i.s') }}</div>
+                        <div class="ssf-line ssf-clock-date" id="footerServerDate"></div>
+                        <div class="ssf-line ssf-online"><span class="status-dot online"></span> Sistem Online</div>
+                        <div class="ssf-line">Role: <strong id="footerUserStatus">{{ auth()->user()->level }}</strong></div>
+                        <div class="ssf-line"><strong id="footerAssetCount">{{ number_format($footerTotals->assets_count, 0, ',', '.') }}</strong> Aset</div>
+                        <div class="ssf-line"><strong id="footerUserCount">{{ $footerTotals->users_count }}</strong> Pengguna</div>
                     </div>
                 </div>
 
                 <div class="ssf-bottom">
                     <span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
-                    <span class="ssf-ver">SINADAS Enterprise | v1.0.0</span>
+                    <span class="ssf-ver">SINADAS Enterprise &mdash; v1.0.0</span>
                 </div>
             </footer>
 <script>
@@ -1964,7 +1954,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 </style>
 <style>
-    /* ==================== CLEAN TYPOGRAPHIC ENTERPRISE FOOTER ==================== */
+    /* ==================== CENTERED BRAND & SINGLE-LINE TELEMETRY FOOTER ==================== */
     footer.sinadas-slim-footer {
         background: var(--card-bg, #ffffff) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
@@ -1974,37 +1964,33 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     .ssf-main {
         display: flex !important;
-        align-items: flex-end !important;
-        justify-content: space-between !important;
-        gap: 1.5rem 2.5rem !important;
-        padding: 1.4rem 5.5rem 1.35rem 1.75rem !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 1.15rem !important;
+        padding: 1.5rem 1.25rem 1.35rem !important;
     }
     .ssf-brand {
         display: flex !important;
         flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.65rem !important;
-        max-width: 620px !important;
-        min-width: 0 !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 0.3rem !important;
+        max-width: 640px !important;
+        width: 100% !important;
     }
     .ssf-logo {
-        width: 44px !important;
-        height: 44px !important;
+        width: 46px !important;
+        height: 46px !important;
         object-fit: contain !important;
-        display: block !important;
+        margin-bottom: 0.25rem !important;
     }
-    .ssf-brand-head {
-        display: flex !important;
-        align-items: baseline !important;
-        flex-wrap: wrap !important;
-        gap: 0.25rem 0.6rem !important;
-    }
-    .ssf-brand-head .sinadas-brand-title {
-        font-size: 1.08rem !important;
-        letter-spacing: 0.03em !important;
+    .ssf-title {
+        font-size: 1.12rem !important;
+        letter-spacing: 0.04em !important;
     }
     .ssf-badge-inst {
-        font-size: 0.84rem !important;
+        font-size: 0.88rem !important;
         font-weight: 700 !important;
         color: var(--text-primary, #0f172a) !important;
     }
@@ -2016,10 +2002,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     .ssf-contact {
         display: flex !important;
+        flex-direction: column !important;
         align-items: center !important;
-        flex-wrap: wrap !important;
-        gap: 0.25rem 0.55rem !important;
-        margin-top: 0.45rem !important;
+        gap: 0.15rem !important;
+        margin-top: 0.4rem !important;
         font-size: 0.75rem !important;
         color: var(--text-secondary, #64748b) !important;
     }
@@ -2028,39 +2014,38 @@ document.addEventListener('DOMContentLoaded', function () {
         text-decoration: none !important;
         font-weight: 600 !important;
     }
-    .ssf-contact a:hover {
-        text-decoration: underline !important;
-    }
-    .ssf-sep {
-        opacity: 0.45 !important;
-        user-select: none !important;
-    }
     .ssf-telemetry {
         display: flex !important;
         flex-direction: column !important;
-        align-items: flex-end !important;
-        gap: 0.35rem !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 0.22rem !important;
+        padding-top: 0.9rem !important;
+        border-top: 1px dashed var(--border-color, #cbd5e1) !important;
+        width: 100% !important;
+        max-width: 420px !important;
         font-size: 0.78rem !important;
         font-variant-numeric: tabular-nums !important;
-        flex-shrink: 0 !important;
-        text-align: right !important;
     }
     .ssf-line {
         display: flex !important;
         align-items: center !important;
-        flex-wrap: wrap !important;
-        gap: 0.45rem !important;
+        justify-content: center !important;
+        gap: 0.38rem !important;
+        line-height: 1.4 !important;
         color: var(--text-secondary, #64748b) !important;
     }
-    .ssf-clock {
+    .ssf-clock-time {
+        font-size: 0.88rem !important;
         font-weight: 700 !important;
-        font-size: 0.82rem !important;
         color: var(--text-primary, #0f172a) !important;
     }
+    .ssf-clock-date {
+        font-size: 0.77rem !important;
+        font-weight: 600 !important;
+        color: var(--text-primary, #334155) !important;
+    }
     .ssf-online {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 0.38rem !important;
         color: #16a34a !important;
         font-weight: 600 !important;
     }
@@ -2089,9 +2074,15 @@ document.addEventListener('DOMContentLoaded', function () {
         border-top-color: #1e293b !important;
     }
     body.dark-mode .ssf-badge-inst,
-    body.dark-mode .ssf-clock,
+    body.dark-mode .ssf-clock-time,
     body.dark-mode .ssf-telemetry strong {
         color: #f8fafc !important;
+    }
+    body.dark-mode .ssf-clock-date {
+        color: #cbd5e1 !important;
+    }
+    body.dark-mode .ssf-telemetry {
+        border-top-color: #334155 !important;
     }
     body.dark-mode .ssf-online {
         color: #4ade80 !important;
@@ -2102,27 +2093,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     @media (max-width: 960px) {
-        .ssf-main {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            padding: 1.25rem 1rem !important;
-            gap: 1rem !important;
-        }
-        .ssf-brand-head {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 0.15rem !important;
-        }
-        .ssf-telemetry {
-            align-items: flex-start !important;
-            text-align: left !important;
-            width: 100% !important;
-            padding-top: 0.85rem !important;
-            border-top: 1px dashed var(--border-color, #334155) !important;
-        }
         .ssf-bottom {
             flex-direction: column !important;
-            align-items: flex-start !important;
+            align-items: center !important;
+            text-align: center !important;
             padding: 0.8rem 1rem 4.75rem !important;
             gap: 0.25rem !important;
         }
@@ -2167,6 +2141,24 @@ document.addEventListener('DOMContentLoaded', function () {
         background: #1e293b !important;
     }
 </style>
+<script>
+(function () {
+    function updateSplitFooterClock() {
+        const clockEl = document.getElementById('footerServerClock');
+        const dateEl = document.getElementById('footerServerDate');
+        if (!clockEl && !dateEl) return;
+        const now = new Date();
+        if (clockEl) {
+            clockEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        if (dateEl) {
+            dateEl.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+        }
+    }
+    updateSplitFooterClock();
+    setInterval(updateSplitFooterClock, 1000);
+})();
+</script>
 </body>
 
 </html>

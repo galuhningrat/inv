@@ -100,6 +100,18 @@
             width: 100% !important;
             min-width: 0 !important;
         }
+                .sinadas-sticky-header,
+        .sinadas-sticky-thead,
+        .sticky-table-header,
+        [class*="sticky-thead"],
+        [class*="sticky-header-clone"],
+        .data-table-container > table thead,
+        body > div[style*="position: fixed"] table thead {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
         .brw-index-table thead { display: none !important; }
         .brw-index-table tbody {
             display: flex !important;

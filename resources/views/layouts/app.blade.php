@@ -1985,31 +1985,29 @@ document.addEventListener('DOMContentLoaded', function () {
     body.dark-mode .sinadas-nav-date {
         color: #94a3b8;
     }
+        .sinadas-title-stack {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+    .sinadas-mobile-only-date {
+        display: none;
+    }
     @media (max-width: 540px) {
-        .top-navbar {
-            flex-wrap: wrap !important;
-            padding-bottom: 0.45rem !important;
-        }
         .sinadas-nav-datetime {
-            order: 99 !important;
-            flex-basis: 100% !important;
-            flex-direction: row !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            border-right: none !important;
-            border-top: 1px dashed var(--border-color, #e2e8f0) !important;
-            margin: 0.45rem 0 0 !important;
-            padding: 0.35rem 0 0 !important;
-            width: 100% !important;
+            display: none !important;
         }
-        body.dark-mode .sinadas-nav-datetime {
-            border-top-color: #334155 !important;
-        }
-        .sinadas-nav-time {
-            font-size: 0.78rem !important;
-        }
-        .sinadas-nav-date {
+        .sinadas-mobile-only-date {
+            display: block !important;
             font-size: 0.72rem !important;
+            font-weight: 500 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin-top: 0.1rem !important;
+            line-height: 1.2 !important;
+        }
+        body.dark-mode .sinadas-mobile-only-date {
+            color: #94a3b8 !important;
         }
     }
 
@@ -2179,9 +2177,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (clockEl) {
             clockEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }
-        if (dateEl) {
-            dateEl.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-        }
+        const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+        if (dateEl) dateEl.textContent = dateStr;
+        const mobDateEl = document.getElementById('navbarMobileDate');
+        if (mobDateEl) mobDateEl.textContent = dateStr;
     }
     updateSplitFooterClock();
     setInterval(updateSplitFooterClock, 1000);

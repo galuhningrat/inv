@@ -975,9 +975,7 @@
                 @endphp
                 <div class="ssf-main">
                     <div class="ssf-brand">
-                        <div class="ssf-logo-box">
-                            <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Cirebon" class="ssf-logo">
-                        </div>
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Cirebon" class="ssf-logo">
                         <div class="ssf-brand-info">
                             <div class="ssf-brand-head">
                                 <strong class="sinadas-brand-title">SINADAS</strong>
@@ -988,30 +986,30 @@
                             </p>
                             <div class="ssf-contact">
                                 <span>Jl. Raya Cirebon Kuningan, Desa Kondangsari</span>
-                                <span class="ssf-dot">&bull;</span>
+                                <span class="ssf-sep">|</span>
                                 <a href="mailto:akademik@stti.ac.id">akademik@stti.ac.id</a>
                             </div>
                         </div>
                     </div>
 
                     <div class="ssf-telemetry">
-                        <div class="ssf-pill ssf-pill-clock" id="footerServerTime">{{ now('Asia/Jakarta')->format('H:i:s') }} WIB</div>
-                        <div class="ssf-pill ssf-pill-online">
-                            <span class="status-dot online"></span> Sistem Online
+                        <div class="ssf-line ssf-clock" id="footerServerTime">{{ now('Asia/Jakarta')->format('H:i:s') }} WIB</div>
+                        <div class="ssf-line ssf-meta-row">
+                            <span class="ssf-online"><span class="status-dot online"></span> Sistem Online</span>
+                            <span class="ssf-sep">|</span>
+                            <span>Role: <strong id="footerUserStatus">{{ auth()->user()->level }}</strong></span>
                         </div>
-                        <div class="ssf-pill">
-                            Role: <strong id="footerUserStatus">{{ auth()->user()->level }}</strong>
-                        </div>
-                        <div class="ssf-pill ssf-pill-stats">
-                            <strong id="footerAssetCount">{{ number_format($footerTotals->assets_count, 0, ',', '.') }}</strong> Aset &middot;
-                            <strong id="footerUserCount">{{ $footerTotals->users_count }}</strong> Pengguna
+                        <div class="ssf-line ssf-meta-row">
+                            <span><strong id="footerAssetCount">{{ number_format($footerTotals->assets_count, 0, ',', '.') }}</strong> Aset</span>
+                            <span class="ssf-sep">|</span>
+                            <span><strong id="footerUserCount">{{ $footerTotals->users_count }}</strong> Pengguna</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="ssf-bottom">
                     <span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
-                    <span class="ssf-ver">SINADAS Enterprise &middot; v1.0.0</span>
+                    <span class="ssf-ver">SINADAS Enterprise | v1.0.0</span>
                 </div>
             </footer>
 <script>
@@ -1966,7 +1964,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 </style>
 <style>
-    /* ==================== ENTERPRISE FUNCTIONAL FOOTER ==================== */
+    /* ==================== CLEAN TYPOGRAPHIC ENTERPRISE FOOTER ==================== */
     footer.sinadas-slim-footer {
         background: var(--card-bg, #ffffff) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
@@ -1976,63 +1974,53 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     .ssf-main {
         display: flex !important;
-        align-items: center !important;
+        align-items: flex-end !important;
         justify-content: space-between !important;
-        gap: 1.5rem 2rem !important;
-        padding: 1.35rem 5.25rem 1.35rem 1.75rem !important;
+        gap: 1.5rem 2.5rem !important;
+        padding: 1.4rem 5.5rem 1.35rem 1.75rem !important;
     }
     .ssf-brand {
         display: flex !important;
+        flex-direction: column !important;
         align-items: flex-start !important;
-        gap: 0.95rem !important;
-        max-width: 640px !important;
+        gap: 0.65rem !important;
+        max-width: 620px !important;
         min-width: 0 !important;
     }
-    .ssf-logo-box {
+    .ssf-logo {
         width: 44px !important;
         height: 44px !important;
-        border-radius: 10px !important;
-        background: var(--light-bg, #f8fafc) !important;
-        border: 1px solid var(--border-color, #e2e8f0) !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        flex-shrink: 0 !important;
-        padding: 5px !important;
-    }
-    .ssf-logo {
-        width: 100% !important;
-        height: 100% !important;
         object-fit: contain !important;
+        display: block !important;
     }
     .ssf-brand-head {
         display: flex !important;
-        align-items: center !important;
+        align-items: baseline !important;
         flex-wrap: wrap !important;
-        gap: 0.35rem 0.6rem !important;
+        gap: 0.25rem 0.6rem !important;
     }
     .ssf-brand-head .sinadas-brand-title {
-        font-size: 1.05rem !important;
+        font-size: 1.08rem !important;
         letter-spacing: 0.03em !important;
     }
     .ssf-badge-inst {
-        font-size: 0.82rem !important;
+        font-size: 0.84rem !important;
         font-weight: 700 !important;
         color: var(--text-primary, #0f172a) !important;
     }
     .ssf-desc {
-        margin: 0.38rem 0 0 !important;
-        font-size: 0.77rem !important;
-        line-height: 1.5 !important;
+        margin: 0.35rem 0 0 !important;
+        font-size: 0.78rem !important;
+        line-height: 1.55 !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-contact {
         display: flex !important;
         align-items: center !important;
         flex-wrap: wrap !important;
-        gap: 0.25rem 0.5rem !important;
-        margin-top: 0.42rem !important;
-        font-size: 0.74rem !important;
+        gap: 0.25rem 0.55rem !important;
+        margin-top: 0.45rem !important;
+        font-size: 0.75rem !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-contact a {
@@ -2043,36 +2031,42 @@ document.addEventListener('DOMContentLoaded', function () {
     .ssf-contact a:hover {
         text-decoration: underline !important;
     }
+    .ssf-sep {
+        opacity: 0.45 !important;
+        user-select: none !important;
+    }
     .ssf-telemetry {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(0, auto)) !important;
-        gap: 0.45rem !important;
-        font-size: 0.75rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-end !important;
+        gap: 0.35rem !important;
+        font-size: 0.78rem !important;
         font-variant-numeric: tabular-nums !important;
         flex-shrink: 0 !important;
+        text-align: right !important;
     }
-    .ssf-pill {
-        display: inline-flex !important;
+    .ssf-line {
+        display: flex !important;
         align-items: center !important;
-        justify-content: center !important;
-        gap: 0.38rem !important;
-        padding: 0.38rem 0.78rem !important;
-        border-radius: 8px !important;
-        background: var(--light-bg, #f8fafc) !important;
-        border: 1px solid var(--border-color, #e2e8f0) !important;
-        color: var(--text-primary, #334155) !important;
-        white-space: nowrap !important;
+        flex-wrap: wrap !important;
+        gap: 0.45rem !important;
+        color: var(--text-secondary, #64748b) !important;
     }
-    .ssf-pill-clock {
-        grid-column: 1 / -1 !important;
-        font-weight: 600 !important;
+    .ssf-clock {
+        font-weight: 700 !important;
+        font-size: 0.82rem !important;
         color: var(--text-primary, #0f172a) !important;
     }
-    .ssf-pill-online {
-        color: #15803d !important;
-        background: rgba(16, 185, 129, 0.08) !important;
-        border-color: rgba(16, 185, 129, 0.25) !important;
+    .ssf-online {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.38rem !important;
+        color: #16a34a !important;
         font-weight: 600 !important;
+    }
+    .ssf-telemetry strong {
+        color: var(--text-primary, #0f172a) !important;
+        font-weight: 700 !important;
     }
     .ssf-bottom {
         display: flex !important;
@@ -2080,7 +2074,7 @@ document.addEventListener('DOMContentLoaded', function () {
         justify-content: space-between !important;
         flex-wrap: wrap !important;
         gap: 0.35rem 1rem !important;
-        padding: 0.72rem 5.25rem 0.72rem 1.75rem !important;
+        padding: 0.75rem 5.5rem 0.75rem 1.75rem !important;
         background: var(--light-bg, #f8fafc) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
         font-size: 0.74rem !important;
@@ -2094,23 +2088,13 @@ document.addEventListener('DOMContentLoaded', function () {
         background: #0f172a !important;
         border-top-color: #1e293b !important;
     }
-    body.dark-mode .ssf-logo-box {
-        background: #1e293b !important;
-        border-color: #334155 !important;
-    }
     body.dark-mode .ssf-badge-inst,
-    body.dark-mode .ssf-pill-clock {
+    body.dark-mode .ssf-clock,
+    body.dark-mode .ssf-telemetry strong {
         color: #f8fafc !important;
     }
-    body.dark-mode .ssf-pill {
-        background: #1e293b !important;
-        border-color: #334155 !important;
-        color: #e2e8f0 !important;
-    }
-    body.dark-mode .ssf-pill-online {
-        color: #6ee7b7 !important;
-        background: rgba(16, 185, 129, 0.14) !important;
-        border-color: rgba(16, 185, 129, 0.3) !important;
+    body.dark-mode .ssf-online {
+        color: #4ade80 !important;
     }
     body.dark-mode .ssf-bottom {
         background: #0b1120 !important;
@@ -2120,8 +2104,8 @@ document.addEventListener('DOMContentLoaded', function () {
     @media (max-width: 960px) {
         .ssf-main {
             flex-direction: column !important;
-            align-items: stretch !important;
-            padding: 1.15rem 1rem !important;
+            align-items: flex-start !important;
+            padding: 1.25rem 1rem !important;
             gap: 1rem !important;
         }
         .ssf-brand-head {
@@ -2130,16 +2114,16 @@ document.addEventListener('DOMContentLoaded', function () {
             gap: 0.15rem !important;
         }
         .ssf-telemetry {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            align-items: flex-start !important;
+            text-align: left !important;
             width: 100% !important;
-        }
-        .ssf-pill-stats {
-            grid-column: 1 / -1 !important;
+            padding-top: 0.85rem !important;
+            border-top: 1px dashed var(--border-color, #334155) !important;
         }
         .ssf-bottom {
             flex-direction: column !important;
             align-items: flex-start !important;
-            padding: 0.75rem 1rem 4.65rem !important;
+            padding: 0.8rem 1rem 4.75rem !important;
             gap: 0.25rem !important;
         }
     }

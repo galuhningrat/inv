@@ -597,7 +597,7 @@
                         <strong>{{ $user->email_notifications_enabled ? 'Notifikasi email aktif' : 'Notifikasi email nonaktif' }}</strong>
                         <p>{{ $user->email_verified_at ? 'Alamat email sudah terverifikasi.' : 'Verifikasi email diperlukan sebelum mengaktifkan notifikasi.' }} Atur kategori notifikasi yang ingin diterima melalui halaman pengaturan email.</p>
                     </div>
-                    <a href="{{ route('notifications.settings') }}" class="btn btn-secondary">Buka Pengaturan Email</a>
+                    <a href="{{ route('profile.notifications.edit') }}" class="btn btn-secondary">Buka Pengaturan Email</a>
                 </div>
             </section>
         </div>

@@ -298,6 +298,41 @@
         .brw-body .data-table tbody td:nth-child(5)::before { content: "Kondisi Awal"; font-weight: 600; color: var(--text-secondary); }
         .brw-body .data-table tbody td:nth-child(6)::before { content: "Kembali"; font-weight: 600; color: var(--text-secondary); }
     }
+    @media (max-width: 768px) {
+        .brw-body .data-table thead,
+        .brw-body .data-table thead tr,
+        .brw-body .data-table thead th {
+            display: none !important;
+            position: static !important;
+            visibility: hidden !important;
+            height: 0 !important;
+            overflow: hidden !important;
+        }
+        .brw-show-header {
+            position: relative !important;
+            z-index: 2 !important;
+            background: var(--card-bg, #ffffff) !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.65rem !important;
+            padding: 0.9rem 1rem !important;
+            border-bottom: 1px solid var(--border-color, #e2e8f0) !important;
+        }
+        .brw-show-header > div:first-child {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.3rem !important;
+            min-width: 0 !important;
+        }
+        .brw-show-header .table-title {
+            font-size: 1.05rem !important;
+            font-weight: 800 !important;
+            margin: 0 !important;
+        }
+    }
 </style>
 @endpush
 

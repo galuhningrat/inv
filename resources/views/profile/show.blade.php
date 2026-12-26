@@ -329,7 +329,6 @@
         line-height: 1.45;
     }
 
-    /* Kanvas Tanda Tangan Digital */
     .sig-pad-shell {
         border: 1.5px dashed #94a3b8;
         border-radius: 12px;
@@ -379,382 +378,451 @@
         object-fit: contain;
     }
     .sig-pad-toolbar {
-display: flex;
-align-items: center;
-justify-content: space-between;
-flex-wrap: wrap;
-gap: 0.65rem;
-margin-top: 0.8rem;
-}
-.sig-pad-actions {
-display: flex;
-gap: 0.5rem;
-flex-wrap: wrap;
-}
-@media (max-width: 768px) {
-.profile-page {
-padding: 0.85rem;
-}
-.profile-layout {
-grid-template-columns: minmax(0, 1fr);
-}
-/* 4 Tab Navigasi tampil sebagai grid 2x2 utuh tanpa teks terpotong */
-.profile-section-nav {
-position: static;
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-gap: 0.45rem;
-padding: 0.6rem;
-}
-.profile-nav-btn {
-justify-content: center;
-text-align: center;
-padding: 0.5rem 0.6rem;
-font-size: 0.82rem;
-min-height: 42px;
-}
-.profile-readonly-grid,
-.profile-form-grid {
-grid-template-columns: minmax(0, 1fr);
-}
-.profile-card {
-padding: 1.05rem;
-}
-.profile-hero {
-padding: 1rem;
-gap: 0.85rem;
-}
-.profile-avatar {
-width: 64px;
-height: 64px;
-flex-basis: 64px;
-}
-.profile-form-actions {
-justify-content: stretch;
-}
-.profile-form-actions .btn,
-.profile-notification-row .btn {
-width: 100%;
-min-height: 44px;
-justify-content: center;
-}
-.sig-pad-actions {
-display: grid;
-grid-template-columns: repeat(2, minmax(0, 1fr));
-width: 100%;
-}
-.sig-pad-actions > *:last-child:nth-child(odd) {
-grid-column: 1 / -1;
-}
-.sig-pad-actions .btn {
-width: 100%;
-min-height: 44px;
-justify-content: center;
-}
-}
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-top: 0.8rem;
+    }
+    .sig-pad-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        width: 100%;
+    }
+    .sig-pad-actions > *:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
 
+    @media (max-width: 768px) {
+        .profile-page {
+            padding: 0.85rem;
+        }
+        .profile-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .profile-section-nav {
+            position: static;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+            padding: 0.6rem;
+        }
+        .profile-nav-btn {
+            justify-content: center;
+            text-align: center;
+            padding: 0.5rem 0.6rem;
+            font-size: 0.82rem;
+            min-height: 42px;
+        }
+        .profile-readonly-grid,
+        .profile-form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .profile-card {
+            padding: 1.05rem;
+        }
+        .profile-hero {
+            padding: 1rem;
+            gap: 0.85rem;
+        }
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            flex-basis: 64px;
+        }
+        .profile-form-actions {
+            justify-content: stretch;
+        }
+        .profile-form-actions .btn,
+        .profile-notification-row .btn {
+            width: 100%;
+            min-height: 44px;
+            justify-content: center;
+        }
+        .sig-pad-actions .btn {
+            width: 100%;
+            min-height: 44px;
+            justify-content: center;
+        }
+    }
+</style>
 @endpush
+
 @section('content')
+<div class="profile-page">
+    @if ($errors->any())
+        <div class="alert alert-danger" style="margin-bottom: 1rem;">
+            Periksa kembali isian yang ditandai di bawah.
+        </div>
+    @endif
 
-@if ($errors->any())
-Periksa kembali isian yang ditandai di bawah.
-@endif
-{{ $user->name }}
-{{ '@' . $user->username }} • {{ $user->email }}
-{{ $user->level }}
-@if ($user->unit)
-{{ $user->unit->type ? $user->unit->type . ' - ' : '' }}{{ $user->unit->name }}
-@endif
+    <div class="profile-hero">
+        <img id="heroAvatarPreview" src="{{ $user->avatar_url }}" alt="Foto Profil {{ $user->name }}" class="profile-avatar">
+        <div class="profile-hero-copy">
+            <h2>{{ $user->name }}</h2>
+            <p class="profile-hero-email">{{ '@' . $user->username }} &bull; {{ $user->email }}</p>
+            <div class="profile-badges">
+                <span class="profile-role-pill">{{ $user->level }}</span>
+                @if ($user->unit)
+                    <span class="profile-unit-pill">{{ $user->unit->type ? $user->unit->type . ' - ' : '' }}{{ $user->unit->name }}</span>
+                @endif
+            </div>
+        </div>
+    </div>
 
-Identitas
-Tanda Tangan
-Keamanan
-Notifikasi
-Identitas Akun
-Data organisasi dikelola oleh administrator. Kamu bisa memperbarui nama lengkap maupun foto profil di sini.
-Username{{ $user->username }}
-Email Institusi{{ $user->email }}
-Role Sistem{{ $user->level }}
-Unit Kerja{{ $user->unit ? trim(($user->unit->type ? $user->unit->type . ': ' : '') . $user->unit->name) : 'Belum ditetapkan' }}
-Status Akun{{ $user->status }}
-Verifikasi Email{{ $user->email_verified_at ? 'Terverifikasi' : 'Belum terverifikasi' }}
-Perubahan role, unit kerja, username, dan email institusi hanya dapat dilakukan melalui manajemen pengguna oleh Administrator.
-@csrf
-@method('PATCH')
+    <div class="profile-layout">
+        <div class="profile-card profile-section-nav" role="tablist" aria-label="Bagian Profil">
+            <button type="button" class="profile-nav-btn is-active" data-profile-tab="identity">Identitas</button>
+            <button type="button" class="profile-nav-btn" data-profile-tab="signature">Tanda Tangan</button>
+            <button type="button" class="profile-nav-btn" data-profile-tab="security">Keamanan</button>
+            <button type="button" class="profile-nav-btn" data-profile-tab="notifications">Notifikasi</button>
+        </div>
 
-Nama Lengkap
-@error('name'){{ $message }}@enderror
+        <div class="profile-content">
+            <section class="profile-card" data-profile-panel="identity">
+                <h2>Identitas Akun</h2>
+                <p class="profile-card-intro">Data organisasi dikelola oleh administrator. Kamu bisa memperbarui nama lengkap maupun foto profil di sini.</p>
 
-Foto Profil
-Format JPG, PNG, atau GIF (maks. 2 MB).
-@error('avatar'){{ $message }}@enderror
+                <div class="profile-readonly-grid">
+                    <div class="profile-readonly-item"><span>Username</span><strong>{{ $user->username }}</strong></div>
+                    <div class="profile-readonly-item"><span>Email Institusi</span><strong>{{ $user->email }}</strong></div>
+                    <div class="profile-readonly-item"><span>Role Sistem</span><strong>{{ $user->level }}</strong></div>
+                    <div class="profile-readonly-item"><span>Unit Kerja</span><strong>{{ $user->unit ? trim(($user->unit->type ? $user->unit->type . ': ' : '') . $user->unit->name) : 'Belum ditetapkan' }}</strong></div>
+                    <div class="profile-readonly-item"><span>Status Akun</span><strong>{{ $user->status }}</strong></div>
+                    <div class="profile-readonly-item"><span>Verifikasi Email</span><strong>{{ $user->email_verified_at ? 'Terverifikasi' : 'Belum terverifikasi' }}</strong></div>
+                </div>
 
+                <p class="profile-admin-note">Perubahan role, unit kerja, username, dan email institusi hanya dapat dilakukan melalui manajemen pengguna oleh Administrator.</p>
 
+                <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                    @csrf
+                    @method('PATCH')
+                    <div class="profile-form-grid">
+                        <div class="profile-field">
+                            <label for="profile-name">Nama Lengkap</label>
+                            <input id="profile-name" name="name" type="text" value="{{ old('name', $user->name) }}" required>
+                            @error('name')<div class="profile-field-error">{{ $message }}</div>@enderror
+                        </div>
 
-Simpan Identitas
+                        <div class="profile-field">
+                            <label for="profile-avatar">Foto Profil</label>
+                            <label for="profile-avatar" class="profile-file-picker">
+                                <span class="profile-file-btn">Pilih File</span>
+                                <span id="profileAvatarFileName" class="profile-file-name">Belum ada file dipilih</span>
+                            </label>
+                            <input id="profile-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/gif" style="display:none;">
+                            <small>Format JPG, PNG, atau GIF (maks. 2 MB).</small>
+                            @error('avatar')<div class="profile-field-error">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+                    <div class="profile-form-actions">
+                        <button type="submit" class="btn btn-primary">Simpan Identitas</button>
+                    </div>
+                </form>
+            </section>
 
-Tanda Tangan Digital
-Goreskan tanda tanganmu menggunakan mouse (di desktop) atau jari (di ponsel). Tanda tangan ini akan otomatis terpasang pada dokumen digital pengajuan dan berita acara peminjaman.
-@if ($user->signature_url)
+            <section class="profile-card" data-profile-panel="signature" style="display:none;">
+                <h2>Tanda Tangan Digital</h2>
+                <p class="profile-card-intro">Goreskan tanda tanganmu menggunakan mouse (di desktop) atau jari (di ponsel). Tanda tangan ini akan otomatis terpasang pada dokumen digital pengajuan dan berita acara peminjaman.</p>
 
+                @if ($user->signature_url)
+                    <div id="savedSignaturePanel">
+                        <div class="sig-saved-box">
+                            <img src="{{ $user->signature_url }}" alt="Tanda Tangan Digital">
+                            <small style="margin-top:0.5rem;color:var(--text-secondary);">Tanda tangan digital aktif dan siap digunakan</small>
+                        </div>
+                        <div class="profile-form-actions" style="justify-content:flex-start;margin-top:0;">
+                            <button type="button" class="btn btn-secondary" onclick="openSignatureEditor()">Edit / Ulangi Tanda Tangan</button>
+                        </div>
+                    </div>
+                @endif
 
+                <div id="signatureEditorPanel" @if($user->signature_url) style="display:none;" @endif>
+                    <form id="signatureForm" method="POST" action="{{ route('profile.signature.update') }}">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="signature_data" id="signatureDataInput">
+                        <div class="sig-pad-shell">
+                            <div class="sig-pad-canvas-wrap">
+                                <canvas id="signatureCanvas" class="sig-pad-canvas"></canvas>
+                                <div class="sig-pad-baseline"></div>
+                            </div>
+                            <div class="sig-pad-toolbar">
+                                <small style="color:#475569;">Goreskan tanda tangan di atas garis bantu</small>
+                                <div class="sig-pad-actions">
+                                    <button type="button" class="btn btn-secondary" onclick="clearSignaturePad()">Ulangi Goresan</button>
+                                    @if ($user->signature_url)
+                                        <button type="button" class="btn btn-secondary" onclick="cancelSignatureEditor()">Batal Edit</button>
+                                    @endif
+                                    <button type="submit" class="btn btn-primary">Simpan Tanda Tangan</button>
+                                </div>
+                            </div>
+                        </div>
+                        @error('signature_data')<div class="profile-field-error" style="margin-top:0.5rem;">{{ $message }}</div>@enderror
+                    </form>
+                </div>
+            </section>
 
+            <section class="profile-card" data-profile-panel="security" style="display:none;">
+                <h2>Keamanan Akun</h2>
+                <p class="profile-card-intro">Masukkan kata sandi saat ini untuk mengonfirmasi perubahan kata sandi baru (minimal 6 karakter).</p>
 
-Tanda tangan digital aktif dan siap digunakan
+                <form method="POST" action="{{ route('profile.password.update') }}">
+                    @csrf
+                    @method('PUT')
+                    <div class="profile-password-fields">
+                        @foreach ([['current_password', 'Kata Sandi Saat Ini'], ['password', 'Kata Sandi Baru'], ['password_confirmation', 'Konfirmasi Kata Sandi Baru']] as [$field, $label])
+                            <div class="profile-field">
+                                <label for="{{ $field }}">{{ $label }}</label>
+                                <div class="profile-password-control">
+                                    <input id="{{ $field }}" name="{{ $field }}" type="password" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" required @if ($field === 'password') minlength="6" @endif>
+                                    <button type="button" class="profile-password-toggle" data-password-toggle="{{ $field }}" aria-pressed="false">Lihat</button>
+                                </div>
+                                @error($field)<div class="profile-field-error">{{ $message }}</div>@enderror
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="profile-form-actions" style="justify-content:flex-start;">
+                        <button type="submit" class="btn btn-primary">Perbarui Kata Sandi</button>
+                    </div>
+                </form>
+            </section>
 
-
-
-Edit / Ulangi Tanda Tangan
-
-
-@endif
-@csrf
-@method('PUT')
-Goreskan tanda tangan di atas garis bantu
-
-Ulangi Goresan
-@if ($user->signature_url)
-Batal Edit
-@endif
-Simpan Tanda Tangan
-
-
-@error('signature_data')
-{{ $message }}
-@enderror
-
-Keamanan Akun
-Masukkan kata sandi saat ini untuk mengonfirmasi perubahan kata sandi baru (minimal 6 karakter).
-@csrf
-@method('PUT')
-
-@foreach ([['current_password', 'Kata Sandi Saat Ini'], ['password', 'Kata Sandi Baru'], ['password_confirmation', 'Konfirmasi Kata Sandi Baru']] as [$field, $label])
-{{ $label }}
-<input id="{{ $field }}" name="{{ $field }}" type="password" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" required @if ($field === 'password') minlength="6" @endif>
-Lihat
-
-@error($field){{ $message }}@enderror
-
-@endforeach
-
-
-Perbarui Kata Sandi
-
-Notifikasi Email
-
-
-{{ $user->email_notifications_enabled ? 'Notifikasi email aktif' : 'Notifikasi email nonaktif' }}
-{{ $user->email_verified_at ? 'Alamat email sudah terverifikasi.' : 'Verifikasi email diperlukan sebelum mengaktifkan notifikasi.' }} Atur kategori notifikasi yang ingin diterima melalui halaman pengaturan email.
-Buka Pengaturan Email
-
-
-
-
+            <section class="profile-card" data-profile-panel="notifications" style="display:none;">
+                <h2>Notifikasi Email</h2>
+                <div class="profile-notification-row">
+                    <div>
+                        <strong>{{ $user->email_notifications_enabled ? 'Notifikasi email aktif' : 'Notifikasi email nonaktif' }}</strong>
+                        <p>{{ $user->email_verified_at ? 'Alamat email sudah terverifikasi.' : 'Verifikasi email diperlukan sebelum mengaktifkan notifikasi.' }} Atur kategori notifikasi yang ingin diterima melalui halaman pengaturan email.</p>
+                    </div>
+                    <a href="{{ route('notifications.settings') }}" class="btn btn-secondary">Buka Pengaturan Email</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
 @endsection
-@push('scripts')
 
-// Navigasi Tab Interaktif (Desktop & Mobile)
+@push('scripts')
+<script>
 (function () {
-const navBtns = document.querySelectorAll('[data-profile-tab]');
-const panels = document.querySelectorAll('[data-profile-panel]');
-if (!navBtns.length || !panels.length) return;
-function activateTab(tabName) {
-navBtns.forEach(btn => btn.classList.toggle('is-active', btn.dataset.profileTab === tabName));
-panels.forEach(panel => {
-panel.style.display = (panel.dataset.profilePanel === tabName) ? 'block' : 'none';
-});
-if (tabName === 'signature') {
-window.dispatchEvent(new Event('resize'));
-}
-}
-navBtns.forEach(btn => {
-btn.addEventListener('click', () => activateTab(btn.dataset.profileTab));
-});
-// Buka tab sesuai hash URL atau error validasi jika ada
-const hasPasswordErr = {{ ($errors->has('current_password') || $errors->has('password')) ? 'true' : 'false' }};
-const hasSigErr = {{ $errors->has('signature_data') ? 'true' : 'false' }};
-const hashTab = window.location.hash.replace('#', '');
-if (hasPasswordErr) activateTab('security');
-else if (hasSigErr) activateTab('signature');
-else if (['identity', 'signature', 'security', 'notifications'].includes(hashTab)) activateTab(hashTab);
-else activateTab('identity');
+    const navBtns = document.querySelectorAll('[data-profile-tab]');
+    const panels = document.querySelectorAll('[data-profile-panel]');
+    if (!navBtns.length || !panels.length) return;
+
+    function activateTab(tabName) {
+        navBtns.forEach(btn => btn.classList.toggle('is-active', btn.dataset.profileTab === tabName));
+        panels.forEach(panel => {
+            panel.style.display = (panel.dataset.profilePanel === tabName) ? 'block' : 'none';
+        });
+        if (tabName === 'signature') {
+            window.dispatchEvent(new Event('resize'));
+        }
+    }
+
+    navBtns.forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.profileTab));
+    });
+
+    const hasPasswordErr = {{ ($errors->has('current_password') || $errors->has('password')) ? 'true' : 'false' }};
+    const hasSigErr = {{ $errors->has('signature_data') ? 'true' : 'false' }};
+    const hashTab = window.location.hash.replace('#', '');
+    if (hasPasswordErr) activateTab('security');
+    else if (hasSigErr) activateTab('signature');
+    else if (['identity', 'signature', 'security', 'notifications'].includes(hashTab)) activateTab(hashTab);
+    else activateTab('identity');
 })();
-// Pratinjau Foto Profil Sebelum Simpan
+
 const avatarInput = document.getElementById('profile-avatar');
 const avatarFileName = document.getElementById('profileAvatarFileName');
 const heroAvatarPreview = document.getElementById('heroAvatarPreview');
 avatarInput?.addEventListener('change', function () {
-const file = this.files && this.files[0];
-if (!file) return;
-if (avatarFileName) avatarFileName.textContent = file.name;
-if (heroAvatarPreview && file.type.startsWith('image/')) {
-heroAvatarPreview.src = URL.createObjectURL(file);
-}
+    const file = this.files && this.files[0];
+    if (!file) return;
+    if (avatarFileName) avatarFileName.textContent = file.name;
+    if (heroAvatarPreview && file.type.startsWith('image/')) {
+        heroAvatarPreview.src = URL.createObjectURL(file);
+    }
 });
-// Toggle Lihat/Sembunyikan Kata Sandi
-document.querySelectorAll('[data-password-toggle]').forEach((button) => {
-button.addEventListener('click', () => {
-const input = document.getElementById(button.dataset.passwordToggle);
-if (!input) return;
-const visible = input.type === 'password';
-input.type = visible ? 'text' : 'password';
-button.textContent = visible ? 'Tutup' : 'Lihat';
-button.setAttribute('aria-pressed', String(visible));
-});
-});
-// Kanvas Goresan Tanda Tangan Digital
-(function () {
-const canvas = document.getElementById('signatureCanvas');
-const sigForm = document.getElementById('signatureForm');
-const sigInput = document.getElementById('signatureDataInput');
-if (!canvas || !sigForm || !sigInput) return;
-const ctx = canvas.getContext('2d');
-let isDrawing = false;
-let hasStrokes = false;
-let points = [];
-let lastWidth = 2.6;
-function setupCanvasResolution() {
-const rect = canvas.getBoundingClientRect();
-if (rect.width === 0 || rect.height === 0) return;
-const dpr = Math.max(window.devicePixelRatio || 1, 3);
-const prevData = hasStrokes ? canvas.toDataURL('image/png') : null;
-canvas.width = Math.round(rect.width * dpr);
-canvas.height = Math.round(rect.height * dpr);
-ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-ctx.imageSmoothingEnabled = true;
-ctx.imageSmoothingQuality = 'high';
-ctx.lineCap = 'round';
-ctx.lineJoin = 'round';
-ctx.strokeStyle = '#0f172a';
-ctx.fillStyle = '#0f172a';
-if (prevData) {
-const img = new Image();
-img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
-img.src = prevData;
-}
-}
-function getPoint(e) {
-const rect = canvas.getBoundingClientRect();
-const src = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
-return { x: src.clientX - rect.left, y: src.clientY - rect.top, t: performance.now() };
-}
-function startDraw(e) {
-if (e.cancelable) e.preventDefault();
-isDrawing = true;
-hasStrokes = true;
-points = [getPoint(e)];
-lastWidth = 2.6;
-ctx.beginPath();
-ctx.arc(points[0].x, points[0].y, lastWidth / 2, 0, Math.PI * 2);
-ctx.fill();
-}
-function moveDraw(e) {
-if (!isDrawing) return;
-if (e.cancelable) e.preventDefault();
-const pt = getPoint(e);
-const prev = points[points.length - 1];
-const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
-if (dist < 1.2) return;
-points.push(pt);
-if (points.length < 3) return;
-const p1 = points[points.length - 2];
-const p2 = points[points.length - 1];
-const p0 = points[points.length - 3];
-const mid1 = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
-const mid2 = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
-const dt = Math.max(1, p2.t - p1.t);
-const velocity = dist / dt;
-const targetWidth = Math.max(1.85, Math.min(3.15, 3.1 - velocity * 0.45));
-lastWidth = lastWidth * 0.65 + targetWidth * 0.35;
-ctx.lineWidth = lastWidth;
-ctx.beginPath();
-ctx.moveTo(mid1.x, mid1.y);
-ctx.quadraticCurveTo(p1.x, p1.y, mid2.x, mid2.y);
-ctx.stroke();
-}
-function stopDraw() {
-if (!isDrawing) return;
-if (points.length === 2) {
-ctx.lineWidth = lastWidth;
-ctx.beginPath();
-ctx.moveTo(points[0].x, points[0].y);
-ctx.lineTo(points[1].x, points[1].y);
-ctx.stroke();
-}
-isDrawing = false;
-points = [];
-}
-canvas.addEventListener('pointerdown', startDraw);
-canvas.addEventListener('pointermove', moveDraw);
-window.addEventListener('pointerup', stopDraw);
-canvas.addEventListener('touchstart', startDraw, { passive: false });
-canvas.addEventListener('touchmove', moveDraw, { passive: false });
-canvas.addEventListener('touchend', stopDraw);
-window.clearSignaturePad = function () {
-const rect = canvas.getBoundingClientRect();
-ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
-hasStrokes = false;
-points = [];
-sigInput.value = '';
-};
-window.openSignatureEditor = function () {
-const savedPanel = document.getElementById('savedSignaturePanel');
-const editorPanel = document.getElementById('signatureEditorPanel');
-if (savedPanel) savedPanel.style.display = 'none';
-if (editorPanel) editorPanel.style.display = 'block';
-requestAnimationFrame(() => {
-setupCanvasResolution();
-window.clearSignaturePad();
-});
-};
-window.cancelSignatureEditor = function () {
-const savedPanel = document.getElementById('savedSignaturePanel');
-const editorPanel = document.getElementById('signatureEditorPanel');
-if (editorPanel) editorPanel.style.display = 'none';
-if (savedPanel) savedPanel.style.display = 'block';
-};
-function exportTrimmedSignature(sourceCanvas, pad = 18) {
-const w = sourceCanvas.width;
-const h = sourceCanvas.height;
-const sCtx = sourceCanvas.getContext('2d');
-const imgData = sCtx.getImageData(0, 0, w, h).data;
-let minX = w, minY = h, maxX = 0, maxY = 0;
-let found = false;
-for (let y = 0; y < h; y++) {
-for (let x = 0; x < w; x++) {
-const alpha = imgData[(y * w + x) * 4 + 3];
-if (alpha > 8) {
-if (x < minX) minX = x;
-if (x > maxX) maxX = x;
-if (y < minY) minY = y;
-if (y > maxY) maxY = y;
-found = true;
-}
-}
-}
-if (!found) return sourceCanvas.toDataURL('image/png');
-const cropX = Math.max(0, minX - pad);
-const cropY = Math.max(0, minY - pad);
-const cropW = Math.min(w - cropX, (maxX - minX + 1) + pad * 2);
-const cropH = Math.min(h - cropY, (maxY - minY + 1) + pad * 2);
-const trimmed = document.createElement('canvas');
-trimmed.width = cropW;
-trimmed.height = cropH;
-const tCtx = trimmed.getContext('2d');
-tCtx.drawImage(sourceCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-return trimmed.toDataURL('image/png');
-}
-sigForm.addEventListener('submit', function (e) {
-if (!hasStrokes) {
-e.preventDefault();
-alert('Silakan goreskan tanda tanganmu terlebih dahulu di kotak yang tersedia.');
-return;
-}
-sigInput.value = exportTrimmedSignature(canvas, 18);
-});
-window.addEventListener('load', setupCanvasResolution);
-window.addEventListener('resize', setupCanvasResolution);
-setTimeout(setupCanvasResolution, 80);
-})();
 
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordToggle);
+        if (!input) return;
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.textContent = visible ? 'Tutup' : 'Lihat';
+        button.setAttribute('aria-pressed', String(visible));
+    });
+});
+
+(function () {
+    const canvas = document.getElementById('signatureCanvas');
+    const sigForm = document.getElementById('signatureForm');
+    const sigInput = document.getElementById('signatureDataInput');
+    if (!canvas || !sigForm || !sigInput) return;
+
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let hasStrokes = false;
+    let points = [];
+    let lastWidth = 2.6;
+
+    function setupCanvasResolution() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = Math.max(window.devicePixelRatio || 1, 3);
+        const prevData = hasStrokes ? canvas.toDataURL('image/png') : null;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#0f172a';
+        ctx.fillStyle = '#0f172a';
+        if (prevData) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            img.src = prevData;
+        }
+    }
+
+    function getPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const src = (e.touches && e.touches.length > 0) ? e.touches[0] : e;
+        return { x: src.clientX - rect.left, y: src.clientY - rect.top, t: performance.now() };
+    }
+
+    function startDraw(e) {
+        if (e.cancelable) e.preventDefault();
+        isDrawing = true;
+        hasStrokes = true;
+        points = [getPoint(e)];
+        lastWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(points[0].x, points[0].y, lastWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function moveDraw(e) {
+        if (!isDrawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pt = getPoint(e);
+        const prev = points[points.length - 1];
+        const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y);
+        if (dist < 1.2) return;
+        points.push(pt);
+        if (points.length < 3) return;
+        const p1 = points[points.length - 2];
+        const p2 = points[points.length - 1];
+        const p0 = points[points.length - 3];
+        const mid1 = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+        const mid2 = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
+        const dt = Math.max(1, p2.t - p1.t);
+        const velocity = dist / dt;
+        const targetWidth = Math.max(1.85, Math.min(3.15, 3.1 - velocity * 0.45));
+        lastWidth = lastWidth * 0.65 + targetWidth * 0.35;
+        ctx.lineWidth = lastWidth;
+        ctx.beginPath();
+        ctx.moveTo(mid1.x, mid1.y);
+        ctx.quadraticCurveTo(p1.x, p1.y, mid2.x, mid2.y);
+        ctx.stroke();
+    }
+
+    function stopDraw() {
+        if (!isDrawing) return;
+        if (points.length === 2) {
+            ctx.lineWidth = lastWidth;
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            ctx.lineTo(points[1].x, points[1].y);
+            ctx.stroke();
+        }
+        isDrawing = false;
+        points = [];
+    }
+
+    canvas.addEventListener('pointerdown', startDraw);
+    canvas.addEventListener('pointermove', moveDraw);
+    window.addEventListener('pointerup', stopDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', stopDraw);
+
+    window.clearSignaturePad = function () {
+        const rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
+        hasStrokes = false;
+        points = [];
+        sigInput.value = '';
+    };
+
+    window.openSignatureEditor = function () {
+        const savedPanel = document.getElementById('savedSignaturePanel');
+        const editorPanel = document.getElementById('signatureEditorPanel');
+        if (savedPanel) savedPanel.style.display = 'none';
+        if (editorPanel) editorPanel.style.display = 'block';
+        requestAnimationFrame(() => {
+            setupCanvasResolution();
+            window.clearSignaturePad();
+        });
+    };
+
+    window.cancelSignatureEditor = function () {
+        const savedPanel = document.getElementById('savedSignaturePanel');
+        const editorPanel = document.getElementById('signatureEditorPanel');
+        if (editorPanel) editorPanel.style.display = 'none';
+        if (savedPanel) savedPanel.style.display = 'block';
+    };
+
+    function exportTrimmedSignature(sourceCanvas, pad = 18) {
+        const w = sourceCanvas.width;
+        const h = sourceCanvas.height;
+        const sCtx = sourceCanvas.getContext('2d');
+        const imgData = sCtx.getImageData(0, 0, w, h).data;
+        let minX = w, minY = h, maxX = 0, maxY = 0;
+        let found = false;
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const alpha = imgData[(y * w + x) * 4 + 3];
+                if (alpha > 8) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    found = true;
+                }
+            }
+        }
+        if (!found) return sourceCanvas.toDataURL('image/png');
+        const cropX = Math.max(0, minX - pad);
+        const cropY = Math.max(0, minY - pad);
+        const cropW = Math.min(w - cropX, (maxX - minX + 1) + pad * 2);
+        const cropH = Math.min(h - cropY, (maxY - minY + 1) + pad * 2);
+        const trimmed = document.createElement('canvas');
+        trimmed.width = cropW;
+        trimmed.height = cropH;
+        const tCtx = trimmed.getContext('2d');
+        tCtx.drawImage(sourceCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+        return trimmed.toDataURL('image/png');
+    }
+
+    sigForm.addEventListener('submit', function (e) {
+        if (!hasStrokes) {
+            e.preventDefault();
+            alert('Silakan goreskan tanda tanganmu terlebih dahulu di kotak yang tersedia.');
+            return;
+        }
+        sigInput.value = exportTrimmedSignature(canvas, 18);
+    });
+
+    window.addEventListener('load', setupCanvasResolution);
+    window.addEventListener('resize', setupCanvasResolution);
+    setTimeout(setupCanvasResolution, 80);
+})();
+</script>
 @endpush

@@ -1986,8 +1986,30 @@ document.addEventListener('DOMContentLoaded', function () {
         color: #94a3b8;
     }
     @media (max-width: 540px) {
+        .top-navbar {
+            flex-wrap: wrap !important;
+            padding-bottom: 0.45rem !important;
+        }
         .sinadas-nav-datetime {
-            display: none;
+            order: 99 !important;
+            flex-basis: 100% !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            border-right: none !important;
+            border-top: 1px dashed var(--border-color, #e2e8f0) !important;
+            margin: 0.45rem 0 0 !important;
+            padding: 0.35rem 0 0 !important;
+            width: 100% !important;
+        }
+        body.dark-mode .sinadas-nav-datetime {
+            border-top-color: #334155 !important;
+        }
+        .sinadas-nav-time {
+            font-size: 0.78rem !important;
+        }
+        .sinadas-nav-date {
+            font-size: 0.72rem !important;
         }
     }
 

@@ -707,7 +707,10 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         if (!input) return;
         const visible = input.type === 'password';
         input.type = visible ? 'text' : 'password';
-        button.textContent = visible ? 'Tutup' : 'Lihat';
+        const openIcon = button.querySelector('.icon-eye-open');
+            const closedIcon = button.querySelector('.icon-eye-closed');
+            if (openIcon) openIcon.style.display = visible ? 'none' : 'block';
+            if (closedIcon) closedIcon.style.display = visible ? 'block' : 'none';
         button.setAttribute('aria-pressed', String(visible));
     });
 });

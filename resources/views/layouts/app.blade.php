@@ -238,7 +238,21 @@
                 box-shadow: none !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     @stack('styles')
     <style>
         html, body, #app, .dashboard, .main-content, .content-area, .page-container, .data-table-container, .card, .content-card {
@@ -302,7 +316,21 @@
                 position: static !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <style>
         @media (min-width: 1024px) {
             .sidebar.collapsed .sidebar-header {
@@ -457,7 +485,21 @@
                 opacity: 1 !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
     <link
@@ -482,7 +524,21 @@
             color: #f1f5f9 !important;
             color-scheme: dark;
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
     <style>
@@ -504,7 +560,21 @@
                 padding-bottom: 0.25rem !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <style>
         @media (min-width: 1024px) {
             body .footer {
@@ -525,7 +595,21 @@
                 width: 100% !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <style>
         /* Haluskan transisi perpindahan halaman & cegah layout shift avatar/logo saat refresh */
         @view-transition {
@@ -547,7 +631,21 @@
             object-fit: contain !important;
             flex-shrink: 0 !important;
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <script>
         // Prefetch halaman tujuan seketika saat jari menyentuh atau kursor mengarah ke tautan internal (perpindahan halaman instan)
         (function () {
@@ -632,7 +730,21 @@
                 width: 100% !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <style>
         @media (min-width: 1024px) {
             #mainContent {
@@ -663,7 +775,21 @@
                 box-sizing: border-box !important;
             }
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
         .data-table-container .table-header,
@@ -682,7 +808,21 @@
         body.dark-mode .data-table-container .data-table thead th {
             background: #0f172a !important;
         }
-    </style>
+        .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
+</style>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"
@@ -998,7 +1138,7 @@
                 </div>
 
                 <div class="ssf-bottom" style="justify-content: center !important; text-align: center !important; padding-left: 1.25rem !important; padding-right: 1.25rem !important;">
-                    <span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
+                    <span class="ssf-mobile-date" id="footerMobileDate"></span><span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
                 </div>
             </footer>
 <script>
@@ -1490,6 +1630,20 @@
             border-bottom: 1px solid rgba(148, 163, 184, 0.15);
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -1724,6 +1878,20 @@ document.addEventListener('DOMContentLoaded', function () {
         padding-top: 0.48rem;
         padding-bottom: 0.48rem;
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -1951,6 +2119,20 @@ document.addEventListener('DOMContentLoaded', function () {
             line-height: 1.4 !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -1999,7 +2181,7 @@ document.addEventListener('DOMContentLoaded', function () {
             display: none !important;
         }
         .sinadas-mobile-only-date {
-            display: block !important;
+            display: none !important;
             font-size: 0.66rem !important;
             font-weight: 500 !important;
             color: var(--text-secondary, #64748b) !important;
@@ -2127,6 +2309,20 @@ document.addEventListener('DOMContentLoaded', function () {
             gap: 0.15rem !important;
         }
     }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
+    }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -2165,6 +2361,20 @@ document.addEventListener('DOMContentLoaded', function () {
     body.dark-mode .user-dropdown-menu a:hover,
     body.dark-mode #userDropdown a:hover {
         background: #1e293b !important;
+    }
+    .ssf-mobile-date {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .ssf-mobile-date {
+            display: block !important;
+            font-weight: 600 !important;
+            color: var(--text-primary, #334155) !important;
+            margin-bottom: 0.2rem !important;
+        }
+        body.dark-mode .ssf-mobile-date {
+            color: #cbd5e1 !important;
+        }
     }
 </style>
 <script>

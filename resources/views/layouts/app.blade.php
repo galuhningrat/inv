@@ -853,6 +853,10 @@
                     <span class="navbar-brand" id="pageTitle">@yield('page-title', 'Dashboard')</span>
                 </div>
                 <div class="navbar-nav">
+                    <div class="sinadas-nav-datetime" aria-label="Waktu Server">
+                        <span class="sinadas-nav-time" id="navbarLiveClock">{{ now('Asia/Jakarta')->format('H.i.s') }}</span>
+                        <span class="sinadas-nav-date" id="navbarLiveDate"></span>
+                    </div>
                     @php
                         $notificationUser = auth()->user();
                         $headerNotifications = $notificationUser->notifications()
@@ -983,17 +987,15 @@
                         </p>
                         <div class="ssf-contact">
                             <span>Jl. Raya Cirebon Kuningan, Desa Kondangsari</span>
+                            <span>|</span>
                             <a href="mailto:akademik@stti.ac.id">akademik@stti.ac.id</a>
                         </div>
                     </div>
 
-                    <div class="ssf-telemetry">
-                        <div class="ssf-line ssf-clock-time" id="footerServerClock">{{ now('Asia/Jakarta')->format('H.i.s') }}</div>
-                        <div class="ssf-line ssf-clock-date" id="footerServerDate"></div>
-                        <div class="ssf-line ssf-online"><span class="status-dot online"></span> Sistem Online</div>
-                        <div class="ssf-line">Role: <strong id="footerUserStatus">{{ auth()->user()->level }}</strong></div>
-                        <div class="ssf-line"><strong id="footerAssetCount">{{ number_format($footerTotals->assets_count, 0, ',', '.') }}</strong> Aset</div>
-                        <div class="ssf-line"><strong id="footerUserCount">{{ $footerTotals->users_count }}</strong> Pengguna</div>
+                    <div class="ssf-stats-inline">
+                        <span><strong id="footerAssetCount">{{ number_format($footerTotals->assets_count, 0, ',', '.') }}</strong> Aset Terdaftar</span>
+                        <span>|</span>
+                        <span><strong id="footerUserCount">{{ $footerTotals->users_count }}</strong> Pengguna Aktif</span>
                     </div>
                 </div>
 
@@ -1954,20 +1956,57 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 </style>
 <style>
-    /* ==================== COMPACT CENTERED FOOTER ==================== */
+    /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
+    .sinadas-nav-datetime {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        line-height: 1.2;
+        padding-right: 0.35rem;
+        margin-right: 0.15rem;
+        border-right: 1px solid var(--border-color, #e2e8f0);
+        font-variant-numeric: tabular-nums;
+        user-select: none;
+    }
+    .sinadas-nav-time {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-primary, #0f172a);
+    }
+    .sinadas-nav-date {
+        font-size: 0.69rem;
+        font-weight: 500;
+        color: var(--text-secondary, #64748b);
+    }
+    body.dark-mode .sinadas-nav-datetime {
+        border-right-color: #334155;
+    }
+    body.dark-mode .sinadas-nav-time {
+        color: #f8fafc;
+    }
+    body.dark-mode .sinadas-nav-date {
+        color: #94a3b8;
+    }
+    @media (max-width: 540px) {
+        .sinadas-nav-datetime {
+            display: none;
+        }
+    }
+
     footer.sinadas-slim-footer {
         background: var(--card-bg, #ffffff) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
         color: var(--text-secondary, #64748b) !important;
         padding: 0 !important;
-        margin-top: auto !important;
+        margin: 0 !important;
     }
     .ssf-main {
         display: flex !important;
         flex-direction: column !important;
         align-items: center !important;
         text-align: center !important;
-        gap: 0.65rem !important;
+        gap: 0.45rem !important;
         padding: 0.85rem 1.25rem 0.75rem !important;
     }
     .ssf-brand {
@@ -1975,15 +2014,15 @@ document.addEventListener('DOMContentLoaded', function () {
         flex-direction: column !important;
         align-items: center !important;
         text-align: center !important;
-        gap: 0.15rem !important;
-        max-width: 660px !important;
+        gap: 0.12rem !important;
+        max-width: 680px !important;
         width: 100% !important;
     }
     .ssf-logo {
         width: 34px !important;
         height: 34px !important;
         object-fit: contain !important;
-        margin-bottom: 0.15rem !important;
+        margin-bottom: 0.12rem !important;
     }
     .ssf-title {
         font-size: 1rem !important;
@@ -1997,19 +2036,18 @@ document.addEventListener('DOMContentLoaded', function () {
         line-height: 1.25 !important;
     }
     .ssf-desc {
-        margin: 0.22rem 0 0 !important;
+        margin: 0.2rem 0 0 !important;
         font-size: 0.74rem !important;
-        line-height: 1.4 !important;
+        line-height: 1.42 !important;
         color: var(--text-secondary, #64748b) !important;
     }
     .ssf-contact {
         display: flex !important;
-        flex-direction: row !important;
         align-items: center !important;
         justify-content: center !important;
         flex-wrap: wrap !important;
-        gap: 0.15rem 0.65rem !important;
-        margin-top: 0.25rem !important;
+        gap: 0.15rem 0.5rem !important;
+        margin-top: 0.22rem !important;
         font-size: 0.72rem !important;
         color: var(--text-secondary, #64748b) !important;
     }
@@ -2018,42 +2056,18 @@ document.addEventListener('DOMContentLoaded', function () {
         text-decoration: none !important;
         font-weight: 600 !important;
     }
-    .ssf-telemetry {
-        display: grid !important;
-        grid-template-columns: repeat(2, minmax(135px, auto)) !important;
-        justify-content: center !important;
-        column-gap: 1.75rem !important;
-        row-gap: 0.12rem !important;
-        padding-top: 0.55rem !important;
-        border-top: 1px dashed var(--border-color, #cbd5e1) !important;
-        width: 100% !important;
-        max-width: 440px !important;
-        font-size: 0.74rem !important;
-        font-variant-numeric: tabular-nums !important;
-    }
-    .ssf-line {
+    .ssf-stats-inline {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 0.35rem !important;
-        line-height: 1.32 !important;
+        flex-wrap: wrap !important;
+        gap: 0.2rem 0.6rem !important;
+        margin-top: 0.15rem !important;
+        font-size: 0.73rem !important;
+        font-variant-numeric: tabular-nums !important;
         color: var(--text-secondary, #64748b) !important;
     }
-    .ssf-clock-time {
-        font-size: 0.82rem !important;
-        font-weight: 700 !important;
-        color: var(--text-primary, #0f172a) !important;
-    }
-    .ssf-clock-date {
-        font-size: 0.74rem !important;
-        font-weight: 600 !important;
-        color: var(--text-primary, #334155) !important;
-    }
-    .ssf-online {
-        color: #16a34a !important;
-        font-weight: 600 !important;
-    }
-    .ssf-telemetry strong {
+    .ssf-stats-inline strong {
         color: var(--text-primary, #0f172a) !important;
         font-weight: 700 !important;
     }
@@ -2063,10 +2077,11 @@ document.addEventListener('DOMContentLoaded', function () {
         justify-content: space-between !important;
         flex-wrap: wrap !important;
         gap: 0.25rem 1rem !important;
-        padding: 0.55rem 5.5rem 0.55rem 1.75rem !important;
+        padding: 0.52rem 5.5rem 0.52rem 1.75rem !important;
         background: var(--light-bg, #f8fafc) !important;
         border-top: 1px solid var(--border-color, #e2e8f0) !important;
         font-size: 0.72rem !important;
+        margin: 0 !important;
     }
     .ssf-ver {
         font-weight: 600 !important;
@@ -2078,18 +2093,8 @@ document.addEventListener('DOMContentLoaded', function () {
         border-top-color: #1e293b !important;
     }
     body.dark-mode .ssf-badge-inst,
-    body.dark-mode .ssf-clock-time,
-    body.dark-mode .ssf-telemetry strong {
+    body.dark-mode .ssf-stats-inline strong {
         color: #f8fafc !important;
-    }
-    body.dark-mode .ssf-clock-date {
-        color: #cbd5e1 !important;
-    }
-    body.dark-mode .ssf-telemetry {
-        border-top-color: #334155 !important;
-    }
-    body.dark-mode .ssf-online {
-        color: #4ade80 !important;
     }
     body.dark-mode .ssf-bottom {
         background: #0b1120 !important;
@@ -2101,7 +2106,7 @@ document.addEventListener('DOMContentLoaded', function () {
             flex-direction: column !important;
             align-items: center !important;
             text-align: center !important;
-            padding: 0.6rem 1rem 4.35rem !important;
+            padding: 0.55rem 1rem !important;
             gap: 0.15rem !important;
         }
     }
@@ -2148,8 +2153,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 (function () {
     function updateSplitFooterClock() {
-        const clockEl = document.getElementById('footerServerClock');
-        const dateEl = document.getElementById('footerServerDate');
+        const clockEl = document.getElementById('navbarLiveClock');
+        const dateEl = document.getElementById('navbarLiveDate');
         if (!clockEl && !dateEl) return;
         const now = new Date();
         if (clockEl) {

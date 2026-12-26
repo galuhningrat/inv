@@ -462,6 +462,36 @@
             justify-content: center;
         }
     }
+    #profile-name,
+    .profile-field input[type="text"],
+    .profile-field input[type="password"] {
+        width: 100% !important;
+        min-height: 44px !important;
+        padding: 0.62rem 0.95rem !important;
+        border: 1.5px solid var(--border-color, #cbd5e1) !important;
+        border-radius: 10px !important;
+        background: var(--card-bg, #ffffff) !important;
+        color: var(--text-primary, #0f172a) !important;
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+        font-size: 0.9rem !important;
+        font-weight: 500 !important;
+        box-shadow: none !important;
+        appearance: none !important;
+    }
+    #profile-name:focus,
+    .profile-field input[type="text"]:focus,
+    .profile-field input[type="password"]:focus {
+        outline: none !important;
+        border-color: var(--primary-color, #2563eb) !important;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    }
+    body.dark-mode #profile-name,
+    body.dark-mode .profile-field input[type="text"],
+    body.dark-mode .profile-field input[type="password"] {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #f8fafc !important;
+    }
 </style>
 @endpush
 
@@ -569,17 +599,17 @@
                                 <div class="sig-pad-actions">
                                     <button type="button" class="btn btn-secondary" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;" onclick="clearSignaturePad()" title="Ulangi Goresan">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-                                        <span>Ulangi</span>
+                                        
                                     </button>
                                     @if ($user->signature_url)
                                         <button type="button" class="btn btn-secondary" style="display:inline-flex;align-items:center;justify-content:center;gap:0.35rem;" onclick="cancelSignatureEditor()" title="Batal Edit">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                            <span>Batal</span>
+                                            
                                         </button>
                                     @endif
                                     <button type="submit" class="btn btn-primary" style="display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;" title="Simpan Tanda Tangan">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                                        <span>Simpan</span>
+                                        
                                     </button>
                                 </div>
                             </div>
@@ -602,7 +632,7 @@
                                 <label for="{{ $field }}">{{ $label }}</label>
                                 <div class="profile-password-control">
                                     <input id="{{ $field }}" name="{{ $field }}" type="password" autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}" required @if ($field === 'password') minlength="6" @endif>
-                                    <button type="button" class="profile-password-toggle" data-password-toggle="{{ $field }}" aria-pressed="false">Lihat</button>
+                                    <button type="button" class="profile-password-toggle" data-password-toggle="{{ $field }}" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false"><svg class="icon-eye-open" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><svg class="icon-eye-closed" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg></button>
                                 </div>
                                 @error($field)<div class="profile-field-error">{{ $message }}</div>@enderror
                             </div>

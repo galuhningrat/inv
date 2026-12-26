@@ -2,6 +2,10 @@
 <html lang="id">
 
 <head>
+    <style>
+        img[src*="logo-stti.png"] { max-width: 44px !important; max-height: 44px !important; width: auto; height: auto; }
+        .navbar-nav img, .user-avatar { width: 36px !important; height: 36px !important; object-fit: cover; border-radius: 50%; }
+    </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -1775,7 +1779,7 @@
         <aside id="sidebar" class="sidebar collapsed">
             <div class="sidebar-header">
                 <a href="{{ route('dashboard') }}" class="logo">
-                    <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="logo-img" width="38" height="38" loading="eager" decoding="sync">
+                    <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Logo" class="logo-img" width="38" height="38" loading="eager" decoding="sync" width="36" height="36" decoding="async">
                     <span class="logo-text sinadas-brand-wrap">
     <span class="sinadas-brand-title">SINADAS</span>
     <span class="sinadas-brand-sub">Sistem Informasi Inventaris dan Administrasi Aset</span>
@@ -2015,7 +2019,7 @@
                     </button>
                     <details class="user-profile-menu" style="position:relative">
                         <summary class="user-profile sinadas-profile-trigger" aria-label="Menu Profil Pengguna">
-                            <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg" width="36" height="36" loading="eager" decoding="sync" style="background:#2563eb;">
+                            <img src="{{ auth()->user()->avatar_url }}" alt="Profile" class="profile-img" id="userAvatarImg" width="36" height="36" loading="eager" decoding="sync" style="background:#2563eb;" width="36" height="36" decoding="async">
                             <div class="sinadas-profile-text">
                                 <span id="currentUser">{{ auth()->user()->name }}</span>
                                 <span id="userRole" class="user-role">{{ auth()->user()->level }}</span>
@@ -2026,7 +2030,7 @@
                         </summary>
                         <div class="sinadas-profile-dropdown">
                             <div class="sinadas-profile-dropdown-head">
-                                <img src="{{ auth()->user()->avatar_url }}" alt="" class="sinadas-profile-dropdown-avatar" width="42" height="42" loading="lazy" decoding="async" style="background:#2563eb;">
+                                <img src="{{ auth()->user()->avatar_url }}" alt="" class="sinadas-profile-dropdown-avatar" width="42" height="42" loading="lazy" decoding="async" style="background:#2563eb;" width="36" height="36" decoding="async">
                                 <div class="sinadas-profile-dropdown-meta">
                                     <strong>{{ auth()->user()->name }}</strong>
                                     <span>{{ '@' . auth()->user()->username }} · {{ auth()->user()->level }}</span>
@@ -2079,7 +2083,7 @@
                 @endphp
                 <div class="ssf-main">
                     <div class="ssf-brand">
-                        <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Cirebon" class="ssf-logo">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="STTI Cirebon" class="ssf-logo" width="36" height="36" decoding="async">
                         <strong class="sinadas-brand-title ssf-title">SINADAS</strong>
                         <div class="ssf-badge-inst">Sekolah Tinggi Teknologi Indonesia Cirebon</div>
                         <p class="ssf-desc">

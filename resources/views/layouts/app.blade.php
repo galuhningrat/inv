@@ -267,6 +267,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     @stack('styles')
     <style>
@@ -360,6 +378,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -544,6 +580,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -598,6 +652,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
@@ -649,6 +721,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -699,6 +789,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <style>
         /* Haluskan transisi perpindahan halaman & cegah layout shift avatar/logo saat refresh */
@@ -750,6 +858,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <script>
         // Prefetch halaman tujuan seketika saat jari menyentuh atau kursor mengarah ke tautan internal (perpindahan halaman instan)
@@ -864,6 +990,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -924,6 +1068,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -972,6 +1134,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
 </head>
 
@@ -1241,6 +1421,9 @@
 
             <!-- Content Area -->
             <div class="content-area">
+                <div class="sinadas-mobile-date-bar" aria-label="Tanggal Hari Ini">
+                    <span id="mobileSubheaderDate"></span>
+                </div>
                 <!-- Flash Messages -->
                 @if (session('success'))
                     <div class="alert alert-success" id="flashMessage"
@@ -1288,7 +1471,7 @@
                 </div>
 
                 <div class="ssf-bottom" style="justify-content: center !important; text-align: center !important; padding-left: 1.25rem !important; padding-right: 1.25rem !important;">
-                    <span class="ssf-mobile-date" id="footerMobileDate"></span><span class="ssf-mobile-date" id="footerMobileDate"></span><span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
+                    <span>&copy; {{ date('Y') }} Sekolah Tinggi Teknologi Indonesia Cirebon. Hak Cipta Dilindungi.</span>
                 </div>
             </footer>
 <script>
@@ -1809,6 +1992,24 @@
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -2072,6 +2273,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -2328,6 +2547,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -2533,6 +2770,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -2601,6 +2856,24 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 .sinadas-mobile-only-date { display: none !important; }
+    .sinadas-mobile-date-bar {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-date-bar {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: var(--text-secondary, #64748b) !important;
+            margin: -0.25rem 0 0.65rem !important;
+            padding: 0 0.15rem !important;
+        }
+        body.dark-mode .sinadas-mobile-date-bar {
+            color: #94a3b8 !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -2614,24 +2887,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         const dateStr = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
         if (dateEl) dateEl.textContent = dateStr;
-        let mobDateEl = document.getElementById('navbarMobileDate');
-        if (!mobDateEl) {
-            const titleEl = document.querySelector('#pageTitle, .page-title');
-            if (titleEl && titleEl.parentElement) {
-                const wrapper = document.createElement('div');
-                wrapper.style.display = 'flex';
-                wrapper.style.flexDirection = 'column';
-                wrapper.style.justifyContent = 'center';
-                wrapper.style.minWidth = '0';
-                titleEl.parentElement.insertBefore(wrapper, titleEl);
-                wrapper.appendChild(titleEl);
-                mobDateEl = document.createElement('span');
-                mobDateEl.id = 'navbarMobileDate';
-                mobDateEl.className = 'sinadas-mobile-only-date';
-                wrapper.appendChild(mobDateEl);
-            }
-        }
-        if (mobDateEl) mobDateEl.textContent = dateStr;
+        
     }
     updateSplitFooterClock();
     setInterval(updateSplitFooterClock, 1000);

@@ -285,6 +285,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
     @stack('styles')
     <style>
@@ -395,6 +456,67 @@
         body.dark-mode .sinadas-mobile-date-bar {
             color: #94a3b8 !important;
         }
+    }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
     }
 </style>
     <style>
@@ -598,6 +720,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -670,6 +853,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
@@ -739,6 +983,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -806,6 +1111,67 @@
         body.dark-mode .sinadas-mobile-date-bar {
             color: #94a3b8 !important;
         }
+    }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
     }
 </style>
     <style>
@@ -875,6 +1241,67 @@
         body.dark-mode .sinadas-mobile-date-bar {
             color: #94a3b8 !important;
         }
+    }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
     }
 </style>
     <script>
@@ -1008,6 +1435,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -1086,6 +1574,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -1151,6 +1700,67 @@
         body.dark-mode .sinadas-mobile-date-bar {
             color: #94a3b8 !important;
         }
+    }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
     }
 </style>
 </head>
@@ -1323,6 +1933,23 @@
                     <span class="navbar-brand" id="pageTitle">@yield('page-title', 'Dashboard')</span>
                 </div>
                 <div class="navbar-nav">
+                    <div class="sinadas-mobile-clock-wrap">
+                        <button type="button" class="sinadas-analog-btn" id="sinadasAnalogClockBtn" aria-label="Waktu & Tanggal">
+                            <svg viewBox="0 0 36 36" width="22" height="22">
+                                <circle cx="18" cy="18" r="15.5" fill="var(--light-bg, #f1f5f9)" stroke="var(--border-color, #cbd5e1)" stroke-width="1.5"/>
+                                <circle cx="18" cy="18" r="11" fill="var(--card-bg, #ffffff)"/>
+                                <line id="clkHourHand" x1="18" y1="18" x2="18" y2="10.5" stroke="var(--text-primary, #0f172a)" stroke-width="2.4" stroke-linecap="round"/>
+                                <line id="clkMinHand" x1="18" y1="18" x2="18" y2="7.5" stroke="var(--text-primary, #0f172a)" stroke-width="1.8" stroke-linecap="round"/>
+                                <line id="clkSecHand" x1="18" y1="20.5" x2="18" y2="6.5" stroke="#ef4444" stroke-width="1.2" stroke-linecap="round"/>
+                                <circle cx="18" cy="18" r="1.6" fill="var(--text-primary, #0f172a)"/>
+                                <circle cx="18" cy="18" r="0.7" fill="#ffffff"/>
+                            </svg>
+                        </button>
+                        <div class="sinadas-analog-popover" id="sinadasAnalogPopover">
+                            <div class="sap-time" id="sapDigitalTime">11:23:00 WIB</div>
+                            <div class="sap-date" id="sapDigitalDate">Sabtu, 26 Des 2026</div>
+                        </div>
+                    </div>
                     <div class="sinadas-nav-datetime" aria-label="Waktu Server">
                         <span class="sinadas-nav-time" id="navbarLiveClock">{{ now('Asia/Jakarta')->format('H.i.s') }}</span>
                         <span class="sinadas-nav-date" id="navbarLiveDate"></span>
@@ -2010,6 +2637,67 @@
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
 <script>
 (function () {
@@ -2291,6 +2979,67 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
 <script>
 (function () {
@@ -2565,6 +3314,67 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -2788,6 +3598,67 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -2874,6 +3745,67 @@ document.addEventListener('DOMContentLoaded', function () {
             color: #94a3b8 !important;
         }
     }
+    .sinadas-mobile-clock-wrap {
+        display: none;
+        position: relative;
+    }
+    @media (max-width: 540px) {
+        .sinadas-mobile-clock-wrap {
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        .sinadas-analog-btn {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 11px !important;
+            background: var(--card-bg, #ffffff) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+        }
+        body.dark-mode .sinadas-analog-btn {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .sinadas-analog-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: -36px;
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+            white-space: nowrap;
+            z-index: 9999;
+            display: none;
+            text-align: right;
+        }
+        .sinadas-analog-popover.is-open {
+            display: block;
+        }
+        body.dark-mode .sinadas-analog-popover {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .sap-time {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-primary, #0f172a);
+            font-variant-numeric: tabular-nums;
+        }
+        .sap-date {
+            font-size: 0.72rem;
+            color: var(--text-secondary, #64748b);
+            margin-top: 0.1rem;
+        }
+        body.dark-mode .sap-time { color: #f8fafc; }
+        body.dark-mode .sap-date { color: #94a3b8; }
+    }
 </style>
 <script>
 (function () {
@@ -2891,6 +3823,46 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     updateSplitFooterClock();
     setInterval(updateSplitFooterClock, 1000);
+})();
+</script>
+<script>
+(function () {
+    function tickAnalogClock() {
+        const now = new Date();
+        const sec = now.getSeconds();
+        const min = now.getMinutes();
+        const hr = now.getHours() % 12;
+
+        const secDeg = sec * 6;
+        const minDeg = min * 6 + sec * 0.1;
+        const hrDeg = hr * 30 + min * 0.5;
+
+        const hEl = document.getElementById('clkHourHand');
+        const mEl = document.getElementById('clkMinHand');
+        const sEl = document.getElementById('clkSecHand');
+        if (hEl) hEl.setAttribute('transform', 'rotate(' + hrDeg + ' 18 18)');
+        if (mEl) mEl.setAttribute('transform', 'rotate(' + minDeg + ' 18 18)');
+        if (sEl) sEl.setAttribute('transform', 'rotate(' + secDeg + ' 18 18)');
+
+        const digTime = document.getElementById('sapDigitalTime');
+        const digDate = document.getElementById('sapDigitalDate');
+        if (digTime) digTime.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+        if (digDate) digDate.textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+    tickAnalogClock();
+    setInterval(tickAnalogClock, 1000);
+
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('#sinadasAnalogClockBtn');
+        const pop = document.getElementById('sinadasAnalogPopover');
+        if (!pop) return;
+        if (btn) {
+            e.stopPropagation();
+            pop.classList.toggle('is-open');
+        } else if (!e.target.closest('#sinadasAnalogPopover')) {
+            pop.classList.remove('is-open');
+        }
+    });
 })();
 </script>
 </body>

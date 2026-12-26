@@ -213,6 +213,91 @@
             min-width: 620px !important;
         }
     }
+    @media (max-width: 768px) {
+        .brw-show-header {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            justify-content: space-between !important;
+            gap: 0.65rem !important;
+            padding: 0.95rem 1rem !important;
+        }
+        .brw-show-header > div:first-child {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.35rem !important;
+            min-width: 0 !important;
+            flex: 1 !important;
+        }
+        .brw-show-header .table-title {
+            display: block !important;
+            font-size: 1.05rem !important;
+            font-weight: 800 !important;
+            color: var(--primary-color, #2563eb) !important;
+            margin: 0 !important;
+        }
+        .brw-show-header .status-badge {
+            white-space: normal !important;
+            line-height: 1.25 !important;
+            font-size: 0.72rem !important;
+        }
+        .brw-show-header a.btn {
+            width: auto !important;
+            min-height: 36px !important;
+            padding: 0.38rem 0.75rem !important;
+            font-size: 0.78rem !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        /* Ubah tabel Daftar Barang Dipinjam menjadi kartu utuh di Mobile tanpa terpotong */
+        .brw-body .table-wrapper {
+            overflow-x: visible !important;
+        }
+        .brw-body .data-table,
+        .brw-body .data-table tbody {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+        .brw-body .data-table thead {
+            display: none !important;
+        }
+        .brw-body .data-table tbody tr {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.35rem !important;
+            padding: 0.85rem !important;
+            margin-bottom: 0.65rem !important;
+            background: var(--light-bg, #f8fafc) !important;
+            border: 1px solid var(--border-color, #cbd5e1) !important;
+            border-radius: 10px !important;
+        }
+        .brw-body .data-table tbody td {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: flex-start !important;
+            gap: 0.5rem !important;
+            width: 100% !important;
+            padding: 0.15rem 0 !important;
+            border: none !important;
+            font-size: 0.82rem !important;
+            text-align: right !important;
+        }
+        .brw-body .data-table tbody td:first-child {
+            font-weight: 700 !important;
+            font-size: 0.9rem !important;
+            color: var(--text-primary) !important;
+            text-align: left !important;
+            padding-bottom: 0.35rem !important;
+            border-bottom: 1px dashed var(--border-color, #cbd5e1) !important;
+        }
+        .brw-body .data-table tbody td:nth-child(2)::before { content: "Kode Aset"; font-weight: 600; color: var(--text-secondary); }
+        .brw-body .data-table tbody td:nth-child(3)::before { content: "Unit Pemilik"; font-weight: 600; color: var(--text-secondary); }
+        .brw-body .data-table tbody td:nth-child(4)::before { content: "Jumlah"; font-weight: 600; color: var(--text-secondary); }
+        .brw-body .data-table tbody td:nth-child(5)::before { content: "Kondisi Awal"; font-weight: 600; color: var(--text-secondary); }
+        .brw-body .data-table tbody td:nth-child(6)::before { content: "Kembali"; font-weight: 600; color: var(--text-secondary); }
+    }
 </style>
 @endpush
 
@@ -289,32 +374,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </div>
-
-        <div class="brw-doc-panel">
-            <div>
-                <div class="brw-meta-label" style="margin-bottom: 0.5rem;">Cetak / Buat Dokumen PDF</div>
-                <div class="brw-doc-buttons">
-                    <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'form']) }}">Formulir Peminjaman</a>
-                    <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'handover']) }}">BA Serah Terima</a>
-                    <a class="btn btn-secondary" target="_blank" href="{{ route('borrowings.document', [$borrowing, 'return']) }}">BA Pengembalian</a>
-                </div>
-            </div>
-
-            @if($borrowing->documents->isNotEmpty())
-            <div style="border-top: 1px solid var(--border-color); padding-top: 0.75rem;">
-                <div class="brw-meta-label" style="margin-bottom: 0.5rem;">Arsip Dokumen Tersimpan</div>
-                <ul class="brw-archive-list">
-                    @foreach($borrowing->documents->sortByDesc('generated_at')->unique('document_type') as $doc)
-                    <li>
-                        <a href="{{ route('borrowings.document.download', $doc) }}">
-                                                    📄 {{ strtoupper($doc->document_type) }} — {{ $doc->generated_at->format('d/m/Y H:i') }}
-                        </a>
-                    </li>
-                    @endforeach
-                </ul>
-            </div>
-            @endif
         </div>
 
         <div class="card" style="margin-top: 16px;">

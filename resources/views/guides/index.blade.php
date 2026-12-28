@@ -1,606 +1,616 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Alur Operasional SINADAS')
-@section('page-title', 'Peta Alur Operasional')
+@section('title', 'Peta Alur 3D Interaktif SINADAS')
+@section('page-title', 'Peta Alur 3D')
 
 @push('styles')
 <style>
-    .tk-page {
-        max-width: 1180px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 1.15rem;
+    .s3d-scroll-track {
+        position: relative;
+        height: 360vh;
+        width: 100%;
     }
-    .tk-header {
+    .s3d-sticky-viewport {
+        position: sticky;
+        top: var(--sinadas-navbar-h, 64px);
+        height: calc(100vh - var(--sinadas-navbar-h, 64px));
+        width: 100%;
+        overflow: hidden;
+        border-radius: 18px;
+        background: #090d16;
+        box-shadow: 0 14px 36px rgba(2, 6, 23, 0.35);
+    }
+    #sinadas3dCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .s3d-fallback {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+        color: #e2e8f0;
+        background: radial-gradient(circle at top, #1e3a8a 0%, #090d16 70%);
+    }
+
+    .s3d-hud-top {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        right: 1rem;
+        z-index: 10;
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.85rem;
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 16px;
-        padding: 1.15rem 1.4rem;
+        gap: 0.65rem;
+        pointer-events: none;
     }
-    body.dark-mode .tk-header {
-        background: #1e293b;
-        border-color: #334155;
-    }
-    .tk-header h2 {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--text-primary);
-    }
-    .tk-header p {
-        margin: 0.2rem 0 0;
-        font-size: 0.83rem;
-        color: var(--text-secondary);
-    }
-    .tk-role-pill {
+    .s3d-scene-pills {
         display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 0.9rem;
-        border-radius: 999px;
-        background: rgba(22, 163, 74, 0.12);
-        border: 1px solid rgba(22, 163, 74, 0.3);
-        color: #15803d;
-        font-size: 0.8rem;
-        font-weight: 700;
+        gap: 0.35rem;
+        padding: 0.35rem;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        backdrop-filter: blur(10px);
+        pointer-events: auto;
     }
-    body.dark-mode .tk-role-pill {
-        color: #86efac;
-    }
-
-    /* Scene Switcher */
-    .tk-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.5rem;
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 14px;
-        padding: 0.45rem;
-    }
-    body.dark-mode .tk-tabs {
-        background: #1e293b;
-        border-color: #334155;
-    }
-    .tk-tab {
-        min-height: 44px;
+    .s3d-pill-btn {
         border: none;
-        border-radius: 10px;
+        border-radius: 8px;
+        padding: 0.45rem 0.85rem;
         background: transparent;
-        color: var(--text-secondary);
+        color: #cbd5e1;
         font-family: inherit;
-        font-size: 0.86rem;
-        font-weight: 800;
+        font-size: 0.78rem;
+        font-weight: 700;
         cursor: pointer;
         transition: all 0.16s ease;
     }
-    .tk-tab.is-active {
-        background: #1e293b;
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
-    }
-    body.dark-mode .tk-tab.is-active {
+    .s3d-pill-btn.is-active {
         background: #2563eb;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
     }
-
-    /* Illustrated Canvas Stage (Tuku-Inspired Warm Counter Scene) */
-    .tk-stage {
-        position: relative;
-        border-radius: 20px;
-        overflow: hidden;
-        border: 2px solid #cbd5e1;
-        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 68%, #d97706 68.2%, #b45309 100%);
-        padding: 1.85rem 1.25rem 1.35rem;
-        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-    }
-    body.dark-mode .tk-stage {
-        border-color: #334155;
-        background: linear-gradient(180deg, #0f172a 0%, #1e293b 68%, #78350f 68.2%, #451a03 100%);
-    }
-
-    /* Hanging Signboards */
-    .tk-stations {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 1.15rem;
-        align-items: end;
-        position: relative;
-        z-index: 2;
-    }
-    .tk-station {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        cursor: pointer;
-        transition: transform 0.18s ease;
-        user-select: none;
-    }
-    .tk-station:hover {
-        transform: translateY(-4px);
-    }
-    .tk-signboard {
-        background: #1e293b;
+    .s3d-role-hud {
+        padding: 0.48rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        backdrop-filter: blur(10px);
         color: #f8fafc;
-        border: 2px solid #0f172a;
-        border-radius: 8px;
-        padding: 0.42rem 0.85rem;
         font-size: 0.76rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        text-align: center;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-        position: relative;
-        margin-bottom: 0.55rem;
-    }
-    .tk-station.is-mine .tk-signboard {
-        background: #16a34a;
-        border-color: #14532d;
-        color: #ffffff;
-    }
-    .tk-signboard::before {
-        content: "";
-        position: absolute;
-        top: -14px;
-        left: 22%;
-        right: 22%;
-        height: 14px;
-        border-left: 2px solid #64748b;
-        border-right: 2px solid #64748b;
-    }
-
-    /* Illustrated Character + Desk Card */
-    .tk-booth {
-        width: 100%;
-        background: rgba(255, 255, 255, 0.94);
-        border: 2.5px solid #1e293b;
-        border-radius: 16px;
-        padding: 0.85rem 0.75rem 0.75rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        box-shadow: 0 8px 0 #1e293b;
-        position: relative;
-    }
-    body.dark-mode .tk-booth {
-        background: rgba(15, 23, 42, 0.94);
-        border-color: #94a3b8;
-        box-shadow: 0 8px 0 #020617;
-    }
-    .tk-station.is-mine .tk-booth {
-        border-color: #16a34a;
-        box-shadow: 0 8px 0 #15803d;
-    }
-    .tk-station.is-selected .tk-booth {
-        outline: 3px solid #2563eb;
-        outline-offset: 3px;
-    }
-    .tk-you-badge {
-        position: absolute;
-        top: -11px;
-        right: 10px;
-        background: #16a34a;
-        color: #ffffff;
-        font-size: 0.64rem;
-        font-weight: 800;
-        padding: 0.16rem 0.52rem;
-        border-radius: 999px;
-        letter-spacing: 0.03em;
-    }
-    .tk-illust {
-        width: 128px;
-        height: 112px;
-        margin-bottom: 0.45rem;
-    }
-    .tk-role-label {
-        font-size: 0.74rem;
-        font-weight: 800;
-        color: #2563eb;
-        background: rgba(37, 99, 235, 0.1);
-        padding: 0.2rem 0.6rem;
-        border-radius: 999px;
-    }
-    body.dark-mode .tk-role-label {
-        color: #93c5fd;
-    }
-    .tk-status-tag {
-        margin-top: 0.35rem;
-        font-family: monospace;
-        font-size: 0.72rem;
         font-weight: 700;
-        color: var(--text-secondary);
     }
 
-    /* Interactive Inspector Bar Below Counter */
-    .tk-inspector {
-        background: var(--card-bg, #ffffff);
-        border: 1.5px solid var(--border-color, #cbd5e1);
-        border-radius: 14px;
-        padding: 1rem 1.25rem;
+    .s3d-hud-bottom {
+        position: absolute;
+        bottom: 1.25rem;
+        left: 1.25rem;
+        right: 1.25rem;
+        z-index: 10;
         display: flex;
-        align-items: center;
+        align-items: flex-end;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.85rem;
+        pointer-events: none;
     }
-    body.dark-mode .tk-inspector {
-        background: #1e293b;
-        border-color: #334155;
+    .s3d-stage-card {
+        max-width: 460px;
+        width: 100%;
+        padding: 1.15rem 1.3rem;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        backdrop-filter: blur(14px);
+        color: #f8fafc;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        pointer-events: auto;
+        transition: border-color 0.25s ease;
     }
-    .tk-inspector-info {
-        min-width: 0;
-        flex: 1;
+    .s3d-stage-card.is-my-role {
+        border-color: #22c55e;
+        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35), 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .tk-inspector-info h4 {
-        margin: 0 0 0.2rem;
-        font-size: 0.98rem;
+    .s3d-stage-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
+    }
+    .s3d-step-counter {
+        font-family: monospace;
+        font-size: 0.76rem;
         font-weight: 800;
-        color: var(--text-primary);
+        color: #60a5fa;
+        letter-spacing: 0.06em;
     }
-    .tk-inspector-info p {
-        margin: 0;
-        font-size: 0.83rem;
-        color: var(--text-secondary);
+    .s3d-my-badge {
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.18rem 0.58rem;
+        border-radius: 999px;
+        background: #16a34a;
+        color: #ffffff;
+    }
+    .s3d-stage-card h3 {
+        margin: 0 0 0.3rem;
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+    .s3d-stage-card p {
+        margin: 0 0 0.85rem;
+        font-size: 0.82rem;
+        color: #cbd5e1;
+        line-height: 1.5;
+    }
+    .s3d-stage-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+    }
+    .s3d-actor-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #93c5fd;
+    }
+    .s3d-scroll-cue {
+        padding: 0.5rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        color: #e2e8f0;
+        font-size: 0.74rem;
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+        animation: s3dPulse 2s infinite;
+    }
+    @keyframes s3dPulse {
+        0%, 100% { transform: translateY(0); opacity: 0.9; }
+        50% { transform: translateY(4px); opacity: 1; }
     }
 
     @media (max-width: 768px) {
-        .tk-tabs {
-            grid-template-columns: 1fr;
+        .s3d-scroll-track {
+            height: 320vh;
         }
-        .tk-stage {
-            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-            padding: 1.25rem 1rem 1rem;
+        .s3d-sticky-viewport {
+            border-radius: 12px;
         }
-        body.dark-mode .tk-stage {
-            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        .s3d-hud-top {
+            top: 0.65rem;
+            left: 0.65rem;
+            right: 0.65rem;
         }
-        .tk-stations {
-            grid-template-columns: 1fr;
-            gap: 1.15rem;
-        }
-        .tk-inspector .btn {
+        .s3d-scene-pills {
             width: 100%;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .s3d-pill-btn {
+            padding: 0.42rem 0.35rem;
+            font-size: 0.72rem;
+            text-align: center;
+        }
+        .s3d-hud-bottom {
+            bottom: 0.75rem;
+            left: 0.65rem;
+            right: 0.65rem;
+        }
+        .s3d-stage-card {
+            padding: 0.95rem 1rem;
+        }
+        .s3d-scroll-cue {
+            display: none;
         }
     }
 </style>
 @endpush
 
 @section('content')
-@php
-    $role = auth()->user()->level;
-    $isMine = fn (array $roles) => in_array($role, array_merge(['Admin'], $roles), true);
-@endphp
-
-<div class="tk-page">
-    <div class="tk-header">
-        <div>
-            <h2>Peta Visual Alur SINADAS</h2>
-            <p>Ketuk salah satu stasiun ilustrasi di bawah untuk melihat aksi cepat.</p>
-        </div>
-        <div class="tk-role-pill">
-            <span>Role Anda: <strong>{{ $role }}</strong> (Stasiun Hijau)</span>
-        </div>
-    </div>
-
-    <div class="tk-tabs" role="tablist">
-        <button type="button" class="tk-tab is-active" data-tk-scene="borrowing">1. Alur Peminjaman Lab</button>
-        <button type="button" class="tk-tab" data-tk-scene="maintenance">2. Alur Pemeliharaan</button>
-        <button type="button" class="tk-tab" data-tk-scene="requests">3. Alur Pengajuan Baru</button>
-    </div>
-
-    {{-- ADEGAN 1: ALUR PEMINJAMAN --}}
-    <div class="tk-stage" data-tk-panel="borrowing">
-        <div class="tk-stations">
-            {{-- Stasiun 1 --}}
-            <div class="tk-station {{ $isMine(['Mahasiswa', 'Dosen', 'Staff', 'Karyawan', 'Kalab', 'Aslab']) ? 'is-mine' : '' }} is-selected"
-                 data-title="1. Ajukan Peminjaman Alat / Ruang"
-                 data-desc="Pilih alat atau ruang lab yang tersedia, tentukan tanggal pinjam & kembali, lalu kirim permohonan."
-                 data-url="{{ route('borrowings.create') }}"
-                 data-cta="Buat Peminjaman Sekarang">
-                <div class="tk-signboard">1. Ajukan Di Sini</div>
-                <div class="tk-booth">
-                    @if($isMine(['Mahasiswa', 'Dosen', 'Staff', 'Karyawan', 'Kalab', 'Aslab']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#fde68a" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="70" cy="36" r="16" fill="#fed7aa" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M56 32 Q70 18 84 32" fill="#1e293b"/>
-                        <circle cx="65" cy="36" r="1.8" fill="#1e293b"/><circle cx="75" cy="36" r="1.8" fill="#1e293b"/>
-                        <path d="M66 42 Q70 46 74 42" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M44 76 C44 58, 96 58, 96 76" fill="#3b82f6" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="52" y="56" width="36" height="22" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-                        <line x1="58" y1="63" x2="82" y2="63" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="58" y1="69" x2="76" y2="69" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                    <span class="tk-role-label">Peminjam</span>
-                    <div class="tk-status-tag">Menunggu Persetujuan Kalab/Aslab</div>
-                </div>
-            </div>
-
-            {{-- Stasiun 2 --}}
-            <div class="tk-station {{ $isMine(['Kalab', 'Aslab']) ? 'is-mine' : '' }}"
-                 data-title="2. Persetujuan Kalab / Aslab"
-                 data-desc="Kalab atau Aslab lab pemilik memeriksa ketersediaan jadwal & menekan Setujui."
-                 data-url="{{ route('borrowings.index') }}"
-                 data-cta="Buka Antrean Persetujuan">
-                <div class="tk-signboard">2. Setujui Di Sini</div>
-                <div class="tk-booth">
-                    @if($isMine(['Kalab', 'Aslab']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#bbf7d0" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="70" cy="36" r="16" fill="#fed7aa" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M55 34 Q70 16 85 34" fill="#334155"/>
-                        <circle cx="65" cy="36" r="1.8" fill="#1e293b"/><circle cx="75" cy="36" r="1.8" fill="#1e293b"/>
-                        <path d="M66 43 Q70 46 74 43" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-                        <path d="M44 76 C44 58, 96 58, 96 76" fill="#16a34a" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="102" cy="54" r="13" fill="#22c55e" stroke="#1e293b" stroke-width="2.2"/>
-                        <path d="M96 54 L100 58 L108 50" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="tk-role-label">Kalab / Aslab Lab</span>
-                    <div class="tk-status-tag">Status: Disetujui</div>
-                </div>
-            </div>
-
-            {{-- Stasiun 3 --}}
-            <div class="tk-station {{ $isMine(['Kalab', 'Aslab']) ? 'is-mine' : '' }}"
-                 data-title="3. Serah Terima Fisik (BAST)"
-                 data-desc="Catat kondisi awal alat, kunci status menjadi Dipinjam, dan cetak BA Serah Terima."
-                 data-url="{{ route('borrowings.index') }}"
-                 data-cta="Kelola Serah Terima">
-                <div class="tk-signboard">3. Ambil Di Sini</div>
-                <div class="tk-booth">
-                    @if($isMine(['Kalab', 'Aslab']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#fed7aa" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="46" y="40" width="48" height="36" rx="5" fill="#93c5fd" stroke="#1e293b" stroke-width="2.5"/>
-                        <line x1="46" y1="54" x2="94" y2="54" stroke="#1e293b" stroke-width="2"/>
-                        <rect x="62" y="48" width="16" height="10" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
-                        <path d="M26 76 L46 62 M114 76 L94 62" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
-                    <span class="tk-role-label">Aslab &amp; Peminjam</span>
-                    <div class="tk-status-tag">Status: Dipinjam</div>
-                </div>
-            </div>
-
-            {{-- Stasiun 4 --}}
-            <div class="tk-station {{ $isMine(['Kalab', 'Aslab']) ? 'is-mine' : '' }}"
-                 data-title="4. Pengembalian & Inspeksi"
-                 data-desc="Periksa kelengkapan alat, cetak BA Pengembalian, dan stok otomatis kembali Tersedia."
-                 data-url="{{ route('borrowings.index') }}"
-                 data-cta="Cek Pengembalian">
-                <div class="tk-signboard">4. Kembali Di Sini</div>
-                <div class="tk-booth">
-                    @if($isMine(['Kalab', 'Aslab']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="70" cy="48" r="22" fill="#dbeafe" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M60 48 A10 10 0 1 1 78 54" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M74 55 L79 54 L78 49" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="tk-role-label">Kalab / Aslab Lab</span>
-                    <div class="tk-status-tag">Status: Selesai</div>
-                </div>
+<div class="s3d-scroll-track" id="s3dScrollTrack">
+    <div class="s3d-sticky-viewport">
+        <canvas id="sinadas3dCanvas"></canvas>
+        <div class="s3d-fallback" id="s3dFallback">
+            <div>
+                <h3 style="margin:0 0 0.4rem;">WebGL / Three.js Tidak Tersedia</h3>
+                <p style="margin:0;font-size:0.86rem;color:#cbd5e1;">Gunakan tombol jalur di atas dan kartu di bawah untuk menavigasi tahapan alur SINADAS.</p>
             </div>
         </div>
-    </div>
 
-    {{-- ADEGAN 2: ALUR PEMELIHARAAN --}}
-    <div class="tk-stage" data-tk-panel="maintenance" style="display:none;">
-        <div class="tk-stations">
-            <div class="tk-station {{ $isMine(['Kalab', 'Aslab', 'Dosen', 'Staff', 'Karyawan']) ? 'is-mine' : '' }}"
-                 data-title="1. Laporkan Kerusakan Aset"
-                 data-desc="Pilih aset bermasalah, isi tipe Reguler atau Emergensi, kronologi, dan foto bukti."
-                 data-url="{{ route('maintenances.index') }}"
-                 data-cta="Buat Tiket Laporan">
-                <div class="tk-signboard">1. Lapor Rusak</div>
-                <div class="tk-booth">
-                    @if($isMine(['Kalab', 'Aslab', 'Dosen', 'Staff', 'Karyawan']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#fecaca" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M70 22 L98 68 H42 Z" fill="#f59e0b" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-                        <line x1="70" y1="38" x2="70" y2="52" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
-                        <circle cx="70" cy="60" r="2.2" fill="#1e293b"/>
-                    </svg>
-                    <span class="tk-role-label">Unit / Pelapor</span>
-                    <div class="tk-status-tag">Tiket Baru Dibuat</div>
-                </div>
+        <div class="s3d-hud-top">
+            <div class="s3d-scene-pills">
+                <button type="button" class="s3d-pill-btn is-active" data-s3d-mode="borrowing">1. Peminjaman</button>
+                <button type="button" class="s3d-pill-btn" data-s3d-mode="maintenance">2. Pemeliharaan</button>
+                <button type="button" class="s3d-pill-btn" data-s3d-mode="requests">3. Pengajuan</button>
             </div>
-
-            <div class="tk-station {{ $isMine(['Kalab', 'Aslab', 'Sarpras']) ? 'is-mine' : '' }}"
-                 data-title="2. Verifikasi & Aktivasi Sarpras"
-                 data-desc="Unit mengonfirmasi lapangan (Emergensi) dan Sarpras memverifikasi/mengaktifkan respons."
-                 data-url="{{ route('maintenances.index') }}"
-                 data-cta="Buka Verifikasi Tiket">
-                <div class="tk-signboard">2. Verifikasi</div>
-                <div class="tk-booth">
-                    @if($isMine(['Kalab', 'Aslab', 'Sarpras']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#bfdbfe" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="48" y="24" width="44" height="52" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M58 46 L66 54 L82 38" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="tk-role-label">Unit &amp; Sarpras</span>
-                    <div class="tk-status-tag">Respons Diaktifkan</div>
-                </div>
-            </div>
-
-            <div class="tk-station {{ $isMine(['Tim Pemeliharaan', 'Sarpras']) ? 'is-mine' : '' }}"
-                 data-title="3. Perbaikan & Input Rincian Biaya"
-                 data-desc="Teknisi memperbaiki aset serta mencatat rincian biaya jasa/komponen dan bukti invoice."
-                 data-url="{{ route('maintenances.index') }}"
-                 data-cta="Catat Progres & Biaya">
-                <div class="tk-signboard">3. Perbaikan &amp; Biaya</div>
-                <div class="tk-booth">
-                    @if($isMine(['Tim Pemeliharaan', 'Sarpras']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#fde68a" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M52 66 L82 36 A12 12 0 1 1 88 42 L58 72 Z" fill="#94a3b8" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
-                        <rect x="34" y="32" width="28" height="34" rx="4" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-                        <line x1="40" y1="42" x2="56" y2="42" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
-                    <span class="tk-role-label">Tim Pemeliharaan</span>
-                    <div class="tk-status-tag">Dalam Penanganan</div>
-                </div>
-            </div>
-
-            <div class="tk-station {{ $isMine(['Rektor', 'Sarpras']) ? 'is-mine' : '' }}"
-                 data-title="4. Review & Berita Acara Selesai"
-                 data-desc="Untuk Emergensi ditinjau Ketua STTI; tiket ditutup Selesai dan Berita Acara PDF siap cetak."
-                 data-url="{{ route('maintenances.index') }}"
-                 data-cta="Lihat Tiket Selesai">
-                <div class="tk-signboard">4. Review &amp; Selesai</div>
-                <div class="tk-booth">
-                    @if($isMine(['Rektor', 'Sarpras']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#bbf7d0" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="70" cy="48" r="22" fill="#22c55e" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M59 48 L67 56 L82 40" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="tk-role-label">Ketua STTI / Sarpras</span>
-                    <div class="tk-status-tag">Status: Selesai</div>
-                </div>
+            <div class="s3d-role-hud">
+                Role: <strong>{{ auth()->user()->level }}</strong>
             </div>
         </div>
-    </div>
 
-    {{-- ADEGAN 3: ALUR PENGAJUAN BARU --}}
-    <div class="tk-stage" data-tk-panel="requests" style="display:none;">
-        <div class="tk-stations">
-            <div class="tk-station {{ $isMine(['Kalab', 'Aslab', 'Dosen', 'Staff', 'Karyawan']) ? 'is-mine' : '' }}"
-                 data-title="1. Usulkan Pengadaan Aset / Jasa"
-                 data-desc="Unit membuat usulan pengadaan barang atau jasa lengkap dengan spesifikasi & estimasi biaya."
-                 data-url="{{ route('requests.index') }}"
-                 data-cta="Buka Pengajuan Baru">
-                <div class="tk-signboard">1. Usulkan Di Sini</div>
-                <div class="tk-booth">
-                    @if($isMine(['Kalab', 'Aslab', 'Dosen', 'Staff', 'Karyawan']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#e0e7ff" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="48" y="24" width="44" height="52" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
-                        <line x1="56" y1="38" x2="84" y2="38" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="56" y1="48" x2="84" y2="48" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
-                        <line x1="56" y1="58" x2="74" y2="58" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
-                    <span class="tk-role-label">Unit Pengaju</span>
-                    <div class="tk-status-tag">Status: Pending</div>
+        <div class="s3d-hud-bottom">
+            <div class="s3d-stage-card" id="s3dStageCard">
+                <div class="s3d-stage-meta">
+                    <span class="s3d-step-counter" id="s3dStepCounter">TAHAP 01 / 04</span>
+                    <span class="s3d-my-badge" id="s3dMyBadge" style="display:none;">WEWENANG ANDA</span>
+                </div>
+                <h3 id="s3dStageTitle">1. Ajukan Peminjaman</h3>
+                <p id="s3dStageDesc">Peminjam memilih alat atau ruang lab yang tersedia dan menentukan jadwal pinjam.</p>
+                <div class="s3d-stage-footer">
+                    <span class="s3d-actor-label" id="s3dStageActor">Aktor: Peminjam</span>
+                    <a href="{{ route('borrowings.create') }}" id="s3dStageCta" class="btn btn-primary" style="padding: 0.42rem 0.9rem; font-size: 0.78rem; border-radius: 8px;">Buka Modul &rarr;</a>
                 </div>
             </div>
 
-            <div class="tk-station {{ $isMine(['Sarpras', 'Rektor']) ? 'is-mine' : '' }}"
-                 data-title="2. Verifikasi & Persetujuan Pimpinan"
-                 data-desc="Sarpras memverifikasi kelengkapan lalu Ketua STTI menyetujui anggaran pengadaan."
-                 data-url="{{ route('requests.index') }}"
-                 data-cta="Tinjau Usulan">
-                <div class="tk-signboard">2. Setujui Usulan</div>
-                <div class="tk-booth">
-                    @if($isMine(['Sarpras', 'Rektor']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#dbeafe" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="70" cy="44" r="20" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
-                        <path d="M62 44 L68 50 L80 38" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="tk-role-label">Sarpras &amp; Ketua STTI</span>
-                    <div class="tk-status-tag">Status: Disetujui</div>
-                </div>
-            </div>
-
-            <div class="tk-station {{ $isMine(['Keuangan']) ? 'is-mine' : '' }}"
-                 data-title="3. Verifikasi & Pencairan Dana"
-                 data-desc="Bagian Keuangan memverifikasi dokumen anggaran dan mencairkan dana pembelian."
-                 data-url="{{ route('requests.index') }}"
-                 data-cta="Proses Pencairan">
-                <div class="tk-signboard">3. Dana Cair</div>
-                <div class="tk-booth">
-                    @if($isMine(['Keuangan']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#bbf7d0" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="38" y="36" width="64" height="36" rx="6" fill="#22c55e" stroke="#1e293b" stroke-width="2.5"/>
-                        <circle cx="70" cy="54" r="9" fill="#bbf7d0" stroke="#1e293b" stroke-width="2"/>
-                    </svg>
-                    <span class="tk-role-label">Keuangan</span>
-                    <div class="tk-status-tag">Status: Dana Cair</div>
-                </div>
-            </div>
-
-            <div class="tk-station {{ $isMine(['Sarpras', 'Kalab', 'Aslab']) ? 'is-mine' : '' }}"
-                 data-title="4. Registrasi Aset & Stempel QR Code"
-                 data-desc="Barang diterima, masuk ke Master Data Aset, dan otomatis mendapat label QR Code."
-                 data-url="{{ route('assets-inv.index') }}"
-                 data-cta="Buka Data Aset">
-                <div class="tk-signboard">4. Stempel QR</div>
-                <div class="tk-booth">
-                    @if($isMine(['Sarpras', 'Kalab', 'Aslab']))<span class="tk-you-badge">POSISI ANDA</span>@endif
-                    <svg class="tk-illust" viewBox="0 0 140 120" fill="none">
-                        <rect x="18" y="76" width="104" height="34" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="44" y="26" width="52" height="50" rx="6" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
-                        <rect x="52" y="34" width="14" height="14" fill="#1e293b"/>
-                        <rect x="74" y="34" width="14" height="14" fill="#1e293b"/>
-                        <rect x="52" y="54" width="14" height="14" fill="#1e293b"/>
-                        <rect x="74" y="54" width="6" height="6" fill="#1e293b"/>
-                        <rect x="82" y="62" width="6" height="6" fill="#1e293b"/>
-                    </svg>
-                    <span class="tk-role-label">Sarpras &amp; Unit</span>
-                    <div class="tk-status-tag">Masuk Inventaris + QR</div>
-                </div>
-            </div>
+            <div class="s3d-scroll-cue">&darr; Gulir halaman untuk menjalankan kamera 3D</div>
         </div>
-    </div>
-
-    {{-- Kartu Detail Singkat Saat Stasiun Diklik --}}
-    <div class="tk-inspector">
-        <div class="tk-inspector-info">
-            <h4 id="tkInsTitle">1. Ajukan Peminjaman Alat / Ruang</h4>
-            <p id="tkInsDesc">Pilih alat atau ruang lab yang tersedia, tentukan tanggal pinjam &amp; kembali, lalu kirim permohonan.</p>
-        </div>
-        <a id="tkInsBtn" href="{{ route('borrowings.create') }}" class="btn btn-primary">Buat Peminjaman Sekarang &rarr;</a>
     </div>
 </div>
 @endsection
 
 @push('scripts')
-<script>
-(function () {
-    const titleEl = document.getElementById('tkInsTitle');
-    const descEl = document.getElementById('tkInsDesc');
-    const btnEl = document.getElementById('tkInsBtn');
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
 
-    function selectStation(station) {
-        if (!station) return;
-        document.querySelectorAll('.tk-station').forEach(s => s.classList.remove('is-selected'));
-        station.classList.add('is-selected');
-        if (titleEl) titleEl.textContent = station.dataset.title || '';
-        if (descEl) descEl.textContent = station.dataset.desc || '';
-        if (btnEl) {
-            btnEl.href = station.dataset.url || '#';
-            btnEl.textContent = (station.dataset.cta || 'Buka Modul') + ' \u2192';
+const currentUserRole = @json(auth()->user()->level);
+
+const SCENES_DATA = {
+    borrowing: [
+        {
+            step: 'TAHAP 01 / 04',
+            title: '1. Pengajuan Peminjaman Lab',
+            desc: 'Peminjam memilih alat atau ruang laboratorium dan menentukan jadwal pinjam.',
+            actor: 'Aktor: Peminjam (Mahasiswa / Dosen / Staff)',
+            roles: ['Admin', 'Mahasiswa', 'Dosen', 'Staff', 'Karyawan', 'Kalab', 'Aslab'],
+            url: @json(route('borrowings.create')),
+            cta: 'Ajukan Sekarang',
+            color: 0x3b82f6
+        },
+        {
+            step: 'TAHAP 02 / 04',
+            title: '2. Persetujuan Kalab / Aslab',
+            desc: 'Kalab atau Aslab lab pemilik menyetujui langsung tanpa perlu melewati Sarpras atau Ketua.',
+            actor: 'Aktor: Kalab / Aslab Unit Pemilik',
+            roles: ['Admin', 'Kalab', 'Aslab'],
+            url: @json(route('borrowings.index')),
+            cta: 'Kelola Persetujuan',
+            color: 0x10b981
+        },
+        {
+            step: 'TAHAP 03 / 04',
+            title: '3. Serah Terima Fisik (BAST)',
+            desc: 'Petugas mencatat kondisi awal item, mengunci status aset menjadi Dipinjam, dan mencetak BAST.',
+            actor: 'Aktor: Aslab / Kalab & Peminjam',
+            roles: ['Admin', 'Kalab', 'Aslab'],
+            url: @json(route('borrowings.index')),
+            cta: 'Proses Serah Terima',
+            color: 0xf59e0b
+        },
+        {
+            step: 'TAHAP 04 / 04',
+            title: '4. Pengembalian & Cek Kondisi',
+            desc: 'Aset dikembalikan, kelengkapan diperiksa, BA Pengembalian terbit, dan stok kembali Tersedia.',
+            actor: 'Aktor: Aslab / Kalab Unit Pemilik',
+            roles: ['Admin', 'Kalab', 'Aslab'],
+            url: @json(route('borrowings.index')),
+            cta: 'Selesaikan Peminjaman',
+            color: 0x8b5cf6
         }
+    ],
+    maintenance: [
+        {
+            step: 'TAHAP 01 / 04',
+            title: '1. Pelaporan Kerusakan / Emergensi',
+            desc: 'Unit atau pelapor membuat tiket Reguler maupun Insiden Emergensi beserta bukti lapangan.',
+            actor: 'Aktor: Unit Pemilik / Pelapor',
+            roles: ['Admin', 'Kalab', 'Aslab', 'Dosen', 'Staff'],
+            url: @json(route('maintenances.index')),
+            cta: 'Lapor Kerusakan',
+            color: 0xef4444
+        },
+        {
+            step: 'TAHAP 02 / 04',
+            title: '2. Verifikasi & Aktivasi Darurat',
+            desc: 'Unit mengonfirmasi keamanan area dan Sarpras mengaktifkan penanganan teknis.',
+            actor: 'Aktor: Unit Pemilik & Sarpras',
+            roles: ['Admin', 'Kalab', 'Aslab', 'Sarpras'],
+            url: @json(route('maintenances.index')),
+            cta: 'Lihat Tiket Aktif',
+            color: 0xf59e0b
+        },
+        {
+            step: 'TAHAP 03 / 04',
+            title: '3. Perbaikan & Rincian Biaya',
+            desc: 'Teknisi memperbaiki perangkat dan menginput rincian biaya suku cadang maupun jasa vendor.',
+            actor: 'Aktor: Tim Pemeliharaan / Sarpras',
+            roles: ['Admin', 'Tim Pemeliharaan', 'Sarpras'],
+            url: @json(route('maintenances.index')),
+            cta: 'Input Progres & Biaya',
+            color: 0x3b82f6
+        },
+        {
+            step: 'TAHAP 04 / 04',
+            title: '4. Review & Berita Acara Selesai',
+            desc: 'Ketua STTI meninjau laporan darurat, tiket ditutup Selesai, dan status aset kembali normal.',
+            actor: 'Aktor: Ketua STTI / Sarpras',
+            roles: ['Admin', 'Rektor', 'Sarpras'],
+            url: @json(route('maintenances.index')),
+            cta: 'Tinjau Laporan',
+            color: 0x10b981
+        }
+    ],
+    requests: [
+        {
+            step: 'TAHAP 01 / 04',
+            title: '1. Usulan Pengadaan Aset / Jasa',
+            desc: 'Unit menyusun daftar kebutuhan pengadaan baru beserta spesifikasi dan estimasi anggaran.',
+            actor: 'Aktor: Unit / Pengaju',
+            roles: ['Admin', 'Kalab', 'Aslab', 'Dosen', 'Staff'],
+            url: @json(route('requests.index')),
+            cta: 'Buat Usulan',
+            color: 0x3b82f6
+        },
+        {
+            step: 'TAHAP 02 / 04',
+            title: '2. Verifikasi Sarpras & Ketua STTI',
+            desc: 'Sarpras memverifikasi kelengkapan teknis lalu diteruskan untuk pengesahan Ketua STTI.',
+            actor: 'Aktor: Sarpras & Ketua STTI',
+            roles: ['Admin', 'Sarpras', 'Rektor'],
+            url: @json(route('requests.index')),
+            cta: 'Verifikasi Usulan',
+            color: 0x8b5cf6
+        },
+        {
+            step: 'TAHAP 03 / 04',
+            title: '3. Pencairan Dana Keuangan',
+            desc: 'Bagian Keuangan memverifikasi anggaran dan mencairkan dana pengadaan.',
+            actor: 'Aktor: Bagian Keuangan',
+            roles: ['Admin', 'Keuangan'],
+            url: @json(route('requests.index')),
+            cta: 'Proses Keuangan',
+            color: 0xf59e0b
+        },
+        {
+            step: 'TAHAP 04 / 04',
+            title: '4. Registrasi Aset & Generate QR',
+            desc: 'Barang diterima, masuk ke Master Data Aset, dan otomatis mendapat label QR Code 3D unik.',
+            actor: 'Aktor: Sarpras & Unit Pemilik',
+            roles: ['Admin', 'Sarpras', 'Kalab', 'Aslab'],
+            url: @json(route('assets-inv.index')),
+            cta: 'Buka Master Data Aset',
+            color: 0x10b981
+        }
+    ]
+};
+
+const canvas = document.getElementById('sinadas3dCanvas');
+const fallback = document.getElementById('s3dFallback');
+let currentMode = 'borrowing';
+let activeStationIdx = -1;
+let targetProgress = 0;
+let smoothProgress = 0;
+
+function updateHudCard(idx) {
+    if (idx === activeStationIdx) return;
+    activeStationIdx = idx;
+    const item = SCENES_DATA[currentMode][idx];
+    if (!item) return;
+    const isMine = item.roles.includes(currentUserRole);
+    const card = document.getElementById('s3dStageCard');
+    const badge = document.getElementById('s3dMyBadge');
+    card.classList.toggle('is-my-role', isMine);
+    badge.style.display = isMine ? 'inline-block' : 'none';
+    document.getElementById('s3dStepCounter').textContent = item.step;
+    document.getElementById('s3dStageTitle').textContent = item.title;
+    document.getElementById('s3dStageDesc').textContent = item.desc;
+    document.getElementById('s3dStageActor').textContent = item.actor;
+    const ctaEl = document.getElementById('s3dStageCta');
+    ctaEl.href = item.url;
+    ctaEl.textContent = `${item.cta} \u2192`;
+}
+
+function readScrollProgress() {
+    const track = document.getElementById('s3dScrollTrack');
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const maxScroll = Math.max(1, rect.height - window.innerHeight);
+    const scrolled = Math.min(maxScroll, Math.max(0, -rect.top));
+    targetProgress = scrolled / maxScroll;
+}
+
+window.addEventListener('scroll', readScrollProgress, { passive: true });
+updateHudCard(0);
+
+let renderer = null;
+let scene = null;
+let camera = null;
+let curve = null;
+let stationGroup = null;
+let animatedMeshes = [];
+
+try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x090d16);
+    scene.fog = new THREE.FogExp2(0x090d16, 0.028);
+
+    camera = new THREE.PerspectiveCamera(48, Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight), 0.1, 120);
+
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 1.15);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    dirLight.position.set(12, 22, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(140, 140),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const gridHelper = new THREE.GridHelper(120, 60, 0x1e3a8a, 0x1e293b);
+    gridHelper.position.y = 0.02;
+    scene.add(gridHelper);
+
+    const stationCoords = [
+        new THREE.Vector3(-8, 0, 8),
+        new THREE.Vector3(6, 0, -2),
+        new THREE.Vector3(-5, 0, -14),
+        new THREE.Vector3(8, 0, -26)
+    ];
+
+    curve = new THREE.CatmullRomCurve3(stationCoords);
+    const ribbonMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 120, 0.32, 12, false),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.2 })
+    );
+    ribbonMesh.position.y = 0.25;
+    ribbonMesh.receiveShadow = true;
+    scene.add(ribbonMesh);
+
+    stationGroup = new THREE.Group();
+    scene.add(stationGroup);
+
+    function build3DStations(mode) {
+        while (stationGroup.children.length > 0) {
+            stationGroup.remove(stationGroup.children[0]);
+        }
+        animatedMeshes = [];
+        const items = SCENES_DATA[mode];
+        items.forEach((item, idx) => {
+            const pos = stationCoords[idx];
+            const isMine = item.roles.includes(currentUserRole);
+            const accentColor = isMine ? 0x22c55e : item.color;
+            const pod = new THREE.Group();
+            pod.position.copy(pos);
+
+            const baseMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.3, 2.6, 0.45, 32),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 })
+            );
+            baseMesh.position.y = 0.225;
+            baseMesh.castShadow = true;
+            baseMesh.receiveShadow = true;
+            pod.add(baseMesh);
+
+            const ringMesh = new THREE.Mesh(
+                new THREE.TorusGeometry(2.45, 0.08, 16, 48),
+                new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.8 })
+            );
+            ringMesh.rotation.x = Math.PI / 2;
+            ringMesh.position.y = 0.46;
+            pod.add(ringMesh);
+
+            let heroGeo;
+            if (idx === 0) heroGeo = new THREE.BoxGeometry(1.45, 1.45, 1.45);
+            else if (idx === 1) heroGeo = new THREE.OctahedronGeometry(1.15, 0);
+            else if (idx === 2) heroGeo = new THREE.TorusKnotGeometry(0.82, 0.26, 64, 16);
+            else heroGeo = new THREE.DodecahedronGeometry(1.15, 0);
+
+            const heroMesh = new THREE.Mesh(
+                heroGeo,
+                new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.25, roughness: 0.22, metalness: 0.65 })
+            );
+            heroMesh.position.y = 2.1;
+            heroMesh.castShadow = true;
+            pod.add(heroMesh);
+            animatedMeshes.push({ mesh: heroMesh, baseY: 2.1, offset: idx * 1.4 });
+
+            const archMesh = new THREE.Mesh(
+                new THREE.TorusGeometry(2.1, 0.12, 12, 36, Math.PI),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.2 })
+            );
+            archMesh.position.set(0, 0.45, -1.6);
+            pod.add(archMesh);
+
+            stationGroup.add(pod);
+        });
     }
 
-    document.querySelectorAll('.tk-station').forEach(station => {
-        station.addEventListener('click', () => selectStation(station));
-    });
+    function resize3D() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const w = Math.max(1, parent.clientWidth);
+        const h = Math.max(1, parent.clientHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+    }
 
-    document.querySelectorAll('[data-tk-scene]').forEach(tab => {
-        tab.addEventListener('click', () => {
-            const target = tab.dataset.tkScene;
-            document.querySelectorAll('[data-tk-scene]').forEach(t => t.classList.toggle('is-active', t === tab));
-            document.querySelectorAll('[data-tk-panel]').forEach(panel => {
-                const active = panel.dataset.tkPanel === target;
-                panel.style.display = active ? 'block' : 'none';
-                if (active) {
-                    const firstStation = panel.querySelector('.tk-station');
-                    if (firstStation) selectStation(firstStation);
-                }
-            });
+    window.addEventListener('resize', resize3D);
+    build3DStations('borrowing');
+    resize3D();
+
+    document.querySelectorAll('[data-s3d-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentMode = btn.dataset.s3dMode;
+            document.querySelectorAll('[data-s3d-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+            build3DStations(currentMode);
+            activeStationIdx = -1;
+            updateHudCard(Math.min(3, Math.round(smoothProgress * 3)));
         });
     });
-})();
+
+    const clock = new THREE.Clock();
+    function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+        smoothProgress += (targetProgress - smoothProgress) * 0.08;
+
+        const camPt = curve.getPointAt(Math.min(0.999, Math.max(0.001, smoothProgress)));
+        const lookAheadPt = curve.getPointAt(Math.min(0.999, smoothProgress + 0.06));
+        camera.position.set(camPt.x + 2.8, 5.2, camPt.z + 7.2);
+        camera.lookAt(lookAheadPt.x, 1.5, lookAheadPt.z - 1.5);
+
+        updateHudCard(Math.min(3, Math.round(smoothProgress * 3)));
+
+        animatedMeshes.forEach(obj => {
+            obj.mesh.rotation.y = elapsed * 0.85 + obj.offset;
+            obj.mesh.rotation.x = Math.sin(elapsed * 0.6 + obj.offset) * 0.25;
+            obj.mesh.position.y = obj.baseY + Math.sin(elapsed * 1.8 + obj.offset) * 0.18;
+        });
+
+        renderer.render(scene, camera);
+    }
+    animate();
+} catch (err) {
+    if (fallback) fallback.style.display = 'flex';
+    document.querySelectorAll('[data-s3d-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentMode = btn.dataset.s3dMode;
+            document.querySelectorAll('[data-s3d-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
+            activeStationIdx = -1;
+            updateHudCard(0);
+        });
+    });
+}
 </script>
 @endpush

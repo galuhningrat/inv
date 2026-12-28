@@ -287,10 +287,7 @@ class BorrowingController extends Controller
             $b->status = $isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor';
             $b->kalab_approved_by = $request->user()->id;
             $b->kalab_approved_at = now();
-            if ($isLabOwned) {
-                $b->approved_by = $request->user()->id;
-                $b->approved_at = now();
-            }
+
             $b->save();
             $event = $this->event($b, $isLabOwned ? 'LAB_APPROVED' : 'KALAB_CLEARED', $old, $b->status);
             ActivityLog::record('BORROWING_KALAB_CLEARED', "Unit Lab ({$request->user()->name}) menyetujui {$b->borrowing_id}", 'borrowings');

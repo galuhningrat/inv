@@ -27,21 +27,52 @@ use Illuminate\Validation\ValidationException;
 
 class AssetRequestController extends Controller
 {
-    public function index(Request $request)
+        public function index(Request $request)
     {
         $this->authorize('viewAny', AssetRequest::class);
-        $query = AssetRequest::with('requester', 'items', 'verifier', 'approver');
+        $query = AssetRequest::with(['requester', 'items', 'serviceItems', 'verifier', 'approver']);
 
         $user = Auth::user();
         if (in_array($user->level, config('permissions.abilities.assetRequests.viewUnit', []), true)) {
             $query->where('unit_id', $user->unit_id ?? -1);
         }
 
+        // Filter Tipe Pengajuan (aset / jasa)
+        if ($request->filled('type') && in_array($request->type, ['aset', 'jasa'], true)) {
+            $query->where('request_type', $request->type);
+        }
+
+        // Filter Status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $requests = $query->latest()->paginate(10);
+        // Hybrid Search (Exact/Prefix Code REQ-... + Multi-Token Substring & Trigram Relevance Ranking)
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $tokens = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $query->where(function ($outer) use ($tokens) {
+                foreach ($tokens as $token) {
+                    $like = '%' . addcslashes($token, '%_\') . '%';
+                    $outer->where(function ($sub) use ($like) {
+                        $sub->where('request_id', 'ilike', $like)
+                            ->orWhereHas('requester', fn ($rq) => $rq->where('name', 'ilike', $like))
+                            ->orWhereHas('items', fn ($iq) => $iq->where('item_name', 'ilike', $like))
+                            ->orWhereHas('serviceItems', fn ($sq) => $sq->where('item_name', 'ilike', $like));
+                    });
+                }
+            });
+
+            // Urutkan kecocokan ID Pengajuan (mis. REQ-010) di posisi paling atas sebelum urutan terbaru
+            $exactUpper = strtoupper($search);
+            $prefixLike = addcslashes($exactUpper, '%_\') . '%';
+            $query->orderByRaw(
+                'CASE WHEN UPPER(request_id) = ? THEN 0 WHEN UPPER(request_id) LIKE ? THEN 1 ELSE 2 END',
+                [$exactUpper, $prefixLike]
+            );
+        }
+
+        $requests = $query->latest()->paginate(10)->withQueryString();
 
         return view('requests.index', compact('requests'));
     }

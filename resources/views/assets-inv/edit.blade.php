@@ -1,90 +1,260 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Aset')
-@section('page-title', 'Edit Unit Aset: ' . $asset->asset_id)
+@section('title', 'Edit Unit Aset')
+@section('page-title', 'Edit Unit Aset')
+
+@push('styles')
+<style>
+    .ae-shell {
+        max-width: 960px;
+        margin: 0 auto;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+    body.dark-mode .ae-shell {
+        background: #1e293b;
+        border-color: #334155;
+    }
+    .ae-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        background: var(--card-bg, #ffffff);
+    }
+    body.dark-mode .ae-topbar {
+        background: #1e293b;
+        border-bottom-color: #334155;
+    }
+    .ae-topbar-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+    .ae-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 36px;
+        padding: 0.4rem 0.85rem;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .ae-body {
+        padding: 1.5rem;
+    }
+    .ae-batch-box {
+        background: rgba(37, 99, 235, 0.06);
+        border: 1px solid rgba(37, 99, 235, 0.22);
+        border-left: 4px solid var(--primary-color, #2563eb);
+        padding: 1.05rem 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1.4rem;
+    }
+    .ae-batch-box h4 {
+        margin: 0 0 0.65rem;
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: var(--primary-color, #2563eb);
+    }
+    .ae-batch-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem 1rem;
+        font-size: 0.86rem;
+    }
+    .ae-section-title {
+        margin: 1.5rem 0 0.9rem;
+        padding-bottom: 0.45rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+    body.dark-mode .ae-section-title {
+        border-bottom-color: #334155;
+    }
+    .ae-body .form-control {
+        min-height: 44px;
+        padding: 0.58rem 0.88rem;
+        border-radius: 10px;
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+        font-size: 0.88rem;
+    }
+    .ae-file-picker {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 46px;
+        padding: 0.45rem 0.8rem;
+        border: 1.5px dashed var(--border-color, #cbd5e1);
+        border-radius: 10px;
+        background: var(--light-bg, #f8fafc);
+        cursor: pointer;
+    }
+    body.dark-mode .ae-file-picker {
+        background: #0f172a;
+        border-color: #334155;
+    }
+    .ae-file-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 0.72rem;
+        border-radius: 7px;
+        background: rgba(37, 99, 235, 0.12);
+        color: var(--primary-color, #2563eb);
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .ae-file-name {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .ae-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.65rem;
+        margin-top: 1.65rem;
+        padding-top: 1.15rem;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+    }
+    body.dark-mode .ae-actions {
+        border-top-color: #334155;
+    }
+    .ae-actions .btn {
+        min-height: 44px;
+        padding: 0.55rem 1.25rem;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .ae-shell {
+            border-radius: 12px;
+        }
+        .ae-topbar {
+            padding: 0.85rem 1rem !important;
+            flex-direction: row !important;
+            align-items: center !important;
+        }
+        .ae-topbar-title {
+            display: block !important;
+            font-size: 0.96rem !important;
+        }
+        .ae-back-btn {
+            width: auto !important;
+            padding: 0.34rem 0.7rem !important;
+            font-size: 0.76rem !important;
+            min-height: 34px !important;
+        }
+        .ae-body {
+            padding: 1rem;
+        }
+        .ae-batch-grid,
+        .ae-body .form-row {
+            grid-template-columns: 1fr !important;
+        }
+        .ae-dynamic-field {
+            width: 100% !important;
+            padding-right: 0 !important;
+        }
+        .ae-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+        .ae-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+@endpush
 
 @section('content')
 @php
-$backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_id]);
+    $backUrl = route('assets-inv.show', $asset);
 @endphp
 
-<div class="data-table-container" style="margin-top: 2rem;">
-    <div class="table-header">
-        <h3 class="table-title">Formulir Edit Unit Aset</h3>
-        <a href="{{ $backUrl }}" class="btn btn-secondary">← Kembali</a>
+<div class="ae-shell">
+    <div class="ae-topbar">
+        <h3 class="ae-topbar-title">Formulir Edit Unit Aset</h3>
+        <a href="{{ $backUrl }}" class="btn btn-secondary ae-back-btn">&larr; Kembali</a>
     </div>
 
     @if ($errors->any())
-    <div
-        style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 8px; padding: 1rem; margin: 1rem 2rem; color: #991b1b;">
-        <ul style="margin: 0; padding-left: 1.5rem;">
-            @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
+        <div class="alert alert-error" style="margin: 1rem 1.25rem 0;">
+            <ul style="margin: 0; padding-left: 1.25rem;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
-    <div style="padding: 2rem;">
+    <div class="ae-body">
         <form action="{{ route('assets-inv.update', $asset) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
-            {{-- INFORMASI BATCH (READ ONLY) --}}
-            <div
-                style="background: #eff6ff; border: 1px solid #bfdbfe; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h4 style="margin: 0 0 0.5rem; color: #1e40af;">Informasi Batch / Model Aset (Hanya Baca)</h4>
-                <p style="margin: 0 0 0.25rem;"><strong>Nama Model:</strong> {{ $asset->batch->name }}</p>
-                <p style="margin: 0 0 0.25rem;"><strong>Merek / Tipe:</strong> {{ $asset->batch->brand }}
-                    {{ $asset->batch->model }}
-                </p>
-                <p style="margin: 0 0 0.25rem;"><strong>Harga Satuan:</strong> Rp
-                    {{ number_format($asset->batch->price, 0, ',', '.') }}
-                </p>
-                <p style="margin: 0;"><strong>Tanggal Pembelian:</strong>
-                    {{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : '-' }}
-                </p>
+            {{-- Informasi Batch / Model Aset (Hanya Baca) --}}
+            <div class="ae-batch-box">
+                <h4>Informasi Batch / Model Aset (Hanya Baca)</h4>
+                <div class="ae-batch-grid">
+                    <div><span style="color: var(--text-secondary); font-size: 0.76rem;">Nama Model</span><br><strong>{{ $asset->batch->name }}</strong></div>
+                    <div><span style="color: var(--text-secondary); font-size: 0.76rem;">Merek / Tipe</span><br><strong>{{ trim(($asset->batch->brand ?? '') . ' ' . ($asset->batch->model ?? '')) ?: '-' }}</strong></div>
+                    <div><span style="color: var(--text-secondary); font-size: 0.76rem;">Harga Satuan</span><br><strong>{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</strong></div>
+                    <div><span style="color: var(--text-secondary); font-size: 0.76rem;">Tanggal Pembelian</span><br><strong>{{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : '-' }}</strong></div>
+                </div>
             </div>
 
             <div class="form-group">
                 <label>Label Aset Kampus</label>
-                <input type="text" class="form-control" value="{{ $asset->asset_id }}" disabled
-                    style="font-family: monospace; background: var(--light-bg);">
+                <input type="text" class="form-control" value="{{ $asset->asset_id }}" disabled style="font-weight: 700; background: var(--light-bg);">
             </div>
 
-            {{-- 🔥 WADAH UNTUK FIELD DINAMIS UNIT 🔥 --}}
             <div class="form-row">
                 <div class="form-group">
-                    <label for="legacy_code">Kode Inventaris Lama / Referensi <small style="font-weight: normal; color: var(--text-secondary);">(kode dokumen/spreadsheet sebelumnya)</small></label>
+                    <label for="legacy_code">Kode Inventaris Lama / Referensi <small style="font-weight: normal; color: var(--text-secondary);">(opsional)</small></label>
                     <input type="text" id="legacy_code" name="legacy_code" class="form-control"
                         placeholder="Contoh: 2024/TI/DESKTOP/001"
                         value="{{ old('legacy_code', $asset->legacy_code) }}">
                 </div>
                 <div class="form-group" id="serialNumberGroup">
-                    <label for="serial_number">Nomor Seri Pabrik (S/N) <small style="font-weight: normal; color: var(--text-secondary);">(opsional, khusus serial number perangkat)</small></label>
+                    <label for="serial_number">Nomor Seri Pabrik (S/N) <small style="font-weight: normal; color: var(--text-secondary);">(opsional)</small></label>
                     <input type="text" id="serial_number" name="serial_number" class="form-control"
-                        placeholder="Kosongkan jika perangkat tidak memiliki S/N pabrik"
+                        placeholder="Kosongkan jika tidak memiliki S/N"
                         value="{{ old('serial_number', $asset->serial_number) }}">
                 </div>
                 <div class="form-group">
-                    <label for="condition">Kondisi <span style="color: red;">*</span></label>
+                    <label for="condition">Kondisi <span style="color: #dc2626;">*</span></label>
                     <select id="condition" name="condition" class="form-control" required>
-                        <option value="Baik" {{ old('condition', $asset->condition) === 'Baik' ? 'selected' : '' }}>
-                            Baik</option>
-                        <option value="Rusak Ringan"
-                            {{ old('condition', $asset->condition) === 'Rusak Ringan' ? 'selected' : '' }}>Rusak Ringan
-                        </option>
-                        <option value="Rusak Berat"
-                            {{ old('condition', $asset->condition) === 'Rusak Berat' ? 'selected' : '' }}>Rusak Berat
-                        </option>
+                        <option value="Baik" {{ old('condition', $asset->condition) === 'Baik' ? 'selected' : '' }}>Baik</option>
+                        <option value="Rusak Ringan" {{ old('condition', $asset->condition) === 'Rusak Ringan' ? 'selected' : '' }}>Rusak Ringan</option>
+                        <option value="Rusak Berat" {{ old('condition', $asset->condition) === 'Rusak Berat' ? 'selected' : '' }}>Rusak Berat</option>
                     </select>
                 </div>
             </div>
 
+            {{-- Wadah Field Dinamis Unit --}}
             <div class="form-row" id="dynamicUnitFields"
-                style="display: none; background: #f8fafc; border: 1px dashed #cbd5e1; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
-                <h4 style="width: 100%; margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: #1e293b;">âš™ï¸
-                    Spesifikasi Tambahan</h4>
+                style="display: none; flex-wrap: wrap; background: var(--light-bg, #f8fafc); border: 1px dashed var(--border-color, #cbd5e1); padding: 1rem; border-radius: 10px; margin-bottom: 1.25rem;">
+                <h4 style="width: 100%; margin-top: 0; margin-bottom: 0.85rem; font-size: 0.94rem; color: var(--text-primary);">Spesifikasi Tambahan</h4>
             </div>
 
             <div class="form-group">
@@ -92,283 +262,245 @@ $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_i
                 <select id="penanggung_jawab_id" name="penanggung_jawab_id" class="form-control">
                     <option value="">-- Tidak ditentukan --</option>
                     @foreach ($usersByLevel as $level => $usersInLevel)
-                    <optgroup label="{{ $level }}">
-                        @foreach ($usersInLevel as $u)
-                        <option value="{{ $u->id }}"
-                            {{ old('penanggung_jawab_id', $asset->penanggung_jawab_id) == $u->id ? 'selected' : '' }}>
-                            {{ $u->name }}
-                        </option>
-                        @endforeach
-                    </optgroup>
+                        <optgroup label="{{ $level }}">
+                            @foreach ($usersInLevel as $u)
+                                <option value="{{ $u->id }}" {{ old('penanggung_jawab_id', $asset->penanggung_jawab_id) == $u->id ? 'selected' : '' }}>
+                                    {{ $u->name }}
+                                </option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </select>
             </div>
 
-            <hr style="margin: 1.5rem 0;">
-            <h4 style="margin-bottom: 1rem;">Lokasi Penempatan</h4>
-
+            <h4 class="ae-section-title">Lokasi Penempatan</h4>
             <div class="form-row">
                 <div class="form-group">
-                    <label for="kategori">Kategori <span style="color: red;">*</span></label>
-                    <select id="kategori" class="form-control" required onchange="updateUnitOptions()">
-                        <option value="">Pilih Kategori</option>
+                    <label for="kategori">Kategori <span style="color: #dc2626;">*</span></label>
+                    <select id="kategori" class="form-control" onchange="updateUnitOptions()" required>
+                        <option value="">-- Pilih Kategori --</option>
                         @foreach ($units->pluck('category')->unique() as $cat)
-                        <option value="{{ $cat }}"
-                            {{ $asset->unit && $asset->unit->category === $cat ? 'selected' : '' }}>
-                            {{ $cat }}
-                        </option>
+                            <option value="{{ $cat }}" {{ $asset->unit && $asset->unit->category === $cat ? 'selected' : '' }}>
+                                {{ $cat }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
+
                 <div class="form-group">
-                    <label for="unit_id">Unit <span style="color: red;">*</span></label>
-                    <select id="unit_id" name="unit_id" class="form-control" required disabled
-                        onchange="updateLocationOptions()">
+                    <label for="unit_id">Unit <span style="color: #dc2626;">*</span></label>
+                    <select id="unit_id" name="unit_id" class="form-control" onchange="updateLocationOptions()" disabled required>
                         <option value="">-- Pilih Kategori dulu --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location_id">Lokasi Spesifik</label>
+                    <select id="location_id" name="location_id" class="form-control" disabled>
+                        <option value="">-- Pilih Unit dulu --</option>
                     </select>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="location_id">Lokasi Spesifik</label>
-                <select id="location_id" name="location_id" class="form-control" disabled>
-                    <option value="">-- Pilih Unit dulu --</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label id="location_detail_label" for="location_detail">Detail Penempatan</label>
+                <label for="location_detail" id="location_detail_label">Detail Penempatan</label>
                 <input type="text" id="location_detail" name="location_detail" class="form-control"
                     value="{{ old('location_detail', $asset->location_detail) }}">
-                <small class="form-text" id="location_detail_hint">(opsional, mis. "di dalam lemari")</small>
+                <small id="location_detail_hint" style="color: var(--text-secondary);">(opsional, mis. "di dalam lemari")</small>
             </div>
-
-            <hr style="margin: 1.5rem 0;">
-            <h4 style="margin-bottom: 1rem;">Gambar Fisik Unit</h4>
 
             <div class="form-group">
+                <label for="image">Gambar Fisik Unit</label>
+                <label for="image" class="ae-file-picker">
+                    <span class="ae-file-btn">Pilih Foto</span>
+                    <span id="aeImageFileName" class="ae-file-name">Belum ada foto baru dipilih</span>
+                </label>
+                <input type="file" id="image" name="image" class="form-control" accept="image/*" onchange="previewImage(this)" style="display:none;">
                 @if ($asset->image)
-                <div style="margin-bottom: 1rem;">
-                    <img src="{{ $asset->image_url }}" style="max-width: 200px; border-radius: 8px;">
-                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.5rem;">Gambar saat
-                        ini</p>
-                </div>
+                    <div style="margin-top: 0.65rem;">
+                        <img src="{{ Storage::url($asset->image) }}" alt="Gambar fisik saat ini" style="max-width: 180px; border-radius: 10px; border: 1px solid var(--border-color);">
+                        <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 0.25rem;">Gambar fisik saat ini</div>
+                    </div>
                 @endif
-                <input type="file" id="image" name="image" class="form-control" accept="image/*"
-                    onchange="previewImage(this)">
-                <div class="image-preview" id="imagePreview"></div>
+                <div id="imagePreview"></div>
             </div>
 
-            <div class="btn-group" style="margin-top: 1rem;">
+            <div class="ae-actions">
                 <a href="{{ $backUrl }}" class="btn btn-secondary">Batal</a>
-                <button type="submit" class="btn btn-success">Update Data Unit</button>
+                <button type="submit" class="btn btn-primary">Update Data Unit</button>
             </div>
         </form>
     </div>
 </div>
 
-<script id="unitsData" type="application/json">
-    @json($unitsForJs)
-</script>
+<script type="application/json" id="unitsData">@json($unitsForJs)</script>
 <script>
-    window.assetSchemas = {
-        !!json_encode($schemas) !!
-    };
-    window.currentAssetTypeId = {{ $asset -> batch -> asset_type_id }};
-    window.currentUnitData = {
-        !!json_encode($asset -> unit_data ?? (object)[]) !!
-    };
+    window.assetSchemas = @json($schemas ?? []);
+    window.currentAssetTypeId = @json($asset->batch->asset_type_id ?? null);
+    window.currentUnitData = @json($asset->unit_data ?? (object) []);
 </script>
 @endsection
 
 @push('scripts')
 <script>
-    const allUnits = JSON.parse(document.getElementById('unitsData').textContent);
-    const initialUnitId = {{ $asset -> unit_id ?? 'null' }};
-    const initialLocationId = {{ $asset -> location_id ?? 'null' }};
-    const initialCategory = @json($asset -> unit -> category ?? '');
+const allUnits = JSON.parse(document.getElementById('unitsData')?.textContent || '[]');
+const initialUnitId = @json($asset->unit_id);
+const initialLocationId = @json($asset->location_id);
+const initialCategory = @json($asset->unit->category ?? '');
 
-    // --- LOGIKA LOKASI (SAMA SEPERTI SEBELUMNYA) ---
-    function updateUnitOptions() {
-        const kategori = document.getElementById('kategori').value;
-        const unitSelect = document.getElementById('unit_id');
-        const locationSelect = document.getElementById('location_id');
+function updateUnitOptions() {
+    const kategori = document.getElementById('kategori').value;
+    const unitSelect = document.getElementById('unit_id');
+    const locationSelect = document.getElementById('location_id');
+    unitSelect.innerHTML = '<option value="">-- Pilih Unit --</option>';
+    locationSelect.innerHTML = '<option value="">-- Pilih Unit dulu --</option>';
+    locationSelect.disabled = true;
 
-        unitSelect.innerHTML = '<option value="">Pilih Unit</option>';
-        locationSelect.innerHTML = '<option value="">-- Pilih Unit dulu --</option>';
-        locationSelect.disabled = true;
-
-        if (!kategori) {
-            unitSelect.disabled = true;
-            unitSelect.innerHTML = '<option value="">-- Pilih Kategori dulu --</option>';
-            return;
-        }
-
-        allUnits.filter(u => u.category === kategori).forEach(u => {
-            const opt = document.createElement('option');
-            opt.value = u.id;
-            opt.textContent = u.name;
-            unitSelect.appendChild(opt);
-        });
-        unitSelect.disabled = false;
-
-        if (initialUnitId) {
-            const matchingUnit = allUnits.find(u => u.id === initialUnitId && u.category === kategori);
-            if (matchingUnit) {
-                unitSelect.value = initialUnitId;
-                updateLocationOptions();
-            }
-        }
+    if (!kategori) {
+        unitSelect.disabled = true;
+        unitSelect.innerHTML = '<option value="">-- Pilih Kategori dulu --</option>';
+        return;
     }
 
-    function updateLocationOptions() {
-        const unitId = parseInt(document.getElementById('unit_id').value);
-        const locationSelect = document.getElementById('location_id');
-        const locationDetail = document.getElementById('location_detail');
-        const detailLabel = document.getElementById('location_detail_label');
-        const hint = document.getElementById('location_detail_hint');
-
-        locationSelect.innerHTML = '<option value="">Pilih Lokasi</option>';
-
-        if (!unitId) {
-            locationSelect.disabled = true;
-            locationSelect.required = false;
-            return;
-        }
-
-        const unit = allUnits.find(u => u.id === unitId);
-
-        if (!unit || unit.locations.length === 0) {
-            locationSelect.innerHTML = '<option value="">-- Tidak ada lokasi spesifik --</option>';
-            locationSelect.disabled = true;
-            locationDetail.required = true;
-            detailLabel.innerHTML = 'Detail Penempatan <span style="color:red;">*</span>';
-            hint.textContent = '(wajib, unit ini belum punya daftar lokasi spesifik)';
-        } else {
-            unit.locations.forEach(loc => {
-                const opt = document.createElement('option');
-                opt.value = loc.id;
-                opt.textContent = loc.name;
-                locationSelect.appendChild(opt);
-            });
-            locationSelect.disabled = false;
-            locationSelect.required = true;
-            locationDetail.required = false;
-            detailLabel.innerHTML = 'Detail Penempatan';
-            hint.textContent = '(opsional, mis. "di dalam lemari")';
-
-            if (initialLocationId) {
-                const exists = unit.locations.some(l => l.id === initialLocationId);
-                if (exists) {
-                    locationSelect.value = initialLocationId;
-                }
-            }
-        }
-    }
-
-    function previewImage(input) {
-        const preview = document.getElementById('imagePreview');
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.innerHTML =
-                    `<img src="${e.target.result}" style="max-width: 200px; border-radius: 8px; margin-top: 1rem;">`;
-            };
-            reader.readAsDataURL(input.files[0]);
-        } else {
-            preview.innerHTML = '';
-        }
-    }
-
-    // --- LOGIKA FIELD DINAMIS UNIT ---
-    function renderDynamicUnitFields() {
-        const schema = window.assetSchemas[window.currentAssetTypeId] || {};
-        const container = document.getElementById('dynamicUnitFields');
-        const serialGroup = document.getElementById('serialNumberGroup');
-
-        const hideSerial = schema.hide_serial_number ?? schema.hide_general ?? false;
-        const serialRequired = false;
-
-        if (hideSerial) {
-            serialGroup.style.display = 'none';
-            document.getElementById('serial_number').removeAttribute('required');
-        } else {
-            serialGroup.style.display = 'block';
-            const serialInput = document.getElementById('serial_number');
-            if (serialRequired) {
-                serialInput.setAttribute('required', 'required');
-            } else {
-                serialInput.removeAttribute('required');
-            }
-        }
-
-        let hasUnitFields = false;
-        for (const [key, field] of Object.entries(schema)) {
-            if (field.in_unit) {
-                hasUnitFields = true;
-                let val = window.currentUnitData[key] || '';
-                let inputHtml = '';
-
-                if (field.type === 'select') {
-                    let options = `<option value="">-- Pilih --</option>`;
-                    for (const [optVal, optLabel] of Object.entries(field.options)) {
-                        options += `<option value="${optVal}" ${val == optVal ? 'selected' : ''}>${optLabel}</option>`;
-                    }
-                    inputHtml =
-                        `<select name="unit_data[${key}]" class="form-control" ${field.required ? 'required' : ''}>${options}</select>`;
-
-                } else if (field.type === 'file') {
-                    // 🔥 LOGIKA BARU: TAMPILKAN FILE YANG SUDAH ADA 🔥
-                    let existingFilesHtml = '';
-                    if (val) {
-                        existingFilesHtml +=
-                            '<div style="margin-bottom: 0.5rem; padding: 0.5rem; background: #f1f5f9; border-radius: 6px; font-size: 0.85rem;"><strong>File saat ini:</strong><br>';
-                        if (Array.isArray(val)) {
-                            val.forEach((filePath, idx) => {
-                                existingFilesHtml +=
-                                    `<a href="/storage/${filePath}" target="_blank" style="color: #0ea5e9; text-decoration: underline; display: inline-block; margin-right: 10px;">📄 File ${idx + 1}</a>`;
-                            });
-                        } else {
-                            existingFilesHtml +=
-                                `<a href="/storage/${val}" target="_blank" style="color: #0ea5e9; text-decoration: underline;">📄 Lihat File</a>`;
-                        }
-                        existingFilesHtml += '</div>';
-                    }
-
-                    const requiredAttr = (field.required && !val) ? 'required' : '';
-                    inputHtml =
-                        `${existingFilesHtml}<input type="file" name="unit_data[${key}]" class="form-control" accept=".pdf,.jpg,.jpeg,.png" ${requiredAttr}>`;
-
-                } else {
-                    inputHtml =
-                        `<input type="${field.type}" name="unit_data[${key}]" class="form-control" value="${val}" ${field.required ? 'required' : ''}>`;
-                }
-
-                let display = 'block';
-                if (field.show_if) {
-                    display = 'none';
-                    for (const [depKey, allowed] of Object.entries(field.show_if)) {
-                        display = 'block';
-                    }
-                }
-
-                container.innerHTML += `
-                    <div class="form-group conditional-field" style="width: 50%; padding-right: 1rem; box-sizing: border-box; display: ${display};">
-                        <label>${field.label} ${field.required && !val ? '<span style="color:red;">*</span>' : ''}</label>
-                        ${inputHtml}
-                    </div>
-                `;
-            }
-        }
-
-        if (hasUnitFields) container.style.display = 'flex';
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const kategoriSelect = document.getElementById('kategori');
-        if (initialCategory) kategoriSelect.value = initialCategory;
-        updateUnitOptions();
-        renderDynamicUnitFields();
+    allUnits.filter(u => u.category === kategori).forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u.id;
+        opt.textContent = u.name;
+        unitSelect.appendChild(opt);
     });
+    unitSelect.disabled = false;
+
+    if (initialUnitId) {
+        const matchingUnit = allUnits.find(u => u.id === initialUnitId && u.category === kategori);
+        if (matchingUnit) {
+            unitSelect.value = initialUnitId;
+            updateLocationOptions();
+        }
+    }
+}
+
+function updateLocationOptions() {
+    const unitId = parseInt(document.getElementById('unit_id').value, 10);
+    const locationSelect = document.getElementById('location_id');
+    const locationDetail = document.getElementById('location_detail');
+    const detailLabel = document.getElementById('location_detail_label');
+    const hint = document.getElementById('location_detail_hint');
+    locationSelect.innerHTML = '<option value="">-- Pilih Lokasi --</option>';
+
+    if (!unitId) {
+        locationSelect.disabled = true;
+        locationSelect.required = false;
+        return;
+    }
+
+    const unit = allUnits.find(u => u.id === unitId);
+    if (!unit || !Array.isArray(unit.locations) || unit.locations.length === 0) {
+        locationSelect.innerHTML = '<option value="">-- Tidak ada lokasi spesifik --</option>';
+        locationSelect.disabled = true;
+        locationDetail.required = true;
+        detailLabel.innerHTML = 'Detail Penempatan *';
+        hint.textContent = '(wajib, unit ini belum punya daftar lokasi spesifik)';
+    } else {
+        unit.locations.forEach(loc => {
+            const opt = document.createElement('option');
+            opt.value = loc.id;
+            opt.textContent = loc.name;
+            locationSelect.appendChild(opt);
+        });
+        locationSelect.disabled = false;
+        locationSelect.required = true;
+        locationDetail.required = false;
+        detailLabel.innerHTML = 'Detail Penempatan';
+        hint.textContent = '(opsional, mis. "di dalam lemari")';
+        if (initialLocationId) {
+            const exists = unit.locations.some(l => l.id === initialLocationId);
+            if (exists) {
+                locationSelect.value = initialLocationId;
+            }
+        }
+    }
+}
+
+function previewImage(input) {
+    const preview = document.getElementById('imagePreview');
+    const nameLabel = document.getElementById('aeImageFileName');
+    if (input.files && input.files[0]) {
+        if (nameLabel) nameLabel.textContent = input.files[0].name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" style="max-width: 180px; border-radius: 10px; margin-top: 0.75rem; border: 1px solid var(--border-color);">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        if (nameLabel) nameLabel.textContent = 'Belum ada foto baru dipilih';
+        preview.innerHTML = '';
+    }
+}
+
+function renderDynamicUnitFields() {
+    const schemas = window.assetSchemas || {};
+    const schema = schemas[window.currentAssetTypeId] || {};
+    const container = document.getElementById('dynamicUnitFields');
+    const serialGroup = document.getElementById('serialNumberGroup');
+    const hideSerial = schema.hide_serial_number ?? schema.hide_general ?? false;
+
+    if (hideSerial) {
+        serialGroup.style.display = 'none';
+        document.getElementById('serial_number').removeAttribute('required');
+    } else {
+        serialGroup.style.display = 'block';
+        document.getElementById('serial_number').removeAttribute('required');
+    }
+
+    let hasUnitFields = false;
+    for (const [key, field] of Object.entries(schema)) {
+        if (!field || typeof field !== 'object' || !field.in_unit) continue;
+        hasUnitFields = true;
+        const val = (window.currentUnitData && window.currentUnitData[key]) ? window.currentUnitData[key] : '';
+        let inputHtml = '';
+
+        if (field.type === 'select' && field.options) {
+            let options = '<option value="">-- Pilih --</option>';
+            for (const [optVal, optLabel] of Object.entries(field.options)) {
+                options += `<option value="${optVal}" ${val == optVal ? 'selected' : ''}>${optLabel}</option>`;
+            }
+            inputHtml = `<select name="unit_data[${key}]" class="form-control" ${field.required ? 'required' : ''}>${options}</select>`;
+        } else if (field.type === 'file') {
+            let existingFilesHtml = '';
+            if (val) {
+                existingFilesHtml += '<div style="margin-bottom: 0.35rem; font-size: 0.78rem;">File saat ini: ';
+                if (Array.isArray(val)) {
+                    val.forEach((filePath, idx) => {
+                        existingFilesHtml += `<a href="/storage/${filePath}" target="_blank" style="color: #0ea5e9; text-decoration: underline; display: inline-block; margin-right: 10px;">File ${idx + 1}</a>`;
+                    });
+                } else {
+                    existingFilesHtml += `<a href="/storage/${val}" target="_blank" style="color: #0ea5e9; text-decoration: underline;">Lihat File</a>`;
+                }
+                existingFilesHtml += '</div>';
+            }
+            const requiredAttr = (field.required && !val) ? 'required' : '';
+            inputHtml = `${existingFilesHtml}<input type="file" name="unit_data[${key}]" class="form-control" accept=".pdf,.jpg,.jpeg,.png" ${requiredAttr}>`;
+        } else {
+            const safeVal = String(val).replace(/"/g, '&quot;');
+            inputHtml = `<input type="${field.type || 'text'}" name="unit_data[${key}]" class="form-control" value="${safeVal}" ${field.required ? 'required' : ''}>`;
+        }
+
+        const reqMark = (field.required && !val) ? ' <span style="color: #dc2626;">*</span>' : '';
+        container.innerHTML += `
+            <div class="form-group ae-dynamic-field" style="flex: 1 1 260px; min-width: 0;">
+                <label>${field.label || key}${reqMark}</label>
+                ${inputHtml}
+            </div>
+        `;
+    }
+    if (hasUnitFields) container.style.display = 'flex';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const kategoriSelect = document.getElementById('kategori');
+    if (initialCategory) kategoriSelect.value = initialCategory;
+    updateUnitOptions();
+    renderDynamicUnitFields();
+});
 </script>
 @endpush

@@ -205,5 +205,27 @@
         .report-header-print{display:block!important;text-align:center;margin:0 0 6mm;padding:0 0 3mm;border-bottom:2px double #333}.print-only{display:block!important}.print-letterhead{width:auto;max-width:100%;max-height:24mm;object-fit:contain}.print-letterhead.print-image-unavailable{display:none!important}.report-header-print h1{font-size:11pt;margin:2mm}.report-header-print h2{font-size:10pt}.report-context{margin:0 0 4mm;padding:2mm;border:0;border-bottom:1px solid #555;border-radius:0;background:#fff!important}.report-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin:0 0 4mm}.report-stat{box-shadow:none;border:1px solid #777;border-radius:0;padding:2mm;background:#fff!important}.report-stat span{font-size:7pt}.report-stat strong{font-size:9pt}.asset-pdf-options{display:none!important}
         .data-table-container{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:#fff!important}.table-wrapper{width:100%!important;max-width:none!important;overflow:visible!important}.data-table{width:100%!important;max-width:none!important;table-layout:fixed!important;font-size:7pt!important;border-collapse:collapse!important}.data-table th,.data-table td{font-size:7pt!important;padding:2px!important;overflow-wrap:break-word!important;word-break:normal!important}.data-table thead{display:table-header-group}.data-table tr{break-inside:avoid;page-break-inside:avoid}.closing-summary{break-inside:avoid;page-break-inside:avoid;background:#fff!important}.financial-table{max-width:none!important}
     }
+body.dark-mode .report-context,
+body.dark-mode .asset-pdf-options,
+body.dark-mode .closing-summary {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+body.dark-mode .report-stat {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+}
+body.dark-mode .report-stat span { color: #94a3b8 !important; }
+body.dark-mode .report-stat strong { color: #f8fafc !important; }
+body.dark-mode .data-table th {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+}
+body.dark-mode .data-table td {
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
 </style>
 @endpush

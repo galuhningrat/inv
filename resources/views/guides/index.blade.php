@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Peta Alur Operasional SINADAS')
-@section('page-title', 'Peta Alur Operasional')
+@section('title', 'Flowchart & Panduan Alur Sistem')
+@section('page-title', 'Flowchart Alur Sistem')
 
 @push('styles')
 <style>
-    .sg-page {
-        max-width: 1180px;
+    .fc-page {
+        max-width: 1220px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1.15rem;
     }
-    .sg-header {
+    .fc-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -20,462 +20,498 @@
         gap: 0.85rem;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 16px;
-        padding: 1.2rem 1.45rem;
+        border-radius: 14px;
+        padding: 1.15rem 1.4rem;
     }
-    body.dark-mode .sg-header {
+    body.dark-mode .fc-header {
         background: #1e293b;
         border-color: #334155;
     }
-    .sg-header h2 {
+    .fc-header h2 {
         margin: 0;
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-weight: 800;
         color: var(--text-primary);
     }
-    .sg-header p {
-        margin: 0.22rem 0 0;
+    .fc-header p {
+        margin: 0.2rem 0 0;
         font-size: 0.84rem;
         color: var(--text-secondary);
     }
-    .sg-role-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        padding: 0.48rem 0.9rem;
+    .fc-role-badge {
+        padding: 0.45rem 0.9rem;
         border-radius: 999px;
-        background: rgba(22, 163, 74, 0.12);
-        border: 1px solid rgba(22, 163, 74, 0.3);
-        color: #15803d;
+        background: rgba(37, 99, 235, 0.1);
+        border: 1px solid rgba(37, 99, 235, 0.25);
+        color: var(--primary-color, #2563eb);
         font-size: 0.8rem;
         font-weight: 700;
     }
-    body.dark-mode .sg-role-pill {
-        color: #86efac;
+    body.dark-mode .fc-role-badge {
+        color: #93c5fd;
     }
 
-    .sg-tabs {
+    .fc-tabs {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.5rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.45rem;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 14px;
-        padding: 0.45rem;
+        border-radius: 12px;
+        padding: 0.4rem;
     }
-    body.dark-mode .sg-tabs {
+    body.dark-mode .fc-tabs {
         background: #1e293b;
         border-color: #334155;
     }
-    .sg-tab {
-        min-height: 44px;
+    .fc-tab {
+        min-height: 42px;
         border: none;
-        border-radius: 10px;
+        border-radius: 9px;
         background: transparent;
         color: var(--text-secondary);
         font-family: inherit;
-        font-size: 0.85rem;
-        font-weight: 800;
+        font-size: 0.82rem;
+        font-weight: 700;
         cursor: pointer;
-        transition: all 0.16s ease;
+        transition: all 0.15s ease;
     }
-    .sg-tab.is-active {
+    .fc-tab:hover {
+        background: var(--light-bg, #f1f5f9);
+        color: var(--text-primary);
+    }
+    body.dark-mode .fc-tab:hover {
+        background: #0f172a;
+    }
+    .fc-tab.is-active {
         background: var(--primary-color, #2563eb);
         color: #ffffff;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
     }
 
-    .sg-story-list {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-    }
-    .sg-scene-card {
-        display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    .fc-board {
         background: var(--card-bg, #ffffff);
-        border: 1.5px solid var(--border-color, #e2e8f0);
-        border-radius: 18px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
-        opacity: 0.55;
-        transform: translateY(22px) scale(0.985);
-        transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .sg-scene-card.is-in-view {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-    body.dark-mode .sg-scene-card {
+    body.dark-mode .fc-board {
         background: #1e293b;
         border-color: #334155;
     }
-    .sg-scene-card.is-mine {
-        border-color: #16a34a;
-        box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.16), 0 10px 28px rgba(15, 23, 42, 0.08);
-    }
-    .sg-scene-card:nth-child(even) .sg-media-pane {
-        order: 2;
-    }
-
-    .sg-media-pane {
-        position: relative;
-        overflow: hidden;
-        min-height: 270px;
-        background: #f8fafc;
-    }
-    body.dark-mode .sg-media-pane {
-        background: #0f172a;
-    }
-    .sg-media-pane img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transform: scale(1.04);
-        transition: transform 0.7s ease;
-    }
-    .sg-scene-card.is-in-view .sg-media-pane img {
-        transform: scale(1);
-    }
-    .sg-step-floating {
-        position: absolute;
-        top: 0.85rem;
-        left: 0.85rem;
-        background: rgba(15, 23, 42, 0.82);
-        color: #ffffff;
-        backdrop-filter: blur(8px);
-        padding: 0.32rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.74rem;
-        font-weight: 800;
-        letter-spacing: 0.03em;
-    }
-    .sg-mine-floating {
-        position: absolute;
-        top: 0.85rem;
-        right: 0.85rem;
-        background: #16a34a;
-        color: #ffffff;
-        padding: 0.32rem 0.75rem;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
-    }
-
-    .sg-copy-pane {
-        padding: 1.5rem 1.65rem;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-    .sg-actor-tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        font-size: 0.75rem;
-        font-weight: 800;
-        color: var(--primary-color, #2563eb);
-        background: rgba(37, 99, 235, 0.1);
-        padding: 0.26rem 0.7rem;
-        border-radius: 999px;
-        width: fit-content;
-        margin-bottom: 0.55rem;
-    }
-    body.dark-mode .sg-actor-tag {
-        color: #93c5fd;
-    }
-    .sg-copy-pane h3 {
-        margin: 0 0 0.45rem;
-        font-size: 1.16rem;
-        font-weight: 800;
-        color: var(--text-primary);
-        line-height: 1.3;
-    }
-    .sg-copy-pane p {
-        margin: 0;
-        font-size: 0.86rem;
-        color: var(--text-secondary);
-        line-height: 1.58;
-    }
-    .sg-meta-strip {
+    .fc-toolbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.65rem;
-        padding-top: 0.9rem;
-        border-top: 1px dashed var(--border-color, #cbd5e1);
+        gap: 0.6rem;
+        padding: 0.85rem 1.25rem;
+        background: var(--light-bg, #f8fafc);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
     }
-    body.dark-mode .sg-meta-strip {
+    body.dark-mode .fc-toolbar {
+        background: #0f172a;
+        border-bottom-color: #334155;
+    }
+    .fc-toolbar-title {
+        font-size: 0.94rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+    .fc-zoom-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .fc-zoom-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 0.65rem;
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 8px;
+        background: var(--card-bg, #ffffff);
+        color: var(--text-primary);
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+    body.dark-mode .fc-zoom-btn {
+        background: #1e293b;
+        border-color: #334155;
+        color: #f8fafc;
+    }
+
+    .fc-viewport {
+        width: 100%;
+        overflow: auto;
+        padding: 1.5rem;
+        background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+        background-size: 16px 16px;
+        min-height: 460px;
+    }
+    .fc-diagram-stage {
+        transform-origin: top left;
+        transition: transform 0.15s ease;
+        display: inline-block;
+        min-width: 100%;
+    }
+    .fc-diagram-stage svg {
+        max-width: none !important;
+        height: auto;
+    }
+
+    .fc-notes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 0.85rem;
+        padding: 1.15rem 1.25rem;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+        background: var(--light-bg, #f8fafc);
+    }
+    body.dark-mode .fc-notes-grid {
+        background: #0f172a;
         border-top-color: #334155;
     }
-    .sg-status-pill {
-        font-family: monospace;
-        font-size: 0.76rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        background: var(--light-bg, #f1f5f9);
-        padding: 0.28rem 0.65rem;
-        border-radius: 7px;
+    .fc-note-card {
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
     }
-    body.dark-mode .sg-status-pill {
-        background: #0f172a;
-        color: #cbd5e1;
+    body.dark-mode .fc-note-card {
+        background: #1e293b;
+        border-color: #334155;
+    }
+    .fc-note-card strong {
+        display: block;
+        font-size: 0.84rem;
+        color: var(--primary-color, #2563eb);
+        margin-bottom: 0.25rem;
+    }
+    body.dark-mode .fc-note-card strong {
+        color: #93c5fd;
+    }
+    .fc-note-card p {
+        margin: 0;
+        font-size: 0.79rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
     }
 
     @media (max-width: 768px) {
-        .sg-tabs {
-            grid-template-columns: 1fr;
+        .fc-tabs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .sg-scene-card {
-            grid-template-columns: 1fr;
-        }
-        .sg-scene-card:nth-child(even) .sg-media-pane {
-            order: 0;
-        }
-        .sg-media-pane {
-            min-height: 205px;
-        }
-        .sg-copy-pane {
-            padding: 1.15rem;
-        }
-        .sg-meta-strip .btn {
-            width: 100%;
-            justify-content: center;
+        .fc-viewport {
+            padding: 1rem;
+            min-height: 360px;
         }
     }
 </style>
 @endpush
 
 @section('content')
-@php
-    $role = auth()->user()->level;
-    $isMine = fn (array $roles) => in_array($role, array_merge(['Admin'], $roles), true);
-
-    $tracks = [
-        'borrowing' => [
-            [
-                'step' => 'TAHAP 01 / 04',
-                'img' => asset('guide-assets/assets/scenes/borrowing-01-mid.webp'),
-                'actor' => 'Peminjam (Mahasiswa / Dosen / Staff)',
-                'title' => 'Pengajuan Peminjaman Alat & Ruangan',
-                'desc' => 'Peminjam memilih aset atau ruangan laboratorium yang tersedia, mengisi tanggal pinjam, tanggal kembali, serta keperluan penggunaan.',
-                'status' => 'Menunggu Persetujuan Kalab/Aslab',
-                'roles' => ['Mahasiswa', 'Dosen', 'Staff', 'Karyawan', 'Kalab', 'Aslab'],
-                'url' => route('borrowings.create'),
-                'cta' => 'Buat Peminjaman',
-            ],
-            [
-                'step' => 'TAHAP 02 / 04',
-                'img' => asset('guide-assets/assets/scenes/borrowing-02-mid.webp'),
-                'actor' => 'Kalab / Aslab Unit Pemilik',
-                'title' => 'Verifikasi & Persetujuan Langsung Unit Lab',
-                'desc' => 'Kalab atau Aslab unit pemilik memeriksa ketersediaan jadwal dan langsung menyetujui permohonan lab tanpa perlu melewati Sarpras maupun Ketua STTI.',
-                'status' => 'Status: Disetujui',
-                'roles' => ['Kalab', 'Aslab'],
-                'url' => route('borrowings.index'),
-                'cta' => 'Kelola Peminjaman',
-            ],
-            [
-                'step' => 'TAHAP 03 / 04',
-                'img' => asset('guide-assets/assets/scenes/borrowing-03-mid.webp'),
-                'actor' => 'Aslab / Kalab & Peminjam',
-                'title' => 'Serah Terima Fisik & Berita Acara (BAST)',
-                'desc' => 'Petugas memeriksa kondisi awal perangkat saat diserahkan, mengunci status aset menjadi Dipinjam, dan menerbitkan BAST bertanda tangan digital.',
-                'status' => 'Status: Dipinjam',
-                'roles' => ['Kalab', 'Aslab'],
-                'url' => route('borrowings.index'),
-                'cta' => 'Proses Serah Terima',
-            ],
-            [
-                'step' => 'TAHAP 04 / 04',
-                'img' => asset('guide-assets/assets/scenes/warehouse-qr-mid.webp'),
-                'actor' => 'Kalab / Aslab Unit Pemilik',
-                'title' => 'Pengembalian, Inspeksi Kondisi & Pembaruan Stok',
-                'desc' => 'Saat perangkat dikembalikan, petugas mengecek kelengkapan fisik, menerbitkan BA Pengembalian, dan status aset otomatis kembali Tersedia.',
-                'status' => 'Status: Selesai',
-                'roles' => ['Kalab', 'Aslab'],
-                'url' => route('borrowings.index'),
-                'cta' => 'Cek Pengembalian',
-            ],
-        ],
-        'maintenance' => [
-            [
-                'step' => 'TAHAP 01 / 03',
-                'img' => asset('guide-assets/assets/scenes/borrowing-02-mid.webp'),
-                'actor' => 'Unit Pemilik / Pelapor',
-                'title' => 'Pelaporan Kerusakan Reguler atau Insiden Emergensi',
-                'desc' => 'Pelapor mencatat gejala kerusakan atau kronologi insiden darurat beserta bukti foto lapangan agar tiket segera ditindaklanjuti.',
-                'status' => 'Menunggu Verifikasi / Konfirmasi',
-                'roles' => ['Kalab', 'Aslab', 'Dosen', 'Staff'],
-                'url' => route('maintenances.index'),
-                'cta' => 'Buka Pemeliharaan',
-            ],
-            [
-                'step' => 'TAHAP 02 / 03',
-                'img' => asset('guide-assets/assets/scenes/maintenance-03-mid.webp'),
-                'actor' => 'Tim Pemeliharaan / Sarpras',
-                'title' => 'Penanganan Teknis & Input Rincian Biaya',
-                'desc' => 'Teknisi internal maupun vendor eksternal memperbaiki perangkat, menginput rincian biaya jasa/komponen, serta mengunggah bukti invoice.',
-                'status' => 'Dalam Penanganan / Proses',
-                'roles' => ['Tim Pemeliharaan', 'Sarpras'],
-                'url' => route('maintenances.index'),
-                'cta' => 'Input Progres & Biaya',
-            ],
-            [
-                'step' => 'TAHAP 03 / 03',
-                'img' => asset('guide-assets/assets/scenes/office-lead-mid.webp'),
-                'actor' => 'Ketua STTI / Sarpras',
-                'title' => 'Review Keputusan & Penerbitan Berita Acara',
-                'desc' => 'Laporan insiden emergensi ditinjau Ketua STTI untuk keputusan akhir, tiket ditutup Selesai, dan kondisi aset otomatis diperbarui.',
-                'status' => 'Status: Selesai',
-                'roles' => ['Rektor', 'Sarpras'],
-                'url' => route('maintenances.index'),
-                'cta' => 'Tinjau Laporan',
-            ],
-        ],
-        'requests' => [
-            [
-                'step' => 'TAHAP 01 / 05',
-                'img' => asset('guide-assets/assets/scenes/borrowing-01-mid.webp'),
-                'actor' => 'Unit / Pengaju',
-                'title' => 'Penyusunan Usulan Pengadaan Aset atau Jasa',
-                'desc' => 'Unit mengajukan daftar kebutuhan aset fisik atau jasa lengkap dengan spesifikasi teknis, kuantitas, dan estimasi harga.',
-                'status' => 'Status: Pending',
-                'roles' => ['Kalab', 'Aslab', 'Dosen', 'Staff'],
-                'url' => route('requests.index'),
-                'cta' => 'Buka Pengajuan',
-            ],
-            [
-                'step' => 'TAHAP 02 / 05',
-                'img' => asset('guide-assets/assets/scenes/borrowing-02-mid.webp'),
-                'actor' => 'Sarpras',
-                'title' => 'Verifikasi Spesifikasi & Ketersediaan',
-                'desc' => 'Sarpras memeriksa kelengkapan dokumen usulan serta memastikan barang belum tersedia di gudang sebelum diteruskan ke pimpinan.',
-                'status' => 'Status: Diverifikasi',
-                'roles' => ['Sarpras'],
-                'url' => route('requests.index'),
-                'cta' => 'Verifikasi Usulan',
-            ],
-            [
-                'step' => 'TAHAP 03 / 05',
-                'img' => asset('guide-assets/assets/scenes/office-lead-mid.webp'),
-                'actor' => 'Ketua STTI (Rektor)',
-                'title' => 'Persetujuan Anggaran oleh Ketua STTI',
-                'desc' => 'Ketua STTI meninjau urgensi kebutuhan unit dan memberikan persetujuan resmi atas pengajuan pengadaan.',
-                'status' => 'Status: Disetujui',
-                'roles' => ['Rektor'],
-                'url' => route('requests.index'),
-                'cta' => 'Tinjau Pengajuan',
-            ],
-            [
-                'step' => 'TAHAP 04 / 05',
-                'img' => asset('guide-assets/assets/scenes/finance-04-mid.webp'),
-                'actor' => 'Bagian Keuangan',
-                'title' => 'Verifikasi & Pencairan Dana Pengadaan',
-                'desc' => 'Bagian Keuangan memproses dokumen persetujuan dan mencairkan dana pembelian agar pengadaan dapat dieksekusi.',
-                'status' => 'Status: Dana Cair',
-                'roles' => ['Keuangan'],
-                'url' => route('requests.index'),
-                'cta' => 'Proses Keuangan',
-            ],
-            [
-                'step' => 'TAHAP 05 / 05',
-                'img' => asset('guide-assets/assets/scenes/warehouse-qr-mid.webp'),
-                'actor' => 'Sarpras & Unit Pemilik',
-                'title' => 'Penerimaan Barang, Registrasi Aset & Label QR Code',
-                'desc' => 'Barang yang tiba dikonfirmasi masuk ke Master Data Aset dan otomatis diterbitkan label QR Code unik untuk pelacakan.',
-                'status' => 'Diterima &rarr; Selesai',
-                'roles' => ['Sarpras', 'Kalab', 'Aslab'],
-                'url' => route('assets-inv.index'),
-                'cta' => 'Buka Master Data Aset',
-            ],
-        ],
-    ];
-@endphp
-
-<div class="sg-page">
-    <div class="sg-header">
+<div class="fc-page">
+    <div class="fc-header">
         <div>
-            <h2>Peta Alur Operasional Kampus</h2>
-            <p>Gulir halaman ke bawah untuk menelusuri alur kerja tiap tahapan beserta aktor yang bertugas.</p>
+            <h2>Diagram Flowchart &amp; Aturan Operasional SINADAS</h2>
+            <p>Diagram alur kerja komprehensif mencakup jalur normal, titik keputusan, penolakan, hingga tindak lanjut ganti rugi.</p>
         </div>
-        <div class="sg-role-pill">
-            Role Anda: {{ $role }} (Tahapan Wewenang Disorot Hijau)
+        <div class="fc-role-badge">
+            Role Aktif: {{ auth()->user()->level }}
         </div>
     </div>
 
-    <div class="sg-tabs" role="tablist">
-        <button type="button" class="sg-tab is-active" data-sg-tab="borrowing">1. Alur Peminjaman</button>
-        <button type="button" class="sg-tab" data-sg-tab="maintenance">2. Alur Pemeliharaan</button>
-        <button type="button" class="sg-tab" data-sg-tab="requests">3. Alur Pengajuan Baru</button>
+    <div class="fc-tabs" role="tablist">
+        <button type="button" class="fc-tab is-active" data-fc-tab="borrowing">1. Alur Peminjaman</button>
+        <button type="button" class="fc-tab" data-fc-tab="maintenance">2. Pemeliharaan &amp; Emergensi</button>
+        <button type="button" class="fc-tab" data-fc-tab="requests">3. Pengajuan Aset &amp; Jasa</button>
+        <button type="button" class="fc-tab" data-fc-tab="lifecycle">4. Siklus Aset &amp; QR Code</button>
     </div>
 
-    @foreach ($tracks as $trackKey => $steps)
-        <div class="sg-story-list" data-sg-panel="{{ $trackKey }}" style="{{ $loop->first ? 'display: flex;' : 'display: none;' }}">
-            @foreach ($steps as $step)
-                @php $mine = $isMine($step['roles']); @endphp
-                <article class="sg-scene-card {{ $mine ? 'is-mine' : '' }}">
-                    <div class="sg-media-pane">
-                        <img src="{{ $step['img'] }}" alt="{{ $step['title'] }}" loading="lazy">
-                        <span class="sg-step-floating">{{ $step['step'] }}</span>
-                        @if ($mine)
-                            <span class="sg-mine-floating">WEWENANG ANDA</span>
-                        @endif
-                    </div>
-                    <div class="sg-copy-pane">
-                        <div>
-                            <span class="sg-actor-tag">{{ $step['actor'] }}</span>
-                            <h3>{{ $step['title'] }}</h3>
-                            <p>{{ $step['desc'] }}</p>
-                        </div>
-                        <div class="sg-meta-strip">
-                            <span class="sg-status-pill">{!! $step['status'] !!}</span>
-                            <a href="{{ $step['url'] }}" class="btn btn-sm btn-primary">{{ $step['cta'] }} &rarr;</a>
-                        </div>
-                    </div>
-                </article>
-            @endforeach
+    {{-- TAB 1: FLOWCHART PEMINJAMAN --}}
+    <div class="fc-board" data-fc-panel="borrowing">
+        <div class="fc-toolbar">
+            <span class="fc-toolbar-title">Flowchart End-to-End Peminjaman Alat &amp; Ruangan</span>
+            <div class="fc-zoom-controls">
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('borrowing', -0.15)">-</button>
+                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('borrowing')">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('borrowing', 0.15)">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('borrowing')">Full</button>
+                <a href="{{ route('borrowings.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
+            </div>
         </div>
-    @endforeach
+        <div class="fc-viewport" id="viewport-borrowing">
+            <div class="fc-diagram-stage" id="stage-borrowing"></div>
+        </div>
+        <div class="fc-notes-grid">
+            <div class="fc-note-card">
+                <strong>Jalur Cepat Laboratorium</strong>
+                <p>Peminjaman alat/ruang laboratorium langsung diproses oleh <strong>Kalab atau Aslab</strong> unit pemilik tanpa memerlukan verifikasi Sarpras maupun Ketua STTI.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Berita Acara Digital (BAST)</strong>
+                <p>Dokumen <strong>BA Serah Terima</strong> terbit otomatis setelah serah terima fisik dicatat, dan <strong>BA Pengembalian</strong> terbit saat aset dikembalikan.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Penanganan Kerusakan / Hilang</strong>
+                <p>Jika saat inspeksi pengembalian ditemukan kerusakan atau kehilangan, status berubah menjadi <strong>Perlu Tindak Lanjut</strong> hingga proses ganti rugi/perbaikan selesai.</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- TAB 2: FLOWCHART PEMELIHARAAN & EMERGENSI --}}
+    <div class="fc-board" data-fc-panel="maintenance" style="display: none;">
+        <div class="fc-toolbar">
+            <span class="fc-toolbar-title">Flowchart Pemeliharaan Reguler &amp; Insiden Emergensi</span>
+            <div class="fc-zoom-controls">
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('maintenance', -0.15)">-</button>
+                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('maintenance')">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('maintenance', 0.15)">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('maintenance')">Full</button>
+                <a href="{{ route('maintenances.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
+            </div>
+        </div>
+        <div class="fc-viewport" id="viewport-maintenance">
+            <div class="fc-diagram-stage" id="stage-maintenance"></div>
+        </div>
+        <div class="fc-notes-grid">
+            <div class="fc-note-card">
+                <strong>Pemeliharaan Reguler</strong>
+                <p>Diajukan oleh unit/pelapor &rarr; diverifikasi Sarpras/Kalab &rarr; ditangani Tim Pemeliharaan beserta input rincian biaya &rarr; selesai &amp; status aset kembali Tersedia.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Protokol Insiden Emergensi</strong>
+                <p>Wajib melalui Konfirmasi Lapangan Unit &rarr; Aktivasi Respons Darurat Sarpras &rarr; penanganan teknis + invoice &rarr; Keputusan Akhir Ketua STTI.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Kalkulasi Rincian Biaya</strong>
+                <p>Setiap baris item biaya (Jasa, Komponen, Lainnya) dihitung otomatis oleh sistem dan diakumulasi ke total biaya pemeliharaan serta laporan keuangan.</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- TAB 3: FLOWCHART PENGAJUAN ASET & JASA --}}
+    <div class="fc-board" data-fc-panel="requests" style="display: none;">
+        <div class="fc-toolbar">
+            <span class="fc-toolbar-title">Flowchart Pengajuan Pengadaan Aset &amp; Jasa Baru</span>
+            <div class="fc-zoom-controls">
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('requests', -0.15)">-</button>
+                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('requests')">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('requests', 0.15)">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('requests')">Full</button>
+                <a href="{{ route('requests.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
+            </div>
+        </div>
+        <div class="fc-viewport" id="viewport-requests">
+            <div class="fc-diagram-stage" id="stage-requests"></div>
+        </div>
+        <div class="fc-notes-grid">
+            <div class="fc-note-card">
+                <strong>Verifikasi Berjenjang</strong>
+                <p>Usulan unit diperiksa kelengkapan spesifikasinya oleh Sarpras, disahkan oleh Ketua STTI, dan dicairkan anggarannya oleh Bagian Keuangan.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Registrasi Otomatis ke Inventaris</strong>
+                <p>Setelah barang diterima dan dikonfirmasi masuk inventaris, sistem otomatis membuat entri pada Master Data Aset beserta nomor inventaris kampus.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Pelacakan End-to-End</strong>
+                <p>Seluruh proses dapat dilacak melalui kode <code>REQ-...</code> pada fitur pencarian cepat di halaman Riwayat Pengajuan.</p>
+            </div>
+        </div>
+    </div>
+
+    {{-- TAB 4: SIKLUS HIDUP ASET & QR CODE --}}
+    <div class="fc-board" data-fc-panel="lifecycle" style="display: none;">
+        <div class="fc-toolbar">
+            <span class="fc-toolbar-title">Flowchart Siklus Hidup Aset &amp; Keamanan QR Code</span>
+            <div class="fc-zoom-controls">
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('lifecycle', -0.15)">-</button>
+                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('lifecycle')">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('lifecycle', 0.15)">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('lifecycle')">Full</button>
+                <a href="{{ route('assets-inv.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Aset &rarr;</a>
+            </div>
+        </div>
+        <div class="fc-viewport" id="viewport-lifecycle">
+            <div class="fc-diagram-stage" id="stage-lifecycle"></div>
+        </div>
+        <div class="fc-notes-grid">
+            <div class="fc-note-card">
+                <strong>Manajemen QR Terpadu di Detail Aset</strong>
+                <p>Kontrol QR Code (Cetak, Export PDF, Nonaktifkan, Regenerasi Token, dan Hapus) dikelola langsung dari halaman Detail Unit Aset.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Keamanan Token Terenkripsi</strong>
+                <p>Setiap label QR memuat token terenkripsi. Jika label fisik hilang atau rusak, lakukan Regenerasi Token agar QR lama otomatis tidak berlaku.</p>
+            </div>
+            <div class="fc-note-card">
+                <strong>Audit Log Otomatis</strong>
+                <p>Setiap perubahan status aset, peminjaman, pemeliharaan, dan QR Code tercatat otomatis di Log Aktivitas Sistem.</p>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/mermaid.min.js') }}"></script>
 <script>
-(function () {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-in-view');
-            }
-        });
-    }, { threshold: 0.14 });
+const FLOWCHART_DEFS = {
+    borrowing: `flowchart TD
+        A([Peminjam: Mahasiswa / Dosen / Staff]) --> B[Isi Form Peminjaman Alat atau Ruangan]
+        B --> C{Kategori Aset?}
+        C -->|Aset / Ruang Laboratorium| D[Menunggu Persetujuan Kalab / Aslab]
+        C -->|Fasilitas Umum Kampus| E[Menunggu Pemeriksaan Sarpras]
+        E --> F{Lolos Cek Sarpras?}
+        F -->|Ditolak| X1([Status: Ditolak])
+        F -->|Diteruskan| G[Persetujuan Ketua STTI]
+        G -->|Ditolak| X1
+        G -->|Disetujui| H[Status: Disetujui]
+        D -->|Ditolak Kalab/Aslab| X1
+        D -->|Disetujui Kalab/Aslab| H
+        H --> I[Serah Terima Fisik & Cek Kondisi Awal]
+        I --> J[Terbit BA Serah Terima Digital & Status: Dipinjam]
+        J --> K[Masa Peminjaman Berjalan]
+        K --> L[Pengembalian & Inspeksi Kondisi Akhir]
+        L --> M{Kondisi Lengkap & Baik?}
+        M -->|Ya, Baik| N[Terbit BA Pengembalian & Stok Kembali Tersedia]
+        N --> Z1([Status: Selesai])
+        M -->|Rusak / Hilang| O[Status: Perlu Tindak Lanjut]
+        O --> P[Proses Perbaikan / Ganti Rugi]
+        P --> Z1`,
+    maintenance: `flowchart TD
+        A([Pelapor / Unit Pemilik Aset]) --> B[Buat Tiket Pemeliharaan + Kronologi & Foto]
+        B --> C{Jenis Tiket?}
+        C -->|Reguler| D[Status: Menunggu Verifikasi]
+        D --> E{Keputusan Sarpras / Kalab?}
+        E -->|Ditolak| X1([Status: Ditolak])
+        E -->|Diterima| F[Status: Diterima / Dalam Proses]
+        C -->|Emergensi| G[Status: Menunggu Konfirmasi Unit]
+        G --> H[Unit Pemilik Amankan Area & Konfirmasi Lapangan]
+        H --> I[Sarpras Aktivasi Respons Darurat & Tunjuk Teknisi/Vendor]
+        I --> J[Status: Dalam Penanganan]
+        F --> K[Pelaksanaan Perbaikan + Input Rincian Biaya Jasa/Komponen + Invoice]
+        J --> K
+        K --> L{Tipe Tiket?}
+        L -->|Reguler| M[Update Kondisi Akhir Aset -> Tersedia]
+        M --> Z1([Status: Selesai + Berita Acara PDF])
+        L -->|Emergensi| N[Status: Laporan Menunggu Review Ketua STTI]
+        N --> O{Keputusan Ketua STTI}
+        O -->|Disetujui| P[Update Kondisi Aset / Rekomendasi Tindak Lanjut]
+        O -->|Perlu Tindak Lanjut| J
+        P --> Z1`,
+    requests: `flowchart TD
+        A([Unit Kerja / Pengaju]) --> B[Susun Usulan Pengadaan Aset atau Jasa + RAB]
+        B --> C[Status: Pending]
+        C --> D[Pemeriksaan Kelengkapan & Stok oleh Sarpras]
+        D --> E{Hasil Verifikasi Sarpras?}
+        E -->|Ditolak| X1([Status: Ditolak])
+        E -->|Ditangguhkan| H1[Status: Ditangguhkan / Revisi]
+        H1 --> B
+        E -->|Terverifikasi| F[Status: Diverifikasi]
+        F --> G[Tinjauan Urgensi & Anggaran oleh Ketua STTI]
+        G --> I{Keputusan Ketua STTI?}
+        I -->|Ditolak| X1
+        I -->|Disetujui| J[Status: Disetujui]
+        J --> K[Proses Verifikasi & Pencairan Dana oleh Keuangan]
+        K --> L[Status: Dana Cair]
+        L --> M[Pelaksanaan Pembelian / Pekerjaan Jasa]
+        M --> N[Konfirmasi Penerimaan & Kesesuaian Barang]
+        N --> O{Tipe Pengadaan?}
+        O -->|Aset Fisik| P[Registrasi Otomatis ke Master Data Aset + Generate QR Code]
+        O -->|Jasa| Q[Arsip Berita Acara Penyelesaian Jasa]
+        P --> Z1([Status: Selesai])
+        Q --> Z1`,
+    lifecycle: `flowchart LR
+        A([Pengadaan / Input Manual]) --> B[Registrasi Batch & Unit Aset]
+        B --> C[Generate Token Terenkripsi & QR Code]
+        C --> D[Cetak / Export PDF Label QR & Tempel pada Fisik]
+        D --> E[Status Aset: Tersedia]
+        E --> F{Aktivitas Operasional}
+        F -->|Dipinjam| G[Status: Dipinjam -> Kembali -> Tersedia]
+        F -->|Pemindaian QR| H[Verifikasi Identitas & Riwayat Unit Real-Time]
+        F -->|QR Hilang / Rusak| I[Regenerasi Token di Detail Aset -> Token Lama Hangus]
+        F -->|Kerusakan| J[Tiket Pemeliharaan -> Perbaikan -> Tersedia / Rusak Berat]
+        G --> E
+        H --> E
+        I --> D
+        J --> E`
+};
 
-    function observeVisibleCards() {
-        document.querySelectorAll('.sg-scene-card').forEach(card => {
-            if (card.offsetParent !== null) {
-                observer.observe(card);
-            }
-        });
+const zoomLevels = { borrowing: 1, maintenance: 1, requests: 1, lifecycle: 1 };
+const renderedTabs = {};
+let activeTabKey = 'borrowing';
+
+function getMermaidTheme() {
+    return document.body.classList.contains('dark-mode') ? 'dark' : 'default';
+}
+
+async function renderTabDiagram(key, force = false) {
+    const stage = document.getElementById('stage-' + key);
+    if (!stage || (renderedTabs[key] && !force)) return;
+    if (typeof mermaid === 'undefined') {
+        stage.innerHTML = '<p style="color: var(--text-secondary);">Mermaid.js gagal dimuat dari <code>public/js/mermaid.min.js</code>.</p>';
+        return;
     }
-
-    document.querySelectorAll('[data-sg-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const target = btn.dataset.sgTab;
-            document.querySelectorAll('[data-sg-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
-            document.querySelectorAll('[data-sg-panel]').forEach(panel => {
-                const show = panel.dataset.sgPanel === target;
-                panel.style.display = show ? 'flex' : 'none';
-            });
-            observeVisibleCards();
-        });
+    mermaid.initialize({
+        startOnLoad: false,
+        theme: getMermaidTheme(),
+        securityLevel: 'loose',
+        flowchart: {
+            useMaxWidth: false,
+            htmlLabels: true,
+            curve: 'basis',
+            nodeSpacing: 45,
+            rankSpacing: 52
+        }
     });
+    const uid = 'mmd_' + key + '_' + Date.now();
+    const { svg } = await mermaid.render(uid, FLOWCHART_DEFS[key]);
+    stage.innerHTML = svg;
+    renderedTabs[key] = true;
+}
 
-    observeVisibleCards();
-})();
+window.zoomFlowchart = function (key, delta) {
+    zoomLevels[key] = Math.min(1.8, Math.max(0.55, +(zoomLevels[key] + delta).toFixed(2)));
+    const stage = document.getElementById('stage-' + key);
+    if (stage) stage.style.transform = `scale(${zoomLevels[key]})`;
+};
+
+window.resetFlowchart = function (key) {
+    zoomLevels[key] = 1;
+    const stage = document.getElementById('stage-' + key);
+    if (stage) stage.style.transform = 'scale(1)';
+};
+
+window.toggleFullscreen = function (key) {
+    const board = document.querySelector(`[data-fc-panel="${key}"]`);
+    if (!board) return;
+    if (!document.fullscreenElement) {
+        board.requestFullscreen?.().catch(() => {});
+    } else {
+        document.exitFullscreen?.().catch(() => {});
+    }
+};
+
+document.querySelectorAll('[data-fc-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        activeTabKey = btn.dataset.fcTab;
+        document.querySelectorAll('[data-fc-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
+        document.querySelectorAll('[data-fc-panel]').forEach(panel => {
+            panel.style.display = (panel.dataset.fcPanel === activeTabKey) ? 'block' : 'none';
+        });
+        renderTabDiagram(activeTabKey);
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderTabDiagram('borrowing');
+    new MutationObserver(() => {
+        Object.keys(renderedTabs).forEach(k => delete renderedTabs[k]);
+        renderTabDiagram(activeTabKey, true);
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+});
 </script>
 @endpush

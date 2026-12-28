@@ -39,7 +39,7 @@ export async function initGuidesEngine(config) {
     let py = 0;
     let activeIdx = -1;
 
-    function renderScenes() {
+        function renderScenes() {
         const items = scenesByMode[mode];
         scenesEl.innerHTML = '';
         railEl.innerHTML = '';
@@ -56,12 +56,13 @@ export async function initGuidesEngine(config) {
             el.style.setProperty('--sg-accent', art.accent);
 
             const backStyle = asset.back
-                ? `background-image:url("${asset.back}");filter:blur(3px) brightness(0.65);`
+                ? `background-image:url("${asset.back}"),${svgUri(art.svg)};filter:blur(3px) brightness(0.65);`
                 : `background-image:${svgUri(art.svg)};filter:blur(3px) brightness(0.65);`;
 
+            const fallbackSvgEl = `<div class="sg-portal-svg">${art.svg}</div>`;
             const midHtml = asset.mid
-                ? `<img class="sg-portal-img" src="${asset.mid}" alt="${item.title}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:${JSON.stringify(art.svg)}}))">`
-                : art.svg;
+                ? `${fallbackSvgEl}<img class="sg-portal-img" src="${asset.mid}" alt="${item.title}" loading="lazy" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-failed')">`
+                : fallbackSvgEl;
 
             const frontStyle = asset.front
                 ? `background-image:url("${asset.front}");`

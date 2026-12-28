@@ -183,6 +183,27 @@
             justify-content: center;
         }
     }
+    .ae-dynamic-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.95rem 1.15rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .ae-dynamic-field,
+    .ae-dynamic-field .form-control,
+    .ae-dynamic-field input,
+    .ae-dynamic-field select {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    @media (max-width: 768px) {
+        .ae-dynamic-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0.85rem !important;
+        }
+    }
 </style>
 @endpush
 
@@ -252,9 +273,9 @@
             </div>
 
             {{-- Wadah Field Dinamis Unit --}}
-            <div class="form-row" id="dynamicUnitFields"
-                style="display: none; flex-wrap: wrap; background: var(--light-bg, #f8fafc); border: 1px dashed var(--border-color, #cbd5e1); padding: 1rem; border-radius: 10px; margin-bottom: 1.25rem;">
-                <h4 style="width: 100%; margin-top: 0; margin-bottom: 0.85rem; font-size: 0.94rem; color: var(--text-primary);">Spesifikasi Tambahan</h4>
+            <div id="dynamicUnitFields" class="ae-dynamic-grid"
+                style="display: none; background: var(--light-bg, #f8fafc); border: 1px dashed var(--border-color, #cbd5e1); padding: 1.1rem; border-radius: 12px; margin-bottom: 1.35rem;">
+                <h4 style="grid-column: 1 / -1; margin: 0 0 0.35rem; font-size: 0.94rem; font-weight: 800; color: var(--text-primary);">Spesifikasi Tambahan</h4>
             </div>
 
             <div class="form-group">
@@ -487,13 +508,13 @@ function renderDynamicUnitFields() {
 
         const reqMark = (field.required && !val) ? ' <span style="color: #dc2626;">*</span>' : '';
         container.innerHTML += `
-            <div class="form-group ae-dynamic-field" style="flex: 1 1 260px; min-width: 0;">
+            <div class="form-group ae-dynamic-field" style="margin-bottom: 0; width: 100%;">
                 <label>${field.label || key}${reqMark}</label>
                 ${inputHtml}
             </div>
         `;
     }
-    if (hasUnitFields) container.style.display = 'flex';
+    if (hasUnitFields) container.style.display = 'grid';
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -501,6 +522,21 @@ document.addEventListener('DOMContentLoaded', function() {
     if (initialCategory) kategoriSelect.value = initialCategory;
     updateUnitOptions();
     renderDynamicUnitFields();
+    const editForm = document.querySelector('.ae-body form');
+    if (editForm) {
+        editForm.addEventListener('invalid', function (e) {
+            const target = e.target;
+            if (target && target.tagName === 'SELECT' && target.dataset.sinadasEnhanced === '1') {
+                e.preventDefault();
+                const wrap = target.closest('.sinadas-select-wrap') || target.parentElement;
+                if (wrap) {
+                    wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    const trigger = wrap.querySelector('.sinadas-select-trigger');
+                    if (trigger) setTimeout(() => trigger.click(), 220);
+                }
+            }
+        }, true);
+    }
 });
 </script>
 @endpush

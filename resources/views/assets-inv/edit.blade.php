@@ -204,6 +204,14 @@
             gap: 0.85rem !important;
         }
     }
+    textarea.auto-grow-input {
+        min-height: 44px !important;
+        max-height: 180px;
+        resize: none;
+        overflow-y: hidden;
+        line-height: 1.45;
+        field-sizing: content;
+    }
 </style>
 @endpush
 
@@ -501,9 +509,12 @@ function renderDynamicUnitFields() {
             }
             const requiredAttr = (field.required && !val) ? 'required' : '';
             inputHtml = `${existingFilesHtml}<input type="file" name="unit_data[${key}]" class="form-control" accept=".pdf,.jpg,.jpeg,.png" ${requiredAttr}>`;
+        } else if (!field.type || field.type === 'text' || field.type === 'textarea') {
+            const safeText = String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            inputHtml = `<textarea rows="1" name="unit_data[${key}]" class="form-control auto-grow-input" ${field.required ? 'required' : ''}>${safeText}</textarea>`;
         } else {
             const safeVal = String(val).replace(/"/g, '&quot;');
-            inputHtml = `<input type="${field.type || 'text'}" name="unit_data[${key}]" class="form-control" value="${safeVal}" ${field.required ? 'required' : ''}>`;
+            inputHtml = `<input type="${field.type}" name="unit_data[${key}]" class="form-control" value="${safeVal}" ${field.required ? 'required' : ''}>`;
         }
 
         const reqMark = (field.required && !val) ? ' <span style="color: #dc2626;">*</span>' : '';
@@ -522,6 +533,17 @@ document.addEventListener('DOMContentLoaded', function() {
     if (initialCategory) kategoriSelect.value = initialCategory;
     updateUnitOptions();
     renderDynamicUnitFields();
+    function autoResizeTextareas(root = document) {
+        root.querySelectorAll('textarea.auto-grow-input').forEach(el => {
+            const resize = () => {
+                el.style.height = 'auto';
+                el.style.height = Math.max(44, el.scrollHeight) + 'px';
+            };
+            el.addEventListener('input', resize);
+            resize();
+        });
+    }
+    autoResizeTextareas();
     const editForm = document.querySelector('.ae-body form');
     if (editForm) {
         editForm.addEventListener('invalid', function (e) {

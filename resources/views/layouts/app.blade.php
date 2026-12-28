@@ -2085,8 +2085,6 @@
                 </div>
                 <div class="navbar-nav">
                     
-                    </div>
-                    
                     @php
                         $notificationUser = auth()->user();
                         $headerNotifications = $notificationUser->notifications()
@@ -2181,9 +2179,6 @@
 
             <!-- Content Area -->
             <div class="content-area">
-                <div class="sinadas-mobile-date-bar" aria-label="Tanggal Hari Ini">
-                    <span id="mobileSubheaderDate"></span>
-                </div>
                 <!-- Flash Messages -->
                 @if (session('success'))
                     <div class="alert alert-success" id="flashMessage"

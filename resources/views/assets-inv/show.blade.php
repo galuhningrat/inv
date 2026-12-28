@@ -5,77 +5,355 @@
 
 @push('styles')
 <style>
-    .asset-detail-main * {
+    .ad-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        overflow: hidden;
+    }
+    body.dark-mode .ad-shell {
+        background: #1e293b;
+        border-color: #334155;
+    }
+    .ad-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        background: var(--card-bg, #ffffff);
+    }
+    body.dark-mode .ad-topbar {
+        background: #1e293b;
+        border-bottom-color: #334155;
+    }
+    .ad-topbar-title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+    .ad-back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 38px;
+        padding: 0.42rem 0.9rem;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .ad-grid {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        gap: 1.75rem;
+        padding: 1.5rem;
+        align-items: start;
+    }
+    .ad-sidebar-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .ad-media-box,
+    .ad-qr-box {
+        background: var(--light-bg, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
+        padding: 1rem;
+        text-align: center;
+    }
+    body.dark-mode .ad-media-box,
+    body.dark-mode .ad-qr-box {
+        background: #0f172a;
+        border-color: #334155;
+    }
+    .ad-media-box img {
+        width: 100%;
+        height: 195px;
+        object-fit: contain;
+        border-radius: 8px;
+        display: block;
+    }
+    .ad-qr-caption {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        margin: 0 0 0.75rem;
+    }
+    .ad-qr-canvas-holder {
+        display: inline-flex;
+        padding: 10px;
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+    .ad-qr-token-text {
+        margin: 0.65rem 0 0;
+        font-family: monospace;
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        word-break: break-all;
+    }
+
+    .ad-main-col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+    .ad-hero-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        padding-bottom: 1.1rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+    body.dark-mode .ad-hero-header {
+        border-bottom-color: #334155;
+    }
+    .ad-asset-name {
+        margin: 0 0 0.45rem;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.25;
         overflow-wrap: anywhere;
     }
+    .ad-badges-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .ad-primary-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .ad-primary-actions .btn,
+    .ad-primary-actions form {
+        margin: 0;
+    }
+    .ad-primary-actions .btn {
+        min-height: 40px;
+        padding: 0.45rem 0.95rem;
+        border-radius: 9px;
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+    .ad-section-card {
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 14px;
+        padding: 1.25rem;
+    }
+    body.dark-mode .ad-section-card {
+        background: #0f172a;
+        border-color: #334155;
+    }
+    .ad-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+    body.dark-mode .ad-section-head {
+        border-bottom-color: #1e293b;
+    }
+    .ad-section-title {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+    .ad-kv-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem 1.25rem;
+    }
+    .ad-kv-item {
+        min-width: 0;
+    }
+    .ad-kv-label {
+        display: block;
+        font-size: 0.73rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.2rem;
+    }
+    .ad-kv-val {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+    }
+
+    .ad-qr-tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+    .ad-qr-tile {
+        background: var(--light-bg, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 10px;
+        padding: 0.72rem 0.9rem;
+        min-width: 0;
+    }
+    body.dark-mode .ad-qr-tile {
+        background: #1e293b;
+        border-color: #334155;
+    }
+    .ad-qr-tile-label {
+        display: block;
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-secondary);
+        margin-bottom: 0.22rem;
+    }
+    .ad-qr-tile-val {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        overflow-wrap: anywhere;
+    }
+
+    .ad-qr-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        margin-top: 1.05rem;
+        padding-top: 0.95rem;
+        border-top: 1px dashed var(--border-color, #cbd5e1);
+    }
+    body.dark-mode .ad-qr-controls {
+        border-top-color: #334155;
+    }
+    .ad-qr-btn-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .ad-qr-btn-group form {
+        margin: 0;
+    }
+    .ad-qr-controls .btn {
+        min-height: 38px;
+        padding: 0.4rem 0.82rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
     @media (max-width: 768px) {
-        .asset-detail-layout {
-            padding: 0.9rem 1rem !important;
-            gap: 1rem !important;
+        .ad-shell {
+            border-radius: 12px;
         }
-        /* Foto Aset & QR Code sejajar 2 kolom ringkas di Mobile agar hemat ruang vertikal */
-        .asset-detail-media {
-            width: 100% !important;
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.65rem !important;
+        .ad-topbar {
+            padding: 0.85rem 1rem !important;
+            flex-direction: row !important;
+            align-items: center !important;
         }
-        .asset-detail-media > div {
-            padding: 0.75rem !important;
+        .ad-topbar-title {
+            display: block !important;
+            font-size: 0.96rem !important;
+        }
+        .ad-back-btn {
+            width: auto !important;
+            padding: 0.36rem 0.72rem !important;
+            font-size: 0.76rem !important;
+            min-height: 34px !important;
+        }
+        .ad-grid {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 1rem;
+            gap: 1.15rem;
+        }
+        .ad-sidebar-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.65rem;
+        }
+        .ad-media-box,
+        .ad-qr-box {
+            padding: 0.75rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
         }
-        .asset-detail-media img {
-            height: 110px !important;
+        .ad-media-box img {
+            height: 108px;
         }
-        .asset-detail-media #qrCodeContainer canvas,
-        .asset-detail-media #qrCodeContainer img {
-            width: 105px !important;
-            height: 105px !important;
+        .ad-qr-canvas-holder {
+            padding: 6px;
         }
-        .asset-detail-main {
-            min-width: 0 !important;
-            width: 100% !important;
+        .ad-qr-canvas-holder canvas,
+        .ad-qr-canvas-holder img {
+            width: 96px !important;
+            height: 96px !important;
         }
-        .asset-detail-main h2 {
-            font-size: 1.2rem !important;
-            line-height: 1.3 !important;
+        .ad-asset-name {
+            font-size: 1.25rem;
         }
-        /* 3 Tombol Aksi Utama (Edit Unit, Cetak QR, Export PDF QR) sejajar 1 baris 3 kolom */
-        .asset-detail-actions {
-            width: 100% !important;
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.45rem !important;
+        .ad-primary-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
         }
-        .asset-detail-actions > a.btn,
-        .asset-detail-actions > button.btn {
-            width: 100% !important;
-            min-height: 40px !important;
-            padding: 0.4rem 0.35rem !important;
-            font-size: 0.82rem !important;
-            justify-content: center !important;
-            margin: 0 !important;
+        .ad-primary-actions .btn,
+        .ad-primary-actions form,
+        .ad-primary-actions form .btn {
+            width: 100%;
+            min-height: 42px;
+            justify-content: center;
         }
-        .asset-detail-actions > .asset-delete-form {
-            grid-column: 1 / -1 !important;
-            margin-top: 0.5rem !important;
-            padding-top: 0.55rem !important;
-            border-top: 1px dashed var(--border-color, #cbd5e1) !important;
-            width: 100% !important;
+        .ad-kv-grid,
+        .ad-qr-tiles {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.65rem;
         }
-        .asset-detail-actions > .asset-delete-form button {
-            width: 100% !important;
-            min-height: 40px !important;
-            font-size: 0.82rem !important;
-            justify-content: center !important;
+        .ad-qr-controls {
+            flex-direction: column;
+            align-items: stretch;
         }
-        .asset-detail-main [style*="grid-template-columns: 1fr 1fr"],
-        .asset-detail-main [style*="grid-template-columns: repeat(2"] {
-            grid-template-columns: 1fr !important;
-            gap: 0.65rem !important;
+        .ad-qr-btn-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+            width: 100%;
+        }
+        .ad-qr-btn-group > *:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+        .ad-qr-btn-group .btn,
+        .ad-qr-btn-group form,
+        .ad-qr-btn-group form .btn {
+            width: 100%;
+            min-height: 42px;
+            justify-content: center;
         }
     }
 </style>
@@ -83,252 +361,242 @@
 
 @section('content')
 @php
-$backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_id]);
-$schema = \App\Models\AssetType::getSchema($asset->batch->assetType->code ?? '');
-$hideGeneral = $schema['hide_general'] ?? false;
-$batchData = $asset->batch->category_data ?? [];
-$unitData = $asset->unit_data ?? [];
-$activeQr = $asset->qrCodes->firstWhere('status', 'Aktif') ?? $asset->qrCodes->sortByDesc('id')->first();
+    $backUrl = route('assets-inv.group-detail', ['batch_id' => $asset->asset_batch_id]);
+    $schema = \App\Models\AssetType::getSchema($asset->batch->assetType->code ?? '');
+    $hideGeneral = $schema['hide_general'] ?? false;
+    $batchData = $asset->batch->category_data ?? [];
+    $unitData = $asset->unit_data ?? [];
+    $activeQr = $asset->qrCodes->firstWhere('status', 'Aktif') ?? $asset->qrCodes->sortByDesc('id')->first();
 @endphp
 
-<div class="data-table-container" style="max-width: 1100px; margin: 0 auto;">
-    <div class="table-header">
-        <h3 class="table-title">Detail Informasi Aset</h3>
-        <a href="{{ $backUrl }}" class="btn btn-secondary">← Kembali ke Grup</a>
+<div class="ad-shell">
+    <div class="ad-topbar">
+        <h3 class="ad-topbar-title">Detail Informasi Aset</h3>
+        <a href="{{ $backUrl }}" class="btn btn-secondary ad-back-btn">&larr; Kembali ke Grup</a>
     </div>
 
-    <div class="asset-detail-layout" style="padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
-
-        {{-- 🔥 KOLOM KIRI: FOTO & QR CODE 🔥 --}}
-        <div class="asset-detail-media" style="width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 1.5rem;">
-
-            {{-- Foto Aset --}}
-            <div
-                style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem; text-align: center;">
-                <img src="{{ $asset->image_url }}" alt="{{ $asset->batch->name ?? 'Aset' }}"
-                    style="width: 100%; height: 220px; object-fit: contain; border-radius: 8px;">
+    <div class="ad-grid">
+        <div class="ad-sidebar-col">
+            <div class="ad-media-box">
+                <img src="{{ $asset->image ? Storage::url($asset->image) : asset('assets/logo-stti.png') }}" alt="{{ $asset->batch->name ?? 'Aset' }}">
             </div>
 
-            {{-- QR Code --}}
-            <div
-                style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-                <h5 style="margin-top: 0; margin-bottom: 1rem; font-size: 0.9rem; color: #64748b;">QR CODE ASET</h5>
-                <div id="qrCodeContainer" style="display: flex; justify-content: center;"></div>
-                <p style="margin-top: 1rem; font-family: monospace; font-size: 0.8rem; color: #94a3b8;">
-                    {{ $asset->qr_code }}
-                </p>
+            @can('viewScan', $asset)
+            <div class="ad-qr-box">
+                <p class="ad-qr-caption">QR Code Aset</p>
+                @if ($activeQr && $activeQr->scan_token_ciphertext)
+                    <div class="ad-qr-canvas-holder">
+                        <div id="qrCodeContainer"></div>
+                    </div>
+                @else
+                    <div class="ad-qr-canvas-holder">
+                        <span style="font-size: 0.78rem; color: var(--text-secondary);">Belum ada QR aktif</span>
+                    </div>
+                @endif
+                <p class="ad-qr-token-text">{{ $activeQr?->code_content ?? $asset->qr_code ?? '-' }}</p>
             </div>
-
+            @endcan
         </div>
 
-        {{-- 🔥 KOLOM KANAN: INFORMASI 🔥 --}}
-        <div class="asset-detail-main" style="flex: 1; min-width: 300px;">
-
-            {{-- Header & Tombol Aksi --}}
-            <div
-                style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div class="ad-main-col">
+            <div class="ad-hero-header">
                 <div>
-                    <h2 style="margin: 0 0 0.5rem; font-size: 1.75rem; color: var(--text-primary);">
-                        {{ $asset->batch->name ?? '-' }}
-                    </h2>
-                    <div style="display: flex; gap: 0.5rem; align-items: center;">
-                        <span
-                            class="status-badge {{ $asset->status === 'Tersedia' ? 'available' : 'borrowed' }}">{{ $asset->status }}</span>
-                        <span
-                            class="status-badge {{ $asset->condition === 'Baik' ? 'available' : 'maintenance' }}">Kondisi:
-                            {{ $asset->condition }}</span>
+                    <h2 class="ad-asset-name">{{ $asset->batch->name ?? '-' }}</h2>
+                    <div class="ad-badges-row">
+                        <span class="status-badge {{ $asset->status === 'Tersedia' ? 'available' : ($asset->status === 'Dipinjam' ? 'borrowed' : 'maintenance') }}">
+                            {{ $asset->status }}
+                        </span>
+                        <span class="status-badge {{ $asset->condition === 'Baik' ? 'available' : ($asset->condition === 'Rusak Ringan' ? 'borrowed' : 'maintenance') }}">
+                            Kondisi: {{ $asset->condition }}
+                        </span>
                     </div>
                 </div>
 
-                <div class="btn-group asset-detail-actions" style="margin: 0; flex-wrap: wrap; gap: 0.5rem;">
+                <div class="ad-primary-actions">
                     @can('update', $asset)
-                    <a href="{{ route('assets-inv.edit', $asset->id) }}" class="btn btn-primary">✏️ Edit Unit</a>
+                        <a href="{{ route('assets-inv.edit', $asset) }}" class="btn btn-primary">Edit Unit</a>
                     @endcan
-
-                    {{-- 🔥 TOMBOL CETAK & EXPORT PDF SINGLE 🔥 --}}
-                    @can('manage-qr-codes')
-                    @if ($asset->qrCodes->firstWhere('status', 'Aktif'))
-                    {{-- Cetak via Browser --}}
-                    <a href="{{ route('qrcodes.print', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-secondary" target="_blank">🖨️ Cetak QR</a>
-
-                    {{-- Export PDF --}}
-                    <a href="{{ route('qrcodes.pdf', $asset->qrCodes->firstWhere('status', 'Aktif')) }}" class="btn btn-danger">📄 Export PDF QR</a>
-                    @else
-                    <button class="btn btn-secondary" disabled>QR Belum Tersedia</button>
-                    @endif
-                    @endcan
-
                     @can('delete', $asset)
-                    <form class="asset-delete-form" action="{{ route('assets-inv.destroy', $asset) }}" method="POST" style="display: inline;"
-                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus aset ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger">🗑️ Hapus</button>
-                    </form>
+                        <form method="POST" action="{{ route('assets-inv.destroy', $asset) }}" onsubmit="return confirm('Hapus unit aset ini?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Hapus Unit</button>
+                        </form>
                     @endcan
                 </div>
             </div>
 
-            {{-- Blok Informasi Umum --}}
-            <div
-                style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-                <h4
-                    style="margin-top: 0; margin-bottom: 1.25rem; font-size: 1rem; color: #1e293b; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem;">
-                    📋 Informasi Umum</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem;">
-                    <p><span style="color: #64748b;">Label Aset:</span><br><strong>{{ $asset->asset_id }}</strong></p>
-                    <p><span style="color: #64748b;">Jenis
-                            Kategori:</span><br><strong>{{ $asset->batch->assetType->name ?? '-' }}</strong></p>
-
+            <div class="ad-section-card">
+                <div class="ad-section-head">
+                    <h4 class="ad-section-title">Informasi Umum</h4>
+                </div>
+                <div class="ad-kv-grid">
+                    <div class="ad-kv-item">
+                        <span class="ad-kv-label">Label Aset</span>
+                        <span class="ad-kv-val">{{ $asset->asset_id }}</span>
+                    </div>
+                    <div class="ad-kv-item">
+                        <span class="ad-kv-label">Jenis Kategori</span>
+                        <span class="ad-kv-val">{{ $asset->batch->assetType->name ?? '-' }}</span>
+                    </div>
                     @if (!$hideGeneral)
-                    <p><span
-                            style="color: #64748b;">Merek:</span><br><strong>{{ $asset->batch->brand ?? '-' }}</strong>
-                    </p>
-                    @if ($asset->legacy_code)
-                    <p><span style="color: #64748b;">Kode Inventaris Lama:</span><br><strong>{{ $asset->legacy_code }}</strong></p>
+                        <div class="ad-kv-item">
+                            <span class="ad-kv-label">Merek</span>
+                            <span class="ad-kv-val">{{ $asset->batch->brand ?? '-' }}</span>
+                        </div>
+                        @if ($asset->legacy_code)
+                            <div class="ad-kv-item">
+                                <span class="ad-kv-label">Kode Inventaris Lama</span>
+                                <span class="ad-kv-val">{{ $asset->legacy_code }}</span>
+                            </div>
+                        @endif
+                        <div class="ad-kv-item">
+                            <span class="ad-kv-label">Nomor Seri Pabrik (S/N)</span>
+                            <span class="ad-kv-val">{{ $asset->serial_number ?: '-' }}</span>
+                        </div>
                     @endif
-                    <p><span style="color: #64748b;">Nomor Seri Pabrik (S/N):</span><br><strong>{{ $asset->serial_number ?: '-' }}</strong></p>
-                    @endif
-
-                    <p><span style="color: #64748b;">Lokasi:</span><br>
-                        <strong>
+                    <div class="ad-kv-item">
+                        <span class="ad-kv-label">Lokasi</span>
+                        <span class="ad-kv-val">
                             @if ($asset->location_id)
-                            {{ $asset->location_ref->name ?? '' }}
-                            {{ $asset->location_detail ? '- ' . $asset->location_detail : '' }}
+                                {{ $asset->location_ref->name ?? '' }}
+                                {{ $asset->location_detail ? '- ' . $asset->location_detail : '' }}
                             @else
-                            {{ $asset->location ?? '-' }}
+                                {{ $asset->location ?? '-' }}
                             @endif
-                        </strong>
-                    </p>
-                    <p><span style="color: #64748b;">Tanggal
-                            Pembelian:</span><br><strong>{{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : ($asset->batch->price === null ? 'Terbatas' : '-') }}</strong>
-                    </p>
-                    <p><span style="color: #64748b;">Harga Satuan:</span><br><strong
-                            style="color: var(--primary-color);">{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</strong></p>
+                        </span>
+                    </div>
+                    <div class="ad-kv-item">
+                        <span class="ad-kv-label">Tanggal Pembelian</span>
+                        <span class="ad-kv-val">{{ $asset->batch->purchase_date ? $asset->batch->purchase_date->format('d F Y') : ($asset->batch->price === null ? 'Terbatas' : '-') }}</span>
+                    </div>
+                    <div class="ad-kv-item">
+                        <span class="ad-kv-label">Harga Satuan</span>
+                        <span class="ad-kv-val">{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</span>
+                    </div>
                 </div>
             </div>
 
-            {{-- Blok Informasi & Kontrol QR Code --}}
+            @if (count($batchData) > 0 || count($unitData) > 0)
+            <div class="ad-section-card">
+                <div class="ad-section-head">
+                    <h4 class="ad-section-title">Spesifikasi Khusus Kategori</h4>
+                </div>
+                <div class="ad-kv-grid">
+                    @foreach ($batchData as $key => $value)
+                        @if (isset($schema[$key]) && !empty($value))
+                        <div class="ad-kv-item">
+                            <span class="ad-kv-label">{{ $schema[$key]['label'] ?? $key }}</span>
+                            <span class="ad-kv-val">
+                                @if (($schema[$key]['type'] ?? '') === 'file')
+                                    @if (is_array($value))
+                                        @foreach ($value as $filePath)
+                                            <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key, $loop->index]) }}">File {{ $loop->iteration }}</a>
+                                        @endforeach
+                                    @else
+                                        <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key]) }}">Lihat Dokumen</a>
+                                    @endif
+                                @else
+                                    {{ is_array($value) ? implode(', ', $value) : $value }}
+                                @endif
+                            </span>
+                        </div>
+                        @endif
+                    @endforeach
+
+                    @foreach ($unitData as $key => $value)
+                        @if (isset($schema[$key]) && !empty($value))
+                        <div class="ad-kv-item">
+                            <span class="ad-kv-label">{{ $schema[$key]['label'] ?? $key }}</span>
+                            <span class="ad-kv-val">
+                                @if (($schema[$key]['type'] ?? '') === 'file')
+                                    @if (is_array($value))
+                                        @foreach ($value as $filePath)
+                                            <a href="{{ route('assets-inv.document.download', [$asset, 'unit', $key, $loop->index]) }}">File {{ $loop->iteration }}</a>
+                                        @endforeach
+                                    @else
+                                        <a href="{{ route('assets-inv.document.download', [$asset, 'unit', $key]) }}">Lihat Dokumen</a>
+                                    @endif
+                                @else
+                                    {{ is_array($value) ? implode(', ', $value) : $value }}
+                                @endif
+                            </span>
+                        </div>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
             @can('viewScan', $asset)
-            <div class="asset-qr-detail-card" style="background: var(--card-bg, #fff); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem; border-bottom: 2px solid var(--border-color, #f1f5f9); padding-bottom: 0.55rem;">
-                    <h4 style="margin: 0; font-size: 1rem; color: var(--text-primary, #1e293b);">Informasi &amp; Kontrol QR Code</h4>
+            <div class="ad-section-card">
+                <div class="ad-section-head">
+                    <h4 class="ad-section-title">Informasi &amp; Kontrol QR Code</h4>
                     @if ($activeQr)
                         <span class="status-badge {{ $activeQr->status === 'Aktif' ? 'available' : 'maintenance' }}">{{ $activeQr->status }}</span>
                     @endif
                 </div>
 
                 @if ($activeQr)
-                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; font-size: 0.9rem;">
-                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
-                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">ID QR Code</span>
-                            <strong style="color: var(--text-primary);">{{ $activeQr->qr_code_id }}</strong>
+                    <div class="ad-qr-tiles">
+                        <div class="ad-qr-tile">
+                            <span class="ad-qr-tile-label">ID QR Code</span>
+                            <span class="ad-qr-tile-val">{{ $activeQr->qr_code_id }}</span>
                         </div>
-                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
-                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Kode Konten</span>
-                            <strong style="font-family: monospace; color: var(--text-primary); word-break: break-all;">{{ $activeQr->code_content }}</strong>
+                        <div class="ad-qr-tile">
+                            <span class="ad-qr-tile-label">Kode Konten</span>
+                            <span class="ad-qr-tile-val">{{ $activeQr->code_content }}</span>
                         </div>
-                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
-                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Status QR</span>
-                            <span class="status-badge {{ $activeQr->status === 'Aktif' ? 'available' : 'maintenance' }}">{{ $activeQr->status }}</span>
+                        <div class="ad-qr-tile">
+                            <span class="ad-qr-tile-label">Status QR</span>
+                            <span class="ad-qr-tile-val">{{ $activeQr->status }}</span>
                         </div>
-                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
-                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Dibuat Pada</span>
-                            <strong style="color: var(--text-primary);">{{ $activeQr->created_at?->locale('id')->translatedFormat('d F Y H:i') ?? '-' }}</strong>
+                        <div class="ad-qr-tile">
+                            <span class="ad-qr-tile-label">Dibuat Pada</span>
+                            <span class="ad-qr-tile-val">{{ $activeQr->created_at?->locale('id')->translatedFormat('d F Y H:i') ?? '-' }}</span>
                         </div>
                     </div>
 
                     @can('manage-qr-codes')
-                    <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px dashed var(--border-color, #cbd5e1);">
-                        <form action="{{ route('qrcodes.toggle-status', $activeQr) }}" method="POST" style="margin: 0;">
-                            @csrf
-                            <button type="submit" class="btn {{ $activeQr->status === 'Aktif' ? 'btn-warning' : 'btn-success' }}">
-                                {{ $activeQr->status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
-                            </button>
-                        </form>
-
-                        @if ($activeQr->status === 'Aktif')
-                        <form action="{{ route('qrcodes.regenerate-token', $activeQr) }}" method="POST" style="margin: 0;"
-                            onsubmit="return confirm('Token lama akan langsung tidak berlaku. Lanjutkan regenerasi?')">
-                            @csrf
-                            <button type="submit" class="btn btn-warning">Regenerasi Token</button>
-                        </form>
-                        @endif
-
-                        <a href="{{ route('qrcodes.print', $activeQr) }}" class="btn btn-primary" target="_blank">Cetak QR Code</a>
-                        <a href="{{ route('qrcodes.pdf', $activeQr) }}" class="btn btn-secondary">Export PDF</a>
-
-                        <form action="{{ route('qrcodes.destroy', $activeQr) }}" method="POST" style="margin: 0;"
-                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus QR Code ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-danger">Hapus QR</button>
-                        </form>
+                    <div class="ad-qr-controls">
+                        <div class="ad-qr-btn-group">
+                            <a href="{{ route('qrcodes.print', $activeQr) }}" target="_blank" class="btn btn-secondary">Cetak QR Code</a>
+                            <a href="{{ route('qrcodes.export-pdf', $activeQr) }}" class="btn btn-secondary">Export PDF</a>
+                            <form method="POST" action="{{ route('qrcodes.toggle-status', $activeQr) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-secondary">
+                                    {{ $activeQr->status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                            @if ($activeQr->status === 'Aktif')
+                                <form method="POST" action="{{ route('qrcodes.regenerate-token', $activeQr) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-secondary">Regenerasi Token</button>
+                                </form>
+                            @endif
+                            <form method="POST" action="{{ route('qrcodes.destroy', $activeQr) }}" onsubmit="return confirm('Hapus QR Code ini?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger">Hapus QR</button>
+                            </form>
+                        </div>
                     </div>
                     @endcan
                 @else
-                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">Aset ini belum memiliki QR Code aktif.</p>
+                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">Aset ini belum memiliki QR Code aktif.</p>
                     @can('manage-qr-codes')
-                    <div style="margin-top: 0.9rem;">
-                        <form action="{{ route('assets.generate-qrcode') }}" method="POST" style="margin: 0;">
-                            @csrf
-                            <input type="hidden" name="asset_id" value="{{ $asset->id }}">
-                            <button type="submit" class="btn btn-primary">+ Buat QR Code Sekarang</button>
-                        </form>
+                    <div class="ad-qr-controls">
+                        <div class="ad-qr-btn-group">
+                            <form method="POST" action="{{ route('qrcodes.generate-asset', $asset) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-primary">+ Buat QR Code Sekarang</button>
+                            </form>
+                        </div>
                     </div>
                     @endcan
                 @endif
             </div>
             @endcan
-
-            {{-- Blok Spesifikasi Dinamis --}}
-            @if (count($batchData) > 0 || count($unitData) > 0)
-            <div
-                style="background: #f0f9ff; border: 1px solid #bae6fd; border-left: 4px solid #0ea5e9; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem;">
-                <h4 style="margin-top: 0; margin-bottom: 1.25rem; font-size: 1rem; color: #0369a1;">⚙️ Spesifikasi
-                    Khusus Kategori</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem;">
-
-                    @foreach ($batchData as $key => $value)
-                    @if (isset($schema[$key]) && !empty($value))
-                    <p><span style="color: #0369a1;">{{ $schema[$key]['label'] ?? $key }}:</span><br>
-                        @if (($schema[$key]['type'] ?? '') === 'file')
-                        @if (is_array($value))
-                        @foreach ($value as $filePath)
-                        <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key, $loop->index]) }}" target="_blank"
-                            style="display: inline-block; margin: 2px 4px 2px 0; padding: 0.25rem 0.5rem; background: #0ea5e9; color: white; border-radius: 4px; font-size: 0.75rem; text-decoration: none;">📄
-                            File {{ $loop->iteration }}</a>
-                        @endforeach
-                        @else
-                        <a href="{{ route('assets-inv.document.download', [$asset, 'batch', $key]) }}" target="_blank"
-                            style="display: inline-block; margin-top: 0.25rem; padding: 0.25rem 0.5rem; background: #0ea5e9; color: white; border-radius: 4px; font-size: 0.75rem; text-decoration: none;">📄
-                            Lihat Dokumen</a>
-                        @endif
-                        @else
-                        <strong>{{ $value }}</strong>
-                        @endif
-                    </p>
-                    @endif
-                    @endforeach
-
-                    @foreach ($unitData as $key => $value)
-                    @if (isset($schema[$key]) && !empty($value))
-                    <p><span style="color: #0369a1;">{{ $schema[$key]['label'] ?? $key }}:</span><br>
-                        @if (($schema[$key]['type'] ?? '') === 'file')
-                        <a href="{{ route('assets-inv.document.download', [$asset, 'unit', $key]) }}" target="_blank"
-                            style="display: inline-block; margin-top: 0.25rem; padding: 0.25rem 0.5rem; background: #0ea5e9; color: white; border-radius: 4px; font-size: 0.75rem; text-decoration: none;">📄
-                            Lihat Dokumen</a>
-                        @else
-                        <strong>{{ $value }}</strong>
-                        @endif
-                    </p>
-                    @endif
-                    @endforeach
-
-                </div>
-            </div>
-            @endif
-
         </div>
     </div>
 </div>
@@ -337,20 +605,18 @@ $activeQr = $asset->qrCodes->firstWhere('status', 'Aktif') ?? $asset->qrCodes->s
 @push('scripts')
 @can('viewScan', $asset)
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const qrContainer = document.getElementById('qrCodeContainer');
-        const qrUrl = @json($asset->qrCodes->firstWhere('status', 'Aktif') ? \App\Support\QrScanToken::url($asset->qrCodes->firstWhere('status', 'Aktif')) : null);
-
-        if (qrContainer && qrUrl && typeof QRCode !== 'undefined') {
-            new QRCode(qrContainer, {
-                text: qrUrl,
-                width: 150,
-                height: 150,
-                correctLevel: QRCode.CorrectLevel.H
-            });
-        }
-    });
-
+document.addEventListener('DOMContentLoaded', function() {
+    const qrContainer = document.getElementById('qrCodeContainer');
+    const qrUrl = @json($activeQr && $activeQr->scan_token_ciphertext ? \App\Support\QrScanToken::url($activeQr) : null);
+    if (qrContainer && qrUrl && typeof QRCode !== 'undefined') {
+        new QRCode(qrContainer, {
+            text: qrUrl,
+            width: 148,
+            height: 148,
+            correctLevel: QRCode.CorrectLevel.H
+        });
+    }
+});
 </script>
 @endcan
 @endpush

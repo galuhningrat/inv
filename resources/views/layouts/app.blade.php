@@ -12,7 +12,17 @@
             .sinadas-mobile-clock-wrap { display: inline-flex !important; align-items: center !important; }
             .sinadas-analog-btn { width: 38px !important; height: 38px !important; }
         }
-    </style>
+        @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
+</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -357,6 +367,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
     @stack('styles')
     <style>
@@ -528,6 +548,16 @@
         }
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
+    }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
     }
 </style>
     <style>
@@ -792,6 +822,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -925,6 +965,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
@@ -1055,6 +1105,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -1183,6 +1243,16 @@
         }
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
+    }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
     }
 </style>
     <style>
@@ -1313,6 +1383,16 @@
         }
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
+    }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
     }
 </style>
     <script>
@@ -1507,6 +1587,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -1646,6 +1736,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -1772,6 +1872,16 @@
         }
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
+    }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
     }
 </style>
 </head>
@@ -2695,6 +2805,16 @@
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -3037,6 +3157,16 @@ document.addEventListener('DOMContentLoaded', function () {
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
 <script>
 (function () {
@@ -3372,6 +3502,16 @@ document.addEventListener('DOMContentLoaded', function () {
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -3656,6 +3796,16 @@ document.addEventListener('DOMContentLoaded', function () {
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
     }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
+    }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -3802,6 +3952,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         body.dark-mode .sap-time { color: #f8fafc; }
         body.dark-mode .sap-date { color: #94a3b8; }
+    }
+    @media (max-width: 430px) {
+        .top-navbar .page-title,
+        #pageTitle {
+            font-size: 0.92rem !important;
+            line-height: 1.22 !important;
+            word-break: normal !important;
+            overflow-wrap: break-word !important;
+            hyphens: none !important;
+        }
     }
 </style>
 <script>

@@ -375,6 +375,63 @@
         .mnt-body .form-row {
             grid-template-columns: 1fr !important;
         }
+        .mnt-cost-table,
+        .mnt-cost-table tbody {
+            display: block !important;
+            width: 100% !important;
+        }
+        .mnt-cost-table thead {
+            display: none !important;
+        }
+        .mnt-cost-table tbody tr {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.3rem !important;
+            padding: 0.75rem !important;
+            margin-bottom: 0.55rem !important;
+            background: var(--light-bg, #f8fafc) !important;
+            border: 1px solid var(--border-color, #e2e8f0) !important;
+            border-radius: 10px !important;
+        }
+        body.dark-mode .mnt-cost-table tbody tr {
+            background: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .mnt-cost-table tbody td {
+            display: block !important;
+            width: 100% !important;
+            padding: 0 !important;
+            border: none !important;
+            text-align: left !important;
+            white-space: normal !important;
+        }
+        .mnt-cost-table tbody td:nth-child(1) {
+            font-size: 0.76rem !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.03em !important;
+            color: var(--primary-color, #2563eb) !important;
+        }
+        .mnt-cost-table tbody td:nth-child(3)::before {
+            content: "Jumlah: ";
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .mnt-cost-table tbody td:nth-child(4) {
+            font-weight: 700 !important;
+            font-size: 0.92rem !important;
+            margin-top: 0.2rem !important;
+        }
+        .mnt-cost-table tbody tr.mnt-cost-total-row {
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            background: rgba(37, 99, 235, 0.08) !important;
+        }
+        .mnt-cost-table tbody tr.mnt-cost-total-row td {
+            width: auto !important;
+            margin: 0 !important;
+            color: var(--text-primary) !important;
+        }
         .mnt-body .btn {
             width: 100%;
             min-height: 42px;

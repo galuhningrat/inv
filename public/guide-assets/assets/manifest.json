@@ -3,83 +3,83 @@
     "fallback": "procedural-svg",
     "scenes": {
         "borrowing-01": {
-            "back": "/guides/assets/scenes/borrowing-01-back.webp",
-            "mid": "/guides/assets/scenes/borrowing-01-mid.webp",
+            "back": "/guide-assets/assets/scenes/borrowing-01-back.webp",
+            "mid": "/guide-assets/assets/scenes/borrowing-01-mid.webp",
             "front": null
         },
         "borrowing-02": {
-            "back": "/guides/assets/scenes/borrowing-02-back.webp",
-            "mid": "/guides/assets/scenes/borrowing-02-mid.webp",
+            "back": "/guide-assets/assets/scenes/borrowing-02-back.webp",
+            "mid": "/guide-assets/assets/scenes/borrowing-02-mid.webp",
             "front": null
         },
         "borrowing-03": {
-            "back": "/guides/assets/scenes/borrowing-03-back.webp",
-            "mid": "/guides/assets/scenes/borrowing-03-mid.webp",
+            "back": "/guide-assets/assets/scenes/borrowing-03-back.webp",
+            "mid": "/guide-assets/assets/scenes/borrowing-03-mid.webp",
             "front": null
         },
         "borrowing-04": {
-            "back": "/guides/assets/scenes/borrowing-04-back.webp",
-            "mid": "/guides/assets/scenes/borrowing-04-mid.webp",
+            "back": "/guide-assets/assets/scenes/borrowing-04-back.webp",
+            "mid": "/guide-assets/assets/scenes/borrowing-04-mid.webp",
             "front": null
         },
         "borrowing-05": {
-            "back": "/guides/assets/scenes/borrowing-05-back.webp",
-            "mid": "/guides/assets/scenes/borrowing-05-mid.webp",
+            "back": "/guide-assets/assets/scenes/borrowing-05-back.webp",
+            "mid": "/guide-assets/assets/scenes/borrowing-05-mid.webp",
             "front": null
         },
         "borrowing-06": {
-            "back": "/guides/assets/scenes/borrowing-06-back.webp",
-            "mid": "/guides/assets/scenes/borrowing-06-mid.webp",
+            "back": "/guide-assets/assets/scenes/borrowing-06-back.webp",
+            "mid": "/guide-assets/assets/scenes/borrowing-06-mid.webp",
             "front": null
         },
         "maintenance-01": {
-            "back": "/guides/assets/scenes/maintenance-01-back.webp",
-            "mid": "/guides/assets/scenes/maintenance-01-mid.webp",
+            "back": "/guide-assets/assets/scenes/maintenance-01-back.webp",
+            "mid": "/guide-assets/assets/scenes/maintenance-01-mid.webp",
             "front": null
         },
         "maintenance-02": {
-            "back": "/guides/assets/scenes/maintenance-02-back.webp",
-            "mid": "/guides/assets/scenes/maintenance-02-mid.webp",
+            "back": "/guide-assets/assets/scenes/maintenance-02-back.webp",
+            "mid": "/guide-assets/assets/scenes/maintenance-02-mid.webp",
             "front": null
         },
         "maintenance-03": {
-            "back": "/guides/assets/scenes/maintenance-03-back.webp",
-            "mid": "/guides/assets/scenes/maintenance-03-mid.webp",
+            "back": "/guide-assets/assets/scenes/maintenance-03-back.webp",
+            "mid": "/guide-assets/assets/scenes/maintenance-03-mid.webp",
             "front": null
         },
         "maintenance-04": {
-            "back": "/guides/assets/scenes/maintenance-04-back.webp",
-            "mid": "/guides/assets/scenes/maintenance-04-mid.webp",
+            "back": "/guide-assets/assets/scenes/maintenance-04-back.webp",
+            "mid": "/guide-assets/assets/scenes/maintenance-04-mid.webp",
             "front": null
         },
         "maintenance-05": {
-            "back": "/guides/assets/scenes/maintenance-05-back.webp",
-            "mid": "/guides/assets/scenes/maintenance-05-mid.webp",
+            "back": "/guide-assets/assets/scenes/maintenance-05-back.webp",
+            "mid": "/guide-assets/assets/scenes/maintenance-05-mid.webp",
             "front": null
         },
         "requests-01": {
-            "back": "/guides/assets/scenes/requests-01-back.webp",
-            "mid": "/guides/assets/scenes/requests-01-mid.webp",
+            "back": "/guide-assets/assets/scenes/requests-01-back.webp",
+            "mid": "/guide-assets/assets/scenes/requests-01-mid.webp",
             "front": null
         },
         "requests-02": {
-            "back": "/guides/assets/scenes/requests-02-back.webp",
-            "mid": "/guides/assets/scenes/requests-02-mid.webp",
+            "back": "/guide-assets/assets/scenes/requests-02-back.webp",
+            "mid": "/guide-assets/assets/scenes/requests-02-mid.webp",
             "front": null
         },
         "requests-03": {
-            "back": "/guides/assets/scenes/requests-03-back.webp",
-            "mid": "/guides/assets/scenes/requests-03-mid.webp",
+            "back": "/guide-assets/assets/scenes/requests-03-back.webp",
+            "mid": "/guide-assets/assets/scenes/requests-03-mid.webp",
             "front": null
         },
         "requests-04": {
-            "back": "/guides/assets/scenes/requests-04-back.webp",
-            "mid": "/guides/assets/scenes/requests-04-mid.webp",
+            "back": "/guide-assets/assets/scenes/requests-04-back.webp",
+            "mid": "/guide-assets/assets/scenes/requests-04-mid.webp",
             "front": null
         },
         "requests-05": {
-            "back": "/guides/assets/scenes/requests-05-back.webp",
-            "mid": "/guides/assets/scenes/requests-05-mid.webp",
+            "back": "/guide-assets/assets/scenes/requests-05-back.webp",
+            "mid": "/guide-assets/assets/scenes/requests-05-mid.webp",
             "front": null
         }
     }

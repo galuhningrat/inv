@@ -4,7 +4,7 @@
 @section('page-title', 'Peta Alur Operasional')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('guides/guide.css') }}">
+<link rel="stylesheet" href="{{ asset('guide-assets/guide.css') }}">
 @endpush
 
 @section('content')
@@ -64,7 +64,7 @@
 
 @push('scripts')
 <script type="module">
-import { initGuidesEngine } from '{{ asset('guides/guide-engine.js') }}';
+import { initGuidesEngine } from '{{ asset('guide-assets/guide-engine.js') }}';
 
 initGuidesEngine({
     currentRole: @json(auth()->user()->level),

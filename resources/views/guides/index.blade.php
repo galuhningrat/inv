@@ -407,7 +407,12 @@
 @push('scripts')
 <script src="{{ asset('js/mermaid.min.js') }}"></script>
 <script>
-const STYLE_FOOTER = `classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a; classDef decNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e; classDef okNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d; classDef badNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;`;
+const STYLE_FOOTER = `
+    classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+    classDef decNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e
+    classDef okNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
+    classDef badNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+`;
 
 const FLOWCHART_DEFS = {
     borrowing: `flowchart TD
@@ -522,6 +527,7 @@ async function renderTabDiagram(key, force = false) {
         startOnLoad: false,
         theme: getMermaidTheme(),
         securityLevel: 'loose',
+        suppressErrorRendering: true,
         flowchart: {
             useMaxWidth: false,
             htmlLabels: true,

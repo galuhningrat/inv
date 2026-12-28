@@ -37,23 +37,20 @@ class AssetRequestController extends Controller
             $query->where('unit_id', $user->unit_id ?? -1);
         }
 
-        // Filter Tipe Pengajuan (aset / jasa)
         if ($request->filled('type') && in_array($request->type, ['aset', 'jasa'], true)) {
             $query->where('request_type', $request->type);
         }
 
-        // Filter Status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Hybrid Search (Exact/Prefix Code REQ-... + Multi-Token Substring & Trigram Relevance Ranking)
         $search = trim((string) $request->input('q', ''));
         if ($search !== '') {
             $tokens = preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [];
             $query->where(function ($outer) use ($tokens) {
                 foreach ($tokens as $token) {
-                    $like = '%' . addcslashes($token, '%_\') . '%';
+                    $like = '%' . addcslashes($token, '%_\\') . '%';
                     $outer->where(function ($sub) use ($like) {
                         $sub->where('request_id', 'ilike', $like)
                             ->orWhereHas('requester', fn ($rq) => $rq->where('name', 'ilike', $like))
@@ -63,9 +60,8 @@ class AssetRequestController extends Controller
                 }
             });
 
-            // Urutkan kecocokan ID Pengajuan (mis. REQ-010) di posisi paling atas sebelum urutan terbaru
             $exactUpper = strtoupper($search);
-            $prefixLike = addcslashes($exactUpper, '%_\') . '%';
+            $prefixLike = addcslashes($exactUpper, '%_\\') . '%';
             $query->orderByRaw(
                 'CASE WHEN UPPER(request_id) = ? THEN 0 WHEN UPPER(request_id) LIKE ? THEN 1 ELSE 2 END',
                 [$exactUpper, $prefixLike]

@@ -22,6 +22,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -377,6 +381,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     @stack('styles')
     <style>
@@ -558,6 +566,10 @@
             overflow-wrap: break-word !important;
             hyphens: none !important;
         }
+    }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
     }
 </style>
     <style>
@@ -832,6 +844,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -975,6 +991,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
@@ -1115,6 +1135,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -1253,6 +1277,10 @@
             overflow-wrap: break-word !important;
             hyphens: none !important;
         }
+    }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
     }
 </style>
     <style>
@@ -1393,6 +1421,10 @@
             overflow-wrap: break-word !important;
             hyphens: none !important;
         }
+    }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
     }
 </style>
     <script>
@@ -1597,6 +1629,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     <style>
         @media (min-width: 1024px) {
@@ -1746,6 +1782,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -1882,6 +1922,10 @@
             overflow-wrap: break-word !important;
             hyphens: none !important;
         }
+    }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
     }
 </style>
 </head>
@@ -2040,27 +2084,9 @@
                     <span class="navbar-brand" id="pageTitle">@yield('page-title', 'Dashboard')</span>
                 </div>
                 <div class="navbar-nav">
-                    <div class="sinadas-mobile-clock-wrap">
-                        <button type="button" class="sinadas-analog-btn" id="sinadasAnalogClockBtn" aria-label="Waktu & Tanggal">
-                            <svg viewBox="0 0 36 36" width="29" height="29" style="display:block;">
-                                <circle cx="18" cy="18" r="16.5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-                                <circle cx="18" cy="18" r="10.5" fill="var(--card-bg, #ffffff)"/>
-                                <line id="clkHourHand" x1="18" y1="18" x2="18" y2="9.5" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
-                                <line id="clkMinHand" x1="18" y1="18" x2="18" y2="5.5" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
-                                <line id="clkSecHand" x1="18" y1="21" x2="18" y2="4.5" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
-                                <circle cx="18" cy="18" r="2.1" fill="#0f172a"/>
-                                <circle cx="18" cy="18" r="0.85" fill="#ffffff"/>
-                            </svg>
-                        </button>
-                        <div class="sinadas-analog-popover" id="sinadasAnalogPopover">
-                            <div class="sap-time" id="sapDigitalTime">11:23:00 WIB</div>
-                            <div class="sap-date" id="sapDigitalDate">Sabtu, 26 Des 2026</div>
-                        </div>
+                    
                     </div>
-                    <div class="sinadas-nav-datetime" aria-label="Waktu Server">
-                        <span class="sinadas-nav-time" id="navbarLiveClock">{{ now('Asia/Jakarta')->format('H.i.s') }}</span>
-                        <span class="sinadas-nav-date" id="navbarLiveDate"></span>
-                    </div>
+                    
                     @php
                         $notificationUser = auth()->user();
                         $headerNotifications = $notificationUser->notifications()
@@ -2815,6 +2841,10 @@
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
 <script>
 (function () {
@@ -3167,6 +3197,10 @@ document.addEventListener('DOMContentLoaded', function () {
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
 <script>
 (function () {
@@ -3512,6 +3546,10 @@ document.addEventListener('DOMContentLoaded', function () {
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -3806,6 +3844,10 @@ document.addEventListener('DOMContentLoaded', function () {
             hyphens: none !important;
         }
     }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
+    }
 </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -3962,6 +4004,10 @@ document.addEventListener('DOMContentLoaded', function () {
             overflow-wrap: break-word !important;
             hyphens: none !important;
         }
+    }
+    .sinadas-mobile-clock-wrap,
+    .sinadas-nav-datetime {
+        display: none !important;
     }
 </style>
 <script>

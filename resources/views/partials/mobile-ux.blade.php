@@ -52,6 +52,32 @@ document.addEventListener('DOMContentLoaded', function () {
             etMenu.appendChild(btn);
         };
 
+        // Aksi Cepat: Cari & Filter Data (otomatis mendeteksi bilah pencarian atau drawer filter mobile)
+        const searchTarget = document.querySelector('input[name="q"], input[type="search"], .req-trace-input, .brw-search-input, input[placeholder*="Cari" i], input[placeholder*="Lacak" i]');
+        const mobileFilterTrigger = document.querySelector('.sinadas-mob-filter-toggle, [data-filter-drawer-toggle]');
+        if (searchTarget || mobileFilterTrigger) {
+            const searchSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+            addEtItem(searchSvg, 'Cari & Filter', () => {
+                if (window.innerWidth <= 768 && mobileFilterTrigger && (!searchTarget || searchTarget.offsetParent === null)) {
+                    mobileFilterTrigger.click();
+                    setTimeout(() => {
+                        const drawerInput = document.querySelector('.sinadas-mob-filter-body input[type="text"], .sinadas-mob-filter-body input[type="search"]');
+                        if (drawerInput) drawerInput.focus();
+                    }, 120);
+                    return;
+                }
+                if (searchTarget) {
+                    searchTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => {
+                        searchTarget.focus();
+                        if (typeof searchTarget.select === 'function' && searchTarget.value) {
+                            searchTarget.select();
+                        }
+                    }, 260);
+                }
+            });
+        }
+
         // Deteksi tombol aksi yang benar-benar ada di halaman (kecuali tombol Cari/Reset)
         const createEl = [...document.querySelectorAll('.data-table-container .table-header a.btn-primary, .data-table-container .table-header button.btn-primary')]
             .find(el => /tambah|buat|ajukan|\+/i.test(el.textContent || '') && !/cari|filter|reset/i.test(el.textContent || ''));

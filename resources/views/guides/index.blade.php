@@ -11,7 +11,7 @@
     }
     .s3d-scroll-track {
         position: relative;
-        height: 520vh;
+        height: 540vh;
         width: 100%;
     }
     .s3d-sticky-viewport {
@@ -21,8 +21,8 @@
         width: 100%;
         overflow: hidden;
         border-radius: 18px;
-        background: #0b1120;
-        box-shadow: 0 16px 40px rgba(2, 6, 23, 0.35);
+        background: #07090e;
+        box-shadow: 0 20px 50px rgba(2, 6, 23, 0.45);
     }
     #sinadas3dCanvas {
         display: block;
@@ -39,215 +39,232 @@
         padding: 2rem;
         text-align: center;
         color: #e2e8f0;
-        background: radial-gradient(circle at top, #1d4ed8 0%, #0b1120 72%);
+        background: radial-gradient(circle at 50% 20%, #1c2536 0%, #07090e 75%);
     }
     .s3d-hud-top {
         position: absolute;
-        top: 1rem;
-        left: 1rem;
-        right: 1rem;
+        top: 0.9rem;
+        left: 0.9rem;
+        right: 0.9rem;
         z-index: 10;
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.65rem;
+        gap: 0.5rem;
         pointer-events: none;
     }
     .s3d-scene-pills {
         display: inline-flex;
-        gap: 0.35rem;
-        padding: 0.35rem;
+        gap: 0.25rem;
+        padding: 0.3rem;
         border-radius: 12px;
-        background: rgba(15, 23, 42, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        backdrop-filter: blur(12px);
+        background: rgba(9, 13, 22, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(14px);
         pointer-events: auto;
     }
     .s3d-pill-btn {
         border: none;
         border-radius: 8px;
-        padding: 0.48rem 0.9rem;
+        padding: 0.45rem 0.85rem;
         background: transparent;
-        color: #cbd5e1;
-        font-size: 0.8rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.16s ease;
-    }
-    .s3d-pill-btn.is-active {
-        background: #2563eb;
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-    }
-    .s3d-role-hud {
-        padding: 0.5rem 0.95rem;
-        border-radius: 999px;
-        background: rgba(15, 23, 42, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        backdrop-filter: blur(12px);
-        color: #f8fafc;
+        color: #94a3b8;
         font-size: 0.78rem;
         font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .s3d-pill-btn.is-active {
+        background: #f8fafc;
+        color: #090d16;
+    }
+    .s3d-role-hud {
+        padding: 0.46rem 0.9rem;
+        border-radius: 999px;
+        background: rgba(9, 13, 22, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(14px);
+        color: #e2e8f0;
+        font-size: 0.76rem;
+        font-weight: 600;
     }
     .s3d-stepper-rail {
         position: absolute;
-        left: 1.25rem;
+        left: 1rem;
         top: 50%;
         transform: translateY(-50%);
         z-index: 10;
         display: flex;
         flex-direction: column;
-        gap: 0.55rem;
+        gap: 0.45rem;
         pointer-events: auto;
     }
     .s3d-rail-dot {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        border: 1.5px solid rgba(148, 163, 184, 0.35);
-        background: rgba(15, 23, 42, 0.78);
-        color: #cbd5e1;
-        font-size: 0.76rem;
-        font-weight: 800;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(9, 13, 22, 0.74);
+        color: #94a3b8;
+        font-size: 0.73rem;
+        font-weight: 700;
         cursor: pointer;
-        transition: all 0.16s ease;
-        backdrop-filter: blur(8px);
+        transition: all 0.18s ease;
+        backdrop-filter: blur(10px);
     }
     .s3d-rail-dot.is-active {
-        background: #2563eb;
-        border-color: #60a5fa;
-        color: #ffffff;
-        transform: scale(1.1);
+        background: #eab308;
+        border-color: #fde047;
+        color: #090d16;
+        transform: scale(1.08);
     }
     .s3d-rail-dot.is-mine {
-        border-color: #22c55e;
+        box-shadow: inset 0 0 0 1.5px #22c55e;
     }
     .s3d-hud-bottom {
         position: absolute;
-        bottom: 1.15rem;
-        left: 4.2rem;
-        right: 1.25rem;
+        bottom: 1rem;
+        left: 3.75rem;
+        right: 1rem;
         z-index: 10;
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
-        flex-wrap: wrap;
         gap: 0.85rem;
         pointer-events: none;
     }
     .s3d-stage-card {
-        max-width: 560px;
+        max-width: 540px;
         width: 100%;
-        padding: 1.2rem 1.35rem;
-        border-radius: 16px;
-        background: rgba(15, 23, 42, 0.86);
-        border: 1.5px solid rgba(148, 163, 184, 0.28);
-        backdrop-filter: blur(16px);
+        padding: 1.05rem 1.25rem;
+        border-radius: 14px;
+        background: rgba(9, 13, 22, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(18px);
         color: #f8fafc;
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
         pointer-events: auto;
-        transition: border-color 0.25s ease;
     }
     .s3d-stage-card.is-my-role {
-        border-color: #22c55e;
-        box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35), 0 14px 36px rgba(0, 0, 0, 0.5);
+        border-color: rgba(34, 197, 94, 0.7);
     }
     .s3d-stage-meta {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
-        margin-bottom: 0.4rem;
+        margin-bottom: 0.3rem;
     }
     .s3d-step-counter {
-        font-size: 0.76rem;
+        font-size: 0.72rem;
         font-weight: 800;
-        color: #60a5fa;
-        letter-spacing: 0.04em;
+        color: #eab308;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
     }
     .s3d-my-badge {
-        font-size: 0.68rem;
-        font-weight: 800;
-        padding: 0.2rem 0.62rem;
+        font-size: 0.66rem;
+        font-weight: 700;
+        padding: 0.16rem 0.55rem;
         border-radius: 999px;
-        background: #16a34a;
-        color: #ffffff;
+        background: rgba(22, 163, 74, 0.22);
+        border: 1px solid rgba(74, 222, 128, 0.5);
+        color: #86efac;
     }
     .s3d-stage-card h3 {
-        margin: 0 0 0.35rem;
-        font-size: 1.08rem;
-        font-weight: 800;
+        margin: 0 0 0.3rem;
+        font-size: 1.02rem;
+        font-weight: 700;
         color: #ffffff;
-        line-height: 1.3;
     }
     .s3d-stage-card p {
-        margin: 0 0 0.75rem;
-        font-size: 0.82rem;
+        margin: 0 0 0.65rem;
+        font-size: 0.8rem;
         color: #cbd5e1;
-        line-height: 1.52;
+        line-height: 1.48;
     }
     .s3d-detail-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
-        margin-bottom: 0.85rem;
+        gap: 0.45rem;
+        margin-bottom: 0.75rem;
     }
     .s3d-detail-pill {
-        background: rgba(30, 41, 59, 0.85);
-        border: 1px solid rgba(148, 163, 184, 0.2);
-        border-radius: 9px;
-        padding: 0.45rem 0.65rem;
-        font-size: 0.74rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 0.42rem 0.6rem;
+        font-size: 0.73rem;
     }
     .s3d-detail-pill span {
         display: block;
-        font-size: 0.65rem;
+        font-size: 0.63rem;
         font-weight: 700;
         text-transform: uppercase;
+        letter-spacing: 0.05em;
         color: #94a3b8;
-        margin-bottom: 0.1rem;
-    }
-    .s3d-detail-pill strong {
-        color: #f8fafc;
-        font-weight: 700;
+        margin-bottom: 0.08rem;
     }
     .s3d-stage-footer {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.65rem;
+        gap: 0.6rem;
         flex-wrap: wrap;
-        padding-top: 0.65rem;
-        border-top: 1px solid rgba(148, 163, 184, 0.18);
+        padding-top: 0.55rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.09);
     }
     .s3d-actor-label {
-        font-size: 0.76rem;
-        font-weight: 700;
-        color: #93c5fd;
+        font-size: 0.73rem;
+        font-weight: 600;
+        color: #cbd5e1;
     }
     .s3d-scroll-cue {
-        padding: 0.5rem 0.95rem;
+        padding: 0.48rem 0.9rem;
         border-radius: 999px;
-        background: rgba(15, 23, 42, 0.78);
-        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(9, 13, 22, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         color: #e2e8f0;
-        font-size: 0.75rem;
-        font-weight: 700;
-        backdrop-filter: blur(8px);
+        font-size: 0.73rem;
+        font-weight: 600;
+        backdrop-filter: blur(10px);
+        white-space: nowrap;
+    }
+    .s3d-toggle-detail {
+        display: none;
     }
     @media (max-width: 768px) {
-        .s3d-scroll-track { height: 460vh; }
+        .s3d-scroll-track { height: 480vh; }
         .s3d-sticky-viewport { border-radius: 12px; }
-        .s3d-hud-top { top: 0.6rem; left: 0.6rem; right: 0.6rem; }
+        .s3d-hud-top { top: 0.55rem; left: 0.55rem; right: 0.55rem; }
         .s3d-scene-pills { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
-        .s3d-pill-btn { padding: 0.42rem 0.3rem; font-size: 0.71rem; text-align: center; }
-        .s3d-stepper-rail { left: 0.6rem; top: 42%; gap: 0.35rem; }
-        .s3d-rail-dot { width: 26px; height: 26px; font-size: 0.68rem; border-radius: 7px; }
-        .s3d-hud-bottom { left: 0.6rem; right: 0.6rem; bottom: 0.65rem; }
-        .s3d-stage-card { padding: 0.9rem 1rem; }
-        .s3d-detail-grid { grid-template-columns: 1fr; gap: 0.35rem; }
+        .s3d-pill-btn { padding: 0.4rem 0.25rem; font-size: 0.7rem; }
+        .s3d-stepper-rail {
+            left: 0.55rem;
+            top: auto;
+            bottom: 13.5rem;
+            transform: none;
+            flex-direction: row;
+            gap: 0.25rem;
+        }
+        .s3d-rail-dot { width: 25px; height: 25px; font-size: 0.66rem; }
+        .s3d-hud-bottom { left: 0.55rem; right: 0.55rem; bottom: 0.55rem; }
+        .s3d-stage-card { padding: 0.78rem 0.9rem; border-radius: 12px; }
+        .s3d-stage-card p { font-size: 0.75rem; margin-bottom: 0.45rem; }
+        .s3d-detail-grid { display: none; }
+        .s3d-stage-card.is-expanded .s3d-detail-grid { display: grid; grid-template-columns: 1fr; }
+        .s3d-toggle-detail {
+            display: inline-flex;
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06);
+            color: #e2e8f0;
+            border-radius: 7px;
+            padding: 0.22rem 0.55rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
         .s3d-scroll-cue { display: none; }
     }
 </style>
@@ -260,19 +277,19 @@
             <canvas id="sinadas3dCanvas"></canvas>
             <div class="s3d-fallback" id="s3dFallback">
                 <div>
-                    <h3 style="margin:0 0 0.4rem;">WebGL / Three.js Tidak Tersedia</h3>
-                    <p style="margin:0;font-size:0.85rem;color:#cbd5e1;">Gunakan tombol jalur dan nomor tahap untuk menelusuri alur SINADAS.</p>
+                    <h3 style="margin:0 0 0.4rem;">WebGL Tidak Aktif</h3>
+                    <p style="margin:0;font-size:0.85rem;color:#94a3b8;">Gunakan tombol jalur dan nomor tahap untuk menelusuri alur SINADAS.</p>
                 </div>
             </div>
 
             <div class="s3d-hud-top">
                 <div class="s3d-scene-pills">
-                    <button type="button" class="s3d-pill-btn is-active" data-s3d-mode="borrowing">1. Alur Peminjaman</button>
+                    <button type="button" class="s3d-pill-btn is-active" data-s3d-mode="borrowing">1. Peminjaman</button>
                     <button type="button" class="s3d-pill-btn" data-s3d-mode="maintenance">2. Pemeliharaan</button>
-                    <button type="button" class="s3d-pill-btn" data-s3d-mode="requests">3. Pengajuan Baru</button>
+                    <button type="button" class="s3d-pill-btn" data-s3d-mode="requests">3. Pengajuan</button>
                 </div>
                 <div class="s3d-role-hud">
-                    Peran Aktif: <strong>{{ auth()->user()->level }}</strong>
+                    Peran: <strong>{{ auth()->user()->level }}</strong>
                 </div>
             </div>
 
@@ -282,13 +299,16 @@
                 <div class="s3d-stage-card" id="s3dStageCard">
                     <div class="s3d-stage-meta">
                         <span class="s3d-step-counter" id="s3dStepCounter">TAHAP 01 / 06</span>
-                        <span class="s3d-my-badge" id="s3dMyBadge" style="display:none;">TUGAS ROLE ANDA</span>
+                        <div style="display:flex;align-items:center;gap:0.35rem;">
+                            <button type="button" class="s3d-toggle-detail" id="s3dToggleDetail">Detail</button>
+                            <span class="s3d-my-badge" id="s3dMyBadge" style="display:none;">Wewenang Anda</span>
+                        </div>
                     </div>
-                    <h3 id="s3dStageTitle">Memuat Adegan 3D...</h3>
+                    <h3 id="s3dStageTitle">Memuat Galeri 3D...</h3>
                     <p id="s3dStageDesc"></p>
                     <div class="s3d-detail-grid">
                         <div class="s3d-detail-pill">
-                            <span>Status Sistem &amp; Percabangan</span>
+                            <span>Status &amp; Percabangan</span>
                             <strong id="s3dStageStatus">-</strong>
                         </div>
                         <div class="s3d-detail-pill">
@@ -298,11 +318,11 @@
                     </div>
                     <div class="s3d-stage-footer">
                         <span class="s3d-actor-label" id="s3dStageActor">Aktor: -</span>
-                        <a href="{{ route('borrowings.index') }}" id="s3dStageCta" class="btn btn-primary" style="padding: 0.44rem 0.95rem; font-size: 0.78rem; border-radius: 8px; font-weight: 700;">Buka Modul &rarr;</a>
+                        <a href="{{ route('borrowings.index') }}" id="s3dStageCta" class="btn btn-primary" style="padding: 0.42rem 0.9rem; font-size: 0.78rem; border-radius: 8px; font-weight: 700;">Buka Modul &rarr;</a>
                     </div>
                 </div>
 
-                <div class="s3d-scroll-cue">&darr; Gulir halaman perlahan untuk mengikuti alur aktor 3D</div>
+                <div class="s3d-scroll-cue">Gulir untuk menelusuri galeri 3D</div>
             </div>
         </div>
     </div>
@@ -313,12 +333,14 @@
 <script type="importmap">
 {
     "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
     }
 }
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const currentUserRole = @json(auth()->user()->level);
 
@@ -327,220 +349,229 @@ const SCENES_DATA = {
         {
             step: 'TAHAP 01 / 06',
             title: '1. Pengajuan Peminjaman Alat / Ruang',
-            desc: 'Peminjam (Mahasiswa, Dosen, atau Staff) membuka form peminjaman, memilih alat/ruang laboratorium, menentukan tanggal pinjam-kembali, serta mengisi keperluan kegiatan.',
-            status: 'Menunggu Persetujuan Kalab/Aslab (Lab) atau Pemeriksaan Sarpras (Umum)',
-            output: 'Nomor Permohonan BRW-... & Draft Formulir Peminjaman',
-            actor: 'Aktor: Peminjam (Mahasiswa / Dosen / Staff)',
+            desc: 'Peminjam memilih aset laboratorium atau ruang yang berstatus Tersedia, menentukan jadwal pinjam-kembali, dan mencatat keperluan kegiatan.',
+            status: 'Menunggu Persetujuan Unit (Lab) / Sarpras (Umum)',
+            output: 'Nomor BRW-... & Draft Formulir Peminjaman',
+            actor: 'Peminjam (Mahasiswa / Dosen / Staff)',
             roles: ['Admin', 'Mahasiswa', 'Dosen', 'Staff', 'Karyawan', 'Kalab', 'Aslab'],
             url: @json(route('borrowings.create')),
             cta: 'Ajukan Peminjaman',
-            actorType: 'student',
-            propType: 'laptop'
+            roleStyle: 'student',
+            propStyle: 'workstation'
         },
         {
             step: 'TAHAP 02 / 06',
             title: '2. Verifikasi & Persetujuan Unit Pemilik',
-            desc: 'Untuk aset/ruang Laboratorium, Kalab atau Aslab lab pemilik langsung menyetujui tanpa melewati Sarpras/Ketua. Jika fasilitas umum kampus, diperiksa Sarpras & disahkan Ketua STTI.',
-            status: 'Disetujui (atau Ditolak dengan catatan alasan)',
-            output: 'Formulir Peminjaman Tervalidasi & Jadwal Terkunci',
-            actor: 'Aktor: Kalab / Aslab Unit Pemilik (atau Sarpras & Rektor)',
+            desc: 'Kalab atau Aslab lab pemilik memeriksa bentrok jadwal dan menyetujui langsung tanpa melewati Sarpras/Ketua. Fasilitas umum diverifikasi Sarpras & disahkan Ketua STTI.',
+            status: 'Disetujui / Ditolak dengan catatan alasan',
+            output: 'Formulir Tervalidasi & Slot Jadwal Terkunci',
+            actor: 'Kalab / Aslab Unit (atau Sarpras & Rektor)',
             roles: ['Admin', 'Kalab', 'Aslab', 'Sarpras', 'Rektor'],
             url: @json(route('borrowings.index')),
             cta: 'Kelola Persetujuan',
-            actorType: 'kalab',
-            propType: 'approval_doc'
+            roleStyle: 'lead',
+            propStyle: 'console'
         },
         {
             step: 'TAHAP 03 / 06',
-            title: '3. Serah Terima Fisik di Meja Lab',
-            desc: 'Peminjam mengambil barang/kunci ruangan. Aslab atau Kalab memeriksa kondisi fisik awal tiap item (Baik / Rusak Ringan) dan mengonfirmasi serah terima.',
-            status: 'Dipinjam (Aset otomatis terkunci dari peminjaman ganda)',
-            output: 'Berita Acara Serah Terima (BAST) Resmi Bertanda Tangan',
-            actor: 'Aktor: Aslab / Kalab & Peminjam',
+            title: '3. Serah Terima Fisik & Penerbitan BAST',
+            desc: 'Inspeksi kondisi awal tiap item (Baik / Rusak Ringan) di loket lab sebelum unit diserahkan kepada peminjam.',
+            status: 'Dipinjam (stok terkunci dari peminjaman ganda)',
+            output: 'Berita Acara Serah Terima (BAST) PDF',
+            actor: 'Aslab / Kalab & Peminjam',
             roles: ['Admin', 'Kalab', 'Aslab', 'Sarpras'],
             url: @json(route('borrowings.index')),
             cta: 'Proses Serah Terima',
-            actorType: 'aslab',
-            propType: 'equipment'
+            roleStyle: 'lab',
+            propStyle: 'instrument'
         },
         {
             step: 'TAHAP 04 / 06',
             title: '4. Masa Penggunaan & Pemantauan Jatuh Tempo',
-            desc: 'Selama masa peminjaman aktif, sistem memantau tanggal kembali dan mengirim pengingat otomatis bila mendekati jatuh tempo atau melewati batas waktu.',
-            status: 'Dipinjam / Terlambat (jika melewati tanggal kembali)',
-            output: 'Notifikasi Pengingat & Log Aktivitas Peminjaman',
-            actor: 'Aktor: Peminjam & Pemantauan Sistem',
+            desc: 'Sistem memantau tanggal jatuh tempo dan mengirim peringatan otomatis bila mendekati atau melewati batas pengembalian.',
+            status: 'Dipinjam / Terlambat',
+            output: 'Log Aktivitas & Notifikasi Jatuh Tempo',
+            actor: 'Peminjam & Sistem SINADAS',
             roles: ['Admin', 'Mahasiswa', 'Dosen', 'Staff', 'Kalab', 'Aslab'],
             url: @json(route('borrowings.index')),
-            cta: 'Pantau Peminjaman Aktif',
-            actorType: 'student',
-            propType: 'equipment'
+            cta: 'Pantau Peminjaman',
+            roleStyle: 'student',
+            propStyle: 'rack'
         },
         {
             step: 'TAHAP 05 / 06',
-            title: '5. Pengembalian & Inspeksi Kondisi Akhir',
-            desc: 'Peminjam mengembalikan alat/ruangan ke unit pemilik. Aslab atau Kalab mengecek kelengkapan dan kondisi akhir fisik setiap item yang dikembalikan.',
-            status: 'Selesai (jika baik) atau Perlu Tindak Lanjut (jika rusak/hilang)',
-            output: 'Berita Acara Pengembalian Resmi & Status Stok Tersedia',
-            actor: 'Aktor: Aslab / Kalab Unit Pemilik',
+            title: '5. Pengembalian & Inspeksi Akhir',
+            desc: 'Kelengkapan dan kondisi fisik akhir diverifikasi oleh petugas unit untuk menerbitkan Berita Acara Pengembalian.',
+            status: 'Selesai / Perlu Tindak Lanjut',
+            output: 'BA Pengembalian & Pemulihan Status Stok',
+            actor: 'Aslab / Kalab Unit Pemilik',
             roles: ['Admin', 'Kalab', 'Aslab', 'Sarpras'],
             url: @json(route('borrowings.index')),
             cta: 'Terima Pengembalian',
-            actorType: 'aslab',
-            propType: 'approval_doc'
+            roleStyle: 'lab',
+            propStyle: 'instrument'
         },
         {
             step: 'TAHAP 06 / 06',
-            title: '6. Arsip Digital & Tindak Lanjut Kerusakan',
-            desc: 'Seluruh dokumen (Formulir, BAST, BA Pengembalian) tersimpan permanen di arsip tiket. Jika ada kerusakan saat kembali, tiket diteruskan ke modul Pemeliharaan.',
-            status: 'Selesai & Terarsip (atau Eskalasi ke Pemeliharaan)',
-            output: 'Arsip 3 Dokumen PDF Siap Unduh Kapan Saja',
-            actor: 'Aktor: Semua Role Terkait & Arsip Sistem',
+            title: '6. Arsip Digital & Eskalasi Kerusakan',
+            desc: 'Formulir, BAST, dan BA Pengembalian tersimpan permanen. Kerusakan saat kembali dapat langsung dieskalasi ke tiket Pemeliharaan.',
+            status: 'Selesai & Terarsip',
+            output: 'Paket 3 Dokumen PDF Siap Unduh',
+            actor: 'Semua Role Terkait & Arsip',
             roles: ['Admin', 'Kalab', 'Aslab', 'Sarpras', 'Rektor'],
             url: @json(route('borrowings.index')),
-            cta: 'Lihat Arsip Peminjaman',
-            actorType: 'kalab',
-            propType: 'qr_box'
+            cta: 'Lihat Arsip',
+            roleStyle: 'lead',
+            propStyle: 'archive'
         }
     ],
     maintenance: [
         {
             step: 'TAHAP 01 / 05',
             title: '1. Pelaporan Kerusakan / Insiden Emergensi',
-            desc: 'Pelapor memilih aset yang bermasalah, menentukan kategori Reguler atau Emergensi, menguraikan kronologi kerusakan, dan mengunggah foto bukti awal.',
-            status: 'Menunggu Verifikasi (Reguler) / Menunggu Konfirmasi Unit (Emergensi)',
-            output: 'Tiket Pemeliharaan MNT-... & Lampiran Foto Insiden',
-            actor: 'Aktor: Unit Pemilik / Pelapor',
+            desc: 'Pencatatan tiket Reguler atau Emergensi beserta kronologi, dampak operasional, dan foto bukti lapangan.',
+            status: 'Menunggu Verifikasi / Konfirmasi Unit',
+            output: 'Tiket MNT-... & Lampiran Bukti',
+            actor: 'Unit Pemilik / Pelapor',
             roles: ['Admin', 'Kalab', 'Aslab', 'Dosen', 'Staff'],
             url: @json(route('maintenances.index')),
-            cta: 'Buat Tiket Pemeliharaan',
-            actorType: 'aslab',
-            propType: 'laptop'
+            cta: 'Buat Tiket',
+            roleStyle: 'lab',
+            propStyle: 'workstation'
         },
         {
             step: 'TAHAP 02 / 05',
             title: '2. Konfirmasi Lapangan & Aktivasi Sarpras',
-            desc: 'Kalab/Aslab mengonfirmasi keamanan area kejadian, lalu Sarpras memverifikasi usulan atau mengaktifkan respons darurat beserta prioritas penanganan.',
+            desc: 'Unit memastikan keamanan area dan Sarpras mengaktifkan prioritas penanganan; status aset masuk mode Maintenance.',
             status: 'Diterima / Respons Diaktifkan',
-            output: 'Catatan Audit Waktu Deteksi & Aktivasi Respons',
-            actor: 'Aktor: Kalab/Aslab & Bagian Sarpras',
+            output: 'Audit Trail Deteksi & Aktivasi',
+            actor: 'Kalab / Aslab & Sarpras',
             roles: ['Admin', 'Kalab', 'Aslab', 'Sarpras'],
             url: @json(route('maintenances.index')),
             cta: 'Verifikasi Tiket',
-            actorType: 'kalab',
-            propType: 'approval_doc'
+            roleStyle: 'lead',
+            propStyle: 'console'
         },
         {
             step: 'TAHAP 03 / 05',
-            title: '3. Perbaikan Teknis & Input Rincian Biaya',
-            desc: 'Tim Pemeliharaan atau vendor eksternal memperbaiki perangkat, mencatat tindakan teknis, dan menginput rincian biaya jasa/komponen beserta bukti invoice.',
+            title: '3. Penanganan Teknis & Rincian Biaya',
+            desc: 'Teknisi atau vendor melakukan diagnosa, penggantian suku cadang, dan pencatatan rincian biaya + invoice.',
             status: 'Dalam Penanganan / Menunggu Komponen',
-            output: 'Rincian Biaya Terhitung Otomatis & Lampiran Invoice',
-            actor: 'Aktor: Tim Pemeliharaan / Teknisi & Sarpras',
+            output: 'Rekap Biaya Otomatis & Invoice',
+            actor: 'Tim Pemeliharaan / Teknisi',
             roles: ['Admin', 'Tim Pemeliharaan', 'Sarpras'],
             url: @json(route('maintenances.index')),
-            cta: 'Input Progres & Biaya',
-            actorType: 'technician',
-            propType: 'wrench_gear'
+            cta: 'Update Penanganan',
+            roleStyle: 'tech',
+            propStyle: 'rack'
         },
         {
             step: 'TAHAP 04 / 05',
-            title: '4. Review Laporan & Keputusan Ketua STTI',
-            desc: 'Khusus insiden Emergensi, laporan hasil perbaikan beserta rekomendasi tindak lanjut ditinjau dan diputuskan langsung oleh Ketua STTI.',
-            status: 'Laporan Menunggu Review Ketua STTI -> Disetujui',
-            output: 'Laporan Insiden Darurat Resmi Bertanda Tangan',
-            actor: 'Aktor: Ketua STTI (Rektor)',
+            title: '4. Review & Keputusan Ketua STTI',
+            desc: 'Laporan hasil penanganan insiden darurat ditinjau dan diputuskan langsung oleh pimpinan institusi.',
+            status: 'Menunggu Review -> Disetujui',
+            output: 'Laporan Insiden Resmi',
+            actor: 'Ketua STTI (Rektor)',
             roles: ['Admin', 'Rektor'],
             url: @json(route('maintenances.index')),
-            cta: 'Tinjau Keputusan Ketua',
-            actorType: 'kalab',
-            propType: 'approval_doc'
+            cta: 'Tinjau Keputusan',
+            roleStyle: 'lead',
+            propStyle: 'console'
         },
         {
             step: 'TAHAP 05 / 05',
-            title: '5. Penutupan Tiket & Sinkronisasi Kondisi Aset',
-            desc: 'Tiket ditutup dengan status Selesai. Kondisi dan status aset di Master Data Aset otomatis diperbarui menjadi Tersedia (jika Baik) atau Rusak Berat.',
+            title: '5. Penutupan Tiket & Sinkronisasi Aset',
+            desc: 'Berita Acara Pemeliharaan terbit dan status aset di Master Data disinkronkan kembali.',
             status: 'Selesai',
-            output: 'Berita Acara Pemeliharaan PDF & Pembaruan Status Aset',
-            actor: 'Aktor: Sarpras / Tim Pemeliharaan',
+            output: 'BA Pemeliharaan PDF',
+            actor: 'Sarpras / Tim Pemeliharaan',
             roles: ['Admin', 'Sarpras', 'Tim Pemeliharaan'],
             url: @json(route('maintenances.index')),
             cta: 'Lihat Berita Acara',
-            actorType: 'technician',
-            propType: 'equipment'
+            roleStyle: 'tech',
+            propStyle: 'archive'
         }
     ],
     requests: [
         {
             step: 'TAHAP 01 / 05',
-            title: '1. Penyusunan Usulan Pengadaan Aset / Jasa',
-            desc: 'Unit mengajukan kebutuhan barang atau jasa baru lengkap dengan spesifikasi teknis, kuantitas, satuan, serta estimasi harga satuan (RAB).',
+            title: '1. Penyusunan Usulan Pengadaan',
+            desc: 'Pengajuan barang atau jasa baru lengkap dengan spesifikasi teknis, kuantitas, dan estimasi RAB.',
             status: 'Pending',
-            output: 'Nomor Pengajuan REQ-... & Rincian Item RAB',
-            actor: 'Aktor: Unit Kerja / Prodi / Lab',
+            output: 'Nomor REQ-... & RAB Multi-Item',
+            actor: 'Unit Pengaju',
             roles: ['Admin', 'Kalab', 'Aslab', 'Dosen', 'Staff'],
             url: @json(route('requests.index')),
             cta: 'Ajukan Pengadaan',
-            actorType: 'student',
-            propType: 'laptop'
+            roleStyle: 'student',
+            propStyle: 'workstation'
         },
         {
             step: 'TAHAP 02 / 05',
-            title: '2. Verifikasi Kelengkapan oleh Sarpras',
-            desc: 'Bagian Sarpras memeriksa kesesuaian spesifikasi teknis dengan standar kampus dan ketersediaan stok sebelum diteruskan ke pimpinan.',
-            status: 'Diverifikasi (atau Ditangguhkan / Ditolak)',
-            output: 'Catatan Verifikasi Teknis Sarpras',
-            actor: 'Aktor: Bagian Sarpras',
+            title: '2. Verifikasi Teknis Sarpras',
+            desc: 'Pemeriksaan kesesuaian spesifikasi dan ketersediaan stok gudang sebelum eskalasi pimpinan.',
+            status: 'Diverifikasi / Ditangguhkan',
+            output: 'Catatan Verifikasi Teknis',
+            actor: 'Bagian Sarpras',
             roles: ['Admin', 'Sarpras'],
             url: @json(route('requests.index')),
             cta: 'Verifikasi Usulan',
-            actorType: 'aslab',
-            propType: 'approval_doc'
+            roleStyle: 'lab',
+            propStyle: 'console'
         },
         {
             step: 'TAHAP 03 / 05',
-            title: '3. Persetujuan Anggaran Ketua STTI',
-            desc: 'Ketua STTI meninjau urgensi pengajuan dan memberikan pengesahan anggaran untuk diproses pencairannya.',
+            title: '3. Pengesahan Ketua STTI',
+            desc: 'Peninjauan urgensi akademik/operasional dan pengesahan anggaran pengadaan.',
             status: 'Disetujui',
-            output: 'Lembar Persetujuan Pengadaan Pimpinan',
-            actor: 'Aktor: Ketua STTI (Rektor)',
+            output: 'Lembar Persetujuan Pimpinan',
+            actor: 'Ketua STTI (Rektor)',
             roles: ['Admin', 'Rektor'],
             url: @json(route('requests.index')),
             cta: 'Proses Persetujuan',
-            actorType: 'kalab',
-            propType: 'approval_doc'
+            roleStyle: 'lead',
+            propStyle: 'console'
         },
         {
             step: 'TAHAP 04 / 05',
-            title: '4. Pencairan Dana oleh Bagian Keuangan',
-            desc: 'Bagian Keuangan memverifikasi dokumen pengajuan yang telah disetujui dan mencairkan dana pembelian kepada pelaksana.',
+            title: '4. Pencairan Dana Keuangan',
+            desc: 'Verifikasi kesesuaian RAB terhadap pagu anggaran dan pencairan dana pengadaan.',
             status: 'Dana Cair',
-            output: 'Bukti Pencairan Anggaran Pengadaan',
-            actor: 'Aktor: Bagian Keuangan',
+            output: 'Bukti Pencairan Anggaran',
+            actor: 'Bagian Keuangan',
             roles: ['Admin', 'Keuangan'],
             url: @json(route('requests.index')),
             cta: 'Proses Keuangan',
-            actorType: 'kalab',
-            propType: 'wrench_gear'
+            roleStyle: 'lead',
+            propStyle: 'rack'
         },
         {
             step: 'TAHAP 05 / 05',
-            title: '5. Penerimaan Barang, Inventarisasi & QR Code',
-            desc: 'Barang yang dibeli dikonfirmasi diterima, otomatis didaftarkan ke Master Data Aset dengan kode inventaris resmi dan label QR Code.',
+            title: '5. Penerimaan, Registrasi & QR Code',
+            desc: 'Barang masuk ke Master Data Aset sesuai unit pemilik dan otomatis mendapat label QR Code.',
             status: 'Diterima -> Selesai',
-            output: 'Unit Aset Terdaftar & Label QR Code Siap Cetak',
-            actor: 'Aktor: Sarpras & Unit Pemilik',
+            output: 'Unit Aset & Label QR Siap Cetak',
+            actor: 'Sarpras & Unit Pemilik',
             roles: ['Admin', 'Sarpras', 'Kalab', 'Aslab'],
             url: @json(route('assets-inv.index')),
-            cta: 'Lihat Master Data Aset',
-            actorType: 'aslab',
-            propType: 'qr_box'
+            cta: 'Buka Master Data Aset',
+            roleStyle: 'lab',
+            propStyle: 'archive'
         }
     ]
 };
 
 const canvas = document.getElementById('sinadas3dCanvas');
 const fallback = document.getElementById('s3dFallback');
+const cardEl = document.getElementById('s3dStageCard');
+const toggleBtn = document.getElementById('s3dToggleDetail');
+if (toggleBtn && cardEl) {
+    toggleBtn.addEventListener('click', () => {
+        cardEl.classList.toggle('is-expanded');
+        toggleBtn.textContent = cardEl.classList.contains('is-expanded') ? 'Tutup' : 'Detail';
+    });
+}
+
 let currentMode = 'borrowing';
 let activeStationIdx = -1;
 let targetProgress = 0;
@@ -549,30 +580,24 @@ let smoothProgress = 0;
 function updateHudCard(idx) {
     if (idx === activeStationIdx) return;
     activeStationIdx = idx;
-    const items = SCENES_DATA[currentMode];
-    const item = items[idx];
+    const item = SCENES_DATA[currentMode][idx];
     if (!item) return;
 
     const isMine = item.roles.includes(currentUserRole);
-    const card = document.getElementById('s3dStageCard');
-    const badge = document.getElementById('s3dMyBadge');
-    card.classList.toggle('is-my-role', isMine);
-    badge.style.display = isMine ? 'inline-block' : 'none';
-
+    cardEl.classList.toggle('is-my-role', isMine);
+    document.getElementById('s3dMyBadge').style.display = isMine ? 'inline-block' : 'none';
     document.getElementById('s3dStepCounter').textContent = item.step;
     document.getElementById('s3dStageTitle').textContent = item.title;
     document.getElementById('s3dStageDesc').textContent = item.desc;
     document.getElementById('s3dStageStatus').textContent = item.status;
     document.getElementById('s3dStageOutput').textContent = item.output;
-    document.getElementById('s3dStageActor').textContent = item.actor;
+    document.getElementById('s3dStageActor').textContent = 'Aktor: ' + item.actor;
 
     const ctaEl = document.getElementById('s3dStageCta');
     ctaEl.href = item.url;
     ctaEl.textContent = `${item.cta} \u2192`;
 
-    document.querySelectorAll('.s3d-rail-dot').forEach((d, i) => {
-        d.classList.toggle('is-active', i === idx);
-    });
+    document.querySelectorAll('.s3d-rail-dot').forEach((d, i) => d.classList.toggle('is-active', i === idx));
 }
 
 function readScrollProgress() {
@@ -580,139 +605,211 @@ function readScrollProgress() {
     if (!track) return;
     const rect = track.getBoundingClientRect();
     const maxScroll = Math.max(1, rect.height - window.innerHeight);
-    const scrolled = Math.min(maxScroll, Math.max(0, -rect.top));
-    targetProgress = scrolled / maxScroll;
+    targetProgress = Math.min(1, Math.max(0, -rect.top / maxScroll));
 }
-
 window.addEventListener('scroll', readScrollProgress, { passive: true });
 
-function createActorMesh(type, isMine) {
+// Tekstur beton/teraso procedural agar tidak polos
+function createConcreteTextures() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#181d26';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 6500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const v = 18 + Math.floor(Math.random() * 34);
+        ctx.fillStyle = `rgba(${v},${v + 4},${v + 10},0.35)`;
+        ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 2;
+    for (let g = 0; g <= 512; g += 128) {
+        ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(512, g); ctx.stroke();
+    }
+    const map = new THREE.CanvasTexture(c);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(22, 22);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+}
+
+// Manekin / aktor arsitektural berproporsi realistis (bukan tabung/bola kartun)
+function createArchitecturalMannequin(roleStyle, isMine) {
     const group = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.6 });
-    let coatColor = 0x2563eb;
-    if (type === 'kalab') coatColor = 0xf8fafc;
-    else if (type === 'aslab') coatColor = 0x0ea5e9;
-    else if (type === 'technician') coatColor = 0xf59e0b;
+    const palette = {
+        student: 0x334155,
+        lab: 0xdbeafe,
+        lead: 0x1e293b,
+        tech: 0x78350f
+    };
+    const suitMat = new THREE.MeshStandardMaterial({
+        color: palette[roleStyle] ?? 0x334155,
+        roughness: 0.72,
+        metalness: 0.12
+    });
+    const frameMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        roughness: 0.4,
+        metalness: 0.75
+    });
+    const accentMat = new THREE.MeshStandardMaterial({
+        color: isMine ? 0x22c55e : 0xeab308,
+        emissive: isMine ? 0x16a34a : 0xca8a04,
+        emissiveIntensity: 0.45,
+        roughness: 0.35
+    });
 
-    const coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.5 });
-    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.8 });
+    // Alas kaki
+    [-0.16, 0.16].forEach(x => {
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.28), frameMat);
+        foot.position.set(x, 0.04, 0.05);
+        foot.castShadow = true;
+        group.add(foot);
 
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.95, 12), pantsMat);
-    legL.position.set(-0.2, 0.48, 0);
-    legL.castShadow = true;
-    const legR = legL.clone();
-    legR.position.x = 0.2;
-    group.add(legL, legR);
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.76, 6, 12), suitMat);
+        leg.position.set(x, 0.49, 0);
+        leg.castShadow = true;
+        group.add(leg);
+    });
 
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 1.05, 16), coatMat);
-    torso.position.y = 1.45;
+    // Torso berlekuk halus
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.56, 8, 16), suitMat);
+    torso.position.set(0, 1.27, 0);
+    torso.scale.set(1.18, 1, 0.76);
     torso.castShadow = true;
     group.add(torso);
 
-    if (isMine) {
-        const badge = new THREE.Mesh(
-            new THREE.BoxGeometry(0.18, 0.12, 0.05),
-            new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.6 })
-        );
-        badge.position.set(0.16, 1.65, 0.33);
-        group.add(badge);
-    }
+    // Strip ID / lanyard
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.13, 0.025), accentMat);
+    badge.position.set(0.08, 1.44, 0.165);
+    group.add(badge);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 20), skinMat);
-    head.position.y = 2.28;
+    // Leher & kepala proporsional
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 12), frameMat);
+    neck.position.set(0, 1.68, 0);
+    group.add(neck);
+
+    const head = new THREE.Mesh(new THREE.CapsuleGeometry(0.115, 0.1, 8, 16), new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        roughness: 0.45,
+        metalness: 0.25
+    }));
+    head.position.set(0, 1.89, 0.02);
     head.castShadow = true;
     group.add(head);
 
-    if (type === 'technician') {
-        const helmet = new THREE.Mesh(
-            new THREE.SphereGeometry(0.3, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-            new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
-        );
-        helmet.position.y = 2.34;
-        group.add(helmet);
-    } else {
-        const hair = new THREE.Mesh(
-            new THREE.SphereGeometry(0.29, 20, 12, 0, Math.PI * 2, 0, Math.PI / 1.8),
-            hairMat
-        );
-        hair.position.set(0, 2.32, -0.03);
-        group.add(hair);
-    }
-
-    const armGeo = new THREE.CylinderGeometry(0.1, 0.09, 0.78, 12);
-    const leftArm = new THREE.Mesh(armGeo, coatMat);
-    leftArm.position.set(-0.44, 1.52, 0.12);
+    // Lengan
+    const leftArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.52, 6, 10), suitMat);
+    leftArm.position.set(-0.29, 1.32, 0.09);
     leftArm.rotation.x = -0.45;
     leftArm.castShadow = true;
-    const rightArm = new THREE.Mesh(armGeo, coatMat);
-    rightArm.position.set(0.44, 1.55, 0.18);
-    rightArm.rotation.x = -0.65;
+
+    const rightArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.52, 6, 10), suitMat);
+    rightArm.position.set(0.29, 1.33, 0.16);
+    rightArm.rotation.x = -0.78;
     rightArm.castShadow = true;
+
     group.add(leftArm, rightArm);
     group.userData = { leftArm, rightArm };
     return group;
 }
 
-function createStationProp(propType) {
-    const propGroup = new THREE.Group();
-    const deskTop = new THREE.Mesh(
-        new THREE.BoxGeometry(2.2, 0.12, 1.1),
-        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.45 })
-    );
-    deskTop.position.set(0, 0.95, 0.95);
-    deskTop.castShadow = true;
-    deskTop.receiveShadow = true;
-    propGroup.add(deskTop);
+// Properti arsitektural realistis (meja baja/kayu gelap, monitor, rak server, instrumen lab)
+function createArchitecturalBay(propStyle, isMine) {
+    const bay = new THREE.Group();
 
-    const legGeo = new THREE.BoxGeometry(0.1, 0.95, 0.1);
-    const legMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 });
-    [[-0.95, 0.48], [0.95, 0.48], [-0.95, 1.4], [0.95, 1.4]].forEach(([lx, lz]) => {
-        const l = new THREE.Mesh(legGeo, legMat);
-        l.position.set(lx, 0.475, lz);
-        propGroup.add(l);
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.85 });
+    const walnutMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.62, metalness: 0.08 });
+    const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x93c5fd,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.08,
+        metalness: 0.1,
+        transmission: 0.35
+    });
+    const ledMat = new THREE.MeshStandardMaterial({
+        color: isMine ? 0x4ade80 : 0xfacc15,
+        emissive: isMine ? 0x16a34a : 0xca8a04,
+        emissiveIntensity: 1.4
     });
 
-    const itemHolder = new THREE.Group();
-    itemHolder.position.set(0, 1.02, 0.95);
+    // Bingkai portal / partisi kaca di belakang stasiun
+    [-1.85, 1.85].forEach(x => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.6, 0.22), steelMat);
+        pillar.position.set(x, 1.8, -1.35);
+        pillar.castShadow = true;
+        bay.add(pillar);
+    });
+    const header = new THREE.Mesh(new THREE.BoxGeometry(3.84, 0.18, 0.24), steelMat);
+    header.position.set(0, 3.62, -1.35);
+    bay.add(header);
 
-    if (propType === 'laptop') {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.04, 0.52), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7 }));
-        const screen = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.48, 0.04), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-        screen.position.set(0, 0.24, -0.24);
-        screen.rotation.x = -0.22;
-        const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        glow.position.set(0, 0.24, -0.215);
-        glow.rotation.x = -0.22;
-        itemHolder.add(base, screen, glow);
-    } else if (propType === 'approval_doc') {
-        const paper = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.03, 0.82), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-        const stamp = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 20), new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x16a34a, emissiveIntensity: 0.5 }));
-        stamp.position.set(0.12, 0.03, 0.15);
-        itemHolder.add(paper, stamp);
-    } else if (propType === 'equipment') {
-        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.55), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.65, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6 }));
-        pillar.position.set(0, 0.35, -0.1);
-        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.42, 16), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 }));
-        lens.position.set(0, 0.52, 0.06);
-        lens.rotation.x = 0.45;
-        itemHolder.add(stand, pillar, lens);
-    } else if (propType === 'wrench_gear') {
-        const gear = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 12, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.25 }));
-        gear.position.y = 0.34;
-        itemHolder.add(gear);
+    const glassPane = new THREE.Mesh(new THREE.PlaneGeometry(3.54, 3.35), glassMat);
+    glassPane.position.set(0, 1.88, -1.35);
+    bay.add(glassPane);
+
+    const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.04, 0.06), ledMat);
+    ledStrip.position.set(0, 3.48, -1.22);
+    bay.add(ledStrip);
+
+    // Meja kerja utama
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.09, 1.05), walnutMat);
+    top.position.set(0, 0.92, 0.55);
+    top.castShadow = true;
+    top.receiveShadow = true;
+    bay.add(top);
+
+    [-1.02, 1.02].forEach(x => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.85), steelMat);
+        leg.position.set(x, 0.45, 0.55);
+        bay.add(leg);
+    });
+
+    const propHolder = new THREE.Group();
+    propHolder.position.set(0, 0.965, 0.55);
+
+    if (propStyle === 'workstation' || propStyle === 'console') {
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.34, 0.16), steelMat);
+        stand.position.set(0, 0.17, -0.2);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.56, 0.04), steelMat);
+        screen.position.set(0, 0.46, -0.16);
+        const ui = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.48), new THREE.MeshBasicMaterial({
+            color: propStyle === 'console' ? 0x1e3a5f : 0x172554
+        }));
+        ui.position.set(0, 0.46, -0.135);
+        propHolder.add(stand, screen, ui);
+    } else if (propStyle === 'instrument') {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.54), steelMat);
+        base.position.y = 0.06;
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.48, 16), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 }));
+        body.position.set(0, 0.32, -0.05);
+        body.rotation.x = 0.28;
+        propHolder.add(base, body);
+    } else if (propStyle === 'rack') {
+        for (let r = 0; r < 4; r++) {
+            const unit = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.56), steelMat);
+            unit.position.set(0, 0.12 + r * 0.19, -0.12);
+            const dot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.02), ledMat);
+            dot.position.set(-0.32, 0.12 + r * 0.19, 0.165);
+            propHolder.add(unit, dot);
+        }
     } else {
-        const box = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.58, 0.68), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-        box.position.y = 0.29;
-        const qrTag = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-        qrTag.position.set(0, 0.32, 0.345);
-        itemHolder.add(box, qrTag);
+        for (let k = 0; k < 3; k++) {
+            const crate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.46), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.3 }));
+            crate.position.set((k - 1) * 0.56, 0.18, 0);
+            crate.castShadow = true;
+            propHolder.add(crate);
+        }
     }
 
-    propGroup.add(itemHolder);
-    propGroup.userData = { itemHolder };
-    return propGroup;
+    bay.add(propHolder);
+    bay.userData = { propHolder };
+    return bay;
 }
 
 try {
@@ -720,55 +817,62 @@ try {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1120);
-    scene.fog = new THREE.FogExp2(0x0b1120, 0.022);
+    scene.background = new THREE.Color(0x07090e);
+    scene.fog = new THREE.FogExp2(0x07090e, 0.021);
 
-    const camera = new THREE.PerspectiveCamera(45, Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight), 0.1, 160);
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.25));
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.75);
-    dirLight.position.set(14, 26, 16);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(1024, 1024);
-    scene.add(dirLight);
+    const camera = new THREE.PerspectiveCamera(42, Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight), 0.1, 180);
 
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.2);
+    keyLight.position.set(16, 26, 18);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
+    rimLight.position.set(-18, 12, -16);
+    scene.add(rimLight);
+
+    const floorTex = createConcreteTextures();
     const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(180, 180),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1 })
+        new THREE.PlaneGeometry(220, 220),
+        new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.78, metalness: 0.18 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(160, 80, 0x1d4ed8, 0x1e293b);
-    grid.position.y = 0.01;
-    scene.add(grid);
-
     const stationGroup = new THREE.Group();
     scene.add(stationGroup);
 
-    let ribbonMesh = null;
+    let guideRail = null;
     let currentCurve = null;
-    let animatedActors = [];
+    let animatedSet = [];
 
     function buildScene(mode) {
         while (stationGroup.children.length > 0) stationGroup.remove(stationGroup.children[0]);
-        if (ribbonMesh) { scene.remove(ribbonMesh); ribbonMesh = null; }
+        if (guideRail) { scene.remove(guideRail); guideRail = null; }
 
         const items = SCENES_DATA[mode];
-        const coords = items.map((_, i) => new THREE.Vector3((i % 2 === 0 ? -5.5 : 5.5), 0, 10 - i * 13));
+        const coords = items.map((_, i) => new THREE.Vector3((i % 2 === 0 ? -5.8 : 5.8), 0, 12 - i * 14.5));
         currentCurve = new THREE.CatmullRomCurve3(coords);
 
-        ribbonMesh = new THREE.Mesh(
-            new THREE.TubeGeometry(currentCurve, 160, 0.28, 12, false),
-            new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.3, roughness: 0.4 })
+        // Rel lantai tersembunyi tipis (bukan pita kartun tebal)
+        guideRail = new THREE.Mesh(
+            new THREE.TubeGeometry(currentCurve, 180, 0.06, 8, false),
+            new THREE.MeshStandardMaterial({ color: 0xeab308, emissive: 0xa16207, emissiveIntensity: 0.55, roughness: 0.3, metalness: 0.8 })
         );
-        ribbonMesh.position.y = 0.14;
-        scene.add(ribbonMesh);
+        guideRail.position.y = 0.03;
+        scene.add(guideRail);
 
-        animatedActors = [];
+        animatedSet = [];
         const rail = document.getElementById('s3dStepperRail');
         rail.innerHTML = '';
 
@@ -777,25 +881,26 @@ try {
             const pod = new THREE.Group();
             pod.position.copy(coords[idx]);
 
-            const pad = new THREE.Mesh(
-                new THREE.CylinderGeometry(2.6, 2.85, 0.25, 36),
-                new THREE.MeshStandardMaterial({ color: isMine ? 0x16a34a : 0x1e293b, roughness: 0.5 })
+            const plinth = new THREE.Mesh(
+                new THREE.BoxGeometry(4.4, 0.1, 3.2),
+                new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55, metalness: 0.65 })
             );
-            pad.position.y = 0.125;
-            pad.receiveShadow = true;
-            pod.add(pad);
+            plinth.position.y = 0.05;
+            plinth.receiveShadow = true;
+            pod.add(plinth);
 
-            const actor = createActorMesh(item.actorType, isMine);
-            actor.position.set(0, 0.25, -0.35);
+            const bay = createArchitecturalBay(item.propStyle, isMine);
+            bay.position.y = 0.1;
+            pod.add(bay);
+
+            const actor = createArchitecturalMannequin(item.roleStyle, isMine);
+            actor.position.set(-0.55, 0.1, -0.35);
+            actor.rotation.y = 0.25;
             pod.add(actor);
 
-            const prop = createStationProp(item.propType);
-            prop.position.set(0, 0.25, -0.15);
-            pod.add(prop);
-
-            pod.rotation.y = (idx % 2 === 0) ? 0.32 : -0.32;
+            pod.rotation.y = (idx % 2 === 0) ? 0.35 : -0.35;
             stationGroup.add(pod);
-            animatedActors.push({ actor, prop, offset: idx * 1.3 });
+            animatedSet.push({ actor, bay, offset: idx * 1.15 });
 
             const dot = document.createElement('button');
             dot.type = 'button';
@@ -821,7 +926,6 @@ try {
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
     }
-
     window.addEventListener('resize', resize3D);
 
     document.querySelectorAll('[data-s3d-mode]').forEach(btn => {
@@ -844,47 +948,37 @@ try {
     const clock = new THREE.Clock();
     function animate() {
         requestAnimationFrame(animate);
-        const elapsed = clock.getElapsedTime();
-        smoothProgress += (targetProgress - smoothProgress) * 0.08;
+        const t = clock.getElapsedTime();
+        smoothProgress += (targetProgress - smoothProgress) * 0.075;
 
         if (currentCurve) {
-            const clamped = Math.min(0.999, Math.max(0.001, smoothProgress));
-            const camPt = currentCurve.getPointAt(clamped);
-            const targetPt = currentCurve.getPointAt(Math.min(0.999, clamped + 0.07));
-            camera.position.set(camPt.x + 3.6, 5.4, camPt.z + 8.2);
-            camera.lookAt(targetPt.x, 1.65, targetPt.z - 1.2);
+            const p = Math.min(0.999, Math.max(0.001, smoothProgress));
+            const lookP = Math.min(0.999, p + 0.065);
+            const pt = currentCurve.getPointAt(p);
+            const look = currentCurve.getPointAt(lookP);
+            camera.position.set(pt.x + 3.9, 4.1, pt.z + 7.6);
+            camera.lookAt(look.x, 1.55, look.z - 0.8);
         }
 
         const totalStations = SCENES_DATA[currentMode].length - 1;
         updateHudCard(Math.min(totalStations, Math.max(0, Math.round(smoothProgress * totalStations))));
 
-        animatedActors.forEach(({ actor, prop, offset }) => {
-            const wave = Math.sin(elapsed * 2.2 + offset);
-            actor.position.y = 0.25 + Math.abs(wave) * 0.04;
-            if (actor.userData?.leftArm) actor.userData.leftArm.rotation.x = -0.45 + wave * 0.22;
-            if (actor.userData?.rightArm) actor.userData.rightArm.rotation.x = -0.65 - wave * 0.22;
+        animatedSet.forEach(({ actor, bay, offset }) => {
+            const breath = Math.sin(t * 1.4 + offset);
+            actor.position.y = 0.1 + breath * 0.015;
+            if (actor.userData?.leftArm) actor.userData.leftArm.rotation.x = -0.45 + breath * 0.08;
+            if (actor.userData?.rightArm) actor.userData.rightArm.rotation.x = -0.78 - breath * 0.1;
 
-            const holder = prop.userData?.itemHolder;
-            if (holder) {
-                holder.position.y = 1.02 + Math.sin(elapsed * 1.6 + offset) * 0.04;
-                holder.rotation.y = Math.sin(elapsed * 0.9 + offset) * 0.18;
-            }
+            const holder = bay.userData?.propHolder;
+            if (holder) holder.position.y = 0.965 + Math.sin(t * 1.1 + offset) * 0.012;
         });
 
         renderer.render(scene, camera);
     }
     animate();
-} catch (e) {
+} catch (err) {
     if (fallback) fallback.style.display = 'flex';
     updateHudCard(0);
-    document.querySelectorAll('[data-s3d-mode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            currentMode = btn.dataset.s3dMode;
-            document.querySelectorAll('[data-s3d-mode]').forEach(b => b.classList.toggle('is-active', b === btn));
-            activeStationIdx = -1;
-            updateHudCard(0);
-        });
-    });
 }
 </script>
 @endpush

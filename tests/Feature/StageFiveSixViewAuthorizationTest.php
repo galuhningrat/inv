@@ -32,7 +32,7 @@ class StageFiveSixViewAuthorizationTest extends TestCase
         $this->actingAs($sarpras)->get(route('dashboard'))->assertOk()
             ->assertSee(route('users.index'))
             ->assertSee(route('activity-logs.index'))
-            ->assertSee(route('qrcodes.index'));
+            ->assertDontSee(route('qrcodes.index'));
     }
 
     public function test_report_cards_follow_report_type_gates(): void

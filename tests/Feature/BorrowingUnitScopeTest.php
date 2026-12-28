@@ -80,7 +80,7 @@ class BorrowingUnitScopeTest extends TestCase
             'borrow_date' => now()->toDateString(),
             'return_date' => now()->addWeek()->toDateString(),
             'purpose' => 'Praktikum',
-            'status' => 'Menunggu Persetujuan Kalab',
+            'status' => 'Menunggu Persetujuan Kalab/Aslab',
             'approved_by' => $this->borrower->id,
         ]);
         $borrowing->items()->create([
@@ -132,6 +132,6 @@ class BorrowingUnitScopeTest extends TestCase
 
         $this->actingAs($this->kalabA)->post(route('borrowings.approve-cross-unit', $borrowing))->assertForbidden();
         $this->actingAs($this->kalabA)->post(route('borrowings.reject-cross-unit', $borrowing))->assertForbidden();
-        $this->assertSame('Menunggu Persetujuan Kalab', $borrowing->fresh()->status);
+        $this->assertSame('Menunggu Persetujuan Kalab/Aslab', $borrowing->fresh()->status);
     }
 }

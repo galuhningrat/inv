@@ -587,7 +587,7 @@
                     @can('manage-qr-codes')
                     <div class="ad-qr-controls">
                         <div class="ad-qr-btn-group">
-                            <form method="POST" action="{{ route('qrcodes.generate-asset', $asset) }}">
+                            <form method="POST" action="{{ route('assets.generate-qrcode') }}">
                                 @csrf
                                 <button type="submit" class="btn btn-primary">+ Buat QR Code Sekarang</button>
                             </form>

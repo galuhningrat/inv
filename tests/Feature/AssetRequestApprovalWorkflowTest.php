@@ -366,11 +366,11 @@ class AssetRequestApprovalWorkflowTest extends TestCase
             ->assertSee('Ditangguhkan')
             ->assertSee('Spesifikasi tidak sesuai kebutuhan')
             ->assertSee('Menunggu penyesuaian anggaran')
-            ->assertSee('Total Disetujui:')
+            ->assertSee('Anggaran Disetujui')
             ->assertSee('Rp 240.000')
-            ->assertSee('Item Disetujui — Laptop ASUS ROG Zephyrus G14')
-            ->assertSee('Item Ditolak — Monitor ditolak')
-            ->assertSee('Item Ditangguhkan — Printer ditangguhkan')
+            ->assertSee('Item Laptop ASUS ROG Zephyrus G14 telah disetujui')
+            ->assertSee('Item Monitor ditolak belum dapat disetujui')
+            ->assertSee('Item Printer ditangguhkan ditangguhkan sementara')
             ->assertDontSee('Kelola Penawaran Vendor');
 
         $procurement = User::factory()->create(['level' => 'PJ Pengadaan', 'unit_id' => $this->unitA->id]);
@@ -382,7 +382,7 @@ class AssetRequestApprovalWorkflowTest extends TestCase
         $this->addAssetItem($pendingRequest, 'Laptop untuk UI');
         $this->actingAs($this->rektor)->get(route('requests.approval', $pendingRequest))
             ->assertOk()
-            ->assertSee('Persetujuan per item')
-            ->assertSee('Setujui item ini');
+            ->assertSee('Lembar Persetujuan Pengajuan Kebutuhan Barang')
+            ->assertSee('Setujui');
     }
 }

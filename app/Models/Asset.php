@@ -77,11 +77,9 @@ class Asset extends Model
 
             // Cari nomor urut terakhir dengan prefix sama (lock untuk concurrency safety)
             $lastAsset = self::withTrashed()
-                ->where('asset_id',
-        'legacy_code', 'LIKE', "{$prefix}%")
+                ->where('asset_id', 'LIKE', "{$prefix}%")
                 ->lockForUpdate()
-                ->orderBy('asset_id',
-        'legacy_code', 'desc')
+                ->orderBy('asset_id', 'desc')
                 ->first();
 
             if ($lastAsset) {
@@ -144,8 +142,7 @@ class Asset extends Model
 
     public function borrowings()
     {
-        return $this->hasManyThrough(Borrowing::class, BorrowingItem::class, 'asset_id',
-        'id', 'id', 'id', 'borrowing_id');
+        return $this->belongsToMany(Borrowing::class, 'borrowing_items', 'asset_id', 'borrowing_id');
     }
 
     public function borrowingItems()

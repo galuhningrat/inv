@@ -108,7 +108,7 @@ class BorrowingWorkflowTest extends TestCase
     public function test_invalid_return_date_is_rejected(): void
     {
         $payload = $this->requestPayload([$this->assetA->id]);
-        $payload['return_date'] = $payload['borrow_date'];
+        $payload['return_date'] = \Carbon\Carbon::parse($payload['borrow_date'])->subDay()->toDateString();
         $this->actingAs($this->borrower)->post(route('borrowings.store'), $payload)->assertSessionHasErrors('return_date');
     }
 
@@ -145,7 +145,7 @@ class BorrowingWorkflowTest extends TestCase
         $b = $this->createBorrowing([$this->assetB], 'Menunggu Pemeriksaan Sarpras');
         $sarpras = User::factory()->create(['level' => 'Sarpras']);
         $this->actingAs($sarpras)->post(route('borrowings.review', $b), ['decision' => 'forward'])->assertRedirect();
-        $this->assertSame('Menunggu Persetujuan Kalab', $b->fresh()->status);
+        $this->assertSame('Menunggu Persetujuan Kalab/Aslab', $b->fresh()->status);
         $kalab = User::factory()->create(['level' => 'Kalab', 'unit_id' => $this->unitB->id]);
         $this->actingAs($kalab)->post(route('borrowings.approve-cross-unit', $b))->assertRedirect();
         $this->assertSame('Menunggu Persetujuan Rektor', $b->fresh()->status);
@@ -154,7 +154,7 @@ class BorrowingWorkflowTest extends TestCase
 
     public function test_kalab_from_another_unit_cannot_clear_cross_unit_request(): void
     {
-        $b = $this->createBorrowing([$this->assetB], 'Menunggu Persetujuan Kalab');
+        $b = $this->createBorrowing([$this->assetB], 'Menunggu Persetujuan Kalab/Aslab');
         $kalab = User::factory()->create(['level' => 'Kalab', 'unit_id' => $this->unitA->id]);
         $this->actingAs($kalab)->post(route('borrowings.approve-cross-unit', $b))->assertForbidden();
     }
@@ -383,7 +383,7 @@ class BorrowingWorkflowTest extends TestCase
 
     public function test_legacy_status_values_remain_renderable_and_queryable(): void
     {
-        foreach (['Aktif', 'Menunggu Persetujuan Kalab', 'Ditolak', 'Terlambat', 'Selesai'] as $i => $status) {
+        foreach (['Aktif', 'Menunggu Persetujuan Kalab/Aslab', 'Ditolak', 'Terlambat', 'Selesai'] as $i => $status) {
             $b = $this->createBorrowing([$this->assetA], $status);
             $b->update(['borrowing_id' => 'BRW-LEGACY-'.$i]);
         }

@@ -719,7 +719,7 @@
             @can('decideEmergency', $maintenance)
                 <div class="mnt-card">
                     <div class="mnt-card-head"><h4 class="mnt-card-title">Keputusan Ketua STTI</h4></div>
-                    <form method="POST" action="{{ route('maintenances.decide-emergency', $maintenance) }}" class="form-row">
+                    <form method="POST" action="{{ route('maintenances.emergency-decision', $maintenance) }}" class="form-row">
                         @csrf
                         <select name="decision" class="form-control" required>
                             <option value="Disetujui">Disetujui</option>

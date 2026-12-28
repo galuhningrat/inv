@@ -212,7 +212,7 @@ class BorrowingEmailTest extends TestCase
         $sarpras = $this->makeUser('Sarpras');
         $kalab = $this->makeUser('Kalab', $this->unitB);
 
-        $crossUnit = $this->makeBorrowing([$this->makeAsset($this->unitB, 'KALAB-REJECT')], 'Menunggu Persetujuan Kalab');
+        $crossUnit = $this->makeBorrowing([$this->makeAsset($this->unitB, 'KALAB-REJECT')], 'Menunggu Persetujuan Kalab/Aslab');
         $this->actingAs($kalab)->post(route('borrowings.reject-cross-unit', $crossUnit), ['kalab_rejection_notes' => 'Tidak dapat dipenuhi.'])->assertRedirect();
         $this->assertSame(1, $this->logsFor($crossUnit)->where('event_type', 'borrowing_kalab_rejected')->where('user_id', $this->borrower->id)->count());
 

@@ -233,7 +233,7 @@
             @can('manage-qr-codes')
             <div class="asset-qr-actions">
                 <a href="{{ route('qrcodes.print', $activeQr) }}" target="_blank" class="btn btn-secondary">Cetak QR Code</a>
-                <a href="{{ route('qrcodes.pdf', $activeQr) }}" class="btn btn-secondary">Export PDF</a>
+                <a href="{{ route('qrcodes.export-pdf', $activeQr) }}" class="btn btn-secondary">Export PDF</a>
                 <form method="POST" action="{{ route('qrcodes.toggle-status', $activeQr) }}">
                     @csrf
                     <button type="submit" class="btn btn-secondary">
@@ -257,7 +257,7 @@
             <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">Aset ini belum memiliki QR Code aktif.</p>
             @can('manage-qr-codes')
             <div class="asset-qr-actions">
-                <form method="POST" action="{{ route('assets.generate-qrcode') }}"><input type="hidden" name="asset_id" value="{{ $asset->id }}">
+                <form method="POST" action="{{ route('qrcodes.generate-asset', $asset) }}">
                     @csrf
                     <button type="submit" class="btn btn-primary">+ Buat QR Code Sekarang</button>
                 </form>
@@ -268,7 +268,7 @@
     @endcan
 
     <div style="display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.25rem;">
-        <button type="button" class="btn btn-secondary" onclick="closeAssetModal()">Tutup</button>
+        <button type="button" class="btn btn-secondary" onclick="closeAssetDetailModal()">Tutup</button>
         @can('update', $asset)
         <a href="{{ route('assets-inv.edit', $asset) }}" class="btn btn-primary">Edit Aset</a>
         @endcan

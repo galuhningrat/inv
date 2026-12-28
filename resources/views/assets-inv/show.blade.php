@@ -88,6 +88,7 @@ $schema = \App\Models\AssetType::getSchema($asset->batch->assetType->code ?? '')
 $hideGeneral = $schema['hide_general'] ?? false;
 $batchData = $asset->batch->category_data ?? [];
 $unitData = $asset->unit_data ?? [];
+$activeQr = $asset->qrCodes->firstWhere('status', 'Aktif') ?? $asset->qrCodes->sortByDesc('id')->first();
 @endphp
 
 <div class="data-table-container" style="max-width: 1100px; margin: 0 auto;">
@@ -206,6 +207,79 @@ $unitData = $asset->unit_data ?? [];
                             style="color: var(--primary-color);">{{ $asset->batch->price === null ? 'Terbatas' : 'Rp ' . number_format($asset->batch->price, 0, ',', '.') }}</strong></p>
                 </div>
             </div>
+
+            {{-- Blok Informasi & Kontrol QR Code --}}
+            @can('viewScan', $asset)
+            <div class="asset-qr-detail-card" style="background: var(--card-bg, #fff); border: 1px solid var(--border-color, #e2e8f0); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem; border-bottom: 2px solid var(--border-color, #f1f5f9); padding-bottom: 0.55rem;">
+                    <h4 style="margin: 0; font-size: 1rem; color: var(--text-primary, #1e293b);">Informasi &amp; Kontrol QR Code</h4>
+                    @if ($activeQr)
+                        <span class="status-badge {{ $activeQr->status === 'Aktif' ? 'available' : 'maintenance' }}">{{ $activeQr->status }}</span>
+                    @endif
+                </div>
+
+                @if ($activeQr)
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; font-size: 0.9rem;">
+                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
+                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">ID QR Code</span>
+                            <strong style="color: var(--text-primary);">{{ $activeQr->qr_code_id }}</strong>
+                        </div>
+                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
+                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Kode Konten</span>
+                            <strong style="font-family: monospace; color: var(--text-primary); word-break: break-all;">{{ $activeQr->code_content }}</strong>
+                        </div>
+                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
+                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Status QR</span>
+                            <span class="status-badge {{ $activeQr->status === 'Aktif' ? 'available' : 'maintenance' }}">{{ $activeQr->status }}</span>
+                        </div>
+                        <div style="background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 9px; padding: 0.75rem 0.9rem;">
+                            <span style="display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary, #64748b); margin-bottom: 0.2rem;">Dibuat Pada</span>
+                            <strong style="color: var(--text-primary);">{{ $activeQr->created_at?->locale('id')->translatedFormat('d F Y H:i') ?? '-' }}</strong>
+                        </div>
+                    </div>
+
+                    @can('manage-qr-codes')
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px dashed var(--border-color, #cbd5e1);">
+                        <form action="{{ route('qrcodes.toggle-status', $activeQr) }}" method="POST" style="margin: 0;">
+                            @csrf
+                            <button type="submit" class="btn {{ $activeQr->status === 'Aktif' ? 'btn-warning' : 'btn-success' }}">
+                                {{ $activeQr->status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
+                            </button>
+                        </form>
+
+                        @if ($activeQr->status === 'Aktif')
+                        <form action="{{ route('qrcodes.regenerate-token', $activeQr) }}" method="POST" style="margin: 0;"
+                            onsubmit="return confirm('Token lama akan langsung tidak berlaku. Lanjutkan regenerasi?')">
+                            @csrf
+                            <button type="submit" class="btn btn-warning">Regenerasi Token</button>
+                        </form>
+                        @endif
+
+                        <a href="{{ route('qrcodes.print', $activeQr) }}" class="btn btn-primary" target="_blank">Cetak QR Code</a>
+                        <a href="{{ route('qrcodes.pdf', $activeQr) }}" class="btn btn-secondary">Export PDF</a>
+
+                        <form action="{{ route('qrcodes.destroy', $activeQr) }}" method="POST" style="margin: 0;"
+                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus QR Code ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Hapus QR</button>
+                        </form>
+                    </div>
+                    @endcan
+                @else
+                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">Aset ini belum memiliki QR Code aktif.</p>
+                    @can('manage-qr-codes')
+                    <div style="margin-top: 0.9rem;">
+                        <form action="{{ route('assets.generate-qrcode') }}" method="POST" style="margin: 0;">
+                            @csrf
+                            <input type="hidden" name="asset_id" value="{{ $asset->id }}">
+                            <button type="submit" class="btn btn-primary">+ Buat QR Code Sekarang</button>
+                        </form>
+                    </div>
+                    @endcan
+                @endif
+            </div>
+            @endcan
 
             {{-- Blok Spesifikasi Dinamis --}}
             @if (count($batchData) > 0 || count($unitData) > 0)

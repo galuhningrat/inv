@@ -19,7 +19,7 @@
         @endcan
     </div>
     {{-- ==================== BILAH PELACAKAN & FILTER TRACEABILITY ==================== --}}
-    <form method="GET" action="{{ route('requests.index') }}" class="req-trace-bar">
+    <form method="GET" action="{{ route('requests.index') }}" class="req-trace-bar" data-no-mobile-drawer="1">
         <div class="req-trace-search-wrap">
             <svg class="req-trace-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input type="text" name="q" class="form-control req-trace-input" placeholder="Lacak ID (REQ-010), nama barang/jasa, atau pengaju..." value="{{ request('q') }}">
@@ -400,6 +400,7 @@ document.addEventListener('keydown', function(e) {
 <style>
         /* ==================== TRACEABILITY SEARCH & FILTER BAR ==================== */
     .req-trace-bar {
+        position: static !important;
         display: grid;
         grid-template-columns: minmax(220px, 1.8fr) minmax(135px, 0.8fr) minmax(150px, 0.9fr) auto;
         gap: 0.6rem;

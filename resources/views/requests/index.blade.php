@@ -399,8 +399,10 @@ document.addEventListener('keydown', function(e) {
 @push('styles')
 <style>
         /* ==================== TRACEABILITY SEARCH & FILTER BAR ==================== */
-    .req-trace-bar {
+    html body .data-table-container form.req-trace-bar {
         position: static !important;
+        top: auto !important;
+        z-index: auto !important;
         display: grid;
         grid-template-columns: minmax(220px, 1.8fr) minmax(135px, 0.8fr) minmax(150px, 0.9fr) auto;
         gap: 0.6rem;

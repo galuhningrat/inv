@@ -402,6 +402,7 @@
 
 @if ($chartData)
 @push('scripts')
+<script src="{{ asset('js/chart.umd.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const charts = [];

@@ -1902,21 +1902,7 @@
                     </a>
                 @endcan
 
-                @can('manage-qr-codes')
-                    <a href="{{ route('qrcodes.index') }}"
-                        class="nav-link {{ request()->routeIs('qrcodes.*') ? 'active' : '' }}" data-page="qrCode">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="3" width="7" height="7" rx="1" />
-                            <rect x="14" y="3" width="7" height="7" rx="1" />
-                            <rect x="3" y="14" width="7" height="7" rx="1" />
-                            <rect x="14" y="14" width="3" height="3" />
-                            <rect x="18" y="14" width="3" height="3" />
-                            <rect x="14" y="18" width="3" height="3" />
-                            <rect x="18" y="18" width="3" height="3" />
-                        </svg>
-                        <span>Manajemen QR Code</span>
-                    </a>
-                @endcan
+                
             </nav>
         </aside>
 

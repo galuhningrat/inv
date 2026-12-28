@@ -2,7 +2,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
 </button>
 
-@if (request()->routeIs('qrcodes.index', 'borrowings.index', 'maintenances.index', 'requests.index', 'users.index', 'activity-logs.index'))
+@if (request()->routeIs('borrowings.index', 'maintenances.index', 'requests.index', 'users.index', 'activity-logs.index'))
     <div id="sinadasGlobalEtBtn" class="sinadas-et-btn snap-right" role="button" tabindex="0" aria-label="EasyTouch Menu Cepat" title="Menu Cepat (Bisa Digeser)">
         <img src="{{ asset('assets/logo-stti.png') }}" alt="">
     </div>

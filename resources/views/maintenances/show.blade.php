@@ -118,8 +118,8 @@
     }
 
     .mnt-asset-title {
-        margin: 0 0 0.75rem;
-        font-size: 1.28rem;
+        margin: 0 0 0.85rem;
+        font-size: 1.25rem;
         font-weight: 800;
         color: var(--text-primary);
         line-height: 1.3;
@@ -175,7 +175,6 @@
         background: #1e293b;
     }
 
-    /* Kartu Laporan Insiden Emergency */
     .mnt-emergency-card {
         background: rgba(245, 158, 11, 0.06);
         border: 1px solid rgba(245, 158, 11, 0.3);
@@ -221,7 +220,6 @@
         line-height: 1.45;
     }
 
-    /* Form Controls & File Upload */
     .mnt-body .form-control {
         min-height: 42px;
         border-radius: 9px;
@@ -283,7 +281,6 @@
         border-color: #334155;
     }
 
-    /* Tabel Rincian Biaya */
     .mnt-cost-table {
         width: 100%;
         border-collapse: collapse;
@@ -318,7 +315,6 @@
         background: rgba(37, 99, 235, 0.04);
     }
 
-    /* Timeline Riwayat */
     .mnt-timeline {
         list-style: none;
         margin: 0;
@@ -362,292 +358,438 @@
             border-radius: 12px;
         }
         .mnt-topbar {
-padding: 0.85rem 1rem !important;
-flex-direction: row !important;
-align-items: center !important;
-}
-.mnt-body {
-padding: 1rem;
-gap: 1rem;
-}
-.mnt-meta-grid,
-.mnt-emg-grid,
-.mnt-emg-narrative,
-.mnt-attach-list {
-grid-template-columns: 1fr !important;
-}
-}
-
+            padding: 0.85rem 1rem !important;
+            flex-direction: row !important;
+            align-items: center !important;
+        }
+        .mnt-body {
+            padding: 1rem;
+            gap: 1rem;
+        }
+        .mnt-meta-grid,
+        .mnt-emg-grid,
+        .mnt-emg-narrative,
+        .mnt-attach-list {
+            grid-template-columns: 1fr !important;
+        }
+        .mnt-body .form-row {
+            grid-template-columns: 1fr !important;
+        }
+        .mnt-body .btn {
+            width: 100%;
+            min-height: 42px;
+            justify-content: center;
+        }
+    }
+</style>
 @endpush
+
 @section('content')
-
-
-
-{{ $maintenance->maintenance_id }}
-
-{{ $maintenance->type }}
-
-
-← Kembali
-@if(session('success'))
-{{ session('success') }}
-@endif
-@if($errors->any())
-{{ $errors->first() }}
-@endif
-{{-- Kartu 1: Ringkasan Aset & Keluhan --}}
-
-
-Informasi Perangkat & Laporan
-{{ $maintenance->status }}
-{{ $maintenance->asset->name }}
-({{ $maintenance->asset->asset_id }})
-Unit Pemilik
-{{ $maintenance->asset->unit?->name ?? '-' }}
-
-
-Lokasi Penempatan
-{{ $maintenance->asset->location_detail ?? $maintenance->asset->location ?? '-' }}
-
-
-Dilaporkan Oleh
-{{ $maintenance->recorder?->name ?? '-' }}
-
-
-Waktu Laporan
-{{ $maintenance->created_at?->format('d/m/Y H:i') ?? '-' }}
-
-Deskripsi Kerusakan / Keluhan
-{{ $maintenance->description }}
-
-{{-- Kartu 2: Laporan Insiden Emergency (jika tipe Emergensi) --}}
-@php $incident = $maintenance->incident; @endphp
-@if($maintenance->type === 'Emergensi' && $incident)
-@php
-$detectedMinutes = $incident->created_at ? $incident->detected_at->diffInMinutes($incident->created_at) : null;
-$activationMinutes = $incident->detected_at && $incident->emergency_activated_at ? $incident->detected_at->diffInMinutes($incident->emergency_activated_at) : null;
-@endphp
-Laporan Insiden Emergency
-Urgensi: {{ $incident->urgency }}
-Waktu Deteksi
-{{ $incident->detected_at?->format('d/m/Y H:i') ?? '-' }}
-
-
-Lokasi Kejadian
-{{ $incident->location ?? '-' }}
-
-
-Pelaksana & Kontak
-
-{{ $incident->technician_type ?? '-' }} ·
-{{ $incident->technician?->name ?? $incident->technician_name ?? $incident->vendor_name ?? '-' }}
-@if($incident->technician_contact ?? $incident->vendor_contact)
-
-{{ $incident->technician_contact ?? $incident->vendor_contact }}
-@endif
-
-
-
-Konfirmasi Unit
-{{ $incident->unit_confirmed_at?->format('d/m/Y H:i') ?? 'Belum dikonfirmasi' }}
-
-
-Aktivasi Sarpras
-{{ $incident->emergency_activated_at?->format('d/m/Y H:i') ?? 'Belum diaktivasi' }}
-
-
-Keputusan Ketua STTI
-{{ $incident->rector_decision ?? 'Menunggu review' }}
-
-Kronologi Kejadian
-{{ $incident->chronology ?? '-' }}
-
-
-Kondisi & Dampak Operasional
-Kondisi: {{ $incident->incident_condition ?? '-' }}
-Dampak: {{ $incident->operational_impact ?? '-' }}
-
-
-Tindakan Darurat
-{{ $incident->emergency_actions ?? '-' }}
-
-
-Rekomendasi Tindak Lanjut
-{{ $incident->recommendation ?? '-' }}
-@if($incident->rector_notes)
-Catatan Ketua: {{ $incident->rector_notes }}
-@endif
-
-@if($incident->emergency_activated_at)
-
-Indikator Audit Waktu: Deteksi {{ $detectedMinutes !== null && $detectedMinutes < 15 ? 'di bawah 15 menit' : 'di atas/tepat 15 menit' }}; aktivasi {{ $activationMinutes < 30 ? 'di bawah 30 menit' : 'di atas/tepat 30 menit' }}. Indikator ini bersifat pencatatan audit dan tidak menjamin SLA otomatis.
-
-@endif
-@endif
-{{-- Kartu Aksi Tahapan Alur (Verifikasi / Konfirmasi / Aktivasi / Progres / Keputusan Ketua) --}}
-@if($maintenance->type !== 'Emergensi' && $maintenance->status === 'Menunggu Verifikasi')
-@can('verify', $maintenance)
-
-Verifikasi Usulan Pemeliharaan
-@csrf
-KeputusanTerimaTolak
-Catatan Pemeriksaan
-Simpan Keputusan
-
-
-@endcan
-@endif
-@if($maintenance->type === 'Emergensi' && $maintenance->status === 'Menunggu Konfirmasi Unit')
-@can('confirmEmergency', $maintenance)
-
-Konfirmasi Lapangan Unit Pemilik
-@csrf
- Area kejadian telah ditinjau dan diamankan
-Konfirmasi Insiden
-
-
-@endcan
-@endif
-@if($maintenance->type === 'Emergensi' && $maintenance->status === 'Terkonfirmasi')
-@can('activateEmergency', $maintenance)
-
-Aktivasi Respons Darurat Sarpras
-@csrf
-PrioritasRendahSedangTinggiKritis
-Vendor Eksternal
-Kontak Vendor
-Aktifkan Respons Darurat
-
-
-@endcan
-@endif
-@can('update', $maintenance)
-
-
-{{ $maintenance->type === 'Emergensi' ? 'Pembaruan Penanganan Darurat' : 'Pembaruan Progres Pemeliharaan' }}
-
-@csrf @method('PUT')
-
-Status Penanganan
-@foreach(($maintenance->type === 'Emergensi' ? ['Dalam Penanganan','Menunggu Komponen','Laporan Menunggu Review Ketua STTI'] : ['Diterima','Dalam Proses','Menunggu Komponen','Selesai']) as $status)
-<option value="{{ $status }}" @selected($maintenance->status === $status)>{{ $status }}
-@endforeach
-
-
-Kondisi Akhir Aset
-BaikRusak RinganRusak BeratTidak Layak Pakai
-
-@if($maintenance->type !== 'Emergensi')
-Teknisi / Pelaksana
-@endif
-Jenis Pelaksana-- Pilih --InternalEksternal
-Teknisi Internal-- Pilih teknisi internal --@foreach($technicians as $technician){{ $technician->name }}@endforeach
-Nama Teknisi / Vendor
-Kontak Pelaksana
-Tindakan Darurat / Pekerjaan Teknis
-@if($maintenance->type === 'Emergensi')
-Rekomendasi Tindak Lanjut (wajib saat mengajukan review Ketua)
--- Pilih rekomendasi --
-Kembali Beroperasi
-Perlu Penggantian Aset Baru
-Rekomendasi Penghapusan Aset
-
-
-@endif
-Tambah Rincian Biaya Suku Cadang / Jasa
-JasaKomponenLainnya
-
-
-
-
-
-
-+ Tambah Baris Biaya
-Total biaya dihitung otomatis oleh sistem dari rincian item.
-
-Catatan Penyelesaian / Tindakan
-Simpan Progres
-
-
-
-@endcan
-@if($maintenance->status === 'Laporan Menunggu Review Ketua STTI')
-@can('decideEmergency', $maintenance)
-
-Keputusan Ketua STTI
-@csrf
-KeputusanDisetujuiPerlu Tindak Lanjut
-Catatan Keputusan
-Catat Keputusan
-
-
-@endcan
-@endif
-{{-- Kartu 3: Lampiran Privat --}}
-Lampiran Privat
-{{ $maintenance->attachments->count() }} berkas
-@can('attach', $maintenance)
-@csrf
-
-Foto Insiden
-Foto Perbaikan
-Invoice
-Bukti Transaksi
-Dokumen Lain
-Unggah
-
-@endcan
-@if($maintenance->attachments->isNotEmpty())
-
-@foreach($maintenance->attachments as $attachment)
-
-
-{{ $attachment->category }}
-{{ $attachment->original_name }}
-
-Unduh
-
-@endforeach
-
-@endif
-{{-- Kartu 4: Rincian Biaya --}}
-Rincian Biaya Pemeliharaan
-@forelse($maintenance->costItems as $item)
-@empty
-@endforelse
-
-Kategori    Deskripsi Pekerjaan / Suku Cadang    Qty    Subtotal
-{{ $item->category }}
-    {{ $item->description }}    {{ rtrim(rtrim(number_format((float)$item->quantity, 2, ',', '.'), '0'), ',') }}    Rp {{ number_format($item->subtotal, 0, ',', '.') }}
-Belum ada rincian biaya tercatat.
-Total Biaya
-    Rp {{ number_format($maintenance->cost, 0, ',', '.') }}
-
-Terapkan Redesign Tiket Pemeliharaan (resources/views/maintenances/show.blade.php)Ekspor ke Spreadsheet
-{{-- Kartu 5: Riwayat & Dokumen Resmi --}}
-Riwayat Audit & Dokumen Resmi
-
-@if($maintenance->status === 'Selesai')
-Berita Acara PDF
-@endif
-@if($maintenance->type === 'Emergensi' && $maintenance->incident?->rector_decided_at)
-Laporan Insiden PDF
-@endif
-
-@forelse(\(maintenance->logs as \)log)• @if($log->notes)@endif
-@empty• Belum ada catatan riwayat.
-@endforelse
+<div class="mnt-shell">
+    <div class="mnt-topbar">
+        <div class="mnt-topbar-left">
+            <h3 class="mnt-ticket-id">{{ $maintenance->maintenance_id }}</h3>
+            <span class="mnt-type-pill {{ $maintenance->type === 'Emergensi' ? 'mnt-type-emergency' : 'mnt-type-regular' }}">
+                {{ $maintenance->type }}
+            </span>
+        </div>
+        <a href="{{ route('maintenances.index') }}" class="btn btn-secondary mnt-back-btn">&larr; Kembali</a>
+    </div>
+
+    <div class="mnt-body">
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-error">{{ $errors->first() }}</div>
+        @endif
+
+        {{-- Kartu 1: Ringkasan Perangkat & Keluhan --}}
+        <div class="mnt-card">
+            <div class="mnt-card-head">
+                <h4 class="mnt-card-title">Informasi Perangkat &amp; Laporan</h4>
+                <span class="status-badge {{ $maintenance->status === 'Selesai' ? 'available' : 'pending' }}">{{ $maintenance->status }}</span>
+            </div>
+            <h2 class="mnt-asset-title">
+                {{ $maintenance->asset->name ?? '-' }}
+                <span class="mnt-asset-code">({{ $maintenance->asset->asset_id ?? '-' }})</span>
+            </h2>
+            <div class="mnt-meta-grid">
+                <div class="mnt-meta-item">
+                    <span class="mnt-meta-label">Unit Pemilik</span>
+                    <span class="mnt-meta-val">{{ $maintenance->asset->unit?->name ?? '-' }}</span>
+                </div>
+                <div class="mnt-meta-item">
+                    <span class="mnt-meta-label">Lokasi Penempatan</span>
+                    <span class="mnt-meta-val">{{ $maintenance->asset->location_detail ?? $maintenance->asset->location ?? '-' }}</span>
+                </div>
+                <div class="mnt-meta-item">
+                    <span class="mnt-meta-label">Dilaporkan Oleh</span>
+                    <span class="mnt-meta-val">{{ $maintenance->recorder?->name ?? '-' }}</span>
+                </div>
+                <div class="mnt-meta-item">
+                    <span class="mnt-meta-label">Waktu Laporan</span>
+                    <span class="mnt-meta-val">{{ $maintenance->created_at?->format('d/m/Y H:i') ?? '-' }}</span>
+                </div>
+            </div>
+            <div class="mnt-desc-box">
+                <strong>Deskripsi Kerusakan / Keluhan</strong><br>
+                {{ $maintenance->description }}
+            </div>
+        </div>
+
+        {{-- Kartu 2: Laporan Insiden Emergency --}}
+        @php $incident = $maintenance->incident; @endphp
+        @if($maintenance->type === 'Emergensi' && $incident)
+            @php
+                $detectedMinutes = ($incident->created_at && $incident->detected_at) ? $incident->detected_at->diffInMinutes($incident->created_at) : null;
+                $activationMinutes = ($incident->detected_at && $incident->emergency_activated_at) ? $incident->detected_at->diffInMinutes($incident->emergency_activated_at) : null;
+            @endphp
+            <div class="mnt-emergency-card">
+                <div class="mnt-card-head">
+                    <h4 class="mnt-card-title">Laporan Insiden Emergency</h4>
+                    <span class="status-badge maintenance">Urgensi: {{ $incident->urgency }}</span>
+                </div>
+                <div class="mnt-emg-grid">
+                    <div class="mnt-meta-item">
+                        <span class="mnt-meta-label">Waktu Deteksi</span>
+                        <span class="mnt-meta-val">{{ $incident->detected_at?->format('d/m/Y H:i') ?? '-' }}</span>
+                    </div>
+                    <div class="mnt-meta-item">
+                        <span class="mnt-meta-label">Lokasi Kejadian</span>
+                        <span class="mnt-meta-val">{{ $incident->location ?? '-' }}</span>
+                    </div>
+                    <div class="mnt-meta-item">
+                        <span class="mnt-meta-label">Pelaksana &amp; Kontak</span>
+                        <span class="mnt-meta-val">
+                            {{ $incident->technician_type ?? '-' }} &middot;
+                            {{ $incident->technician?->name ?? $incident->technician_name ?? $incident->vendor_name ?? '-' }}
+                            @if($incident->technician_contact ?? $incident->vendor_contact)
+                                <br><small>{{ $incident->technician_contact ?? $incident->vendor_contact }}</small>
+                            @endif
+                        </span>
+                    </div>
+                    <div class="mnt-meta-item">
+                        <span class="mnt-meta-label">Konfirmasi Unit</span>
+                        <span class="mnt-meta-val">{{ $incident->unit_confirmed_at?->format('d/m/Y H:i') ?? 'Belum dikonfirmasi' }}</span>
+                    </div>
+                    <div class="mnt-meta-item">
+                        <span class="mnt-meta-label">Aktivasi Sarpras</span>
+                        <span class="mnt-meta-val">{{ $incident->emergency_activated_at?->format('d/m/Y H:i') ?? 'Belum diaktivasi' }}</span>
+                    </div>
+                    <div class="mnt-meta-item">
+                        <span class="mnt-meta-label">Keputusan Ketua STTI</span>
+                        <span class="mnt-meta-val">{{ $incident->rector_decision ?? 'Menunggu review' }}</span>
+                    </div>
+                </div>
+                <div class="mnt-emg-narrative">
+                    <div class="mnt-emg-block">
+                        <strong>Kronologi Kejadian</strong><br>
+                        {{ $incident->chronology ?? '-' }}
+                    </div>
+                    <div class="mnt-emg-block">
+                        <strong>Kondisi &amp; Dampak Operasional</strong><br>
+                        Kondisi: {{ $incident->incident_condition ?? '-' }}<br>
+                        Dampak: {{ $incident->operational_impact ?? '-' }}
+                    </div>
+                    <div class="mnt-emg-block">
+                        <strong>Tindakan Darurat</strong><br>
+                        {{ $incident->emergency_actions ?? '-' }}
+                    </div>
+                    <div class="mnt-emg-block">
+                        <strong>Rekomendasi Tindak Lanjut</strong><br>
+                        {{ $incident->recommendation ?? '-' }}
+                        @if($incident->rector_notes)
+                            <br><small>Catatan Ketua: {{ $incident->rector_notes }}</small>
+                        @endif
+                    </div>
+                </div>
+                @if($incident->emergency_activated_at && $activationMinutes !== null)
+                    <div class="mnt-audit-note">
+                        Indikator Audit Waktu: Deteksi {{ $detectedMinutes !== null && $detectedMinutes < 15 ? 'di bawah 15 menit' : 'di atas/tepat 15 menit' }}; aktivasi {{ $activationMinutes < 30 ? 'di bawah 30 menit' : 'di atas/tepat 30 menit' }}. Indikator ini bersifat pencatatan audit dan tidak menjamin SLA otomatis.
+                    </div>
+                @endif
+            </div>
+        @endif
+
+        {{-- Form Verifikasi Reguler --}}
+        @if($maintenance->type !== 'Emergensi' && $maintenance->status === 'Menunggu Verifikasi')
+            @can('verify', $maintenance)
+                <div class="mnt-card">
+                    <div class="mnt-card-head"><h4 class="mnt-card-title">Verifikasi Usulan Pemeliharaan</h4></div>
+                    <form method="POST" action="{{ route('maintenances.verify', $maintenance) }}" class="form-row">
+                        @csrf
+                        <select name="decision" class="form-control" required>
+                            <option value="Terima">Terima</option>
+                            <option value="Tolak">Tolak</option>
+                        </select>
+                        <input type="text" name="notes" class="form-control" placeholder="Catatan verifikasi (opsional)">
+                        <button type="submit" class="btn btn-primary">Simpan Keputusan</button>
+                    </form>
+                </div>
+            @endcan
+        @endif
+
+        {{-- Form Konfirmasi Lapangan Unit --}}
+        @if($maintenance->type === 'Emergensi' && $maintenance->status === 'Menunggu Konfirmasi Unit')
+            @can('confirmEmergency', $maintenance)
+                <div class="mnt-card">
+                    <div class="mnt-card-head"><h4 class="mnt-card-title">Konfirmasi Lapangan Unit Pemilik</h4></div>
+                    <form method="POST" action="{{ route('maintenances.confirm-emergency', $maintenance) }}" class="form-row">
+                        @csrf
+                        <input type="text" name="notes" class="form-control" placeholder="Catatan konfirmasi lapangan">
+                        <button type="submit" class="btn btn-primary">Konfirmasi Insiden</button>
+                    </form>
+                </div>
+            @endcan
+        @endif
+
+        {{-- Form Aktivasi Sarpras --}}
+        @if($maintenance->type === 'Emergensi' && $maintenance->status === 'Terkonfirmasi')
+            @can('activateEmergency', $maintenance)
+                <div class="mnt-card">
+                    <div class="mnt-card-head"><h4 class="mnt-card-title">Aktivasi Respons Darurat Sarpras</h4></div>
+                    <form method="POST" action="{{ route('maintenances.activate-emergency', $maintenance) }}" class="form-row">
+                        @csrf
+                        <select name="urgency" class="form-control" required>
+                            <option value="Rendah">Rendah</option>
+                            <option value="Sedang">Sedang</option>
+                            <option value="Tinggi">Tinggi</option>
+                            <option value="Kritis">Kritis</option>
+                        </select>
+                        <input type="text" name="notes" class="form-control" placeholder="Catatan aktivasi">
+                        <button type="submit" class="btn btn-primary">Aktifkan Respons Darurat</button>
+                    </form>
+                </div>
+            @endcan
+        @endif
+
+        {{-- Form Pembaruan Penanganan / Progres --}}
+        @can('update', $maintenance)
+            <div class="mnt-card">
+                <div class="mnt-card-head">
+                    <h4 class="mnt-card-title">{{ $maintenance->type === 'Emergensi' ? 'Pembaruan Penanganan Darurat' : 'Pembaruan Progres Pemeliharaan' }}</h4>
+                </div>
+                <form method="POST" action="{{ route('maintenances.update', $maintenance) }}">
+                    @csrf
+                    @method('PUT')
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status Penanganan</label>
+                            <select name="status" class="form-control" required>
+                                @foreach(($maintenance->type === 'Emergensi' ? ['Dalam Penanganan','Menunggu Komponen','Laporan Menunggu Review Ketua STTI'] : ['Diterima','Dalam Proses','Menunggu Komponen','Selesai']) as $status)
+                                    <option value="{{ $status }}" @selected($maintenance->status === $status)>{{ $status }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Kondisi Akhir Aset</label>
+                            <select name="asset_condition" class="form-control">
+                                <option value="">-- Pertahankan --</option>
+                                <option value="Baik">Baik</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                                <option value="Rusak Berat">Rusak Berat</option>
+                                <option value="Tidak Layak Pakai">Tidak Layak Pakai</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    @if($maintenance->type !== 'Emergensi')
+                        <h5 style="margin: 0.5rem 0;">Teknisi / Pelaksana</h5>
+                        <div class="form-row">
+                            <select name="technician_type" class="form-control">
+                                <option value="">-- Pilih --</option>
+                                <option value="Internal" @selected($maintenance->technician_type === 'Internal')>Internal</option>
+                                <option value="Eksternal" @selected($maintenance->technician_type === 'Eksternal')>Eksternal</option>
+                            </select>
+                            <select name="technician_id" class="form-control">
+                                <option value="">-- Pilih teknisi internal --</option>
+                                @foreach($technicians as $technician)
+                                    <option value="{{ $technician->id }}" @selected((string)$maintenance->technician_id === (string)$technician->id)>{{ $technician->name }}</option>
+                                @endforeach
+                            </select>
+                            <input type="text" name="technician_name" class="form-control" placeholder="Nama Teknisi / Vendor" value="{{ $maintenance->technician_name }}">
+                            <input type="text" name="technician_contact" class="form-control" placeholder="Kontak Pelaksana" value="{{ $maintenance->technician_contact }}">
+                        </div>
+                    @endif
+
+                    <div class="form-group">
+                        <label>Tindakan Darurat / Pekerjaan Teknis</label>
+                        <textarea name="emergency_actions" class="form-control" rows="2">{{ $incident->emergency_actions ?? '' }}</textarea>
+                    </div>
+
+                    @if($maintenance->type === 'Emergensi')
+                        <div class="form-group">
+                            <label>Rekomendasi Tindak Lanjut (wajib saat mengajukan review Ketua)</label>
+                            <select name="recommendation" class="form-control">
+                                <option value="">-- Pilih rekomendasi --</option>
+                                <option value="Kembali Beroperasi">Kembali Beroperasi</option>
+                                <option value="Perlu Penggantian Aset Baru">Perlu Penggantian Aset Baru</option>
+                                <option value="Rekomendasi Penghapusan Aset">Rekomendasi Penghapusan Aset</option>
+                            </select>
+                        </div>
+                    @endif
+
+                    <h5 style="margin: 0.75rem 0 0.4rem;">Tambah Rincian Biaya Suku Cadang / Jasa</h5>
+                    <div id="cost-items" style="display:flex;flex-direction:column;gap:0.5rem;">
+                        <div class="form-row cost-item" style="margin:0;">
+                            <select name="cost_items[0][category]" class="form-control">
+                                <option>Jasa</option>
+                                <option>Komponen</option>
+                                <option>Lainnya</option>
+                            </select>
+                            <input name="cost_items[0][description]" class="form-control" placeholder="Deskripsi item">
+                            <input name="cost_items[0][quantity]" type="number" step="0.01" min="0.01" class="form-control" placeholder="Jumlah">
+                            <input name="cost_items[0][unit_price]" type="number" step="0.01" min="0" class="form-control" placeholder="Harga satuan">
+                        </div>
+                    </div>
+                    <div style="margin-top:0.5rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                        <button type="button" id="add-cost-item" class="btn btn-secondary btn-sm">+ Tambah Baris Biaya</button>
+                        <small style="color:var(--text-secondary);">Total biaya dihitung otomatis oleh sistem dari rincian item.</small>
+                    </div>
+
+                    <div class="form-group" style="margin-top:0.85rem;">
+                        <label>Catatan Penyelesaian / Tindakan</label>
+                        <textarea name="resolution_notes" class="form-control" rows="2">{{ $maintenance->resolution_notes }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Progres</button>
+                </form>
+            </div>
+        @endcan
+
+        {{-- Form Keputusan Ketua STTI --}}
+        @if($maintenance->status === 'Laporan Menunggu Review Ketua STTI')
+            @can('decideEmergency', $maintenance)
+                <div class="mnt-card">
+                    <div class="mnt-card-head"><h4 class="mnt-card-title">Keputusan Ketua STTI</h4></div>
+                    <form method="POST" action="{{ route('maintenances.decide-emergency', $maintenance) }}" class="form-row">
+                        @csrf
+                        <select name="decision" class="form-control" required>
+                            <option value="Disetujui">Disetujui</option>
+                            <option value="Perlu Tindak Lanjut">Perlu Tindak Lanjut</option>
+                        </select>
+                        <input type="text" name="notes" class="form-control" placeholder="Catatan keputusan">
+                        <button type="submit" class="btn btn-primary">Catat Keputusan</button>
+                    </form>
+                </div>
+            @endcan
+        @endif
+
+        {{-- Kartu 3: Lampiran Privat --}}
+        <div class="mnt-card">
+            <div class="mnt-card-head">
+                <h4 class="mnt-card-title">Lampiran Privat</h4>
+                <span>{{ $maintenance->attachments->count() }} berkas</span>
+            </div>
+            @can('attach', $maintenance)
+                <form method="POST" action="{{ route('maintenances.attachments.store', $maintenance) }}" enctype="multipart/form-data" class="form-row">
+                    @csrf
+                    <select name="category" class="form-control" required>
+                        <option value="Foto Insiden">Foto Insiden</option>
+                        <option value="Foto Perbaikan">Foto Perbaikan</option>
+                        <option value="Invoice">Invoice</option>
+                        <option value="Bukti Transaksi">Bukti Transaksi</option>
+                        <option value="Dokumen Lain">Dokumen Lain</option>
+                    </select>
+                    <label class="mnt-file-picker">
+                        <span class="mnt-file-btn">Pilih Berkas</span>
+                        <span class="mnt-file-name" id="mntAttachName">Belum ada berkas</span>
+                        <input type="file" name="file" required style="display:none;" onchange="document.getElementById('mntAttachName').textContent = this.files[0]?.name || 'Belum ada berkas';">
+                    </label>
+                    <button type="submit" class="btn btn-secondary">Unggah</button>
+                </form>
+            @endcan
+            @if($maintenance->attachments->isNotEmpty())
+                <div class="mnt-attach-list">
+                    @foreach($maintenance->attachments as $attachment)
+                        <div class="mnt-attach-item">
+                            <div>
+                                <strong>{{ $attachment->category }}</strong><br>
+                                <small>{{ $attachment->original_name }}</small>
+                            </div>
+                            <a href="{{ route('maintenances.attachments.download', [$maintenance, $attachment]) }}" class="btn btn-secondary btn-sm">Unduh</a>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        {{-- Kartu 4: Rincian Biaya --}}
+        <div class="mnt-card">
+            <div class="mnt-card-head"><h4 class="mnt-card-title">Rincian Biaya Pemeliharaan</h4></div>
+            <table class="mnt-cost-table">
+                <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th>Deskripsi Pekerjaan / Suku Cadang</th>
+                        <th>Qty</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($maintenance->costItems as $item)
+                        <tr>
+                            <td>{{ $item->category }}</td>
+                            <td>{{ $item->description }}</td>
+                            <td>{{ rtrim(rtrim(number_format((float)$item->quantity, 2, ',', '.'), '0'), ',') }}</td>
+                            <td>Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" style="text-align:center;color:var(--text-secondary);">Belum ada rincian biaya tercatat.</td>
+                        </tr>
+                    @endforelse
+                    <tr class="mnt-cost-total-row">
+                        <td colspan="3">Total Biaya</td>
+                        <td>Rp {{ number_format($maintenance->cost, 0, ',', '.') }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Kartu 5: Riwayat & Dokumen Resmi --}}
+        <div class="mnt-card">
+            <div class="mnt-card-head">
+                <h4 class="mnt-card-title">Riwayat Audit &amp; Dokumen Resmi</h4>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    @if($maintenance->status === 'Selesai')
+                        <a href="{{ route('maintenances.documents.report', $maintenance) }}" target="_blank" class="btn btn-secondary btn-sm">Berita Acara PDF</a>
+                    @endif
+                    @if($maintenance->type === 'Emergensi' && $maintenance->incident?->rector_decided_at)
+                        <a href="{{ route('maintenances.documents.incident', $maintenance) }}" target="_blank" class="btn btn-secondary btn-sm">Laporan Insiden PDF</a>
+                    @endif
+                </div>
+            </div>
+            <ul class="mnt-timeline">
+                @forelse($maintenance->logs as $log)
+                    <li class="mnt-timeline-item">
+                        <div class="mnt-tl-head">
+                            <strong>{{ $log->action ?? $log->status ?? 'Pembaruan' }}</strong>
+                            <small style="color:var(--text-secondary);">{{ $log->created_at?->format('d/m/Y H:i') ?? '-' }}</small>
+                        </div>
+                        @if($log->notes)
+                            <div style="margin-top:0.2rem;color:var(--text-secondary);">{{ $log->notes }}</div>
+                        @endif
+                    </li>
+                @empty
+                    <li class="mnt-timeline-item" style="color:var(--text-secondary);">Belum ada catatan riwayat.</li>
+                @endforelse
+            </ul>
+        </div>
+    </div>
+</div>
 @endsection
+
 @push('scripts')
-
+<script>
 document.getElementById('add-cost-item')?.addEventListener('click', () => {
-const container = document.getElementById('cost-items');
-const index = container.querySelectorAll('.cost-item').length;
-const row = document.createElement('div');
-row.className = 'form-row cost-item';
-row.style.margin = '0';
-row.innerHTML = <select name="cost_items[${index}][category]" class="form-control"><option>Jasa</option><option>Komponen</option><option>Lainnya</option></select><input name="cost_items[${index}][description]" class="form-control" placeholder="Deskripsi item"><input name="cost_items[${index}][quantity]" type="number" step="0.01" min="0.01" class="form-control" placeholder="Jumlah"><input name="cost_items[${index}][unit_price]" type="number" step="0.01" min="0" class="form-control" placeholder="Harga satuan">;
-container.appendChild(row);
+    const container = document.getElementById('cost-items');
+    const index = container.querySelectorAll('.cost-item').length;
+    const row = document.createElement('div');
+    row.className = 'form-row cost-item';
+    row.style.margin = '0';
+    row.innerHTML = `<select name="cost_items[${index}][category]" class="form-control"><option>Jasa</option><option>Komponen</option><option>Lainnya</option></select><input name="cost_items[${index}][description]" class="form-control" placeholder="Deskripsi item"><input name="cost_items[${index}][quantity]" type="number" step="0.01" min="0.01" class="form-control" placeholder="Jumlah"><input name="cost_items[${index}][unit_price]" type="number" step="0.01" min="0" class="form-control" placeholder="Harga satuan">`;
+    container.appendChild(row);
 });
-
+</script>
 @endpush

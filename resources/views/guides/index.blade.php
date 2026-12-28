@@ -449,7 +449,7 @@ const FLOWCHART_DEFS = {
         D3 --> F[Perbaikan + Input Rincian Biaya & Invoice]
         E4 --> F
         F --> G{Tipe Tiket?}:::decNode
-        G -->|Reguler| H1[Update Kondisi Aset -> Tersedia] --> Z1([Status: Selesai + BA PDF]):::okNode
+        G -->|Reguler| H1[Update Kondisi Aset → Tersedia] --> Z1([Status: Selesai + BA PDF]):::okNode
         G -->|Emergensi| H2[Menunggu Review Ketua STTI] --> H3{Keputusan Ketua}:::decNode
         H3 -->|Tindak Lanjut| H4[Revisi / Penanganan Lanjutan] --> Z1
         H3 -->|Disetujui| H5[Tetapkan Rekomendasi Aset] --> Z1
@@ -482,11 +482,11 @@ const FLOWCHART_DEFS = {
         C --> D[Cetak / Export PDF Label QR & Tempel Fisik]
         D --> E[Status Aset: Tersedia]:::okNode
         E --> F{Operasional & Kontrol QR}:::decNode
-        F -->|Dipinjam| G1[Dipinjam -> Kembali -> Tersedia]:::okNode
+        F -->|Dipinjam| G1[Dipinjam → Kembali → Tersedia]:::okNode
         F -->|Scan QR Kamera| G2[Verifikasi Token & Tampilkan Riwayat Unit]:::okNode
-        F -->|Pemeliharaan| G3[Tiket Perbaikan -> Kembali Tersedia]
-        F -->|Nonaktif QR| G4[Nonaktifkan QR -> Pemindaian Ditolak]:::badNode
-        F -->|QR Hilang / Rusak| G5[Regenerasi Token -> Token Lama Hangus]:::badNode
+        F -->|Pemeliharaan| G3[Tiket Perbaikan → Kembali Tersedia]
+        F -->|Nonaktif QR| G4[Nonaktifkan QR → Pemindaian Ditolak]:::badNode
+        F -->|QR Hilang / Rusak| G5[Regenerasi Token → Token Lama Hangus]:::badNode
         ${STYLE_FOOTER}`,
 
     intangible: `flowchart TD
@@ -532,8 +532,7 @@ async function renderTabDiagram(key, force = false) {
         }
     });
     const uid = 'mmd_' + key + '_' + Date.now();
-    const { svg } = await mermaid.render(uid, FLOWCHART_DEFS[key]);
-    stage.innerHTML = svg;
+    try { const { svg } = await mermaid.render(uid, FLOWCHART_DEFS[key]); stage.innerHTML = svg; } catch (err) { stage.innerHTML = "<pre style=\"color:#dc2626;padding:1rem;\">" + err.message + "</pre>"; }
     renderedTabs[key] = true;
 }
 

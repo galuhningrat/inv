@@ -196,8 +196,11 @@
         display: inline-block;
     }
     .fc-diagram-stage svg {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+    .fc-diagram-stage.is-zoomed svg {
         max-width: none !important;
-        height: auto;
     }
 
     .fc-notes-grid {
@@ -404,120 +407,103 @@
 @push('scripts')
 <script src="{{ asset('js/mermaid.min.js') }}"></script>
 <script>
-const STYLE_FOOTER = `
-    classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
-    classDef decNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e;
-    classDef okNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
-    classDef badNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;
-`;
+const STYLE_FOOTER = `classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a; classDef decNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e; classDef okNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d; classDef badNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;`;
 
 const FLOWCHART_DEFS = {
     borrowing: `flowchart TD
-        A([Peminjam: Mahasiswa / Dosen / Staff / Unit]):::startNode --> B[Isi Form Peminjaman Alat atau Ruangan + Jadwal]
-        B --> C{Cek Bentrok Jadwal & Status Aset}:::decNode
-        C -->|Bentrok / Tidak Tersedia| B1([Validasi Gagal: Pilih Jadwal / Unit Lain]):::badNode
+        A([Peminjam: Mahasiswa / Dosen / Staff / Unit]):::startNode --> B[Isi Form Peminjaman & Pilih Jadwal]
+        B --> C{Jadwal & Aset Tersedia?}:::decNode
+        C -->|Bentrok| B1([Validasi Gagal: Ubah Jadwal]):::badNode
         C -->|Tersedia| D{Kategori Aset?}:::decNode
-        D -->|Aset / Ruang Laboratorium| E[Menunggu Persetujuan Kalab / Aslab Unit Pemilik]
-        D -->|Fasilitas Umum Kampus| F[Menunggu Pemeriksaan Sarpras]
-        F --> G{Lolos Cek Sarpras?}:::decNode
-        G -->|Ditolak| X1([Status: Ditolak]):::badNode
-        G -->|Diteruskan| H[Persetujuan Ketua STTI]
-        H -->|Ditolak| X1
-        H -->|Disetujui| I[Status: Disetujui]:::okNode
-        E -->|Ditolak Kalab/Aslab| X1
-        E -->|Disetujui Kalab/Aslab| I
-        I --> J[Serah Terima Fisik + Cek Kondisi Awal + TTD Digital]
-        J --> K[Terbit BA Serah Terima PDF & Status: Dipinjam]
-        K --> L[Masa Peminjaman Berjalan]
-        L --> M{Pengembalian atau Perpanjangan?}:::decNode
-        M -->|Perpanjangan Disetujui| L
-        M -->|Dikembalikan| N[Inspeksi Kelengkapan & Kondisi Akhir Fisik]
-        N --> O{Kondisi Lengkap & Baik?}:::decNode
-        O -->|Ya, Baik| P[Terbit BA Pengembalian & Stok Kembali Tersedia]
-        P --> Z1([Status: Selesai]):::okNode
-        O -->|Rusak / Hilang| Q[Status: Perlu Tindak Lanjut]:::badNode
-        Q --> R[Proses Perbaikan / Penyelesaian Ganti Rugi]
-        R --> Z1 ${STYLE_FOOTER}`,
+        D -->|Lab| E[Persetujuan Kalab / Aslab Unit]
+        D -->|Umum| F[Pemeriksaan Sarpras] --> G[Persetujuan Ketua STTI]
+        E -->|Ditolak| X1([Status: Ditolak]):::badNode
+        G -->|Ditolak| X1
+        E -->|Disetujui| H[Status: Disetujui]:::okNode
+        G -->|Disetujui| H
+        H --> I[Serah Terima Fisik + TTD Digital]
+        I --> J[Terbit BA Serah Terima & Status: Dipinjam]
+        J --> K[Pengembalian & Inspeksi Kondisi]
+        K --> L{Kondisi Lengkap & Baik?}:::decNode
+        L -->|Ya, Baik| M[Terbit BA Pengembalian & Stok Tersedia] --> Z1([Status: Selesai]):::okNode
+        L -->|Rusak / Hilang| N[Status: Perlu Tindak Lanjut]:::badNode --> O[Perbaikan / Ganti Rugi] --> Z1
+        ${STYLE_FOOTER}`,
+
     maintenance: `flowchart TD
-        A([Pelapor / Unit Pemilik Aset]):::startNode --> B[Buat Tiket Pemeliharaan + Kronologi & Lampiran Foto]
+        A([Pelapor / Unit Pemilik]):::startNode --> B[Buat Tiket Pemeliharaan + Kronologi & Foto]
         B --> C{Jenis Tiket?}:::decNode
-        C -->|Pemeliharaan Reguler| D[Status: Menunggu Verifikasi]
-        D --> E{Keputusan Sarpras / Kalab?}:::decNode
-        E -->|Ditolak| X1([Status: Ditolak]):::badNode
-        E -->|Diterima| F[Status: Diterima / Dalam Proses]
-        C -->|Insiden Emergensi| G[Status: Menunggu Konfirmasi Unit]:::badNode
-        G --> H[Unit Pemilik Amankan Area & Konfirmasi Lapangan]
-        H --> I[Sarpras Aktivasi Respons Darurat & Tunjuk Teknisi/Vendor]
-        I --> J[Status: Dalam Penanganan]
-        F --> K[Pelaksanaan Perbaikan + Input Rincian Biaya Jasa/Komponen + Invoice]
-        J --> K
-        K --> L{Butuh Suku Cadang Tambahan?}:::decNode
-        L -->|Ya| M[Status: Menunggu Komponen]
-        M --> K
-        L -->|Tidak, Selesai Dikerjakan| N{Tipe Tiket?}:::decNode
-        N -->|Reguler| O[Update Kondisi Akhir Aset -> Tersedia / Rusak Berat]
-        O --> Z1([Status: Selesai + Berita Acara PDF]):::okNode
-        N -->|Emergensi| P[Status: Laporan Menunggu Review Ketua STTI]
-        P --> Q{Keputusan Ketua STTI}:::decNode
-        Q -->|Perlu Tindak Lanjut| J
-        Q -->|Disetujui| R[Terapkan Rekomendasi: Beroperasi / Penggantian / Penghapusan]
-        R --> Z1 ${STYLE_FOOTER}`,
+        subgraph REG [Jalur Pemeliharaan Reguler]
+            direction TB
+            D1[Menunggu Verifikasi Sarpras / Kalab] --> D2{Keputusan?}:::decNode
+            D2 -->|Ditolak| X1([Status: Ditolak]):::badNode
+            D2 -->|Diterima| D3[Diterima / Dalam Proses]
+        end
+        subgraph EMG [Jalur Insiden Emergensi]
+            direction TB
+            E1[Menunggu Konfirmasi Unit]:::badNode --> E2[Unit Amankan Area & Konfirmasi]
+            E2 --> E3[Sarpras Aktivasi Respons Darurat]
+            E3 --> E4[Status: Dalam Penanganan]
+        end
+        C -->|Reguler| D1
+        C -->|Emergensi| E1
+        D3 --> F[Perbaikan + Input Rincian Biaya & Invoice]
+        E4 --> F
+        F --> G{Tipe Tiket?}:::decNode
+        G -->|Reguler| H1[Update Kondisi Aset -> Tersedia] --> Z1([Status: Selesai + BA PDF]):::okNode
+        G -->|Emergensi| H2[Menunggu Review Ketua STTI] --> H3{Keputusan Ketua}:::decNode
+        H3 -->|Tindak Lanjut| H4[Revisi / Penanganan Lanjutan] --> Z1
+        H3 -->|Disetujui| H5[Tetapkan Rekomendasi Aset] --> Z1
+        ${STYLE_FOOTER}`,
+
     requests: `flowchart TD
-        A([Unit Kerja / Pengaju]):::startNode --> B[Susun Usulan Pengadaan: Aset Fisik / Aset Non-Fisik / Jasa + RAB]
-        B --> C[Status: Pending]
-        C --> D[Pemeriksaan Kelengkapan & Cek Inventaris oleh Sarpras]
-        D --> E{Hasil Verifikasi Sarpras?}:::decNode
-        E -->|Ditolak| X1([Status: Ditolak]):::badNode
-        E -->|Ditangguhkan| H1[Status: Ditangguhkan / Revisi Usulan]:::badNode
-        H1 --> B
-        E -->|Terverifikasi| F[Status: Diverifikasi]
-        F --> G[Tinjauan Urgensi & Anggaran oleh Ketua STTI]
-        G --> I{Keputusan Ketua STTI?}:::decNode
-        I -->|Ditolak| X1
-        I -->|Disetujui| J[Status: Disetujui]:::okNode
-        J --> K[Verifikasi Dokumen & Pencairan Dana oleh Keuangan]
-        K --> L[Status: Dana Cair]:::okNode
-        L --> M[Pelaksanaan Pembelian Barang / Lisensi / Pekerjaan Jasa]
-        M --> N[Konfirmasi Penerimaan & Pemeriksaan Kesesuaian]
-        N --> O{Kategori Pengadaan?}:::decNode
-        O -->|Aset Fisik| P[Registrasi Otomatis ke Master Data Aset Fisik + Generate QR Code]
-        O -->|Aset Non-Fisik| Q[Registrasi ke Inventaris Non-Fisik + Set Masa Berlaku / Lisensi]
-        O -->|Jasa| R[Arsip Berita Acara Penyelesaian Pekerjaan Jasa]
-        P --> Z1([Status: Selesai]):::okNode
-        Q --> Z1
-        R --> Z1 ${STYLE_FOOTER}`,
+        A([Unit Kerja / Pengaju]):::startNode --> B[Susun Usulan Pengadaan + RAB]
+        B --> C[Pemeriksaan Kelengkapan oleh Sarpras]
+        C --> D{Verifikasi Sarpras?}:::decNode
+        D -->|Ditolak| X1([Status: Ditolak]):::badNode
+        D -->|Ditangguhkan| H1([Status: Ditangguhkan / Revisi]):::badNode
+        D -->|Terverifikasi| E[Tinjauan & Persetujuan Ketua STTI]
+        E --> F{Keputusan Ketua?}:::decNode
+        F -->|Ditolak| X1
+        F -->|Disetujui| G[Verifikasi & Pencairan Dana Keuangan]:::okNode
+        G --> H[Status: Dana Cair & Pelaksanaan Pengadaan]:::okNode
+        H --> I[Konfirmasi Penerimaan & Kesesuaian]
+        I --> J{Kategori Pengadaan?}:::decNode
+        J -->|Aset Fisik| K1[Registrasi Master Data Aset + Generate QR]
+        J -->|Aset Non-Fisik| K2[Registrasi Inventaris Non-Fisik + Lisensi]
+        J -->|Jasa| K3[Arsip Berita Acara Penyelesaian Jasa]
+        K1 --> Z1([Status: Selesai]):::okNode
+        K2 --> Z1
+        K3 --> Z1
+        ${STYLE_FOOTER}`,
+
     lifecycle: `flowchart TD
         A([Pengadaan / Input Manual Batch & Unit]):::startNode --> B[Penomoran Inventaris Kampus Otomatis]
-        B --> C[Generate Token Terenkripsi & QR Code per Unit]
-        C --> D[Cetak / Export PDF Label QR & Tempel pada Fisik Aset]
+        B --> C[Generate Token Terenkripsi & QR Code Unit]
+        C --> D[Cetak / Export PDF Label QR & Tempel Fisik]
         D --> E[Status Aset: Tersedia]:::okNode
-        E --> F{Aktivitas Operasional Lapangan}:::decNode
-        F -->|Dipinjam| G[Status: Dipinjam -> Kembali -> Tersedia]
-        F -->|Pemindaian QR Kamera| H[Verifikasi Token & Tampilkan Riwayat Unit Real-Time]
-        F -->|QR Hilang / Rusak / Bocor| I[Regenerasi Token di Detail Aset -> Token Lama Hangus]:::badNode
-        F -->|Dinonaktifkan Sementara| J[Nonaktifkan QR di Detail Aset -> Pemindaian Ditolak]:::badNode
-        F -->|Kerusakan Perangkat| K[Tiket Pemeliharaan -> Perbaikan -> Tersedia / Rusak Berat]
-        G --> E
-        H --> E
-        I --> D
-        J --> E
-        K --> E ${STYLE_FOOTER}`,
+        E --> F{Operasional & Kontrol QR}:::decNode
+        F -->|Dipinjam| G1[Dipinjam -> Kembali -> Tersedia]:::okNode
+        F -->|Scan QR Kamera| G2[Verifikasi Token & Tampilkan Riwayat Unit]:::okNode
+        F -->|Pemeliharaan| G3[Tiket Perbaikan -> Kembali Tersedia]
+        F -->|Nonaktif QR| G4[Nonaktifkan QR -> Pemindaian Ditolak]:::badNode
+        F -->|QR Hilang / Rusak| G5[Regenerasi Token -> Token Lama Hangus]:::badNode
+        ${STYLE_FOOTER}`,
+
     intangible: `flowchart TD
         A([Pengadaan / Registrasi Aset Non-Fisik]):::startNode --> B[Pilih Kategori: Software / HAKI / Jurnal / Domain / Kurikulum]
-        B --> C[Input Nomor Lisensi, Pemegang Hak, Nilai & Unggah Sertifikat PDF]
-        C --> D{Memiliki Batas Masa Berlaku?}:::decNode
-        D -->|Selamanya / Perpetual| E[Status: Aktif Permanen]:::okNode
-        D -->|Berjangka Waktu| F[Set Tanggal Kedaluwarsa & Status: Aktif]:::okNode
-        F --> G[Pemantauan Otomatis Sisa Hari oleh Sistem]
-        G --> H{Sisa Masa Berlaku?}:::decNode
-        H -->|> 30 Hari| F1[Tetap Aktif & Terjadwal]:::okNode
-        H -->|<= 30 Hari| I[Muncul di Widget Pengingat Dashboard: Akan Kedaluwarsa]:::decNode
-        H -->|Melewati Tanggal| J[Status: Kedaluwarsa]:::badNode
-        I --> K{Tindak Lanjut Perpanjangan?}:::decNode
-        J --> K
-        K -->|Diperpanjang| L[Update Tanggal Kedaluwarsa Baru & Unggah Bukti Perpanjangan]
-        L --> F
-        K -->|Dihentikan / Tidak Dipakai| M([Status: Diarsipkan / Nonaktif]):::badNode ${STYLE_FOOTER}`
+        B --> C[Input Nomor Lisensi, Pemegang Hak, Nilai & Sertifikat PDF]
+        C --> D{Batas Masa Berlaku?}:::decNode
+        D -->|Permanen| E1([Status: Aktif Permanen]):::okNode
+        D -->|Berjangka| E2[Set Tanggal Kedaluwarsa & Status: Aktif]:::okNode
+        E2 --> F{Pantau Sisa Masa Berlaku}:::decNode
+        F -->|> 30 Hari| G1([Tetap Aktif & Terjadwal]):::okNode
+        F -->|<= 30 Hari| G2[Peringatan Dashboard: Akan Kedaluwarsa]:::decNode
+        F -->|Lewat Tanggal| G3[Status: Kedaluwarsa]:::badNode
+        G2 --> H{Tindak Lanjut?}:::decNode
+        G3 --> H
+        H -->|Diperpanjang| I1([Update Tanggal Baru & Bukti Perpanjangan]):::okNode
+        H -->|Dihentikan| I2([Status: Diarsipkan / Nonaktif]):::badNode
+        ${STYLE_FOOTER}`
 };
 
 const zoomLevels = { borrowing: 1, maintenance: 1, requests: 1, lifecycle: 1, intangible: 1 };
@@ -539,7 +525,7 @@ async function renderTabDiagram(key, force = false) {
         flowchart: {
             useMaxWidth: false,
             htmlLabels: true,
-            curve: 'stepAfter',
+            curve: 'linear',
             nodeSpacing: 52,
             rankSpacing: 56,
             padding: 16
@@ -555,7 +541,7 @@ window.zoomFlowchart = function (key, delta) {
     zoomLevels[key] = Math.min(1.8, Math.max(0.55, +(zoomLevels[key] + delta).toFixed(2)));
     const stage = document.getElementById('stage-' + key);
     const lbl = document.getElementById('zoom-label-' + key);
-    if (stage) stage.style.transform = `scale(${zoomLevels[key]})`;
+    if (stage) { stage.classList.toggle('is-zoomed', zoomLevels[key] !== 1); stage.style.transform = `scale(${zoomLevels[key]})`; }
     if (lbl) lbl.textContent = Math.round(zoomLevels[key] * 100) + '%';
 };
 
@@ -563,7 +549,7 @@ window.resetFlowchart = function (key) {
     zoomLevels[key] = 1;
     const stage = document.getElementById('stage-' + key);
     const lbl = document.getElementById('zoom-label-' + key);
-    if (stage) stage.style.transform = 'scale(1)';
+    if (stage) { stage.classList.remove('is-zoomed'); stage.style.transform = 'scale(1)'; }
     if (lbl) lbl.textContent = '100%';
 };
 

@@ -6,7 +6,7 @@
 @push('styles')
 <style>
     .fc-page {
-        max-width: 1220px;
+        max-width: 1200px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
@@ -21,7 +21,7 @@
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 14px;
-        padding: 1.15rem 1.4rem;
+        padding: 1.2rem 1.45rem;
     }
     body.dark-mode .fc-header {
         background: #1e293b;
@@ -34,7 +34,7 @@
         color: var(--text-primary);
     }
     .fc-header p {
-        margin: 0.2rem 0 0;
+        margin: 0.22rem 0 0;
         font-size: 0.84rem;
         color: var(--text-secondary);
     }
@@ -99,6 +99,16 @@
         background: #1e293b;
         border-color: #334155;
     }
+    .fc-board:fullscreen {
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+    .fc-board:fullscreen .fc-viewport {
+        flex: 1;
+        max-height: none;
+    }
     .fc-toolbar {
         display: flex;
         align-items: center;
@@ -121,6 +131,7 @@
     .fc-zoom-controls {
         display: inline-flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 0.35rem;
     }
     .fc-zoom-btn {
@@ -141,19 +152,47 @@
         color: #f8fafc;
     }
 
+    .fc-legend {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        padding: 0.55rem 1.25rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+    body.dark-mode .fc-legend {
+        border-bottom-color: #334155;
+    }
+    .fc-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 600;
+    }
+    .fc-swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        display: inline-block;
+    }
+
     .fc-viewport {
         width: 100%;
         overflow: auto;
         padding: 1.5rem;
         background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
         background-size: 16px 16px;
-        min-height: 460px;
+        min-height: 440px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
     }
     .fc-diagram-stage {
-        transform-origin: top left;
+        transform-origin: top center;
         transition: transform 0.15s ease;
         display: inline-block;
-        min-width: 100%;
     }
     .fc-diagram-stage svg {
         max-width: none !important;
@@ -162,7 +201,7 @@
 
     .fc-notes-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.85rem;
         padding: 1.15rem 1.25rem;
         border-top: 1px solid var(--border-color, #e2e8f0);
@@ -176,35 +215,48 @@
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 10px;
-        padding: 0.85rem 1rem;
+        padding: 0.95rem 1.05rem;
     }
     body.dark-mode .fc-note-card {
         background: #1e293b;
         border-color: #334155;
     }
-    .fc-note-card strong {
+    .fc-note-title {
         display: block;
-        font-size: 0.84rem;
+        font-size: 0.86rem;
+        font-weight: 800;
         color: var(--primary-color, #2563eb);
-        margin-bottom: 0.25rem;
+        margin: 0 0 0.35rem;
     }
-    body.dark-mode .fc-note-card strong {
+    body.dark-mode .fc-note-title {
         color: #93c5fd;
     }
     .fc-note-card p {
         margin: 0;
-        font-size: 0.79rem;
+        font-size: 0.8rem;
         color: var(--text-secondary);
-        line-height: 1.5;
+        line-height: 1.55;
+    }
+    .fc-note-card p strong {
+        display: inline !important;
+        font-weight: 700;
+        color: var(--text-primary);
     }
 
     @media (max-width: 768px) {
         .fc-tabs {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+        .fc-notes-grid {
+            grid-template-columns: 1fr;
+        }
         .fc-viewport {
             padding: 1rem;
             min-height: 360px;
+            justify-content: flex-start;
+        }
+        .fc-diagram-stage {
+            transform-origin: top left;
         }
     }
 </style>
@@ -230,125 +282,149 @@
     </div>
 
     {{-- TAB 1: FLOWCHART PEMINJAMAN --}}
-    <div class="fc-board" data-fc-panel="borrowing">
+    <div class="fc-board" id="board-borrowing" data-fc-panel="borrowing">
         <div class="fc-toolbar">
             <span class="fc-toolbar-title">Flowchart End-to-End Peminjaman Alat &amp; Ruangan</span>
             <div class="fc-zoom-controls">
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('borrowing', -0.15)">-</button>
-                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('borrowing')">100%</button>
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('borrowing', 0.15)">+</button>
-                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('borrowing')">Full</button>
-                <a href="{{ route('borrowings.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('borrowing', -0.15)" title="Perkecil">-</button>
+                <button type="button" class="fc-zoom-btn" id="zoom-label-borrowing" onclick="resetFlowchart('borrowing')" title="Reset Zoom">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('borrowing', 0.15)" title="Perbesar">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreenBoard('board-borrowing')">Layar Penuh</button>
+                <a href="{{ route('borrowings.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.8rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
             </div>
         </div>
-        <div class="fc-viewport" id="viewport-borrowing">
+        <div class="fc-legend">
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#3b82f6;"></span> Mulai / Proses</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#f59e0b;"></span> Titik Keputusan</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#10b981;"></span> Disetujui / Selesai</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#ef4444;"></span> Ditolak / Tindak Lanjut</span>
+        </div>
+        <div class="fc-viewport">
             <div class="fc-diagram-stage" id="stage-borrowing"></div>
         </div>
         <div class="fc-notes-grid">
             <div class="fc-note-card">
-                <strong>Jalur Cepat Laboratorium</strong>
-                <p>Peminjaman alat/ruang laboratorium langsung diproses oleh <strong>Kalab atau Aslab</strong> unit pemilik tanpa memerlukan verifikasi Sarpras maupun Ketua STTI.</p>
+                <span class="fc-note-title">Jalur Cepat Laboratorium</span>
+                <p>Peminjaman alat maupun ruangan laboratorium langsung diproses oleh <strong>Kalab atau Aslab</strong> unit pemilik tanpa memerlukan verifikasi Sarpras maupun Ketua STTI.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Berita Acara Digital (BAST)</strong>
+                <span class="fc-note-title">Berita Acara Digital (BAST)</span>
                 <p>Dokumen <strong>BA Serah Terima</strong> terbit otomatis setelah serah terima fisik dicatat, dan <strong>BA Pengembalian</strong> terbit saat aset dikembalikan.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Penanganan Kerusakan / Hilang</strong>
+                <span class="fc-note-title">Penanganan Kerusakan / Hilang</span>
                 <p>Jika saat inspeksi pengembalian ditemukan kerusakan atau kehilangan, status berubah menjadi <strong>Perlu Tindak Lanjut</strong> hingga proses ganti rugi/perbaikan selesai.</p>
             </div>
         </div>
     </div>
 
     {{-- TAB 2: FLOWCHART PEMELIHARAAN & EMERGENSI --}}
-    <div class="fc-board" data-fc-panel="maintenance" style="display: none;">
+    <div class="fc-board" id="board-maintenance" data-fc-panel="maintenance" style="display: none;">
         <div class="fc-toolbar">
             <span class="fc-toolbar-title">Flowchart Pemeliharaan Reguler &amp; Insiden Emergensi</span>
             <div class="fc-zoom-controls">
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('maintenance', -0.15)">-</button>
-                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('maintenance')">100%</button>
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('maintenance', 0.15)">+</button>
-                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('maintenance')">Full</button>
-                <a href="{{ route('maintenances.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('maintenance', -0.15)" title="Perkecil">-</button>
+                <button type="button" class="fc-zoom-btn" id="zoom-label-maintenance" onclick="resetFlowchart('maintenance')" title="Reset Zoom">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('maintenance', 0.15)" title="Perbesar">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreenBoard('board-maintenance')">Layar Penuh</button>
+                <a href="{{ route('maintenances.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.8rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
             </div>
         </div>
-        <div class="fc-viewport" id="viewport-maintenance">
+        <div class="fc-legend">
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#3b82f6;"></span> Mulai / Proses</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#f59e0b;"></span> Titik Keputusan</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#10b981;"></span> Selesai</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#ef4444;"></span> Jalur Emergensi / Ditolak</span>
+        </div>
+        <div class="fc-viewport">
             <div class="fc-diagram-stage" id="stage-maintenance"></div>
         </div>
         <div class="fc-notes-grid">
             <div class="fc-note-card">
-                <strong>Pemeliharaan Reguler</strong>
-                <p>Diajukan oleh unit/pelapor &rarr; diverifikasi Sarpras/Kalab &rarr; ditangani Tim Pemeliharaan beserta input rincian biaya &rarr; selesai &amp; status aset kembali Tersedia.</p>
+                <span class="fc-note-title">Pemeliharaan Reguler</span>
+                <p>Diajukan oleh unit atau pelapor, diverifikasi <strong>Sarpras / Kalab</strong>, lalu ditangani Tim Pemeliharaan beserta input rincian biaya hingga aset kembali <strong>Tersedia</strong>.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Protokol Insiden Emergensi</strong>
-                <p>Wajib melalui Konfirmasi Lapangan Unit &rarr; Aktivasi Respons Darurat Sarpras &rarr; penanganan teknis + invoice &rarr; Keputusan Akhir Ketua STTI.</p>
+                <span class="fc-note-title">Protokol Insiden Emergensi</span>
+                <p>Wajib melalui <strong>Konfirmasi Lapangan Unit</strong>, Aktivasi Respons Darurat Sarpras, penanganan teknis + invoice, dan Keputusan Akhir Ketua STTI.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Kalkulasi Rincian Biaya</strong>
+                <span class="fc-note-title">Kalkulasi Rincian Biaya</span>
                 <p>Setiap baris item biaya (Jasa, Komponen, Lainnya) dihitung otomatis oleh sistem dan diakumulasi ke total biaya pemeliharaan serta laporan keuangan.</p>
             </div>
         </div>
     </div>
 
     {{-- TAB 3: FLOWCHART PENGAJUAN ASET & JASA --}}
-    <div class="fc-board" data-fc-panel="requests" style="display: none;">
+    <div class="fc-board" id="board-requests" data-fc-panel="requests" style="display: none;">
         <div class="fc-toolbar">
             <span class="fc-toolbar-title">Flowchart Pengajuan Pengadaan Aset &amp; Jasa Baru</span>
             <div class="fc-zoom-controls">
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('requests', -0.15)">-</button>
-                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('requests')">100%</button>
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('requests', 0.15)">+</button>
-                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('requests')">Full</button>
-                <a href="{{ route('requests.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('requests', -0.15)" title="Perkecil">-</button>
+                <button type="button" class="fc-zoom-btn" id="zoom-label-requests" onclick="resetFlowchart('requests')" title="Reset Zoom">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('requests', 0.15)" title="Perbesar">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreenBoard('board-requests')">Layar Penuh</button>
+                <a href="{{ route('requests.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.8rem; font-size: 0.78rem;">Buka Modul &rarr;</a>
             </div>
         </div>
-        <div class="fc-viewport" id="viewport-requests">
+        <div class="fc-legend">
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#3b82f6;"></span> Tahap Administrasi</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#f59e0b;"></span> Verifikasi / Persetujuan</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#10b981;"></span> Dana Cair &amp; Masuk Inventaris</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#ef4444;"></span> Ditolak / Ditangguhkan</span>
+        </div>
+        <div class="fc-viewport">
             <div class="fc-diagram-stage" id="stage-requests"></div>
         </div>
         <div class="fc-notes-grid">
             <div class="fc-note-card">
-                <strong>Verifikasi Berjenjang</strong>
-                <p>Usulan unit diperiksa kelengkapan spesifikasinya oleh Sarpras, disahkan oleh Ketua STTI, dan dicairkan anggarannya oleh Bagian Keuangan.</p>
+                <span class="fc-note-title">Verifikasi Berjenjang</span>
+                <p>Usulan unit diperiksa kelengkapan spesifikasinya oleh <strong>Sarpras</strong>, disahkan oleh <strong>Ketua STTI</strong>, dan dicairkan anggarannya oleh Bagian Keuangan.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Registrasi Otomatis ke Inventaris</strong>
-                <p>Setelah barang diterima dan dikonfirmasi masuk inventaris, sistem otomatis membuat entri pada Master Data Aset beserta nomor inventaris kampus.</p>
+                <span class="fc-note-title">Registrasi Otomatis ke Inventaris</span>
+                <p>Setelah barang diterima dan dikonfirmasi masuk inventaris, sistem otomatis membuat entri pada <strong>Master Data Aset</strong> beserta label QR Code.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Pelacakan End-to-End</strong>
-                <p>Seluruh proses dapat dilacak melalui kode <code>REQ-...</code> pada fitur pencarian cepat di halaman Riwayat Pengajuan.</p>
+                <span class="fc-note-title">Pelacakan End-to-End</span>
+                <p>Seluruh proses pengadaan dapat dilacak melalui kode <code>REQ-...</code> pada bilah pencarian cepat di halaman Riwayat Pengajuan.</p>
             </div>
         </div>
     </div>
 
     {{-- TAB 4: SIKLUS HIDUP ASET & QR CODE --}}
-    <div class="fc-board" data-fc-panel="lifecycle" style="display: none;">
+    <div class="fc-board" id="board-lifecycle" data-fc-panel="lifecycle" style="display: none;">
         <div class="fc-toolbar">
             <span class="fc-toolbar-title">Flowchart Siklus Hidup Aset &amp; Keamanan QR Code</span>
             <div class="fc-zoom-controls">
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('lifecycle', -0.15)">-</button>
-                <button type="button" class="fc-zoom-btn" onclick="resetFlowchart('lifecycle')">100%</button>
-                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('lifecycle', 0.15)">+</button>
-                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreen('lifecycle')">Full</button>
-                <a href="{{ route('assets-inv.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">Buka Aset &rarr;</a>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('lifecycle', -0.15)" title="Perkecil">-</button>
+                <button type="button" class="fc-zoom-btn" id="zoom-label-lifecycle" onclick="resetFlowchart('lifecycle')" title="Reset Zoom">100%</button>
+                <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('lifecycle', 0.15)" title="Perbesar">+</button>
+                <button type="button" class="fc-zoom-btn" onclick="toggleFullscreenBoard('board-lifecycle')">Layar Penuh</button>
+                <a href="{{ route('assets-inv.index') }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.8rem; font-size: 0.78rem;">Buka Aset &rarr;</a>
             </div>
         </div>
-        <div class="fc-viewport" id="viewport-lifecycle">
+        <div class="fc-legend">
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#3b82f6;"></span> Registrasi &amp; QR</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#10b981;"></span> Aset Tersedia / Terverifikasi</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#f59e0b;"></span> Aktivitas Lapangan</span>
+            <span class="fc-legend-item"><span class="fc-swatch" style="background:#ef4444;"></span> Token Hangus / Rusak</span>
+        </div>
+        <div class="fc-viewport">
             <div class="fc-diagram-stage" id="stage-lifecycle"></div>
         </div>
         <div class="fc-notes-grid">
             <div class="fc-note-card">
-                <strong>Manajemen QR Terpadu di Detail Aset</strong>
-                <p>Kontrol QR Code (Cetak, Export PDF, Nonaktifkan, Regenerasi Token, dan Hapus) dikelola langsung dari halaman Detail Unit Aset.</p>
+                <span class="fc-note-title">Manajemen QR Terpadu di Detail Aset</span>
+                <p>Kontrol QR Code (Cetak, Export PDF, Nonaktifkan, <strong>Regenerasi Token</strong>, dan Hapus) dikelola langsung dari halaman Detail Unit Aset.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Keamanan Token Terenkripsi</strong>
-                <p>Setiap label QR memuat token terenkripsi. Jika label fisik hilang atau rusak, lakukan Regenerasi Token agar QR lama otomatis tidak berlaku.</p>
+                <span class="fc-note-title">Keamanan Token Terenkripsi</span>
+                <p>Setiap label QR memuat token terenkripsi. Jika label fisik hilang atau rusak, lakukan <strong>Regenerasi Token</strong> agar QR lama otomatis tidak berlaku.</p>
             </div>
             <div class="fc-note-card">
-                <strong>Audit Log Otomatis</strong>
-                <p>Setiap perubahan status aset, peminjaman, pemeliharaan, dan QR Code tercatat otomatis di Log Aktivitas Sistem.</p>
+                <span class="fc-note-title">Audit Log Otomatis</span>
+                <p>Setiap perubahan status aset, peminjaman, pemeliharaan, dan QR Code tercatat otomatis di <strong>Log Aktivitas Sistem</strong>.</p>
             </div>
         </div>
     </div>
@@ -358,86 +434,93 @@
 @push('scripts')
 <script src="{{ asset('js/mermaid.min.js') }}"></script>
 <script>
+const STYLE_FOOTER = `
+    classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a;
+    classDef decNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e;
+    classDef okNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d;
+    classDef badNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;
+`;
+
 const FLOWCHART_DEFS = {
     borrowing: `flowchart TD
-        A([Peminjam: Mahasiswa / Dosen / Staff]) --> B[Isi Form Peminjaman Alat atau Ruangan]
-        B --> C{Kategori Aset?}
+        A([Peminjam: Mahasiswa / Dosen / Staff]):::startNode --> B[Isi Form Peminjaman Alat atau Ruangan]
+        B --> C{Kategori Aset?}:::decNode
         C -->|Aset / Ruang Laboratorium| D[Menunggu Persetujuan Kalab / Aslab]
         C -->|Fasilitas Umum Kampus| E[Menunggu Pemeriksaan Sarpras]
-        E --> F{Lolos Cek Sarpras?}
-        F -->|Ditolak| X1([Status: Ditolak])
+        E --> F{Lolos Cek Sarpras?}:::decNode
+        F -->|Ditolak| X1([Status: Ditolak]):::badNode
         F -->|Diteruskan| G[Persetujuan Ketua STTI]
         G -->|Ditolak| X1
-        G -->|Disetujui| H[Status: Disetujui]
+        G -->|Disetujui| H[Status: Disetujui]:::okNode
         D -->|Ditolak Kalab/Aslab| X1
         D -->|Disetujui Kalab/Aslab| H
         H --> I[Serah Terima Fisik & Cek Kondisi Awal]
         I --> J[Terbit BA Serah Terima Digital & Status: Dipinjam]
         J --> K[Masa Peminjaman Berjalan]
         K --> L[Pengembalian & Inspeksi Kondisi Akhir]
-        L --> M{Kondisi Lengkap & Baik?}
+        L --> M{Kondisi Lengkap & Baik?}:::decNode
         M -->|Ya, Baik| N[Terbit BA Pengembalian & Stok Kembali Tersedia]
-        N --> Z1([Status: Selesai])
-        M -->|Rusak / Hilang| O[Status: Perlu Tindak Lanjut]
+        N --> Z1([Status: Selesai]):::okNode
+        M -->|Rusak / Hilang| O[Status: Perlu Tindak Lanjut]:::badNode
         O --> P[Proses Perbaikan / Ganti Rugi]
-        P --> Z1`,
+        P --> Z1 ${STYLE_FOOTER}`,
     maintenance: `flowchart TD
-        A([Pelapor / Unit Pemilik Aset]) --> B[Buat Tiket Pemeliharaan + Kronologi & Foto]
-        B --> C{Jenis Tiket?}
+        A([Pelapor / Unit Pemilik Aset]):::startNode --> B[Buat Tiket Pemeliharaan + Kronologi & Foto]
+        B --> C{Jenis Tiket?}:::decNode
         C -->|Reguler| D[Status: Menunggu Verifikasi]
-        D --> E{Keputusan Sarpras / Kalab?}
-        E -->|Ditolak| X1([Status: Ditolak])
+        D --> E{Keputusan Sarpras / Kalab?}:::decNode
+        E -->|Ditolak| X1([Status: Ditolak]):::badNode
         E -->|Diterima| F[Status: Diterima / Dalam Proses]
-        C -->|Emergensi| G[Status: Menunggu Konfirmasi Unit]
+        C -->|Emergensi| G[Status: Menunggu Konfirmasi Unit]:::badNode
         G --> H[Unit Pemilik Amankan Area & Konfirmasi Lapangan]
         H --> I[Sarpras Aktivasi Respons Darurat & Tunjuk Teknisi/Vendor]
         I --> J[Status: Dalam Penanganan]
         F --> K[Pelaksanaan Perbaikan + Input Rincian Biaya Jasa/Komponen + Invoice]
         J --> K
-        K --> L{Tipe Tiket?}
+        K --> L{Tipe Tiket?}:::decNode
         L -->|Reguler| M[Update Kondisi Akhir Aset -> Tersedia]
-        M --> Z1([Status: Selesai + Berita Acara PDF])
+        M --> Z1([Status: Selesai + Berita Acara PDF]):::okNode
         L -->|Emergensi| N[Status: Laporan Menunggu Review Ketua STTI]
-        N --> O{Keputusan Ketua STTI}
+        N --> O{Keputusan Ketua STTI}:::decNode
         O -->|Disetujui| P[Update Kondisi Aset / Rekomendasi Tindak Lanjut]
         O -->|Perlu Tindak Lanjut| J
-        P --> Z1`,
+        P --> Z1 ${STYLE_FOOTER}`,
     requests: `flowchart TD
-        A([Unit Kerja / Pengaju]) --> B[Susun Usulan Pengadaan Aset atau Jasa + RAB]
+        A([Unit Kerja / Pengaju]):::startNode --> B[Susun Usulan Pengadaan Aset atau Jasa + RAB]
         B --> C[Status: Pending]
         C --> D[Pemeriksaan Kelengkapan & Stok oleh Sarpras]
-        D --> E{Hasil Verifikasi Sarpras?}
-        E -->|Ditolak| X1([Status: Ditolak])
-        E -->|Ditangguhkan| H1[Status: Ditangguhkan / Revisi]
+        D --> E{Hasil Verifikasi Sarpras?}:::decNode
+        E -->|Ditolak| X1([Status: Ditolak]):::badNode
+        E -->|Ditangguhkan| H1[Status: Ditangguhkan / Revisi]:::badNode
         H1 --> B
         E -->|Terverifikasi| F[Status: Diverifikasi]
         F --> G[Tinjauan Urgensi & Anggaran oleh Ketua STTI]
-        G --> I{Keputusan Ketua STTI?}
+        G --> I{Keputusan Ketua STTI?}:::decNode
         I -->|Ditolak| X1
-        I -->|Disetujui| J[Status: Disetujui]
+        I -->|Disetujui| J[Status: Disetujui]:::okNode
         J --> K[Proses Verifikasi & Pencairan Dana oleh Keuangan]
-        K --> L[Status: Dana Cair]
+        K --> L[Status: Dana Cair]:::okNode
         L --> M[Pelaksanaan Pembelian / Pekerjaan Jasa]
         M --> N[Konfirmasi Penerimaan & Kesesuaian Barang]
-        N --> O{Tipe Pengadaan?}
+        N --> O{Tipe Pengadaan?}:::decNode
         O -->|Aset Fisik| P[Registrasi Otomatis ke Master Data Aset + Generate QR Code]
         O -->|Jasa| Q[Arsip Berita Acara Penyelesaian Jasa]
-        P --> Z1([Status: Selesai])
-        Q --> Z1`,
-    lifecycle: `flowchart LR
-        A([Pengadaan / Input Manual]) --> B[Registrasi Batch & Unit Aset]
+        P --> Z1([Status: Selesai]):::okNode
+        Q --> Z1 ${STYLE_FOOTER}`,
+    lifecycle: `flowchart TD
+        A([Pengadaan / Input Manual]):::startNode --> B[Registrasi Batch & Unit Aset]
         B --> C[Generate Token Terenkripsi & QR Code]
         C --> D[Cetak / Export PDF Label QR & Tempel pada Fisik]
-        D --> E[Status Aset: Tersedia]
-        E --> F{Aktivitas Operasional}
+        D --> E[Status Aset: Tersedia]:::okNode
+        E --> F{Aktivitas Operasional}:::decNode
         F -->|Dipinjam| G[Status: Dipinjam -> Kembali -> Tersedia]
         F -->|Pemindaian QR| H[Verifikasi Identitas & Riwayat Unit Real-Time]
-        F -->|QR Hilang / Rusak| I[Regenerasi Token di Detail Aset -> Token Lama Hangus]
+        F -->|QR Hilang / Rusak| I[Regenerasi Token di Detail Aset -> Token Lama Hangus]:::badNode
         F -->|Kerusakan| J[Tiket Pemeliharaan -> Perbaikan -> Tersedia / Rusak Berat]
         G --> E
         H --> E
         I --> D
-        J --> E`
+        J --> E ${STYLE_FOOTER}`
 };
 
 const zoomLevels = { borrowing: 1, maintenance: 1, requests: 1, lifecycle: 1 };
@@ -451,10 +534,7 @@ function getMermaidTheme() {
 async function renderTabDiagram(key, force = false) {
     const stage = document.getElementById('stage-' + key);
     if (!stage || (renderedTabs[key] && !force)) return;
-    if (typeof mermaid === 'undefined') {
-        stage.innerHTML = '<p style="color: var(--text-secondary);">Mermaid.js gagal dimuat dari <code>public/js/mermaid.min.js</code>.</p>';
-        return;
-    }
+    if (typeof mermaid === 'undefined') return;
     mermaid.initialize({
         startOnLoad: false,
         theme: getMermaidTheme(),
@@ -463,8 +543,8 @@ async function renderTabDiagram(key, force = false) {
             useMaxWidth: false,
             htmlLabels: true,
             curve: 'basis',
-            nodeSpacing: 45,
-            rankSpacing: 52
+            nodeSpacing: 40,
+            rankSpacing: 48
         }
     });
     const uid = 'mmd_' + key + '_' + Date.now();
@@ -476,20 +556,24 @@ async function renderTabDiagram(key, force = false) {
 window.zoomFlowchart = function (key, delta) {
     zoomLevels[key] = Math.min(1.8, Math.max(0.55, +(zoomLevels[key] + delta).toFixed(2)));
     const stage = document.getElementById('stage-' + key);
+    const lbl = document.getElementById('zoom-label-' + key);
     if (stage) stage.style.transform = `scale(${zoomLevels[key]})`;
+    if (lbl) lbl.textContent = Math.round(zoomLevels[key] * 100) + '%';
 };
 
 window.resetFlowchart = function (key) {
     zoomLevels[key] = 1;
     const stage = document.getElementById('stage-' + key);
+    const lbl = document.getElementById('zoom-label-' + key);
     if (stage) stage.style.transform = 'scale(1)';
+    if (lbl) lbl.textContent = '100%';
 };
 
-window.toggleFullscreen = function (key) {
-    const board = document.querySelector(`[data-fc-panel="${key}"]`);
-    if (!board) return;
+window.toggleFullscreenBoard = function (boardId) {
+    const el = document.getElementById(boardId);
+    if (!el) return;
     if (!document.fullscreenElement) {
-        board.requestFullscreen?.().catch(() => {});
+        el.requestFullscreen?.().catch(() => {});
     } else {
         document.exitFullscreen?.().catch(() => {});
     }

@@ -510,7 +510,7 @@ const FLOWCHART_DEFS = {
         D -->|Berjangka Waktu| F[Set Tanggal Kedaluwarsa & Status: Aktif]:::okNode
         F --> G[Pemantauan Otomatis Sisa Hari oleh Sistem]
         G --> H{Sisa Masa Berlaku?}:::decNode
-        H -->|> 30 Hari| F
+        H -->|> 30 Hari| F1[Tetap Aktif & Terjadwal]:::okNode
         H -->|<= 30 Hari| I[Muncul di Widget Pengingat Dashboard: Akan Kedaluwarsa]:::decNode
         H -->|Melewati Tanggal| J[Status: Kedaluwarsa]:::badNode
         I --> K{Tindak Lanjut Perpanjangan?}:::decNode
@@ -539,9 +539,10 @@ async function renderTabDiagram(key, force = false) {
         flowchart: {
             useMaxWidth: false,
             htmlLabels: true,
-            curve: 'basis',
-            nodeSpacing: 38,
-            rankSpacing: 46
+            curve: 'stepAfter',
+            nodeSpacing: 52,
+            rankSpacing: 56,
+            padding: 16
         }
     });
     const uid = 'mmd_' + key + '_' + Date.now();

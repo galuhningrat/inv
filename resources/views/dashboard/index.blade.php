@@ -222,7 +222,7 @@
     </div>
 
     <div class="dash-quick-actions">
-        <a href="{{ route('guides.index') }}" class="btn btn-primary dash-flow-cta">
+        <a href="{{ route('guides.flowchart') }}" class="btn btn-primary dash-flow-cta">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="3" width="6" height="6" rx="1"></rect><rect x="9" y="15" width="6" height="6" rx="1"></rect><path d="M6 9v3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9"></path><path d="M12 13v2"></path></svg>
             <span>Diagram &amp; Panduan Alur</span>
         </a>

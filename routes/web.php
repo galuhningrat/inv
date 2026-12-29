@@ -59,6 +59,10 @@ Route::middleware(['auth'])->group(function () {
         return view('guides.index');
     })->name('guides.index');
 
+    Route::get('/flowchart', function () {
+        return view('guides.flowchart');
+    })->name('guides.flowchart');
+
     // Assets Management
     Route::middleware(['level:assets-inv'])->group(function () {
         // Redirect URL lama ke halaman panduan terpadu yang baru

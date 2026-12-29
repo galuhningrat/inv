@@ -1,599 +1,488 @@
 @extends('layouts.app')
 
-@section('title', 'Flowchart Komprehensif SINADAS')
-@section('page-title', 'Flowchart Alur Sistem')
+@section('title', 'Panduan Pengisian & Manajemen Aset')
+@section('page-title', 'Panduan Manajemen Aset')
 
 @push('styles')
 <style>
-    .fc-page {
-        max-width: 1240px;
+    .ag-wrap {
+        max-width: 1180px;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
-        gap: 1.15rem;
+        gap: 1.25rem;
     }
-    .fc-header {
+    .ag-hero {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        color: #ffffff;
+        border-radius: 16px;
+        padding: 1.5rem 1.75rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.85rem;
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 14px;
-        padding: 1.2rem 1.45rem;
+        gap: 1rem;
+        box-shadow: 0 10px 26px rgba(37, 99, 235, 0.22);
     }
-    body.dark-mode .fc-header {
-        background: #1e293b;
-        border-color: #334155;
-    }
-    .fc-header h2 {
-        margin: 0;
-        font-size: 1.2rem;
+    .ag-hero h2 {
+        margin: 0 0 0.35rem;
+        font-size: 1.32rem;
         font-weight: 800;
-        color: var(--text-primary);
     }
-    .fc-header p {
-        margin: 0.22rem 0 0;
-        font-size: 0.84rem;
-        color: var(--text-secondary);
-    }
-    .fc-role-badge {
-        padding: 0.45rem 0.9rem;
-        border-radius: 999px;
-        background: rgba(37, 99, 235, 0.1);
-        border: 1px solid rgba(37, 99, 235, 0.25);
-        color: var(--primary-color, #2563eb);
-        font-size: 0.8rem;
-        font-weight: 700;
-    }
-    body.dark-mode .fc-role-badge {
-        color: #93c5fd;
+    .ag-hero p {
+        margin: 0;
+        font-size: 0.86rem;
+        opacity: 0.92;
+        max-width: 720px;
+        line-height: 1.55;
     }
 
-    .fc-tabs {
+    .ag-tabs {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0.45rem;
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 12px;
         padding: 0.4rem;
     }
-    body.dark-mode .fc-tabs {
+    body.dark-mode .ag-tabs {
         background: #1e293b;
         border-color: #334155;
     }
-    .fc-tab {
+    .ag-tab {
         min-height: 44px;
-        padding: 0.45rem 0.55rem;
+        padding: 0.45rem 0.65rem;
         border: none;
         border-radius: 9px;
         background: transparent;
         color: var(--text-secondary);
         font-family: inherit;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 700;
         cursor: pointer;
         transition: all 0.15s ease;
     }
-    .fc-tab:hover {
+    .ag-tab:hover {
         background: var(--light-bg, #f1f5f9);
         color: var(--text-primary);
     }
-    body.dark-mode .fc-tab:hover {
+    body.dark-mode .ag-tab:hover {
         background: #0f172a;
     }
-    .fc-tab.is-active {
+    .ag-tab.is-active {
         background: var(--primary-color, #2563eb);
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
     }
 
-    .fc-board {
+    .ag-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+    }
+    .ag-card {
         background: var(--card-bg, #ffffff);
         border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 14px;
-        overflow: hidden;
+        padding: 1.35rem 1.5rem;
     }
-    body.dark-mode .fc-board {
+    body.dark-mode .ag-card {
         background: #1e293b;
         border-color: #334155;
     }
-    .fc-board:fullscreen {
-        border-radius: 0;
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-    }
-    .fc-board:fullscreen .fc-viewport {
-        flex: 1;
-        max-height: none;
-    }
-    .fc-toolbar {
+    .ag-card-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 0.6rem;
-        padding: 0.85rem 1.25rem;
-        background: var(--light-bg, #f8fafc);
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.65rem;
         border-bottom: 1px solid var(--border-color, #e2e8f0);
     }
-    body.dark-mode .fc-toolbar {
-        background: #0f172a;
+    body.dark-mode .ag-card-head {
         border-bottom-color: #334155;
     }
-    .fc-toolbar-title {
-        font-size: 0.94rem;
+    .ag-card-head h3 {
+        margin: 0;
+        font-size: 1.04rem;
         font-weight: 800;
         color: var(--text-primary);
     }
-    .fc-zoom-controls {
-        display: inline-flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-    }
-    .fc-zoom-btn {
-        min-width: 34px;
-        height: 34px;
-        padding: 0 0.65rem;
-        border: 1px solid var(--border-color, #cbd5e1);
-        border-radius: 8px;
-        background: var(--card-bg, #ffffff);
-        color: var(--text-primary);
-        font-size: 0.8rem;
+    .ag-badge {
+        font-size: 0.72rem;
         font-weight: 700;
-        cursor: pointer;
-    }
-    body.dark-mode .fc-zoom-btn {
-        background: #1e293b;
-        border-color: #334155;
-        color: #f8fafc;
-    }
-
-    .fc-legend {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.85rem;
-        padding: 0.55rem 1.25rem;
-        border-bottom: 1px solid var(--border-color, #e2e8f0);
-        font-size: 0.75rem;
-        color: var(--text-secondary);
-    }
-    body.dark-mode .fc-legend {
-        border-bottom-color: #334155;
-    }
-    .fc-legend-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        font-weight: 600;
-    }
-    .fc-swatch {
-        width: 11px;
-        height: 11px;
-        border-radius: 3px;
-        display: inline-block;
-    }
-
-    .fc-viewport {
-        width: 100%;
-        overflow: auto;
-        padding: 1.5rem;
-        background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
-        background-size: 16px 16px;
-        min-height: 460px;
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-    }
-    .fc-diagram-stage {
-        transform-origin: top center;
-        transition: transform 0.15s ease;
-        display: inline-block;
-    }
-    .fc-diagram-stage svg {
-        max-width: 100% !important;
-        height: auto !important;
-    }
-    .fc-diagram-stage.is-zoomed svg {
-        max-width: none !important;
-    }
-
-    .fc-notes-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.85rem;
-        padding: 1.15rem 1.25rem;
-        border-top: 1px solid var(--border-color, #e2e8f0);
-        background: var(--light-bg, #f8fafc);
-    }
-    body.dark-mode .fc-notes-grid {
-        background: #0f172a;
-        border-top-color: #334155;
-    }
-    .fc-note-card {
-        background: var(--card-bg, #ffffff);
-        border: 1px solid var(--border-color, #e2e8f0);
-        border-radius: 10px;
-        padding: 0.95rem 1.05rem;
-    }
-    body.dark-mode .fc-note-card {
-        background: #1e293b;
-        border-color: #334155;
-    }
-    .fc-note-title {
-        display: block;
-        font-size: 0.86rem;
-        font-weight: 800;
+        padding: 0.24rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.1);
         color: var(--primary-color, #2563eb);
-        margin: 0 0 0.35rem;
     }
-    body.dark-mode .fc-note-title {
+    body.dark-mode .ag-badge {
         color: #93c5fd;
     }
-    .fc-note-card p {
-        margin: 0;
-        font-size: 0.8rem;
-        color: var(--text-secondary);
-        line-height: 1.55;
+
+    .ag-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
     }
-    .fc-note-card p strong {
-        display: inline !important;
-        font-weight: 700;
+    .ag-box {
+        background: var(--light-bg, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 11px;
+        padding: 1rem 1.1rem;
+    }
+    body.dark-mode .ag-box {
+        background: #0f172a;
+        border-color: #334155;
+    }
+    .ag-box h4 {
+        margin: 0 0 0.4rem;
+        font-size: 0.9rem;
+        font-weight: 800;
         color: var(--text-primary);
     }
+    .ag-box p, .ag-box li {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        line-height: 1.58;
+    }
+    .ag-box ul, .ag-box ol {
+        margin: 0.35rem 0 0;
+        padding-left: 1.15rem;
+    }
 
-    @media (max-width: 960px) {
-        .fc-tabs {
+    .ag-table-wrap {
+        overflow-x: auto;
+    }
+    .ag-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+    }
+    .ag-table th {
+        text-align: left;
+        padding: 0.65rem 0.8rem;
+        background: var(--light-bg, #f8fafc);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        color: var(--text-secondary);
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    body.dark-mode .ag-table th {
+        background: #0f172a;
+        border-bottom-color: #334155;
+    }
+    .ag-table td {
+        padding: 0.72rem 0.8rem;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        color: var(--text-primary);
+        vertical-align: top;
+        line-height: 1.5;
+    }
+    body.dark-mode .ag-table td {
+        border-bottom-color: #334155;
+    }
+    .ag-req {
+        display: inline-block;
+        padding: 0.14rem 0.48rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: rgba(239, 68, 68, 0.12);
+        color: #dc2626;
+    }
+    .ag-opt {
+        display: inline-block;
+        padding: 0.14rem 0.48rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: rgba(100, 116, 139, 0.14);
+        color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+        .ag-tabs {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .fc-notes-grid {
+        .ag-grid-2 {
             grid-template-columns: 1fr;
         }
-        .fc-viewport {
+        .ag-card {
             padding: 1rem;
-            min-height: 360px;
-            justify-content: flex-start;
-        }
-        .fc-diagram-stage {
-            transform-origin: top left;
         }
     }
 </style>
 @endpush
 
 @section('content')
-<div class="fc-page">
-    <div class="fc-header">
+<div class="ag-wrap">
+    <div class="ag-hero">
         <div>
-            <h2>Diagram Flowchart &amp; Standar Operasional SINADAS</h2>
-            <p>Peta alur menyeluruh meliputi Peminjaman, Pemeliharaan/Emergensi, Pengajuan Pengadaan, Aset Fisik &amp; QR, serta Aset Non-Fisik &amp; Lisensi.</p>
+            <h2>Panduan Komprehensif Pengisian &amp; Manajemen Aset</h2>
+            <p>Standar operasional lengkap pencatatan Aset Fisik, Aset Non-Fisik, spesifikasi dinamis, penomoran inventaris otomatis, manajemen QR Code, import/export Excel, serta tata kelola siklus hidup aset di SINADAS.</p>
         </div>
-        <div class="fc-role-badge">
-            Role Aktif: {{ auth()->user()->level }}
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{{ route('assets-inv.index') }}" class="btn btn-secondary" style="background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);">&larr; Kembali ke Manajemen Aset</a>
+            <a href="{{ route('guides.flowchart') }}" class="btn btn-primary" style="background: #ffffff; color: #1e3a8a; font-weight: 700;">Lihat Flowchart Sistem &rarr;</a>
         </div>
     </div>
 
-    <div class="fc-tabs" role="tablist">
-        <button type="button" class="fc-tab is-active" data-fc-tab="borrowing">1. Peminjaman</button>
-        <button type="button" class="fc-tab" data-fc-tab="maintenance">2. Pemeliharaan</button>
-        <button type="button" class="fc-tab" data-fc-tab="requests">3. Pengajuan Baru</button>
-        <button type="button" class="fc-tab" data-fc-tab="lifecycle">4. Aset Fisik &amp; QR</button>
-        <button type="button" class="fc-tab" data-fc-tab="intangible">5. Aset Non-Fisik</button>
+    <div class="ag-tabs" role="tablist">
+        <button type="button" class="ag-tab is-active" data-ag-tab="fisik">1. Pengisian Aset Fisik</button>
+        <button type="button" class="ag-tab" data-ag-tab="non-fisik">2. Pengisian Aset Non-Fisik</button>
+        <button type="button" class="ag-tab" data-ag-tab="qrcode">3. QR Code &amp; Label</button>
+        <button type="button" class="ag-tab" data-ag-tab="governance">4. Tata Kelola &amp; Status</button>
     </div>
 
-    @php
-        $panels = [
-            'borrowing' => [
-                'title' => 'Flowchart End-to-End Peminjaman Alat & Ruangan',
-                'url' => route('borrowings.index'),
-                'cta' => 'Buka Peminjaman',
-                'legend' => [
-                    ['#3b82f6', 'Mulai / Input'],
-                    ['#f59e0b', 'Titik Keputusan'],
-                    ['#10b981', 'Disetujui / Selesai'],
-                    ['#ef4444', 'Ditolak / Tindak Lanjut'],
-                ],
-                'notes' => [
-                    ['Jalur Cepat Laboratorium', 'Peminjaman alat maupun ruangan laboratorium langsung diproses oleh <strong>Kalab atau Aslab</strong> unit pemilik tanpa melewati Sarpras maupun Ketua STTI.'],
-                    ['Validasi Bentrok & BAST Digital', 'Sistem otomatis menolak jadwal yang bentrok, lalu menerbitkan <strong>BA Serah Terima</strong> saat serah terima fisik dan <strong>BA Pengembalian</strong> saat aset kembali.'],
-                    ['Ganti Rugi & Tindak Lanjut', 'Jika saat inspeksi pengembalian ditemukan kerusakan atau kehilangan, status berubah menjadi <strong>Perlu Tindak Lanjut</strong> hingga proses perbaikan/ganti rugi selesai.'],
-                ],
-            ],
-            'maintenance' => [
-                'title' => 'Flowchart Pemeliharaan Reguler & Insiden Emergensi',
-                'url' => route('maintenances.index'),
-                'cta' => 'Buka Pemeliharaan',
-                'legend' => [
-                    ['#3b82f6', 'Mulai / Input'],
-                    ['#f59e0b', 'Titik Keputusan'],
-                    ['#10b981', 'Selesai'],
-                    ['#ef4444', 'Emergensi / Ditolak'],
-                ],
-                'notes' => [
-                    ['Pemeliharaan Reguler', 'Diajukan unit/pelapor, diverifikasi <strong>Sarpras / Kalab</strong>, lalu ditangani Tim Pemeliharaan beserta input rincian biaya hingga aset kembali <strong>Tersedia</strong>.'],
-                    ['Protokol Insiden Emergensi', 'Wajib melalui <strong>Konfirmasi Lapangan Unit</strong>, <strong>Aktivasi Respons Darurat Sarpras</strong>, penanganan teknis + invoice, dan <strong>Keputusan Akhir Ketua STTI</strong>.'],
-                    ['Kalkulasi Rincian Biaya', 'Setiap baris item biaya (Jasa, Komponen, Lainnya) dihitung otomatis oleh sistem dan diakumulasi ke total biaya pemeliharaan serta laporan keuangan.'],
-                ],
-            ],
-            'requests' => [
-                'title' => 'Flowchart Pengajuan Pengadaan (Aset Fisik, Aset Non-Fisik, & Jasa)',
-                'url' => route('requests.index'),
-                'cta' => 'Buka Pengajuan',
-                'legend' => [
-                    ['#3b82f6', 'Tahap Administrasi'],
-                    ['#f59e0b', 'Verifikasi / Persetujuan'],
-                    ['#10b981', 'Dana Cair & Masuk Inventaris'],
-                    ['#ef4444', 'Ditolak / Ditangguhkan'],
-                ],
-                'notes' => [
-                    ['Verifikasi & Persetujuan Berjenjang', 'Usulan diperiksa kelengkapannya oleh <strong>Sarpras</strong>, disahkan oleh <strong>Ketua STTI</strong>, dan dicairkan anggarannya oleh Bagian Keuangan.'],
-                    ['Registrasi Aset Fisik vs Non-Fisik', 'Penerimaan Aset Fisik otomatis masuk ke Master Data Aset + QR Code, sedangkan Aset Non-Fisik (Software/HAKI/Domain) masuk ke Inventaris Non-Fisik.'],
-                    ['Pelacakan Kode REQ-...', 'Seluruh proses pengadaan dapat dilacak lintas item dan pengaju melalui kode <code>REQ-...</code> pada bilah pencarian cepat di Riwayat Pengajuan.'],
-                ],
-            ],
-            'lifecycle' => [
-                'title' => 'Flowchart Siklus Hidup Aset Fisik & Keamanan QR Code',
-                'url' => route('assets-inv.index'),
-                'cta' => 'Buka Aset Fisik',
-                'legend' => [
-                    ['#3b82f6', 'Registrasi & QR'],
-                    ['#10b981', 'Tersedia / Terverifikasi'],
-                    ['#f59e0b', 'Aktivitas Lapangan'],
-                    ['#ef4444', 'Token Hangus / Diblokir'],
-                ],
-                'notes' => [
-                    ['Kontrol QR Terpadu di Detail Aset', 'Seluruh aksi QR Code (Cetak, Export PDF, Nonaktifkan, <strong>Regenerasi Token</strong>, dan Hapus) dikelola langsung dari halaman Detail Unit Aset.'],
-                    ['Keamanan Token Terenkripsi', 'Setiap label QR memuat token terenkripsi. Jika label fisik hilang atau rusak, lakukan <strong>Regenerasi Token</strong> agar QR lama otomatis hangus.'],
-                    ['Jejak Audit Otomatis', 'Setiap perubahan lokasi, kondisi, peminjaman, pemeliharaan, dan token QR tercatat otomatis di <strong>Log Aktivitas Sistem</strong>.'],
-                ],
-            ],
-            'intangible' => [
-                'title' => 'Flowchart Siklus Hidup Aset Non-Fisik, Lisensi, HAKI & Domain',
-                'url' => route('intangible-assets.index'),
-                'cta' => 'Buka Aset Non-Fisik',
-                'legend' => [
-                    ['#3b82f6', 'Registrasi & Dokumen'],
-                    ['#10b981', 'Aktif / Diperpanjang'],
-                    ['#f59e0b', 'Pemantauan / Pengingat'],
-                    ['#ef4444', 'Kedaluwarsa / Diarsipkan'],
-                ],
-                'notes' => [
-                    ['Kategori Aset Non-Fisik', 'Mencakup Software / Lisensi, HAKI / Paten, Jurnal Ilmiah, Domain / Hosting, dan Dokumen Kurikulum.'],
-                    ['Pemantauan Masa Berlaku Otomatis', 'Sistem menghitung mundur sisa masa aktif dan menampilkan peringatan otomatis di Dashboard ketika aset mendekati tanggal kedaluwarsa.'],
-                    ['Perpanjangan & Arsip Sertifikat', 'Pengelola dapat mengunggah sertifikat/bukti lisensi resmi dan memperbarui tanggal kedaluwarsa saat perpanjangan dilakukan.'],
-                ],
-            ],
-        ];
-    @endphp
-
-    @foreach ($panels as $key => $panel)
-        <div class="fc-board" id="board-{{ $key }}" data-fc-panel="{{ $key }}" style="{{ $loop->first ? '' : 'display: none;' }}">
-            <div class="fc-toolbar">
-                <span class="fc-toolbar-title">{{ $panel['title'] }}</span>
-                <div class="fc-zoom-controls">
-                    <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('{{ $key }}', -0.15)" title="Perkecil">-</button>
-                    <button type="button" class="fc-zoom-btn" id="zoom-label-{{ $key }}" onclick="resetFlowchart('{{ $key }}')" title="Reset Zoom">100%</button>
-                    <button type="button" class="fc-zoom-btn" onclick="zoomFlowchart('{{ $key }}', 0.15)" title="Perbesar">+</button>
-                    <button type="button" class="fc-zoom-btn" onclick="toggleFullscreenBoard('board-{{ $key }}')">Layar Penuh</button>
-                    <a href="{{ $panel['url'] }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.8rem; font-size: 0.78rem;">{{ $panel['cta'] }} &rarr;</a>
+    {{-- TAB 1: ASET FISIK --}}
+    <div class="ag-section" data-ag-panel="fisik" style="display: flex;">
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Konsep Batch vs Unit pada Inventaris Aset Fisik</h3>
+                <span class="ag-badge">Arsitektur Data Aset</span>
+            </div>
+            <div class="ag-grid-2">
+                <div class="ag-box">
+                    <h4>1. Data Batch (Kelompok Pengadaan)</h4>
+                    <p>Mewakili satu paket barang yang sama (misalnya 10 unit laptop dari satu pengadaan). Menyimpan informasi umum: nama barang, jenis aset, merek/tipe, tahun perolehan, harga satuan, dan unit pemilik.</p>
+                </div>
+                <div class="ag-box">
+                    <h4>2. Data Unit (Satuan Fisik Individual)</h4>
+                    <p>Setiap unit dalam batch otomatis dibuatkan identitas unik terpisah lengkap dengan nomor inventaris kampus, nomor seri, lokasi penempatan spesifik, kondisi fisik, status ketersediaan, dan QR Code unik.</p>
                 </div>
             </div>
-            <div class="fc-legend">
-                @foreach ($panel['legend'] as [$swatch, $label])
-                    <span class="fc-legend-item"><span class="fc-swatch" style="background:{{ $swatch }};"></span> {{ $label }}</span>
-                @endforeach
+        </div>
+
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Standar Pengisian Setiap Kolom Form Aset Fisik</h3>
+                <span class="ag-badge">Wajib Diperhatikan</span>
             </div>
-            <div class="fc-viewport">
-                <div class="fc-diagram-stage" id="stage-{{ $key }}"></div>
-            </div>
-            <div class="fc-notes-grid">
-                @foreach ($panel['notes'] as [$noteTitle, $noteBody])
-                    <div class="fc-note-card">
-                        <span class="fc-note-title">{{ $noteTitle }}</span>
-                        <p>{!! $noteBody !!}</p>
-                    </div>
-                @endforeach
+            <div class="ag-table-wrap">
+                <table class="ag-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Kolom</th>
+                            <th>Sifat</th>
+                            <th>Aturan Pengisian &amp; Contoh yang Benar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Nama Aset</strong></td>
+                            <td><span class="ag-req">Wajib</span></td>
+                            <td>Tulis nama benda secara baku dan deskriptif tanpa nomor urut unit. Contoh: <em>Laptop Praktikum Pemrograman</em> atau <em>Osiloskop Digital 100MHz</em>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Jenis / Kategori Aset</strong></td>
+                            <td><span class="ag-req">Wajib</span></td>
+                            <td>Pilih jenis aset yang sesuai agar formulir spesifikasi dinamis muncul sesuai kategori.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Unit Pemilik</strong></td>
+                            <td><span class="ag-req">Wajib</span></td>
+                            <td>Menentukan unit kerja/laboratorium penanggung jawab utama serta hak persetujuan peminjaman dan pemeliharaan.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Lokasi Spesifik &amp; Detail</strong></td>
+                            <td><span class="ag-req">Wajib</span></td>
+                            <td>Pilih ruangan terstruktur, lalu isi detail posisi (mis. <em>Meja Praktikum Baris 2 No. 4</em>).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Jumlah Unit</strong></td>
+                            <td><span class="ag-req">Wajib</span></td>
+                            <td>Masukkan jumlah unit fisik yang diterima sekaligus untuk men-generate nomor inventaris berurutan dan QR Code individual.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Spesifikasi Tambahan</strong></td>
+                            <td><span class="ag-opt">Kondisional</span></td>
+                            <td>Menyesuaikan jenis aset (prosesor, RAM, storage, daya, kapasitas, dll.).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nomor Seri &amp; Kode Lama</strong></td>
+                            <td><span class="ag-opt">Opsional</span></td>
+                            <td>Isi nomor seri pabrikan atau kode arsip lama untuk mempermudah klaim garansi dan rekonsiliasi audit.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Harga Perolehan</strong></td>
+                            <td><span class="ag-opt">Opsional</span></td>
+                            <td>Catat nilai perolehan satuan dalam Rupiah tanpa pemisah desimal untuk rekap nilai aset.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
-    @endforeach
+
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Format Penomoran Inventaris Otomatis</h3>
+                <span class="ag-badge">Otomatis oleh Sistem</span>
+            </div>
+            <p style="margin: 0; font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6;">
+                Format baku: <code>KODE_KATEGORI/TAHUN/KODE_UNIT/URUTAN</code> (contoh: <code>ELK/2026/LE/0001</code>). Nomor dikunci unik agar tidak terjadi duplikasi saat input bersamaan.
+            </p>
+        </div>
+    </div>
+
+    {{-- TAB 2: ASET NON-FISIK --}}
+    <div class="ag-section" data-ag-panel="non-fisik" style="display: none;">
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>5 Kategori Aset Non-Fisik yang Dikelola SINADAS</h3>
+                <span class="ag-badge">Inventaris Digital &amp; HKI</span>
+            </div>
+            <div class="ag-grid-2">
+                <div class="ag-box"><h4>1. Software &amp; Lisensi</h4><p>Sistem operasi, perangkat lunak desain/rekayasa, antivirus institusi, langganan cloud, dan lisensi aplikasi akademik.</p></div>
+                <div class="ag-box"><h4>2. HAKI / Paten</h4><p>Hak cipta perangkat lunak, modul ajar terdaftar, paten sederhana/biasa, serta desain industri milik institusi.</p></div>
+                <div class="ag-box"><h4>3. Domain &amp; Hosting</h4><p>Nama domain resmi (.ac.id / .id), VPS, sertifikat SSL, dan layanan hosting aplikasi kampus.</p></div>
+                <div class="ag-box"><h4>4. Jurnal Ilmiah</h4><p>Pengelolaan OJS, ISSN elektronik/cetak, akreditasi, dan langganan basis data jurnal.</p></div>
+                <div class="ag-box" style="grid-column: 1 / -1;"><h4>5. Kurikulum &amp; Dokumen Mutu</h4><p>Dokumen kurikulum program studi, silabus standar, pedoman akademik, dan arsip standar operasional institusi.</p></div>
+            </div>
+        </div>
+
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Standar Pengisian &amp; Pengawasan Masa Berlaku</h3>
+                <span class="ag-badge">Pengingat Otomatis Dashboard</span>
+            </div>
+            <div class="ag-table-wrap">
+                <table class="ag-table">
+                    <thead>
+                        <tr>
+                            <th>Kolom / Aturan</th>
+                            <th>Sifat</th>
+                            <th>Penjelasan Lengkap</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Kode Aset Non-Fisik</strong></td>
+                            <td><span class="ag-opt">Otomatis</span></td>
+                            <td>Kode unik (mis. <code>NF-2026-0001</code>) untuk membedakan dari inventaris barang fisik.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nomor Lisensi / Pendaftaran</strong></td>
+                            <td><span class="ag-opt">Disarankan</span></td>
+                            <td>Nomor sertifikat HAKI, ISSN, kode aktivasi, atau nomor kontrak vendor.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pemegang Hak / Penyedia</strong></td>
+                            <td><span class="ag-req">Wajib</span></td>
+                            <td>Nama institusi/pencipta (untuk HAKI) atau vendor/registrar resmi (untuk Software &amp; Domain).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tanggal Kedaluwarsa</strong></td>
+                            <td><span class="ag-opt">Kondisional</span></td>
+                            <td>Kosongkan jika permanen. Jika berjangka, isi tanggal berakhir agar peringatan muncul di Dashboard (&le; 30 hari).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Lampiran Dokumen / Sertifikat</strong></td>
+                            <td><span class="ag-opt">Disarankan</span></td>
+                            <td>Unggah PDF sertifikat, bukti pembayaran, atau kontrak untuk kebutuhan audit.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- TAB 3: QR CODE & LABEL --}}
+    <div class="ag-section" data-ag-panel="qrcode" style="display: none;">
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Tata Kelola Keamanan &amp; Operasional QR Code Aset</h3>
+                <span class="ag-badge">Terintegrasi di Detail Unit Aset</span>
+            </div>
+            <div class="ag-grid-2">
+                <div class="ag-box">
+                    <h4>1. Penerbitan &amp; Cetak Label</h4>
+                    <p>Terbitkan QR Code terenkripsi dari halaman Detail Unit Aset, lalu cetak langsung atau export PDF untuk ditempel pada fisik perangkat.</p>
+                </div>
+                <div class="ag-box">
+                    <h4>2. Pemindaian Lapangan (Scan QR)</h4>
+                    <p>Pemindaian kamera memvalidasi token dan menampilkan identitas aset, unit pemilik, lokasi, serta riwayat peminjaman/pemeliharaan.</p>
+                </div>
+                <div class="ag-box">
+                    <h4>3. Nonaktifkan vs Regenerasi Token</h4>
+                    <p><strong>Nonaktifkan</strong> membekukan sementara tanpa menghapus data. <strong>Regenerasi Token</strong> menghanguskan token lama secara permanen jika label hilang/bocor.</p>
+                </div>
+                <div class="ag-box">
+                    <h4>4. Hapus Data QR Code</h4>
+                    <p>Menghapus catatan QR Code saat unit ditarik dari pelabelan aktif atau akan dihapuskan dari inventaris.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- TAB 4: TATA KELOLA & STATUS --}}
+    <div class="ag-section" data-ag-panel="governance" style="display: none;">
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Matriks Status Ketersediaan &amp; Kondisi Fisik Aset</h3>
+                <span class="ag-badge">Sinkronisasi Lintas Modul</span>
+            </div>
+            <div class="ag-table-wrap">
+                <table class="ag-table">
+                    <thead>
+                        <tr>
+                            <th>Status / Kondisi</th>
+                            <th>Arti Operasional &amp; Dampak pada Sistem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Tersedia</strong></td><td>Siap pakai di unit pemilik dan dapat dipilih pada formulir Pengajuan Peminjaman.</td></tr>
+                        <tr><td><strong>Dipinjam</strong></td><td>Sedang berada di tangan peminjam setelah BAST; terkunci dari peminjaman ganda pada jadwal yang sama.</td></tr>
+                        <tr><td><strong>Maintenance</strong></td><td>Dalam proses perbaikan pada modul Pemeliharaan; tidak dapat dipinjam sampai tiket Selesai.</td></tr>
+                        <tr><td><strong>Baik (B) / Rusak Ringan (RR) / Rusak Berat (RB)</strong></td><td>Kondisi fisik aktual unit yang diperbarui berdasarkan inspeksi pengembalian atau hasil akhir pemeliharaan.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="ag-card">
+            <div class="ag-card-head">
+                <h3>Import Massal via Excel &amp; Jejak Audit</h3>
+                <span class="ag-badge">Efisiensi &amp; Kepatuhan</span>
+            </div>
+            <div class="ag-grid-2">
+                <div class="ag-box">
+                    <h4>Import Data Aset Massal</h4>
+                    <p>Gunakan template resmi pada halaman Manajemen Aset agar pemetaan kolom unit, kategori, dan lokasi terbaca akurat.</p>
+                </div>
+                <div class="ag-box">
+                    <h4>Jejak Audit Tidak Terhapus</h4>
+                    <p>Setiap perubahan data aset, mutasi lokasi, pembaruan status, dan regenerasi QR tercatat otomatis di Log Aktivitas Sistem.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/mermaid.min.js') }}"></script>
 <script>
-const STYLE_FOOTER = `
-    classDef startNode fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
-    classDef decNode fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#92400e
-    classDef okNode fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#14532d
-    classDef badNode fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
-`;
-
-const FLOWCHART_DEFS = {
-    borrowing: `flowchart TD
-        A([Peminjam: Mahasiswa / Dosen / Staff / Unit]):::startNode --> B[Isi Form Peminjaman & Pilih Jadwal]
-        B --> C{Jadwal & Aset Tersedia?}:::decNode
-        C -->|Bentrok| B1([Validasi Gagal: Ubah Jadwal]):::badNode
-        C -->|Tersedia| D{Kategori Aset?}:::decNode
-        D -->|Lab| E[Persetujuan Kalab / Aslab Unit]
-        D -->|Umum| F[Pemeriksaan Sarpras] --> G[Persetujuan Ketua STTI]
-        E -->|Ditolak| X1([Status: Ditolak]):::badNode
-        G -->|Ditolak| X1
-        E -->|Disetujui| H[Status: Disetujui]:::okNode
-        G -->|Disetujui| H
-        H --> I[Serah Terima Fisik + TTD Digital]
-        I --> J[Terbit BA Serah Terima & Status: Dipinjam]
-        J --> K[Pengembalian & Inspeksi Kondisi]
-        K --> L{Kondisi Lengkap & Baik?}:::decNode
-        L -->|Ya, Baik| M[Terbit BA Pengembalian & Stok Tersedia] --> Z1([Status: Selesai]):::okNode
-        L -->|Rusak / Hilang| N[Status: Perlu Tindak Lanjut]:::badNode --> O[Perbaikan / Ganti Rugi] --> Z1
-        ${STYLE_FOOTER}`,
-
-    maintenance: `flowchart TD
-        A([Pelapor / Unit Pemilik]):::startNode --> B[Buat Tiket Pemeliharaan + Kronologi & Foto]
-        B --> C{Jenis Tiket?}:::decNode
-        subgraph REG [Jalur Pemeliharaan Reguler]
-            direction TB
-            D1[Menunggu Verifikasi Sarpras / Kalab] --> D2{Keputusan?}:::decNode
-            D2 -->|Ditolak| X1([Status: Ditolak]):::badNode
-            D2 -->|Diterima| D3[Diterima / Dalam Proses]
-        end
-        subgraph EMG [Jalur Insiden Emergensi]
-            direction TB
-            E1[Menunggu Konfirmasi Unit]:::badNode --> E2[Unit Amankan Area & Konfirmasi]
-            E2 --> E3[Sarpras Aktivasi Respons Darurat]
-            E3 --> E4[Status: Dalam Penanganan]
-        end
-        C -->|Reguler| D1
-        C -->|Emergensi| E1
-        D3 --> F[Perbaikan + Input Rincian Biaya & Invoice]
-        E4 --> F
-        F --> G{Tipe Tiket?}:::decNode
-        G -->|Reguler| H1[Update Kondisi Aset → Tersedia] --> Z1([Status: Selesai + BA PDF]):::okNode
-        G -->|Emergensi| H2[Menunggu Review Ketua STTI] --> H3{Keputusan Ketua}:::decNode
-        H3 -->|Tindak Lanjut| H4[Revisi / Penanganan Lanjutan] --> Z1
-        H3 -->|Disetujui| H5[Tetapkan Rekomendasi Aset] --> Z1
-        ${STYLE_FOOTER}`,
-
-    requests: `flowchart TD
-        A([Unit Kerja / Pengaju]):::startNode --> B[Susun Usulan Pengadaan + RAB]
-        B --> C[Pemeriksaan Kelengkapan oleh Sarpras]
-        C --> D{Verifikasi Sarpras?}:::decNode
-        D -->|Ditolak| X1([Status: Ditolak]):::badNode
-        D -->|Ditangguhkan| H1([Status: Ditangguhkan / Revisi]):::badNode
-        D -->|Terverifikasi| E[Tinjauan & Persetujuan Ketua STTI]
-        E --> F{Keputusan Ketua?}:::decNode
-        F -->|Ditolak| X1
-        F -->|Disetujui| G[Verifikasi & Pencairan Dana Keuangan]:::okNode
-        G --> H[Status: Dana Cair & Pelaksanaan Pengadaan]:::okNode
-        H --> I[Konfirmasi Penerimaan & Kesesuaian]
-        I --> J{Kategori Pengadaan?}:::decNode
-        J -->|Aset Fisik| K1[Registrasi Master Data Aset + Generate QR]
-        J -->|Aset Non-Fisik| K2[Registrasi Inventaris Non-Fisik + Lisensi]
-        J -->|Jasa| K3[Arsip Berita Acara Penyelesaian Jasa]
-        K1 --> Z1([Status: Selesai]):::okNode
-        K2 --> Z1
-        K3 --> Z1
-        ${STYLE_FOOTER}`,
-
-    lifecycle: `flowchart TD
-        A([Pengadaan / Input Manual Batch & Unit]):::startNode --> B[Penomoran Inventaris Kampus Otomatis]
-        B --> C[Generate Token Terenkripsi & QR Code Unit]
-        C --> D[Cetak / Export PDF Label QR & Tempel Fisik]
-        D --> E[Status Aset: Tersedia]:::okNode
-        E --> F{Operasional & Kontrol QR}:::decNode
-        F -->|Dipinjam| G1[Dipinjam → Kembali → Tersedia]:::okNode
-        F -->|Scan QR Kamera| G2[Verifikasi Token & Tampilkan Riwayat Unit]:::okNode
-        F -->|Pemeliharaan| G3[Tiket Perbaikan → Kembali Tersedia]
-        F -->|Nonaktif QR| G4[Nonaktifkan QR → Pemindaian Ditolak]:::badNode
-        F -->|QR Hilang / Rusak| G5[Regenerasi Token → Token Lama Hangus]:::badNode
-        ${STYLE_FOOTER}`,
-
-    intangible: `flowchart TD
-        A([Pengadaan / Registrasi Aset Non-Fisik]):::startNode --> B[Pilih Kategori: Software / HAKI / Jurnal / Domain / Kurikulum]
-        B --> C[Input Nomor Lisensi, Pemegang Hak, Nilai & Sertifikat PDF]
-        C --> D{Batas Masa Berlaku?}:::decNode
-        D -->|Permanen| E1([Status: Aktif Permanen]):::okNode
-        D -->|Berjangka| E2[Set Tanggal Kedaluwarsa & Status: Aktif]:::okNode
-        E2 --> F{Pantau Sisa Masa Berlaku}:::decNode
-        F -->|> 30 Hari| G1([Tetap Aktif & Terjadwal]):::okNode
-        F -->|<= 30 Hari| G2[Peringatan Dashboard: Akan Kedaluwarsa]:::decNode
-        F -->|Lewat Tanggal| G3[Status: Kedaluwarsa]:::badNode
-        G2 --> H{Tindak Lanjut?}:::decNode
-        G3 --> H
-        H -->|Diperpanjang| I1([Update Tanggal Baru & Bukti Perpanjangan]):::okNode
-        H -->|Dihentikan| I2([Status: Diarsipkan / Nonaktif]):::badNode
-        ${STYLE_FOOTER}`
-};
-
-const zoomLevels = { borrowing: 1, maintenance: 1, requests: 1, lifecycle: 1, intangible: 1 };
-const renderedTabs = {};
-let activeTabKey = 'borrowing';
-
-function getMermaidTheme() {
-    return document.body.classList.contains('dark-mode') ? 'dark' : 'default';
-}
-
-async function renderTabDiagram(key, force = false) {
-    const stage = document.getElementById('stage-' + key);
-    if (!stage || (renderedTabs[key] && !force)) return;
-    if (typeof mermaid === 'undefined') return;
-    mermaid.initialize({
-        startOnLoad: false,
-        theme: getMermaidTheme(),
-        securityLevel: 'loose',
-        suppressErrorRendering: true,
-        flowchart: {
-            useMaxWidth: false,
-            htmlLabels: true,
-            curve: 'linear',
-            nodeSpacing: 52,
-            rankSpacing: 56,
-            padding: 16
-        }
-    });
-    const uid = 'mmd_' + key + '_' + Date.now();
-    try { const { svg } = await mermaid.render(uid, FLOWCHART_DEFS[key]); stage.innerHTML = svg; } catch (err) { stage.innerHTML = "<pre style=\"color:#dc2626;padding:1rem;\">" + err.message + "</pre>"; }
-    renderedTabs[key] = true;
-}
-
-window.zoomFlowchart = function (key, delta) {
-    zoomLevels[key] = Math.min(1.8, Math.max(0.55, +(zoomLevels[key] + delta).toFixed(2)));
-    const stage = document.getElementById('stage-' + key);
-    const lbl = document.getElementById('zoom-label-' + key);
-    if (stage) { stage.classList.toggle('is-zoomed', zoomLevels[key] !== 1); stage.style.transform = `scale(${zoomLevels[key]})`; }
-    if (lbl) lbl.textContent = Math.round(zoomLevels[key] * 100) + '%';
-};
-
-window.resetFlowchart = function (key) {
-    zoomLevels[key] = 1;
-    const stage = document.getElementById('stage-' + key);
-    const lbl = document.getElementById('zoom-label-' + key);
-    if (stage) { stage.classList.remove('is-zoomed'); stage.style.transform = 'scale(1)'; }
-    if (lbl) lbl.textContent = '100%';
-};
-
-window.toggleFullscreenBoard = function (boardId) {
-    const el = document.getElementById(boardId);
-    if (!el) return;
-    if (!document.fullscreenElement) {
-        el.requestFullscreen?.().catch(() => {});
-    } else {
-        document.exitFullscreen?.().catch(() => {});
-    }
-};
-
-document.querySelectorAll('[data-fc-tab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-        activeTabKey = btn.dataset.fcTab;
-        document.querySelectorAll('[data-fc-tab]').forEach(b => b.classList.toggle('is-active', b === btn));
-        document.querySelectorAll('[data-fc-panel]').forEach(panel => {
-            panel.style.display = (panel.dataset.fcPanel === activeTabKey) ? 'block' : 'none';
-        });
-        renderTabDiagram(activeTabKey);
-    });
-});
-
 document.addEventListener('DOMContentLoaded', () => {
-    const requestedTab = new URLSearchParams(window.location.search).get('tab');
-    const initialTab = (requestedTab && FLOWCHART_DEFS[requestedTab]) ? requestedTab : 'borrowing';
-    if (initialTab !== 'borrowing') {
-        activeTabKey = initialTab;
-        document.querySelectorAll('[data-fc-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.fcTab === initialTab));
-        document.querySelectorAll('[data-fc-panel]').forEach(panel => {
-            panel.style.display = (panel.dataset.fcPanel === initialTab) ? 'block' : 'none';
+    const activateTab = (key) => {
+        document.querySelectorAll('[data-ag-tab]').forEach(btn => {
+            btn.classList.toggle('is-active', btn.dataset.agTab === key);
         });
+        document.querySelectorAll('[data-ag-panel]').forEach(panel => {
+            panel.style.display = (panel.dataset.agPanel === key) ? 'flex' : 'none';
+        });
+    };
+
+    document.querySelectorAll('[data-ag-tab]').forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.agTab));
+    });
+
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    if (requestedTab && document.querySelector('[data-ag-panel="' + requestedTab + '"]')) {
+        activateTab(requestedTab);
     }
-    renderTabDiagram(initialTab);
-    new MutationObserver(() => {
-        Object.keys(renderedTabs).forEach(k => delete renderedTabs[k]);
-        renderTabDiagram(activeTabKey, true);
-    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 });
 </script>
 @endpush

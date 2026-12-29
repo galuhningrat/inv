@@ -24,7 +24,7 @@
     }
     .view-toggle {
         display: inline-grid;
-        grid-template-columns: repeat(3, minmax(148px, auto));
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
         background: var(--light-bg, #f1f5f9);
         border: 1px solid var(--border-color, #cbd5e1);
         border-radius: 13px;
@@ -110,7 +110,7 @@
         .view-toggle {
             width: 100%;
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
             gap: 4px;
         }
         .view-toggle-btn {
@@ -239,12 +239,14 @@
                 </span>
                 <span class="view-toggle-label">Aset Fisik</span>
             </a>
+            @can('viewAny', App\Models\IntangibleAsset::class)
             <a href="{{ route('assets-inv.index', ['view' => 'non-fisik']) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik" role="tab" aria-selected="{{ $view === 'non-fisik' ? 'true' : 'false' }}">
                 <span class="view-toggle-icon" aria-hidden="true">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                 </span>
                 <span class="view-toggle-label">Aset Non-Fisik</span>
             </a>
+            @endcan
         </div>
         <span class="view-toggle-hint">Pilih tampilan daftar aset yang ingin dikelola</span>
     </div>

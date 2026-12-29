@@ -23,8 +23,9 @@
         border-bottom-color: #334155;
     }
     .view-toggle {
-        display: inline-grid;
-        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        display: inline-flex;
+        flex-direction: row;
+        align-items: center;
         background: var(--light-bg, #f1f5f9);
         border: 1px solid var(--border-color, #cbd5e1);
         border-radius: 13px;

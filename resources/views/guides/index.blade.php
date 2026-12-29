@@ -214,6 +214,64 @@
         .ag-card {
             padding: 1rem;
         }
+        .ag-hero {
+            padding: 1.15rem 1.2rem;
+        }
+        .ag-hero h2 {
+            font-size: 1.15rem;
+        }
+        .ag-hero > div:last-child {
+            width: 100%;
+        }
+        .ag-hero > div:last-child .btn {
+            width: 100%;
+            justify-content: center;
+        }
+        .ag-table,
+        .ag-table tbody {
+            display: block;
+            width: 100%;
+        }
+        .ag-table thead {
+            display: none;
+        }
+        .ag-table tbody tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            padding: 0.9rem;
+            margin-bottom: 0.65rem;
+            background: var(--light-bg, #f8fafc);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 11px;
+        }
+        body.dark-mode .ag-table tbody tr {
+            background: #0f172a;
+            border-color: #334155;
+        }
+        .ag-table tbody td {
+            border: none;
+            padding: 0;
+        }
+        .ag-table tbody td:nth-child(1) {
+            font-size: 0.9rem;
+            font-weight: 800;
+            flex: 1 1 auto;
+        }
+        .ag-table tbody td:nth-child(2) {
+            flex: 0 0 auto;
+        }
+        .ag-table tbody td:nth-child(3) {
+            flex: 1 1 100%;
+            width: 100%;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
     }
 </style>
 @endpush

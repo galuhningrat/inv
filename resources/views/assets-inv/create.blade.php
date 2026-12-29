@@ -1004,16 +1004,22 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         handleCategoryChange();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        // Jika ada old input karena validasi gagal, kembalikan pilihan kategori
+    const syncCategoryDropdownState = () => {
+        const catSelect = document.getElementById('asset_category_id');
+        if (!catSelect) return;
         if (selectedTypeId) {
             const typeObj = allCategories.flatMap(c => c.types).find(t => t.id == selectedTypeId);
             if (typeObj) {
-                document.getElementById('asset_category_id').value = typeObj.asset_category_id;
-                updateAssetTypes();
+                catSelect.value = typeObj.asset_category_id;
             }
         }
-    });
+        if (catSelect.value) {
+            updateAssetTypes();
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', syncCategoryDropdownState);
+    window.addEventListener('pageshow', syncCategoryDropdownState);
 
     document.addEventListener('DOMContentLoaded', () => {
         const form = document.getElementById('assetForm');

@@ -136,17 +136,23 @@
         body.dark-mode .data-table-container .table-header {
             background: #1e293b !important;
         }
-        .data-table-container .table-header > div:last-child {
+        .data-table-container .table-header > div {
             width: 100% !important;
+            margin-left: 0 !important;
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.55rem !important;
+            gap: 0.5rem !important;
         }
-        .data-table-container .table-header > div:last-child > a.btn {
+        .data-table-container .table-header > div > .btn {
             width: 100% !important;
+            min-height: 40px !important;
+            padding: 0.45rem 0.6rem !important;
+            font-size: 0.8rem !important;
             justify-content: center !important;
-            min-height: 42px !important;
             margin: 0 !important;
+        }
+        .data-table-container .table-header > div > .btn:only-child {
+            grid-column: 1 / -1 !important;
         }
     }
 
@@ -592,10 +598,14 @@
 
 {{-- 🔥 FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
 <div class="easy-touch-button snap-right" id="easyTouchBtn">
-    <img src="{{ asset('assets/default-asset-physical.svg') }}" alt="Quick Menu">
+    <img src="{{ asset('assets/logo-stti.png') }}" alt="Quick Menu">
 </div>
 
 <div class="easy-touch-menu" id="easyTouchMenu">
+    <button type="button" class="menu-item" onclick="window.location.href='{{ route('qrcodes.scan') }}'" aria-label="Scan QR Aset">
+        <span class="et-label">Scan QR</span>
+        <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></span>
+    </button>
     @if ($view === 'fisik')
     <button type="button" class="menu-item" onclick="toggleBulkMode()" aria-label="Mode Pilih Banyak">
         <span class="et-label">Pilih Banyak</span>

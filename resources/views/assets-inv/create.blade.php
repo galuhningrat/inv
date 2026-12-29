@@ -153,10 +153,10 @@
 
             {{-- 🔥 WADAH UNTUK FIELD DINAMIS BATCH 🔥 --}}
             <div id="dynamicBatchFields"
-                style="background: #f8fafc; border: 1px dashed #cbd5e1; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; display: none;">
+                style="background: var(--light-bg); border: 1px dashed var(--border-color); padding: 0.95rem 1.05rem; border-radius: 10px; margin-bottom: 1rem; display: none;">
                 <h4
-                    style="margin-top: 0; margin-bottom: 1rem; font-size: 1rem; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem;">
-                    ⚙️ Spesifikasi Khusus Kategori
+                    style="margin-top: 0; margin-bottom: 0.75rem; font-size: 0.92rem; color: var(--text-primary); border-bottom: 1px solid var(--border-color); padding-bottom: 0.45rem;">
+                    Spesifikasi Khusus Kategori
                 </h4>
                 <div class="form-row" id="batchFieldsContainer" style="flex-wrap: wrap;"></div>
             </div>

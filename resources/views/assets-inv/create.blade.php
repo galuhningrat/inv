@@ -4,49 +4,46 @@
 @section('page-title', 'Tambah Aset Fisik Baru')
 
 @section('content')
-{{-- ============================================================ --}}
-{{-- PEMILIH JENIS ASET – HERO CARD --}}
-{{-- ============================================================ --}}
 <div class="asset-type-selector">
     <div class="asset-type-selector__inner">
-        <h2 class="asset-type-selector__title">📋 Pilih Jenis Aset</h2>
-        <p class="asset-type-selector__subtitle">
-            Tentukan kategori aset sebelum mengisi formulir di bawah.
-        </p>
+        <div class="asset-type-selector__top">
+            <div>
+                <h2 class="asset-type-selector__title">Pilih Jenis Aset</h2>
+                <p class="asset-type-selector__subtitle">Tentukan kategori aset sebelum mengisi formulir di bawah.</p>
+            </div>
+            <a href="{{ route('assets-inv.index') }}" class="btn btn-secondary btn-sm-back">&larr; Kembali</a>
+        </div>
 
         <div class="asset-type-cards">
-            {{-- Card Aset Fisik (aktif) --}}
             <a href="{{ route('assets-inv.create') }}"
                 class="asset-type-card {{ request()->routeIs('assets-inv.create') ? 'active' : '' }}">
-                <div class="asset-type-card__icon">📦</div>
+                <div class="asset-type-card__icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
                 <div class="asset-type-card__body">
                     <h5>Aset Fisik</h5>
-                    <p>Barang berwujud: komputer, furnitur, peralatan lab, dan sejenisnya</p>
+                    <p>Komputer, furnitur, alat lab, &amp; barang berwujud</p>
                 </div>
                 @if (request()->routeIs('assets-inv.create'))
-                <span class="asset-type-card__check">✓</span>
+                <span class="asset-type-card__check">&check;</span>
                 @endif
             </a>
 
-            {{-- Card Aset Non-Fisik --}}
             @can('create', App\Models\IntangibleAsset::class)
             <a href="{{ route('intangible-assets.create') }}"
                 class="asset-type-card {{ request()->routeIs('intangible-assets.create') ? 'active' : '' }}">
-                <div class="asset-type-card__icon">💾</div>
+                <div class="asset-type-card__icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
                 <div class="asset-type-card__body">
                     <h5>Aset Non-Fisik</h5>
-                    <p>Lisensi software, HAKI, jurnal ilmiah, domain/hosting</p>
+                    <p>Lisensi software, HAKI, jurnal, &amp; domain/hosting</p>
                 </div>
                 @if (request()->routeIs('intangible-assets.create'))
-                <span class="asset-type-card__check">✓</span>
+                <span class="asset-type-card__check">&check;</span>
                 @endif
             </a>
             @endcan
-        </div>
-
-        <div class="asset-type-selector__hint">
-            💡 <strong>Tips:</strong> Pilih jenis aset yang sesuai. Halaman ini khusus untuk <strong>Aset
-                Fisik</strong>.
         </div>
     </div>
 </div>
@@ -54,13 +51,13 @@
 {{-- ============================================================ --}}
 {{-- FORM TAMBAH ASET FISIK --}}
 {{-- ============================================================ --}}
-<div class="data-table-container" style="margin-top: 2rem;">
+<div class="data-table-container af-form-card" style="margin-top: 1rem;">
     <div class="table-header">
         <h3 class="table-title">Formulir Aset Fisik</h3>
         <a href="{{ route('assets-inv.index') }}" class="btn btn-secondary">← Kembali ke Daftar</a>
     </div>
 
-    <div style="padding: 2rem;">
+    <div class="af-form-body">
         <form action="{{ route('assets-inv.store') }}" method="POST" enctype="multipart/form-data" id="assetForm">
             @csrf
 
@@ -79,8 +76,9 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="name">Nama Aset / Model <span style="color: red;">*</span></label>
-                    <input type="text" id="name" name="name"
-                        class="form-control @error('name') error @enderror" value="{{ old('name') }}" required>
+                    <textarea id="name" name="name" rows="1"
+                        class="form-control wa-autogrow @error('name') error @enderror"
+                        placeholder="Ketik nama aset atau model lengkap..." required>{{ old('name') }}</textarea>
                     <small style="display:block;margin-top:0.35rem;color:var(--text-secondary);font-size:0.78rem;line-height:1.45;">Tulis nama barang/model saja tanpa nomor urut unit (mis. <strong>Laptop Praktikum ASUS</strong>). Nomor inventaris &amp; QR Code diterbitkan otomatis untuk setiap unit.</small>
                     @error('name')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
@@ -107,7 +105,7 @@
             </div>
 
             {{-- FIELD UMUM (Merek, Model, Harga) --}}
-            <div class="form-row">
+            <div class="form-row af-mobile-2col">
                 <div class="form-group general-brand-group">
                     <label for="brand">Merek <span style="color: red;">*</span></label>
                     <input type="text" id="brand" name="brand"
@@ -248,8 +246,9 @@
                     <label id="location_detail_label" for="location_detail">Detail Penempatan
                         <small style="font-weight: normal;">(opsional, mis. "di dalam lemari")</small>
                     </label>
-                    <input type="text" id="location_detail" name="location_detail" class="form-control"
-                        value="{{ old('location_detail') }}">
+                    <textarea id="location_detail" name="location_detail" rows="1"
+                        class="form-control wa-autogrow"
+                        placeholder="mis. Lemari besi rak ke-2 sisi timur">{{ old('location_detail') }}</textarea>
                     @error('location_detail')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
                     @enderror
@@ -307,185 +306,237 @@
 <style>
     .asset-type-selector {
         background: var(--card-background);
-        border-radius: 16px;
+        border-radius: 14px;
         box-shadow: var(--shadow);
-        padding: 2rem 1.5rem;
-        margin-bottom: 1.5rem;
+        padding: 1.15rem 1.35rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color);
     }
-
     .asset-type-selector__inner {
-        max-width: 900px;
-        margin: 0 auto;
+        max-width: 100%;
     }
-
+    .asset-type-selector__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.95rem;
+        flex-wrap: wrap;
+    }
     .asset-type-selector__title {
-        font-size: 1.5rem;
-        font-weight: 600;
-        margin: 0 0 0.25rem;
+        font-size: 1.15rem;
+        font-weight: 800;
+        margin: 0 0 0.15rem;
         color: var(--text-primary);
     }
-
     .asset-type-selector__subtitle {
-        font-size: 0.95rem;
+        font-size: 0.83rem;
         color: var(--text-secondary);
-        margin: 0 0 1.75rem;
+        margin: 0;
     }
-
+    .btn-sm-back {
+        min-height: 36px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.8rem;
+    }
     .asset-type-cards {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
     }
-
     .asset-type-card {
         position: relative;
         display: flex;
         align-items: center;
-        gap: 1.25rem;
-        padding: 1.5rem 1.75rem;
+        gap: 0.85rem;
+        padding: 0.9rem 1.05rem;
         border: 2px solid var(--border-color);
-        border-radius: 14px;
+        border-radius: 12px;
         text-decoration: none;
         color: var(--text-primary);
         background: var(--light-bg);
-        transition: all 0.25s ease;
-        cursor: pointer;
+        transition: all 0.2s ease;
     }
-
     .asset-type-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
         border-color: var(--primary-color);
+        transform: translateY(-2px);
     }
-
     .asset-type-card.active {
         border-color: var(--primary-color);
         background: color-mix(in srgb, var(--primary-color) 8%, var(--card-background));
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     }
-
     .asset-type-card__icon {
-        font-size: 2.2rem;
         flex-shrink: 0;
-        width: 64px;
-        height: 64px;
+        width: 44px;
+        height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
         background: var(--card-background);
-        border-radius: 14px;
-        box-shadow: inset 0 0 0 1px var(--border-color);
+        color: var(--primary-color);
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
     }
-
     .asset-type-card__body {
         flex: 1;
         min-width: 0;
     }
-
     .asset-type-card__body h5 {
-        margin: 0 0 0.3rem;
-        font-size: 1.05rem;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        flex-wrap: wrap;
+        margin: 0 0 0.18rem;
+        font-size: 0.95rem;
+        font-weight: 700;
     }
-
     .asset-type-card__body p {
         margin: 0;
-        font-size: 0.85rem;
+        font-size: 0.78rem;
         color: var(--text-secondary);
-        line-height: 1.5;
+        line-height: 1.38;
     }
-
     .asset-type-card__check {
         position: absolute;
-        top: 0.75rem;
-        right: 0.75rem;
-        width: 28px;
-        height: 28px;
+        top: 0.55rem;
+        right: 0.55rem;
+        width: 22px;
+        height: 22px;
         border-radius: 50%;
         background: var(--primary-color);
         color: #fff;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.9rem;
+        font-size: 0.75rem;
         font-weight: 700;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     }
 
-    .asset-type-selector__hint {
-        margin-top: 1.5rem;
-        font-size: 0.85rem;
-        color: var(--text-secondary);
-        background: var(--light-bg);
-        padding: 0.6rem 1rem;
-        border-radius: 8px;
-        border-left: 4px solid var(--primary-color);
+    .af-form-body {
+        padding: 1.35rem 1.5rem;
+    }
+    .af-form-body .form-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.9rem;
+        margin-bottom: 0.85rem;
+    }
+    .af-form-body .form-group {
+        margin-bottom: 0.75rem;
+    }
+    .af-form-body .form-row .form-group {
+        margin-bottom: 0;
+    }
+    .af-form-body label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.32rem;
+        display: block;
+    }
+    .af-form-body hr {
+        margin: 1.1rem 0 !important;
+    }
+    .af-form-body h4 {
+        font-size: 0.96rem;
+        font-weight: 800;
+        margin-bottom: 0.75rem !important;
     }
 
-    .badge-prototype {
-        font-size: 0.65rem;
-        font-weight: 600;
-        background: #fff3cd;
-        color: #856404;
-        padding: 0.15rem 0.55rem;
-        border-radius: 999px;
-        border: 1px solid #ffc107;
-        white-space: nowrap;
+    textarea.wa-autogrow {
+        resize: none !important;
+        overflow-y: hidden !important;
+        min-height: 40px !important;
+        max-height: 220px !important;
+        line-height: 1.45 !important;
+        padding-top: 0.52rem !important;
+        padding-bottom: 0.52rem !important;
+        transition: height 0.08s ease;
     }
-
     .unit-table-wrapper {
         overflow-x: auto;
         border: 1px solid var(--border-color);
-        border-radius: 8px;
-        margin-bottom: 1.5rem;
+        border-radius: 10px;
+        margin-bottom: 1.1rem;
     }
-
     .unit-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 640px;
+        min-width: 600px;
     }
-
     .unit-table th,
     .unit-table td {
-        padding: 0.6rem 0.75rem;
+        padding: 0.48rem 0.65rem;
         text-align: left;
         border-bottom: 1px solid var(--border-color);
         vertical-align: middle;
+        font-size: 0.82rem;
     }
-
     .unit-table thead th {
         background: var(--light-bg);
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.78rem;
+        font-weight: 700;
         white-space: nowrap;
     }
-
     .unit-table tbody tr:last-child td {
         border-bottom: none;
     }
-
     .unit-table .form-control {
         margin: 0;
+        min-height: 36px;
+        padding: 0.35rem 0.55rem;
+        font-size: 0.82rem;
     }
 
-    @media screen and (max-width: 640px) {
+    @media screen and (max-width: 768px) {
+        .asset-type-selector {
+            padding: 0.85rem 0.95rem;
+        }
         .asset-type-cards {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.55rem;
         }
-
         .asset-type-card {
-            padding: 1rem 1.25rem;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.45rem;
+            padding: 0.7rem 0.75rem;
         }
-
         .asset-type-card__icon {
-            font-size: 1.8rem;
-            width: 52px;
-            height: 52px;
+            width: 34px;
+            height: 34px;
+        }
+        .asset-type-card__body h5 {
+            font-size: 0.84rem;
+        }
+        .asset-type-card__body p {
+            font-size: 0.72rem;
+            line-height: 1.3;
+        }
+        .af-form-card .table-header {
+            padding: 0.65rem 0.95rem !important;
+        }
+        .af-form-body {
+            padding: 0.9rem 0.95rem;
+        }
+        .af-form-body .form-row {
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+            margin-bottom: 0.65rem;
+        }
+        .af-form-body .form-row.af-mobile-2col {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+        .af-form-body .form-group {
+            margin-bottom: 0.65rem;
+        }
+        .af-form-body .btn-group {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.55rem !important;
+            width: 100% !important;
+        }
+        .af-form-body .btn-group .btn {
+            width: 100% !important;
+            min-height: 42px !important;
+            justify-content: center !important;
+            margin: 0 !important;
         }
     }
 </style>
@@ -692,7 +743,7 @@
                         `<select name="category_data[${key}]" id="batch_input_${key}" class="form-control" onchange="handleDependencies()" ${field.required ? 'required' : ''}>${options}</select>`;
                 } else if (field.type === 'textarea') {
                     inputHtml =
-                        `<textarea name="category_data[${key}]" id="batch_input_${key}" class="form-control" rows="2" ${field.required ? 'required' : ''}>${oldVal}</textarea>`;
+                        `<textarea name="category_data[${key}]" id="batch_input_${key}" class="form-control wa-autogrow" rows="1" ${field.required ? 'required' : ''}>${oldVal}</textarea>`;
                 } else if (field.type === 'file') {
                     const isMultiple = field.multiple ? 'multiple' : '';
                     const nameAttr = field.multiple ? `category_data[${key}][]` : `category_data[${key}]`;
@@ -734,6 +785,7 @@
         }
 
         handleDependencies();
+        initWaAutoGrow(document.getElementById('batchFieldsContainer') || document);
     }
 
     function handleDependencies() {
@@ -871,6 +923,25 @@
             container.appendChild(tr);
         }
     }
+
+function autoGrowField(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    const nextHeight = Math.min(el.scrollHeight, 220);
+    el.style.height = Math.max(40, nextHeight) + 'px';
+    el.style.overflowY = el.scrollHeight > 220 ? 'auto' : 'hidden';
+}
+function initWaAutoGrow(root = document) {
+    root.querySelectorAll('textarea.wa-autogrow').forEach(el => {
+        autoGrowField(el);
+        if (!el.dataset.waBound) {
+            el.dataset.waBound = '1';
+            el.addEventListener('input', () => autoGrowField(el));
+            el.addEventListener('change', () => autoGrowField(el));
+        }
+    });
+}
+document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
 
     document.addEventListener('DOMContentLoaded', function() {
         // 🔥 JIKA ADA ERROR VALIDASI, KEMBALIKAN PILIHAN KATEGORI & DATA UMUM 🔥

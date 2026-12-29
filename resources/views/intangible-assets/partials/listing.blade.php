@@ -22,6 +22,20 @@
                             @endforeach
                         </select>
                     </div>
+            <div class="filter-group">
+                <label>Unit Kerja</label>
+                <select name="unit_id" class="form-control">
+                    @if (!empty($isGlobalRole))
+                        <option value="">Semua Unit</option>
+                    @endif
+                    @foreach (\App\Models\Unit::whereNotNull('category')->orderBy('type')->orderBy('name')->get() as $u)
+                        @php $isOwn = auth()->user()?->unit_id && (int) $u->id === (int) auth()->user()->unit_id; @endphp
+                        <option value="{{ $u->id }}" {{ (int) ($activeUnitId ?? 0) === (int) $u->id ? 'selected' : '' }}>
+                            {{ $isOwn ? 'Unit Saya: ' . $u->name : 'Unit Lain: ' . $u->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
                     <div>
                         <label

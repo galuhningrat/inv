@@ -229,42 +229,90 @@
         @php
         $scopeParam = !empty($isCrossUnitDirectory) ? ['scope' => 'all'] : [];
     @endphp
+        @php
+        $unitQuery = (!empty($isForeignUnit) && !empty($activeUnitId)) ? ['unit_id' => $activeUnitId] : [];
+    @endphp
     <div class="view-toggle-wrapper">
         <div class="view-toggle" role="tablist" aria-label="Pilih Kategori Inventaris Aset">
-            <a href="{{ route('assets-inv.index', $scopeParam) }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
+            <a href="{{ route('assets-inv.index', $unitQuery) }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
                 <span class="view-toggle-label">Semua Aset</span>
             </a>
-            <a href="{{ route('assets-inv.index', array_merge(['view' => 'fisik'], $scopeParam)) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik" role="tab" aria-selected="{{ $view === 'fisik' ? 'true' : 'false' }}">
+            <a href="{{ route('assets-inv.index', array_merge(['view' => 'fisik'], $unitQuery)) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik" role="tab" aria-selected="{{ $view === 'fisik' ? 'true' : 'false' }}">
                 <span class="view-toggle-label">Aset Fisik</span>
             </a>
             @can('viewAny', App\Models\IntangibleAsset::class)
-                <a href="{{ route('assets-inv.index', array_merge(['view' => 'non-fisik'], $scopeParam)) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik" role="tab" aria-selected="{{ $view === 'non-fisik' ? 'true' : 'false' }}">
-                    <span class="view-toggle-label">Aset Non-Fisik</span>
-                </a>
+            <a href="{{ route('assets-inv.index', array_merge(['view' => 'non-fisik'], $unitQuery)) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik" role="tab" aria-selected="{{ $view === 'non-fisik' ? 'true' : 'false' }}">
+                <span class="view-toggle-label">Aset Non-Fisik</span>
+            </a>
             @endcan
         </div>
-        <div class="view-toggle-meta">
-            @if (!empty($lockedUnitId))
-                <span class="badge badge-info">Cakupan: {{ auth()->user()->unit?->name ?? 'Unit Saya' }}</span>
-                <a href="{{ route('assets-inv.index', ['view' => $view, 'scope' => 'all']) }}" class="btn btn-sm btn-secondary">Direktori Lintas Unit &rarr;</a>
-            @elseif (!empty($isCrossUnitDirectory))
-                <span class="badge badge-warning">Direktori Lintas Unit (Baca Saja)</span>
-                <a href="{{ route('assets-inv.index', ['view' => $view]) }}" class="btn btn-sm btn-secondary">&larr; Aset Unit Saya</a>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            @if (!empty($isForeignUnit))
+                <span style="font-size: 0.78rem; font-weight: 700; color: #b45309; background: #fef3c7; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #fcd34d;">
+                    Mode Lihat Unit Lain (Baca Saja)
+                </span>
+                <a href="{{ route('assets-inv.index', array_filter(['view' => $view !== 'semua' ? $view : null])) }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">
+                    &larr; Kembali ke Unit Saya
+                </a>
             @else
-                <span class="text-muted">Pilih tampilan daftar aset yang ingin dikelola</span>
+                <span class="view-toggle-hint">Pilih tampilan daftar aset yang ingin dikelola</span>
             @endif
         </div>
     </div>
 
-    @if ($view === 'non-fisik')
-        @include('intangible-assets.partials.listing', [
-            'items' => $nonFisikItems ?? collect(),
-            'categories' => \App\Models\IntangibleAsset::CATEGORIES,
-            'formAction' => route('assets-inv.index'),
-            'resetUrl' => route('assets-inv.index', ['view' => 'non-fisik']),
-            'keepViewParam' => true,
-        ])
-    @else
+    @if ($view !== 'non-fisik')
+    <div class="table-header">
+        <h3 class="table-title">Manajemen Data Aset</h3>
+        <div style="display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; width: 100%;">
+            <div class="search-box">
+                <input type="text" class="search-input" id="assetSearch" placeholder="Cari aset..." value="{{ request('search') }}">
+            </div>
+            <select class="form-control" id="filterUnit" name="unit_id" style="width: auto; min-width: 210px;">
+                @if (!empty($isGlobalRole))
+                    <option value="">Semua Unit</option>
+                @endif
+                @foreach ($units as $unit)
+                    @php
+                        $isOwnUnit = auth()->user()?->unit_id && (int) $unit->id === (int) auth()->user()->unit_id;
+                    @endphp
+                    <option value="{{ $unit->id }}" {{ (int) ($activeUnitId ?? 0) === (int) $unit->id ? 'selected' : '' }}>
+                        {{ $isOwnUnit ? 'Unit Saya: ' . $unit->name : 'Unit Lain: ' . $unit->name }}
+                    </option>
+                @endforeach
+            </select>
+            <select class="form-control" id="filterStatus" style="width: auto; min-width: 150px;">
+                <option value="">Semua Status</option>
+                <option value="Tersedia" {{ request('status') == 'Tersedia' ? 'selected' : '' }}>Tersedia / Aktif</option>
+                <option value="Dipinjam" {{ request('status') == 'Dipinjam' ? 'selected' : '' }}>Dipinjam</option>
+                <option value="Maintenance" {{ request('status') == 'Maintenance' ? 'selected' : '' }}>Maintenance</option>
+                @if ($view === 'semua')
+                    <option value="Kadaluarsa" {{ request('status') == 'Kadaluarsa' ? 'selected' : '' }}>Kedaluwarsa</option>
+                @endif
+            </select>
+            <select class="form-control" id="filterType" style="width: auto; min-width: 150px;">
+                <option value="">Semua Jenis</option>
+                @foreach ($assetTypes as $type)
+                    <option value="{{ $type->code }}" {{ request('type') == $type->code ? 'selected' : '' }}>
+                        {{ $type->name }}
+                    </option>
+                @endforeach
+            </select>
+            @if (request()->hasAny(['search', 'status', 'type']) || !empty($isForeignUnit) || (!empty($isGlobalRole) && request()->filled('unit_id')))
+                <a href="{{ route('assets-inv.index', array_filter(['view' => $view !== 'semua' ? $view : null])) }}" class="btn btn-secondary">Reset</a>
+            @endif
+            <div style="margin-left: auto; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <a href="{{ route('guides.flowchart', ['tab' => 'lifecycle']) }}" class="btn btn-secondary">Flowchart Aset</a>
+                @if (empty($isForeignUnit))
+                    @can('create', App\Models\Asset::class)
+                        <a href="{{ route('assets-inv.create') }}" class="btn btn-primary">+ Tambah Aset</a>
+                    @endcan
+                @endif
+            </div>
+        </div>
+    </div>
+    @endif
+
     <div class="table-wrapper">
         <table class="data-table" id="assetsTable">
             <thead>
@@ -308,7 +356,7 @@
                 @if ($view === 'semua')
                 @forelse($combined as $row)
                 <tr>
-                    <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type === 'Fisik' ? '📦 Fisik' : '💾 Non-Fisik' }}</span></td>
+                    <td><span class="status-badge {{ $row->type === 'Fisik' ? 'available' : 'borrowed' }}">{{ $row->type }}</span></td>
                     <td title="{{ $row->name }}">{{ \Illuminate\Support\Str::limit($row->name, 40, '...') }}</td>
                     <td>{{ $row->category_label }}</td>
                     <td title="{{ $row->unit_label }}">{{ \Illuminate\Support\Str::limit($row->unit_label, 35, '...') }}</td>

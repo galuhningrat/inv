@@ -1975,10 +1975,6 @@
                         <span>Master Data Aset</span>
                     </a>
             @if (auth()->check() && !in_array(auth()->user()->level, ['Admin', 'Sarpras', 'Rektor'], true) && auth()->user()->unit_id)
-            <a href="{{ route('assets-inv.index', ['scope' => 'all']) }}" class="nav-item {{ request()->routeIs('assets-inv.*') && request('scope') === 'all' ? 'active' : '' }}" title="Direktori Lintas Unit">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <span class="nav-label">Direktori Lintas Unit</span>
-            </a>
             @endif
                 @endcan
 

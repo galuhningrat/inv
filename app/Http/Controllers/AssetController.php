@@ -24,23 +24,33 @@ class AssetController extends Controller
     {
         $this->authorize('viewAny', Asset::class);
 
-        $view = $request->input('view', 'semua');
+                $view = $request->input('view', 'semua');
         $user = $request->user();
         $isGlobalRole = $user && in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true);
         $hasUnit = $user && ! empty($user->unit_id);
-        $isCrossUnitDirectory = ! $isGlobalRole && $hasUnit && $request->input('scope') === 'all';
-        $lockedUnitId = (! $isGlobalRole && $hasUnit && ! $isCrossUnitDirectory) ? (int) $user->unit_id : null;
-        \Illuminate\Support\Facades\View::share('lockedUnitId', $lockedUnitId);
-        \Illuminate\Support\Facades\View::share('isCrossUnitDirectory', $isCrossUnitDirectory);
+        $requestedUnitId = $request->filled('unit_id') ? (int) $request->input('unit_id') : null;
+
+        if (! $isGlobalRole && $hasUnit) {
+            $activeUnitId = $requestedUnitId ?: (int) $user->unit_id;
+            $isForeignUnit = $activeUnitId !== (int) $user->unit_id;
+        } else {
+            $activeUnitId = $requestedUnitId;
+            $isForeignUnit = false;
+        }
+
+        \Illuminate\Support\Facades\View::share('activeUnitId', $activeUnitId);
+        \Illuminate\Support\Facades\View::share('isForeignUnit', $isForeignUnit);
+        \Illuminate\Support\Facades\View::share('isGlobalRole', $isGlobalRole);
+
         $assetTypes = AssetType::getOrdered();
         $units = Unit::whereNotNull('category')->orderBy('type')->orderBy('name')->get();
 
         if ($view === 'non-fisik') {
-            return $this->indexNonFisik($request, $assetTypes, $units, $view, $lockedUnitId, $isCrossUnitDirectory);
+            return $this->indexNonFisik($request, $assetTypes, $units, $view, $activeUnitId, $isForeignUnit);
         }
 
         if ($view === 'semua') {
-            return $this->indexSemua($request, $assetTypes, $units, $view, $lockedUnitId, $isCrossUnitDirectory);
+            return $this->indexSemua($request, $assetTypes, $units, $view, $activeUnitId, $isForeignUnit);
         }
 
         $query = AssetBatch::with(['assetType', 'assets.unit'])
@@ -63,7 +73,7 @@ class AssetController extends Controller
         if ($request->filled('type')) {
             $query->whereHas('assetType', fn ($q) => $q->where('code', $request->type));
         }
-        $effectiveUnitId = $lockedUnitId ?: ($request->filled('unit_id') ? (int) $request->unit_id : null);
+        $effectiveUnitId = $activeUnitId ?: ($request->filled('unit_id') ? (int) $request->unit_id : null);
         if ($effectiveUnitId) {
             $query->whereHas('assets', fn ($q) => $q->where('unit_id', $effectiveUnitId));
         }
@@ -115,7 +125,7 @@ class AssetController extends Controller
         ]);
     }
 
-    private function indexNonFisik(Request $request, $assetTypes, $units, $view, ?int $lockedUnitId = null, bool $isCrossUnitDirectory = false)
+    private function indexNonFisik(Request $request, $assetTypes, $units, $view, ?int $activeUnitId = null)
     {
         $this->authorize('viewAny', IntangibleAsset::class);
 
@@ -124,8 +134,8 @@ class AssetController extends Controller
         $status = $request->input('status');
 
         $query = IntangibleAsset::with('unit');
-        if ($lockedUnitId) {
-            $query->where('unit_id', $lockedUnitId);
+        if ($activeUnitId) {
+            $query->where('unit_id', $activeUnitId);
         } elseif ($unitId) {
             $query->where('unit_id', $unitId);
         }
@@ -186,12 +196,12 @@ class AssetController extends Controller
             'units' => $units,
             'view' => $view,
             'isGrouped' => false,
-            'lockedUnitId' => $lockedUnitId,
-            'isCrossUnitDirectory' => $isCrossUnitDirectory,
+            'lockedUnitId' => $activeUnitId,
+            'isCrossUnitDirectory' => $isForeignUnit,
         ]);
     }
 
-    private function indexSemua(Request $request, $assetTypes, $units, $view, ?int $lockedUnitId = null, bool $isCrossUnitDirectory = false)
+    private function indexSemua(Request $request, $assetTypes, $units, $view, ?int $activeUnitId = null)
     {
         $search = $request->input('search');
         $unitId = $request->input('unit_id');
@@ -213,7 +223,7 @@ class AssetController extends Controller
             $physicalQuery->whereHas('assetType', fn ($q) => $q->where('code', $request->type));
         }
 
-        $effectiveUnitId = $lockedUnitId ?: ($unitId ? (int) $unitId : null);
+        $effectiveUnitId = $activeUnitId ?: ($unitId ? (int) $unitId : null);
         if ($effectiveUnitId) {
             $physicalQuery->whereHas('assets', fn ($q) => $q->where('unit_id', $effectiveUnitId));
         }

@@ -378,7 +378,7 @@
     <div class="ad-grid">
         <div class="ad-sidebar-col">
             <div class="ad-media-box">
-                <img src="{{ $asset->image ? Storage::url($asset->image) : asset('assets/logo-stti.png') }}" alt="{{ $asset->batch->name ?? 'Aset' }}">
+                <img src="{{ $asset->image_url }}" alt="{{ $asset->batch->name ?? 'Aset' }}">
             </div>
 
             @can('viewScan', $asset)
@@ -436,6 +436,10 @@
                         <span class="ad-kv-val">{{ $asset->asset_id }}</span>
                     </div>
                     <div class="ad-kv-item">
+                        <span class="ad-kv-label">Unit Pemilik</span>
+                        <span class="ad-kv-val">{{ $asset->unit->name ?? '-' }}</span>
+                    </div>
+                    <div class="ad-kv-item">
                         <span class="ad-kv-label">Jenis Kategori</span>
                         <span class="ad-kv-val">{{ $asset->batch->assetType->name ?? '-' }}</span>
                     </div>
@@ -456,7 +460,7 @@
                         </div>
                     @endif
                     <div class="ad-kv-item">
-                        <span class="ad-kv-label">Lokasi</span>
+                        <span class="ad-kv-label">Lokasi Penempatan</span>
                         <span class="ad-kv-val">
                             @if ($asset->location_id)
                                 {{ $asset->location_ref->name ?? '' }}

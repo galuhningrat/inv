@@ -375,6 +375,7 @@
 const allUnits = JSON.parse(document.getElementById('unitsData')?.textContent || '[]');
 const initialUnitId = @json($asset->unit_id);
 const initialLocationId = @json($asset->location_id);
+    const initialLocationName = @json($asset->location);
 const initialCategory = @json($asset->unit->category ?? '');
 
 function updateUnitOptions() {

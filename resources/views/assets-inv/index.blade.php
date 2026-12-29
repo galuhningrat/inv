@@ -6,110 +6,118 @@
 @section('content')
 <style>
     .view-toggle-wrapper {
-        padding: 0 2rem;
-        margin-bottom: 0.75rem;
-        margin-top: 0.5rem;
-    }
-
-    .view-toggle {
-        display: inline-flex;
-        background: #f3f4f6;
-        border-radius: 12px;
-        padding: 4px;
-        gap: 4px;
-        border: 1px solid #e5e7eb;
-        flex-wrap: wrap;
-    }
-
-    .view-toggle-btn {
+        padding: 1rem 1.5rem 0.75rem;
+        margin: 0;
         display: flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.6rem 1.2rem;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .view-toggle {
+        display: inline-grid;
+        grid-template-columns: repeat(3, minmax(145px, auto));
+        background: var(--light-bg, #f1f5f9);
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 13px;
+        padding: 4px;
+        gap: 4px;
+    }
+    .view-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.48rem;
+        min-height: 40px;
+        padding: 0.52rem 1rem;
         border-radius: 10px;
         text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: #6b7280;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text-secondary, #475569);
         background: transparent;
-        transition: all 0.2s ease;
-        border: none;
+        border: 1px solid transparent;
         cursor: pointer;
         white-space: nowrap;
+        transition: all 0.18s ease;
     }
-
     .view-toggle-btn .view-toggle-icon {
-        font-size: 1.2rem;
-        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: currentColor;
     }
-
     .view-toggle-btn .view-toggle-label {
-        font-weight: 500;
+        display: inline-block;
+        font-weight: 700;
+        letter-spacing: -0.01em;
     }
-
     .view-toggle-btn:hover {
-        color: #111827;
-        background: rgba(0, 0, 0, 0.04);
+        color: var(--primary-color, #2563eb);
+        background: rgba(37, 99, 235, 0.07);
     }
-
     .view-toggle-btn.active {
         background: #ffffff;
         color: #2563eb;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-        font-weight: 600;
+        border-color: rgba(37, 99, 235, 0.22);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
     }
-
     .view-toggle-btn.active .view-toggle-label {
         color: #2563eb;
     }
+    .view-toggle-hint {
+        font-size: 0.78rem;
+        color: var(--text-secondary, #64748b);
+    }
 
     body.dark-mode .view-toggle {
-        background: #1f2937;
-        border-color: #374151;
+        background: #0f172a;
+        border-color: #334155;
     }
-
+    body.dark-mode .view-toggle-btn {
+        color: #94a3b8;
+    }
     body.dark-mode .view-toggle-btn:hover {
-        background: rgba(255, 255, 255, 0.06);
+        color: #93c5fd;
+        background: rgba(59, 130, 246, 0.12);
     }
-
     body.dark-mode .view-toggle-btn.active {
-        background: #111827;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        background: #1e293b;
+        color: #60a5fa;
+        border-color: rgba(96, 165, 250, 0.35);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+    }
+    body.dark-mode .view-toggle-btn.active .view-toggle-label {
+        color: #60a5fa;
     }
 
     @media screen and (max-width: 640px) {
         .view-toggle-wrapper {
-            padding: 0 1rem;
+            padding: 0.85rem 1rem 0.5rem;
         }
-
-        .view-toggle {
-            width: 100%;
-            justify-content: stretch;
-        }
-
-        .view-toggle-btn {
-            flex: 1;
-            justify-content: center;
-            padding: 0.5rem 0.8rem;
-            font-size: 0.78rem;
-        }
-
-        .view-toggle-btn .view-toggle-label {
+        .view-toggle-hint {
             display: none;
         }
-
-        .view-toggle-btn .view-toggle-icon {
-            font-size: 1.4rem;
+        .view-toggle {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
         }
-    }
-
-    @media screen and (max-width: 480px) {
         .view-toggle-btn {
-            padding: 0.4rem 0.6rem;
+            flex-direction: column;
+            gap: 0.24rem;
+            min-height: 54px;
+            padding: 0.45rem 0.3rem;
+            font-size: 0.73rem;
+            white-space: normal;
+            text-align: center;
+            line-height: 1.15;
         }
-
-        .view-toggle-btn .view-toggle-icon {
-            font-size: 1.2rem;
+        .view-toggle-btn .view-toggle-label {
+            display: block !important;
+            font-size: 0.72rem;
         }
     }
     #bulkActionsBar,

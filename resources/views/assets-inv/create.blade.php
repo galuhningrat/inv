@@ -97,6 +97,13 @@
                     <label for="asset_type_id">Subkategori / Jenis Aset <span style="color: red;">*</span></label>
                     <select id="asset_type_id" name="asset_type_id" class="form-control @error('asset_type_id') error @enderror" required onchange="handleCategoryChange()">
                         <option value="">-- Pilih Kategori Utama dulu --</option>
+                        @foreach ($categories as $cat)
+                            @foreach ($cat->types as $type)
+                                <option value="{{ $type->id }}" data-category="{{ $cat->id }}" {{ old('asset_type_id') == $type->id ? 'selected' : '' }}>
+                                    {{ $type->name }} ({{ $type->code }})
+                                </option>
+                            @endforeach
+                        @endforeach
                     </select>
                     @error('asset_type_id')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
@@ -971,38 +978,44 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
     window.allCategories = @json($categories);
     const selectedTypeId = @json(old('asset_type_id'));
 
-    window.updateAssetTypes = function() {
+        window.updateAssetTypes = function() {
         const catSelect = document.getElementById('asset_category_id');
         const typeSelect = document.getElementById('asset_type_id');
         if (!catSelect || !typeSelect) return;
 
         const catId = String(catSelect.value || '').trim();
-        typeSelect.innerHTML = '<option value="">Pilih Subkategori</option>';
+        const placeholder = typeSelect.options[0];
 
         if (!catId) {
+            if (placeholder) placeholder.textContent = '-- Pilih Kategori Utama dulu --';
+            typeSelect.value = '';
             typeSelect.disabled = true;
-            typeSelect.innerHTML = '<option value="">-- Pilih Kategori Utama dulu --</option>';
+            Array.from(typeSelect.options).forEach((opt, idx) => {
+                if (idx > 0) {
+                    opt.hidden = true;
+                    opt.disabled = true;
+                }
+            });
             if (typeof handleCategoryChange === 'function') handleCategoryChange();
             return;
         }
 
-        const catArray = Array.isArray(window.allCategories)
-            ? window.allCategories
-            : Object.values(window.allCategories || {});
-        const category = catArray.find(c => String(c.id) === catId);
+        if (placeholder) placeholder.textContent = 'Pilih Subkategori';
+        let currentValid = false;
 
-        const rawTypes = category ? (category.types ?? category.asset_types ?? []) : [];
-        const typeList = Array.isArray(rawTypes) ? rawTypes : Object.values(rawTypes || {});
-
-        typeList.forEach(type => {
-            const opt = document.createElement('option');
-            opt.value = type.id;
-            opt.textContent = `${type.name} (${type.code})`;
-            if (selectedTypeId && String(selectedTypeId) === String(type.id)) {
-                opt.selected = true;
+        Array.from(typeSelect.options).forEach((opt, idx) => {
+            if (idx === 0) return;
+            const matches = String(opt.dataset.category || '') === catId;
+            opt.hidden = !matches;
+            opt.disabled = !matches;
+            if (matches && opt.value === typeSelect.value) {
+                currentValid = true;
             }
-            typeSelect.appendChild(opt);
         });
+
+        if (!currentValid) {
+            typeSelect.value = '';
+        }
 
         typeSelect.disabled = false;
         typeSelect.removeAttribute('disabled');

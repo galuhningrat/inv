@@ -313,6 +313,15 @@
     </div>
     @endif
 
+    @if ($view === 'non-fisik')
+        @include('intangible-assets.partials.listing', [
+            'items' => $nonFisikItems ?? collect(),
+            'categories' => \App\Models\IntangibleAsset::CATEGORIES,
+            'formAction' => route('assets-inv.index'),
+            'resetUrl' => route('assets-inv.index', ['view' => 'non-fisik']),
+            'keepViewParam' => true,
+        ])
+    @else
     <div class="table-wrapper">
         <table class="data-table" id="assetsTable">
             <thead>

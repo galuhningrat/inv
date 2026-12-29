@@ -975,8 +975,9 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
     const selectedTypeId = "{{ old('asset_type_id') }}";
 
     function updateAssetTypes() {
-        const catId = document.getElementById('asset_category_id').value;
+        const catId = document.getElementById('asset_category_id')?.value;
         const typeSelect = document.getElementById('asset_type_id');
+        if (!typeSelect) return;
 
         typeSelect.innerHTML = '<option value="">Pilih Subkategori</option>';
 
@@ -986,23 +987,27 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
             return;
         }
 
-        const category = allCategories.find(c => String(c.id) === String(catId));
-        const typeList = category ? (category.types || category.asset_types || []) : [];
-        if (category) {
-            typeList.forEach(type => {
-                const opt = document.createElement('option');
-                opt.value = type.id;
-                opt.textContent = `${type.name} (${type.code})`;
-                if (selectedTypeId && selectedTypeId == type.id) {
-                    opt.selected = true;
-                }
-                typeSelect.appendChild(opt);
-            });
-            typeSelect.disabled = false;
-        }
+        const category = (Array.isArray(allCategories) ? allCategories : Object.values(allCategories || {}))
+            .find(c => String(c.id) === String(catId));
+        const rawTypes = category ? (category.types ?? category.asset_types ?? []) : [];
+        const typeList = Array.isArray(rawTypes) ? rawTypes : Object.values(rawTypes || {});
 
-        // Panggil fungsi bawaan Anda untuk merender field dinamis
-        handleCategoryChange();
+        typeList.forEach(type => {
+            const opt = document.createElement('option');
+            opt.value = type.id;
+            opt.textContent = `${type.name} (${type.code})`;
+            if (selectedTypeId && String(selectedTypeId) === String(type.id)) {
+                opt.selected = true;
+            }
+            typeSelect.appendChild(opt);
+        });
+
+        typeSelect.disabled = false;
+        typeSelect.removeAttribute('disabled');
+
+        if (typeof handleCategoryChange === 'function') {
+            handleCategoryChange();
+        }
     }
 
     const syncCategoryDropdownState = () => {
@@ -1019,7 +1024,8 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         }
     };
 
-    document.addEventListener('DOMContentLoaded', () => { syncCategoryDropdownState(); setTimeout(syncCategoryDropdownState, 60); });
+    syncCategoryDropdownState();
+    document.addEventListener('DOMContentLoaded', () => { syncCategoryDropdownState(); setTimeout(syncCategoryDropdownState, 80); });
     window.addEventListener('pageshow', syncCategoryDropdownState);
 
     document.addEventListener('DOMContentLoaded', () => {

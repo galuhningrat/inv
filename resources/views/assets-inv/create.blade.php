@@ -986,9 +986,10 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
             return;
         }
 
-        const category = allCategories.find(c => c.id == catId);
-        if (category && category.types) {
-            category.types.forEach(type => {
+        const category = allCategories.find(c => String(c.id) === String(catId));
+        const typeList = category ? (category.types || category.asset_types || []) : [];
+        if (category) {
+            typeList.forEach(type => {
                 const opt = document.createElement('option');
                 opt.value = type.id;
                 opt.textContent = `${type.name} (${type.code})`;
@@ -1008,7 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         const catSelect = document.getElementById('asset_category_id');
         if (!catSelect) return;
         if (selectedTypeId) {
-            const typeObj = allCategories.flatMap(c => c.types).find(t => t.id == selectedTypeId);
+            const typeObj = allCategories.flatMap(c => c.types || c.asset_types || []).find(t => t.id == selectedTypeId);
             if (typeObj) {
                 catSelect.value = typeObj.asset_category_id;
             }
@@ -1046,7 +1047,7 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
                     category.value = restoredCatId;
                     updateAssetTypes();
                 } else if (category && restoredTypeId) {
-                    const foundType = allCategories.flatMap(c => c.types).find(t => String(t.id) === String(restoredTypeId));
+                    const foundType = allCategories.flatMap(c => c.types || c.asset_types || []).find(t => String(t.id) === String(restoredTypeId));
                     if (foundType) {
                         category.value = foundType.asset_category_id;
                         updateAssetTypes();

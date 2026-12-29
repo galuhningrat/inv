@@ -66,9 +66,15 @@ class AppServiceProvider extends ServiceProvider
             in_array($user->level, config('permissions.gates.manageIntangibleAssets', []), true)
         );
 
-        Gate::define('manage-qr-codes', fn ($user): bool =>
-            in_array($user->level, config('permissions.gates.manageQrCodes', []), true)
-        );
+        Gate::define('manage-qr-codes', function ($user, $asset = null): bool {
+            if (in_array($user->level, config('permissions.gates.manageQrCodes', []), true)) {
+                return true;
+            }
+            if ($asset !== null && in_array($user->level, ['Kalab', 'Aslab'], true)) {
+                return $user->unit_id !== null && (int) $asset->unit_id === (int) $user->unit_id;
+            }
+            return false;
+        });
 
         Gate::define('manage-asset-batches', fn ($user): bool =>
             in_array($user->level, config('permissions.gates.manageAssetBatches', []), true)

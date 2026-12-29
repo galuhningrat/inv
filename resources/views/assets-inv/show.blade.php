@@ -339,6 +339,28 @@
             flex-direction: column;
             align-items: stretch;
         }
+        .ad-sidebar-col {
+            grid-template-columns: 1fr !important;
+        }
+        .ad-media-box.is-placeholder {
+            display: none !important;
+        }
+        .ad-hero-header {
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.65rem !important;
+        }
+        .ad-primary-actions {
+            width: auto !important;
+            flex-shrink: 0 !important;
+        }
+        .ad-primary-actions .btn {
+            width: auto !important;
+            padding: 0.48rem 0.85rem !important;
+            font-size: 0.8rem !important;
+            min-height: 38px !important;
+        }
         .ad-qr-btn-group {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -377,7 +399,7 @@
 
     <div class="ad-grid">
         <div class="ad-sidebar-col">
-            <div class="ad-media-box">
+            <div class="ad-media-box {{ $asset->image ? '' : 'is-placeholder' }}">
                 <img src="{{ $asset->image_url }}" alt="{{ $asset->batch->name ?? 'Aset' }}">
             </div>
 
@@ -561,7 +583,7 @@
                         </div>
                     </div>
 
-                    @can('manage-qr-codes')
+                    @can('manage-qr-codes', $asset)
                     <div class="ad-qr-controls">
                         <div class="ad-qr-btn-group">
                             <a href="{{ route('qrcodes.print', $activeQr) }}" target="_blank" class="btn btn-secondary">Cetak QR Code</a>
@@ -588,7 +610,7 @@
                     @endcan
                 @else
                     <p style="margin: 0; color: var(--text-secondary); font-size: 0.875rem;">Aset ini belum memiliki QR Code aktif.</p>
-                    @can('manage-qr-codes')
+                    @can('manage-qr-codes', $asset)
                     <div class="ad-qr-controls">
                         <div class="ad-qr-btn-group">
                             <form method="POST" action="{{ route('assets.generate-qrcode') }}">

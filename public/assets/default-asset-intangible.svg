@@ -1,17 +1,7 @@
 <svg xmlns="http://w3.org" width="240" height="240" viewBox="0 0 240 240" fill="none">
-  <defs>
-    <linearGradient id="bgInt" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F5F3FF"/>
-      <stop offset="100%" stop-color="#EDE9FE"/>
-    </linearGradient>
-    <linearGradient id="shieldInt" x1="70" y1="50" x2="170" y2="185" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#8B5CF6"/>
-      <stop offset="100%" stop-color="#5B21B6"/>
-    </linearGradient>
-  </defs>
-  <rect width="240" height="240" rx="28" fill="url(#bgInt)"/>
+  <rect width="240" height="240" rx="28" fill="#F5F3FF"/>
   <circle cx="188" cy="54" r="24" fill="#DDD6FE" opacity="0.65"/>
   <circle cx="54" cy="186" r="20" fill="#C4B5FD" opacity="0.45"/>
-  <path d="M120 52L174 74V118C174 152 151 178 120 190C89 178 66 152 66 118V74L120 52Z" fill="url(#shieldInt)"/>
+  <path d="M120 52L174 74V118C174 152 151 178 120 190C89 178 66 152 66 118V74L120 52Z" fill="#7C3AED"/>
   <path d="M98 120L113 135L144 104" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

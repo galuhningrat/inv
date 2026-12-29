@@ -445,7 +445,7 @@
                         <input type="checkbox" class="asset-checkbox" value="{{ $batch->id }}" data-type="batch" onchange="updateSelectedCount()">
                     </td>
                     <td>
-                        <img src="{{ $batch->assets->first()->image_url ?? asset('assets/logo-stti.png') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                        <img src="{{ $batch->assets->first()->image_url ?? asset('assets/default-asset-physical.svg') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>
                     <td>
                         <strong title="{{ $batch->name }}">{{ \Illuminate\Support\Str::limit($batch->name, 38, '...') }}</strong><br>
@@ -453,7 +453,17 @@
                     </td>
                     <td>{{ $batch->assetType->name ?? '-' }}</td>
                     <td title="{{ $batch->brand }}">{{ \Illuminate\Support\Str::limit($batch->brand, 28, '...') }}</td>
-                    <td><span style="color: var(--text-secondary);">Multi-Unit</span></td>
+                    @php
+    $batchLocations = $batch->assets->map(fn ($u) => $u->locationModel?->name ?? $u->location)->filter()->unique()->values();
+    $firstLoc = $batchLocations->first() ?? '-';
+    $extraLocCount = max(0, $batchLocations->count() - 1);
+@endphp
+<td title="{{ $batchLocations->implode(', ') ?: '-' }}">
+    <span>{{ \Illuminate\Support\Str::limit($firstLoc, 28, '...') }}</span>
+    @if ($extraLocCount > 0)
+        <small style="display:block;color:var(--text-secondary);font-size:0.74rem;">+{{ $extraLocCount }} lokasi lainnya</small>
+    @endif
+</td>
                     <td><span class="status-badge available">{{ $batch->assets_count }} unit</span></td>
                     <td style="font-size: 0.8rem; line-height: 1.6;">
                         {{ $batch->tersedia_count }} Tersedia
@@ -582,7 +592,7 @@
 
 {{-- 🔥 FIX #1: onclick DIHAPUS DARI TOMBOL (dulu bentrok dengan pointerup) --}}
 <div class="easy-touch-button snap-right" id="easyTouchBtn">
-    <img src="{{ asset('assets/logo-stti.png') }}" alt="Quick Menu">
+    <img src="{{ asset('assets/default-asset-physical.svg') }}" alt="Quick Menu">
 </div>
 
 <div class="easy-touch-menu" id="easyTouchMenu">

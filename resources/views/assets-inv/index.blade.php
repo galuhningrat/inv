@@ -223,6 +223,7 @@
 <div class="bulk-action-bar" id="bulkActionBar">
     <p><span id="selectedCount">0</span> aset terpilih</p>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" id="btnToggleSelectAll" onclick="toggleSelectAllButton()">Pilih Semua</button>
         <button class="btn btn-secondary" onclick="exportSelected('pdf')">Export PDF</button>
         <button class="btn btn-success" onclick="exportSelected('excel')">Export Excel</button>
         <button class="btn" onclick="toggleBulkMode()">Batal</button>
@@ -1076,16 +1077,37 @@
         }
     }
 
+    function toggleSelectAllButton() {
+        const allBoxes = Array.from(document.querySelectorAll('.asset-checkbox'));
+        if (allBoxes.length === 0) return;
+        const allCurrentlyChecked = allBoxes.every(cb => cb.checked);
+        const nextState = !allCurrentlyChecked;
+        allBoxes.forEach(cb => cb.checked = nextState);
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) selectAll.checked = nextState;
+        updateSelectedCount();
+    }
+
     function toggleSelectAll(selectAllCheckbox) {
         document.querySelectorAll('.asset-checkbox').forEach(cb => cb.checked = selectAllCheckbox.checked);
         updateSelectedCount();
     }
 
     function updateSelectedCount() {
-        const checkboxes = document.querySelectorAll('.asset-checkbox:checked');
-        selectedAssets = Array.from(checkboxes).map(cb => cb.value);
+        const allBoxes = Array.from(document.querySelectorAll('.asset-checkbox'));
+        const checkboxes = allBoxes.filter(cb => cb.checked);
+        selectedAssets = checkboxes.map(cb => cb.value);
         const countElement = document.getElementById('selectedCount');
         if (countElement) countElement.textContent = selectedAssets.length;
+
+        const allChecked = allBoxes.length > 0 && checkboxes.length === allBoxes.length;
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) selectAll.checked = allChecked;
+
+        const btnToggleAll = document.getElementById('btnToggleSelectAll');
+        if (btnToggleAll) {
+            btnToggleAll.textContent = allChecked ? 'Batal Pilih Semua' : 'Pilih Semua';
+        }
     }
 
     function bulkDelete() {

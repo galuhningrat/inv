@@ -100,26 +100,6 @@
         color: #60a5fa;
     }
 
-    /* Pastikan filter dropdown di mobile tidak pernah bertumpuk dengan elemen di belakangnya */
-    .data-table-container .table-header {
-        position: relative;
-        z-index: 2;
-        background: var(--card-bg, #ffffff);
-    }
-    body.dark-mode .data-table-container .table-header {
-        background: #1e293b;
-    }
-    .data-table-container .sinadas-select-wrap {
-        position: relative;
-        z-index: 1;
-        margin: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-    }
-    .data-table-container .sinadas-select-wrap.is-open {
-        z-index: 10050 !important;
-    }
-
     @media screen and (max-width: 768px) {
         .view-toggle-wrapper {
             padding: 0.85rem 1rem 0.75rem;
@@ -146,6 +126,26 @@
         .view-toggle-btn .view-toggle-label {
             display: block !important;
             font-size: 0.72rem;
+        }
+        .data-table-container .table-header {
+            position: static !important;
+            padding: 0.75rem 1rem !important;
+            background: var(--card-bg, #ffffff) !important;
+        }
+        body.dark-mode .data-table-container .table-header {
+            background: #1e293b !important;
+        }
+        .data-table-container .table-header > div:last-child {
+            width: 100% !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.55rem !important;
+        }
+        .data-table-container .table-header > div:last-child > a.btn {
+            width: 100% !important;
+            justify-content: center !important;
+            min-height: 42px !important;
+            margin: 0 !important;
         }
     }
 

@@ -195,7 +195,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const origParent = searchInput ? searchInput.parentElement : null;
                 if (searchInput) {
                     searchWrap.appendChild(searchInput);
-                    if (origParent && origParent.children.length === 0) origParent.style.display = 'none';
+                    if (origParent && origParent.classList.contains('search-box')) origParent.style.setProperty('display', 'none', 'important');
+                    else if (origParent && origParent.children.length === 0) origParent.style.display = 'none';
                 } else {
                     searchWrap.innerHTML = '<span style="font-size:0.875rem;font-weight:600;color:var(--text-primary,#0f172a);padding-left:4px;">Filter &amp; Saring Data</span>';
                 }
@@ -225,6 +226,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         if (ctrl.getAttribute('onchange')) ctrl.dataset.origOnchange = ctrl.getAttribute('onchange');
                         ctrl.removeAttribute('onchange');
                         if (ctrl.tagName === 'SELECT') {
+                            const customWrap = ctrl.closest('.sinadas-select-wrap');
+                            if (customWrap) customWrap.style.setProperty('display', 'none', 'important');
                             ctrl.hidden = true;
                             ctrl.style.setProperty('display', 'none', 'important');
                             body.appendChild(ctrl);

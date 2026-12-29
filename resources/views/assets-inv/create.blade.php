@@ -415,6 +415,7 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.9rem;
+        align-items: end;
         margin-bottom: 0.85rem;
     }
     .af-form-body .form-group {
@@ -439,6 +440,7 @@
     }
 
     textarea.wa-autogrow {
+        font-family: inherit !important;
         resize: none !important;
         overflow-y: hidden !important;
         min-height: 40px !important;

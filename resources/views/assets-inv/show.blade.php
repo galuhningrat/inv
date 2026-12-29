@@ -340,10 +340,12 @@
             align-items: stretch;
         }
         .ad-sidebar-col {
-            grid-template-columns: 1fr !important;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.65rem !important;
         }
         .ad-media-box.is-placeholder {
-            display: none !important;
+            display: flex !important;
         }
         .ad-hero-header {
             flex-direction: row !important;

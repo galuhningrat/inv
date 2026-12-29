@@ -258,7 +258,7 @@ function createWidget(form) {
     widget.setAttribute("aria-live", "polite");
     widget.setAttribute("aria-atomic", "true");
     widget.dataset.state = "idle";
-    widget.innerHTML = `<span class="autosave-draft-status__icon" data-draft-icon aria-hidden="true">💾</span><div class="autosave-draft-status__content"><div class="autosave-draft-status__message" data-draft-message role="status">Perubahan akan disimpan otomatis di perangkat ini.</div><div class="autosave-draft-status__actions" data-draft-actions></div></div>`;
+    widget.innerHTML = `<span class="autosave-draft-status__icon" data-draft-icon aria-hidden="true">💾</span><div class="autosave-draft-status__content"><div class="autosave-draft-status__message" data-draft-message role="status">Perubahan disimpan otomatis di perangkat ini.</div><div class="autosave-draft-status__actions" data-draft-actions></div></div>`;
     form.parentNode.insertBefore(widget, form);
     return widget;
 }
@@ -433,7 +433,7 @@ function init(form, options = {}) {
     } else if (newestDraft) {
         showDraftActions(newestDraft, `Draf tersimpan ditemukan · ${new Date(newestDraft.updated_at).toLocaleString("id-ID")}. Pulihkan atau hapus draf.`);
     } else {
-        setState(widget, "idle", "Perubahan akan disimpan otomatis di perangkat ini.");
+        setState(widget, "idle", "Perubahan disimpan otomatis di perangkat ini.");
     }
 
     form.addEventListener("input", queueSave);

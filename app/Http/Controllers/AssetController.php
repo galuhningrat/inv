@@ -196,8 +196,6 @@ class AssetController extends Controller
             'units' => $units,
             'view' => $view,
             'isGrouped' => false,
-            'lockedUnitId' => $activeUnitId,
-            'isCrossUnitDirectory' => $isForeignUnit,
         ]);
     }
 

@@ -60,7 +60,7 @@
     }
     .rpt-filter-row {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
         gap: 0.85rem;
         align-items: end;
     }
@@ -194,6 +194,13 @@
                 <div class="form-group">
                     <label for="end_date">Sampai Tanggal</label>
                     <input type="date" id="end_date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="report_paper_size">Ukuran Kertas PDF</label>
+                    <select id="report_paper_size" class="form-control">
+                        <option value="a4" selected>A4 — Standar (Default)</option>
+                        <option value="f4">F4 / Folio (215 &times; 330 mm)</option>
+                    </select>
                 </div>
                 @can('filter-report-units')
                     <div class="form-group">
@@ -338,6 +345,8 @@ function resetDateFilter() {
     document.getElementById('end_date').value = '';
     const unitSel = document.getElementById('report_unit_id');
     if (unitSel) unitSel.value = '';
+    const paperSel = document.getElementById('report_paper_size');
+    if (paperSel) paperSel.value = 'a4';
 }
 
 function exportReport(type, format) {
@@ -352,6 +361,8 @@ function exportReport(type, format) {
     if (type === 'intangible' && category) params.append('category', category);
     const unit = document.getElementById('report_unit_id')?.value;
     if (unit) params.append('unit_id', unit);
+    const paperSize = document.getElementById('report_paper_size')?.value;
+    if (format === 'pdf' && paperSize && paperSize !== 'a4') params.append('paper_size', paperSize);
     window.location.href = `${baseUrl}?${params.toString()}`;
 }
 

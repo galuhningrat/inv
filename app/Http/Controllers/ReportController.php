@@ -126,7 +126,10 @@ class ReportController extends Controller
         };
 
         $pdf = Pdf::loadView($view, compact('data', 'title', 'user', 'filters', 'unitLabel', 'printedAt', 'assetReportMode', 'assetTotalUnits', 'assetPart', 'assetPartCount'))
-            ->setPaper('a4', in_array($type, ['assets', 'intangible', 'borrowing', 'maintenance'], true) ? 'landscape' : 'portrait');
+            ->setPaper(
+                ($filters['paper_size'] ?? 'a4') === 'f4' ? [0, 0, 609.45, 935.43] : 'a4',
+                in_array($type, ['assets', 'intangible', 'borrowing', 'maintenance'], true) ? 'landscape' : 'portrait'
+            );
         $download = $pdf->download($filename);
         $this->recordExport($type, 'PDF', $filters, $unitLabel);
 

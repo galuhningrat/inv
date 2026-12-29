@@ -98,7 +98,7 @@ class Asset extends Model
         return Attribute::make(
             get: function () {
                 if (! $this->image) {
-                    return asset('assets/default-asset-physical.svg');
+                    return asset('assets/default-asset-physical.png');
                 }
 
                 if (Str::startsWith($this->image, ['http://', 'https://'])) {
@@ -114,7 +114,7 @@ class Asset extends Model
                     return asset('assets/products/'.$filename);
                 }
 
-                return asset('assets/default-asset-physical.svg');
+                return asset('assets/default-asset-physical.png');
             },
         );
     }

@@ -451,7 +451,7 @@
                         <input type="checkbox" class="asset-checkbox" value="{{ $batch->id }}" data-type="batch" onchange="updateSelectedCount()">
                     </td>
                     <td>
-                        <img src="{{ $batch->assets->first()->image_url ?? asset('assets/default-asset-physical.svg') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                        <img src="{{ $batch->assets->first()->image_url ?? asset('assets/default-asset-physical.png') }}" alt="{{ $batch->name }}" class="asset-image-preview" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
                     </td>
                     <td>
                         <strong title="{{ $batch->name }}">{{ \Illuminate\Support\Str::limit($batch->name, 38, '...') }}</strong><br>

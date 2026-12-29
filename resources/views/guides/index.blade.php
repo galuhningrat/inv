@@ -580,7 +580,16 @@ document.querySelectorAll('[data-fc-tab]').forEach(btn => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    renderTabDiagram('borrowing');
+    const requestedTab = new URLSearchParams(window.location.search).get('tab');
+    const initialTab = (requestedTab && FLOWCHART_DEFS[requestedTab]) ? requestedTab : 'borrowing';
+    if (initialTab !== 'borrowing') {
+        activeTabKey = initialTab;
+        document.querySelectorAll('[data-fc-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.fcTab === initialTab));
+        document.querySelectorAll('[data-fc-panel]').forEach(panel => {
+            panel.style.display = (panel.dataset.fcPanel === initialTab) ? 'block' : 'none';
+        });
+    }
+    renderTabDiagram(initialTab);
     new MutationObserver(() => {
         Object.keys(renderedTabs).forEach(k => delete renderedTabs[k]);
         renderTabDiagram(activeTabKey, true);

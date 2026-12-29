@@ -115,16 +115,18 @@
             <div class="form-row af-mobile-2col">
                 <div class="form-group general-brand-group">
                     <label for="brand">Merek <span style="color: red;">*</span></label>
-                    <input type="text" id="brand" name="brand"
-                        class="form-control @error('brand') error @enderror" value="{{ old('brand') }}">
+                    <textarea id="brand" name="brand" rows="1"
+                        class="form-control wa-autogrow @error('brand') error @enderror"
+                        placeholder="mis. ASUS / Epson">{{ old('brand') }}</textarea>
                     @error('brand')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group general-model-group">
                     <label for="model">Tipe / Model <small style="font-weight: normal;">(opsional)</small></label>
-                    <input type="text" id="model" name="model" class="form-control"
-                        value="{{ old('model') }}" placeholder="mis. ExpertCenter D700">
+                    <textarea id="model" name="model" rows="1"
+                        class="form-control wa-autogrow"
+                        placeholder="mis. ExpertCenter D700">{{ old('model') }}</textarea>
                 </div>
                 <div class="form-group">
                     <label for="price">Harga Pembelian (Satuan) <span style="color: red;">*</span></label>
@@ -449,6 +451,9 @@
     textarea.wa-autogrow {
         font-family: inherit !important;
         resize: none !important;
+        height: auto;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
         overflow-y: hidden !important;
         min-height: 40px !important;
         max-height: 220px !important;
@@ -935,10 +940,11 @@
 
 function autoGrowField(el) {
     if (!el) return;
-    el.style.height = 'auto';
-    const nextHeight = Math.min(el.scrollHeight, 220);
-    el.style.height = Math.max(40, nextHeight) + 'px';
-    el.style.overflowY = el.scrollHeight > 220 ? 'auto' : 'hidden';
+    el.style.setProperty('height', '40px', 'important');
+    const scrollH = el.scrollHeight;
+    const nextHeight = Math.min(Math.max(40, scrollH), 240);
+    el.style.setProperty('height', nextHeight + 'px', 'important');
+    el.style.overflowY = scrollH > 240 ? 'auto' : 'hidden';
 }
 function initWaAutoGrow(root = document) {
     root.querySelectorAll('textarea.wa-autogrow').forEach(el => {
@@ -987,15 +993,14 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         const placeholder = typeSelect.options[0];
 
         if (!catId) {
-            if (placeholder) placeholder.textContent = '-- Pilih Kategori Utama dulu --';
+            if (!typeSelect._allTypeOptions && typeSelect.options.length > 1) {
+                typeSelect._allTypeOptions = Array.from(typeSelect.options)
+                    .slice(1)
+                    .map(o => ({ value: o.value, text: o.textContent.trim(), category: String(o.dataset.category || '') }));
+            }
+            typeSelect.innerHTML = '<option value="">-- Pilih Kategori Utama dulu --</option>';
             typeSelect.value = '';
             typeSelect.disabled = true;
-            Array.from(typeSelect.options).forEach((opt, idx) => {
-                if (idx > 0) {
-                    opt.hidden = true;
-                    opt.disabled = true;
-                }
-            });
             if (typeof handleCategoryChange === 'function') handleCategoryChange();
             return;
         }
@@ -1003,19 +1008,26 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         if (placeholder) placeholder.textContent = 'Pilih Subkategori';
         let currentValid = false;
 
-        Array.from(typeSelect.options).forEach((opt, idx) => {
-            if (idx === 0) return;
-            const matches = String(opt.dataset.category || '') === catId;
-            opt.hidden = !matches;
-            opt.disabled = !matches;
-            if (matches && opt.value === typeSelect.value) {
-                currentValid = true;
-            }
-        });
-
-        if (!currentValid) {
-            typeSelect.value = '';
+        if (!typeSelect._allTypeOptions) {
+            typeSelect._allTypeOptions = Array.from(typeSelect.options)
+                .slice(1)
+                .map(o => ({ value: o.value, text: o.textContent.trim(), category: String(o.dataset.category || '') }));
         }
+        const prevVal = typeSelect.value;
+        typeSelect.innerHTML = '<option value="">Pilih Subkategori</option>';
+        typeSelect._allTypeOptions
+            .filter(item => item.category === catId)
+            .forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.value;
+                opt.textContent = item.text;
+                opt.dataset.category = item.category;
+                if (item.value === prevVal) {
+                    opt.selected = true;
+                    currentValid = true;
+                }
+                typeSelect.appendChild(opt);
+            });
 
         typeSelect.disabled = false;
         typeSelect.removeAttribute('disabled');

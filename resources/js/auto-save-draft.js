@@ -230,26 +230,37 @@ function pendingStorageKey(userId, draftKey) {
     return `${PENDING_PREFIX}user:${encode(userId)}:${encode(draftKey)}`;
 }
 
+const DRAFT_ICONS = {
+    found: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>',
+    restored: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    saved: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    idle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>',
+};
+
 function createWidget(form) {
     if (!document.getElementById("sinadas-autosave-styles")) {
         const styles = document.createElement("style");
         styles.id = "sinadas-autosave-styles";
         styles.textContent = `
-            .autosave-draft-status{display:flex;align-items:flex-start;gap:.75rem;margin:0 0 1rem;padding:.85rem 1rem;border:1px solid;border-left-width:4px;border-radius:.65rem;box-shadow:0 2px 8px rgba(15,23,42,.06);font-size:.92rem;line-height:1.45;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+            .autosave-draft-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem .75rem;margin:0 0 .85rem;padding:.45rem .75rem;border:1px solid;border-left-width:3px;border-radius:.5rem;font-size:.78rem;line-height:1.35;transition:background-color .18s ease,border-color .18s ease,color .18s ease}
             .autosave-draft-status[data-state="found"]{background:#fffbeb;border-color:#f59e0b;color:#92400e}
             .autosave-draft-status[data-state="restored"]{background:#ecfdf5;border-color:#10b981;color:#065f46}
-            .autosave-draft-status[data-state="idle"],.autosave-draft-status[data-state="saved"]{background:#eff6ff;border-color:#3b82f6;color:#1e40af}
-            .autosave-draft-status__icon{display:grid;place-items:center;flex:0 0 1.75rem;width:1.75rem;height:1.75rem;border-radius:999px;background:rgba(255,255,255,.72);font-size:1rem}
-            .autosave-draft-status__content{min-width:0;flex:1}
-            .autosave-draft-status__message{font-weight:600}
-            .autosave-draft-status__actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.65rem}
-            .autosave-draft-button{min-height:2.35rem;padding:.45rem .85rem;border:1px solid transparent;border-radius:.45rem;font:inherit;font-size:.88rem;font-weight:700;line-height:1.2;cursor:pointer;transition:filter .15s ease,transform .15s ease}
-            .autosave-draft-button:hover{filter:brightness(.96);transform:translateY(-1px)}
-            .autosave-draft-button:focus-visible{outline:3px solid #0f172a;outline-offset:2px}
-            .autosave-draft-button--restore{background:#2563eb;color:#fff;box-shadow:0 1px 2px rgba(37,99,235,.25)}
+            .autosave-draft-status[data-state="idle"],.autosave-draft-status[data-state="saved"]{background:#f8fafc;border-color:#cbd5e1;color:#475569}
+            body.dark-mode .autosave-draft-status[data-state="found"]{background:rgba(245,158,11,.14);border-color:#d97706;color:#fcd34d}
+            body.dark-mode .autosave-draft-status[data-state="restored"]{background:rgba(16,185,129,.14);border-color:#059669;color:#6ee7b7}
+            body.dark-mode .autosave-draft-status[data-state="idle"],body.dark-mode .autosave-draft-status[data-state="saved"]{background:#0f172a;border-color:#334155;color:#94a3b8}
+            .autosave-draft-status__main{display:flex;align-items:center;gap:.5rem;min-width:0;flex:1 1 220px}
+            .autosave-draft-status__icon{display:grid;place-items:center;flex:0 0 1.45rem;width:1.45rem;height:1.45rem;border-radius:6px;background:rgba(255,255,255,.75)}
+            body.dark-mode .autosave-draft-status__icon{background:rgba(255,255,255,.08)}
+            .autosave-draft-status__message{font-weight:600;min-width:0;overflow-wrap:break-word}
+            .autosave-draft-status__actions{display:inline-flex;align-items:center;gap:.4rem;flex-shrink:0}
+            .autosave-draft-status__actions:empty{display:none}
+            .autosave-draft-button{min-height:1.85rem;padding:.25rem .65rem;border:1px solid transparent;border-radius:.38rem;font:inherit;font-size:.75rem;font-weight:700;line-height:1.1;cursor:pointer;white-space:nowrap;transition:filter .15s ease}
+            .autosave-draft-button:hover{filter:brightness(.95)}
+            .autosave-draft-button--restore{background:#2563eb;color:#fff}
             .autosave-draft-button--delete{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
             .autosave-draft-button--conflict{background:#fff;color:#1e40af;border-color:#93c5fd}
-            @media(max-width:520px){.autosave-draft-status{padding:.75rem;gap:.6rem}.autosave-draft-status__actions{display:grid;grid-template-columns:1fr}.autosave-draft-button{width:100%;min-height:2.6rem}}
+            @media(max-width:520px){.autosave-draft-status{padding:.42rem .6rem;font-size:.75rem}.autosave-draft-status__actions{width:100%;justify-content:flex-end}}
         `;
         document.head.appendChild(styles);
     }
@@ -258,7 +269,7 @@ function createWidget(form) {
     widget.setAttribute("aria-live", "polite");
     widget.setAttribute("aria-atomic", "true");
     widget.dataset.state = "idle";
-    widget.innerHTML = `<span class="autosave-draft-status__icon" data-draft-icon aria-hidden="true">💾</span><div class="autosave-draft-status__content"><div class="autosave-draft-status__message" data-draft-message role="status">Perubahan disimpan otomatis di perangkat ini.</div><div class="autosave-draft-status__actions" data-draft-actions></div></div>`;
+    widget.innerHTML = `<div class="autosave-draft-status__main"><span class="autosave-draft-status__icon" data-draft-icon aria-hidden="true">${DRAFT_ICONS.idle}</span><div class="autosave-draft-status__message" data-draft-message role="status">Perubahan disimpan otomatis di perangkat ini.</div></div><div class="autosave-draft-status__actions" data-draft-actions></div>`;
     form.parentNode.insertBefore(widget, form);
     return widget;
 }
@@ -276,7 +287,7 @@ function setState(widget, state, text) {
     widget.dataset.state = state;
     const icon = widget.querySelector("[data-draft-icon]");
     if (icon) {
-        icon.textContent = state === "found" ? "📝" : state === "restored" ? "✓" : state === "saved" ? "✓" : "💾";
+        icon.innerHTML = DRAFT_ICONS[state] || DRAFT_ICONS.idle;
     }
     const message = widget.querySelector("[data-draft-message]");
     if (message) message.textContent = text;

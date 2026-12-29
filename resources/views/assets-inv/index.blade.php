@@ -282,7 +282,7 @@
             </select>
 
             @endif
-            <a href="{{ route('guides.index', ['tab' => $view === 'non-fisik' ? 'non-fisik' : 'fisik']) }}" class="btn btn-secondary">Panduan Aset</a>
+            <a href="{{ route('guides.flowchart', ['tab' => $view === 'non-fisik' ? 'intangible' : 'lifecycle']) }}" class="btn btn-secondary">Flowchart Aset</a>
 
             @if ($view === 'non-fisik')
                 @can('create', App\Models\IntangibleAsset::class)

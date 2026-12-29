@@ -81,6 +81,7 @@
                     <label for="name">Nama Aset / Model <span style="color: red;">*</span></label>
                     <input type="text" id="name" name="name"
                         class="form-control @error('name') error @enderror" value="{{ old('name') }}" required>
+                    <small style="display:block;margin-top:0.35rem;color:var(--text-secondary);font-size:0.78rem;line-height:1.45;">Tulis nama barang/model saja tanpa nomor urut unit (mis. <strong>Laptop Praktikum ASUS</strong>). Nomor inventaris &amp; QR Code diterbitkan otomatis untuk setiap unit.</small>
                     @error('name')
                     <div class="error-message" style="display: block;">{{ $message }}</div>
                     @enderror

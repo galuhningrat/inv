@@ -55,8 +55,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/api/stats', [DashboardController::class, 'getStats'])->name('api.stats');
 
     // 🔥 POIN BARU: Panduan Terpadu (Fisik & Non-Fisik)
-    Route::get('/guides', function () {
-        return view('guides.index');
+    Route::get('/guides', function (\Illuminate\Http\Request $request) {
+        return redirect()->route('guides.flowchart', $request->query());
     })->name('guides.index');
 
     Route::get('/flowchart', function () {

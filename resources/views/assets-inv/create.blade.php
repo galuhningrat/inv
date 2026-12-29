@@ -1018,7 +1018,7 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         }
     };
 
-    document.addEventListener('DOMContentLoaded', syncCategoryDropdownState);
+    document.addEventListener('DOMContentLoaded', () => { syncCategoryDropdownState(); setTimeout(syncCategoryDropdownState, 60); });
     window.addEventListener('pageshow', syncCategoryDropdownState);
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1040,12 +1040,21 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
                 const location = document.getElementById('location_id');
                 const quantity = document.getElementById('quantity');
 
-                if (category && valueFor('asset_category_id')) {
-                    category.value = valueFor('asset_category_id');
+                const restoredCatId = valueFor('asset_category_id');
+                const restoredTypeId = valueFor('asset_type_id');
+                if (category && restoredCatId) {
+                    category.value = restoredCatId;
                     updateAssetTypes();
+                } else if (category && restoredTypeId) {
+                    const foundType = allCategories.flatMap(c => c.types).find(t => String(t.id) === String(restoredTypeId));
+                    if (foundType) {
+                        category.value = foundType.asset_category_id;
+                        updateAssetTypes();
+                    }
                 }
-                if (type && valueFor('asset_type_id')) {
-                    type.value = valueFor('asset_type_id');
+                if (type && restoredTypeId) {
+                    type.disabled = false;
+                    type.value = restoredTypeId;
                     handleCategoryChange();
                 }
                 if (quantity && valueFor('quantity')) {

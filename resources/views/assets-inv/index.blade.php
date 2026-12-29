@@ -226,75 +226,32 @@
 @endif
 
 <div class="data-table-container">
+        @php
+        $scopeParam = !empty($isCrossUnitDirectory) ? ['scope' => 'all'] : [];
+    @endphp
     <div class="view-toggle-wrapper">
         <div class="view-toggle" role="tablist" aria-label="Pilih Kategori Inventaris Aset">
-            <a href="{{ route('assets-inv.index') }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
-                <span class="view-toggle-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
-                </span>
+            <a href="{{ route('assets-inv.index', $scopeParam) }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
                 <span class="view-toggle-label">Semua Aset</span>
             </a>
-            <a href="{{ route('assets-inv.index', ['view' => 'fisik']) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik" role="tab" aria-selected="{{ $view === 'fisik' ? 'true' : 'false' }}">
-                <span class="view-toggle-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
-                </span>
+            <a href="{{ route('assets-inv.index', array_merge(['view' => 'fisik'], $scopeParam)) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik" role="tab" aria-selected="{{ $view === 'fisik' ? 'true' : 'false' }}">
                 <span class="view-toggle-label">Aset Fisik</span>
             </a>
             @can('viewAny', App\Models\IntangibleAsset::class)
-            <a href="{{ route('assets-inv.index', ['view' => 'non-fisik']) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik" role="tab" aria-selected="{{ $view === 'non-fisik' ? 'true' : 'false' }}">
-                <span class="view-toggle-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                </span>
-                <span class="view-toggle-label">Aset Non-Fisik</span>
-            </a>
+                <a href="{{ route('assets-inv.index', array_merge(['view' => 'non-fisik'], $scopeParam)) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik" role="tab" aria-selected="{{ $view === 'non-fisik' ? 'true' : 'false' }}">
+                    <span class="view-toggle-label">Aset Non-Fisik</span>
+                </a>
             @endcan
         </div>
-        <span class="view-toggle-hint">Pilih tampilan daftar aset yang ingin dikelola</span>
-    </div>
-
-    <div class="table-header">
-        <h3 class="table-title">Manajemen Data Aset</h3>
-        <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
-            @if ($view !== 'non-fisik')<div class="search-box">
-                <span class="search-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
-                <input type="text" class="search-input" id="assetSearch" placeholder="Cari aset..." value="{{ request('search') }}">
-            </div>
-            <select class="form-control" id="filterUnit" style="width: auto; min-width: 180px;">
-                <option value="">Semua Unit</option>
-                @foreach ($units as $unit)
-                <option value="{{ $unit->id }}" {{ request('unit_id') == $unit->id ? 'selected' : '' }}>
-                    {{ $unit->type }}: {{ $unit->name }}
-                </option>
-                @endforeach
-            </select>
-            <select class="form-control" id="filterStatus" style="width: auto; min-width: 150px;">
-                <option value="">Semua Status</option>
-                <option value="Tersedia" {{ request('status') === 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
-                <option value="Dipinjam" {{ request('status') === 'Dipinjam' ? 'selected' : '' }}>Dipinjam</option>
-                <option value="Maintenance" {{ request('status') === 'Maintenance' ? 'selected' : '' }}>Maintenance</option>
-                <option value="Diganti" {{ request('status') === 'Diganti' ? 'selected' : '' }}>Diganti</option>
-                <option value="Kadaluarsa" {{ request('status') === 'Kadaluarsa' ? 'selected' : '' }}>Kadaluarsa</option>
-            </select>
-            <select class="form-control" id="filterType" style="width: auto; min-width: 150px;">
-                <option value="">Semua Jenis</option>
-                @foreach ($assetTypes as $type)
-                <option value="{{ $type->code }}" {{ request('type') === $type->code ? 'selected' : '' }}>
-                    {{ $type->name }}
-                </option>
-                @endforeach
-            </select>
-
-            @endif
-            <a href="{{ route('guides.flowchart', ['tab' => $view === 'non-fisik' ? 'intangible' : 'lifecycle']) }}" class="btn btn-secondary">Flowchart Aset</a>
-
-            @if ($view === 'non-fisik')
-                @can('create', App\Models\IntangibleAsset::class)
-                <a href="{{ route('intangible-assets.create') }}" class="btn btn-primary">+ Tambah Aset Non-Fisik</a>
-                @endcan
+        <div class="view-toggle-meta">
+            @if (!empty($lockedUnitId))
+                <span class="badge badge-info">Cakupan: {{ auth()->user()->unit?->name ?? 'Unit Saya' }}</span>
+                <a href="{{ route('assets-inv.index', ['view' => $view, 'scope' => 'all']) }}" class="btn btn-sm btn-secondary">Direktori Lintas Unit &rarr;</a>
+            @elseif (!empty($isCrossUnitDirectory))
+                <span class="badge badge-warning">Direktori Lintas Unit (Baca Saja)</span>
+                <a href="{{ route('assets-inv.index', ['view' => $view]) }}" class="btn btn-sm btn-secondary">&larr; Aset Unit Saya</a>
             @else
-                @can('create', App\Models\Asset::class)
-                <a href="{{ route('assets-inv.create') }}" class="btn btn-primary">+ Tambah Aset</a>
-                @endcan
+                <span class="text-muted">Pilih tampilan daftar aset yang ingin dikelola</span>
             @endif
         </div>
     </div>

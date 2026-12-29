@@ -25,15 +25,20 @@ class AssetController extends Controller
         $this->authorize('viewAny', Asset::class);
 
         $view = $request->input('view', 'semua');
+        $user = $request->user();
+        $isGlobalRole = $user && in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true);
+        $hasUnit = $user && ! empty($user->unit_id);
+        $isCrossUnitDirectory = ! $isGlobalRole && $hasUnit && $request->input('scope') === 'all';
+        $lockedUnitId = (! $isGlobalRole && $hasUnit && ! $isCrossUnitDirectory) ? (int) $user->unit_id : null;
         $assetTypes = AssetType::getOrdered();
         $units = Unit::whereNotNull('category')->orderBy('type')->orderBy('name')->get();
 
         if ($view === 'non-fisik') {
-            return $this->indexNonFisik($request, $assetTypes, $units, $view);
+            return $this->indexNonFisik($request, $assetTypes, $units, $view, $lockedUnitId, $isCrossUnitDirectory);
         }
 
         if ($view === 'semua') {
-            return $this->indexSemua($request, $assetTypes, $units, $view);
+            return $this->indexSemua($request, $assetTypes, $units, $view, $lockedUnitId, $isCrossUnitDirectory);
         }
 
         $query = AssetBatch::with(['assetType', 'assets.unit'])
@@ -56,8 +61,9 @@ class AssetController extends Controller
         if ($request->filled('type')) {
             $query->whereHas('assetType', fn ($q) => $q->where('code', $request->type));
         }
-        if ($request->filled('unit_id')) {
-            $query->whereHas('assets', fn ($q) => $q->where('unit_id', $request->unit_id));
+        $effectiveUnitId = $lockedUnitId ?: ($request->filled('unit_id') ? (int) $request->unit_id : null);
+        if ($effectiveUnitId) {
+            $query->whereHas('assets', fn ($q) => $q->where('unit_id', $effectiveUnitId));
         }
         if ($request->filled('status')) {
             $query->whereHas('assets', fn ($q) => $q->where('status', $request->status));
@@ -82,8 +88,8 @@ class AssetController extends Controller
             if ($request->filled('type')) {
                 $assetQuery->whereHas('batch.assetType', fn ($q) => $q->where('code', $request->type));
             }
-            if ($request->filled('unit_id')) {
-                $assetQuery->where('unit_id', $request->unit_id);
+            if ($effectiveUnitId) {
+                $assetQuery->where('unit_id', $effectiveUnitId);
             }
 
             $assets = $assetQuery->get();
@@ -107,7 +113,7 @@ class AssetController extends Controller
         ]);
     }
 
-    private function indexNonFisik(Request $request, $assetTypes, $units, $view)
+    private function indexNonFisik(Request $request, $assetTypes, $units, $view, ?int $lockedUnitId = null, bool $isCrossUnitDirectory = false)
     {
         $this->authorize('viewAny', IntangibleAsset::class);
 
@@ -116,9 +122,10 @@ class AssetController extends Controller
         $status = $request->input('status');
 
         $query = IntangibleAsset::with('unit');
-        $authUser = $request->user();
-        if ($authUser && ! in_array($authUser->level, config('permissions.abilities.intangibleAssets.manageAll', []), true)) {
-            $query->where('unit_id', $authUser->unit_id ?? 0);
+        if ($lockedUnitId) {
+            $query->where('unit_id', $lockedUnitId);
+        } elseif ($unitId) {
+            $query->where('unit_id', $unitId);
         }
 
         if ($request->filled('type')) {
@@ -177,10 +184,12 @@ class AssetController extends Controller
             'units' => $units,
             'view' => $view,
             'isGrouped' => false,
+            'lockedUnitId' => $lockedUnitId,
+            'isCrossUnitDirectory' => $isCrossUnitDirectory,
         ]);
     }
 
-    private function indexSemua(Request $request, $assetTypes, $units, $view)
+    private function indexSemua(Request $request, $assetTypes, $units, $view, ?int $lockedUnitId = null, bool $isCrossUnitDirectory = false)
     {
         $search = $request->input('search');
         $unitId = $request->input('unit_id');
@@ -202,8 +211,9 @@ class AssetController extends Controller
             $physicalQuery->whereHas('assetType', fn ($q) => $q->where('code', $request->type));
         }
 
-        if ($unitId) {
-            $physicalQuery->whereHas('assets', fn ($q) => $q->where('unit_id', $unitId));
+        $effectiveUnitId = $lockedUnitId ?: ($unitId ? (int) $unitId : null);
+        if ($effectiveUnitId) {
+            $physicalQuery->whereHas('assets', fn ($q) => $q->where('unit_id', $effectiveUnitId));
         }
         if ($status && in_array($status, ['Tersedia', 'Dipinjam', 'Maintenance', 'Diganti'])) {
             $physicalQuery->whereHas('assets', fn ($q) => $q->where('status', $status));
@@ -226,13 +236,10 @@ class AssetController extends Controller
         });
 
         $intangibleQuery = IntangibleAsset::with('unit');
-        if (! Gate::allows('manage-intangible-assets')) {
-            $authUser = $request->user();
-            if ($authUser && in_array($authUser->level, config('permissions.abilities.intangibleAssets.viewUnit', []), true) && $authUser->unit_id) {
-                $intangibleQuery->where('unit_id', $authUser->unit_id);
-            } else {
-                $intangibleQuery->whereRaw('1 = 0');
-            }
+        if (! Gate::allows('viewAny', IntangibleAsset::class)) {
+            $intangibleQuery->whereRaw('1 = 0');
+        } elseif ($effectiveUnitId) {
+            $intangibleQuery->where('unit_id', $effectiveUnitId);
         }
 
         if ($request->filled('type')) {

@@ -984,38 +984,45 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
     window.allCategories = @json($categories);
     const selectedTypeId = @json(old('asset_type_id'));
 
-        window.updateAssetTypes = function() {
+            window.updateAssetTypes = function() {
         const catSelect = document.getElementById('asset_category_id');
         const typeSelect = document.getElementById('asset_type_id');
         if (!catSelect || !typeSelect) return;
 
+        if (!typeSelect._allTypeOptions && typeSelect.options.length > 1) {
+            typeSelect._allTypeOptions = Array.from(typeSelect.options)
+                .slice(1)
+                .map(o => ({
+                    value: o.value,
+                    text: o.textContent.trim(),
+                    category: String(o.dataset.category || '')
+                }));
+        }
+
         const catId = String(catSelect.value || '').trim();
-        const placeholder = typeSelect.options[0];
+        const prevVal = typeSelect.value;
+
+        // Hapus wrapper searchable select lama jika ada agar dirender ulang dengan opsi terbaru
+        const existingWrapper = typeSelect.nextElementSibling;
+        if (existingWrapper && existingWrapper.classList.contains('ss-wrapper')) {
+            existingWrapper.remove();
+            typeSelect.style.display = '';
+        }
 
         if (!catId) {
-            if (!typeSelect._allTypeOptions && typeSelect.options.length > 1) {
-                typeSelect._allTypeOptions = Array.from(typeSelect.options)
-                    .slice(1)
-                    .map(o => ({ value: o.value, text: o.textContent.trim(), category: String(o.dataset.category || '') }));
-            }
             typeSelect.innerHTML = '<option value="">-- Pilih Kategori Utama dulu --</option>';
             typeSelect.value = '';
             typeSelect.disabled = true;
+            if (typeof window.initSearchableSelects === 'function') {
+                window.initSearchableSelects(typeSelect.parentElement);
+            }
             if (typeof handleCategoryChange === 'function') handleCategoryChange();
             return;
         }
 
-        if (placeholder) placeholder.textContent = 'Pilih Subkategori';
         let currentValid = false;
-
-        if (!typeSelect._allTypeOptions) {
-            typeSelect._allTypeOptions = Array.from(typeSelect.options)
-                .slice(1)
-                .map(o => ({ value: o.value, text: o.textContent.trim(), category: String(o.dataset.category || '') }));
-        }
-        const prevVal = typeSelect.value;
         typeSelect.innerHTML = '<option value="">Pilih Subkategori</option>';
-        typeSelect._allTypeOptions
+        (typeSelect._allTypeOptions || [])
             .filter(item => item.category === catId)
             .forEach(item => {
                 const opt = document.createElement('option');
@@ -1029,8 +1036,17 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
                 typeSelect.appendChild(opt);
             });
 
+        if (!currentValid) {
+            typeSelect.value = '';
+        }
+
         typeSelect.disabled = false;
         typeSelect.removeAttribute('disabled');
+        typeSelect.style.pointerEvents = 'auto';
+
+        if (typeof window.initSearchableSelects === 'function') {
+            window.initSearchableSelects(typeSelect.parentElement);
+        }
 
         if (typeof handleCategoryChange === 'function') {
             handleCategoryChange();

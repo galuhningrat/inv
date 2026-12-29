@@ -57,6 +57,7 @@ return [
         ],
         'intangibleAssets' => [
             'manageAll' => ['Admin', 'Sarpras'],
+            'viewUnit' => ['Kalab', 'Aslab'],
         ],
         'borrowings' => [
             'manageAll' => ['Admin', 'Sarpras', 'Rektor'],

@@ -116,6 +116,10 @@ class AssetController extends Controller
         $status = $request->input('status');
 
         $query = IntangibleAsset::with('unit');
+        $authUser = $request->user();
+        if ($authUser && ! in_array($authUser->level, config('permissions.abilities.intangibleAssets.manageAll', []), true)) {
+            $query->where('unit_id', $authUser->unit_id ?? 0);
+        }
 
         if ($request->filled('type')) {
             $query->whereRaw('1 = 0');
@@ -223,7 +227,12 @@ class AssetController extends Controller
 
         $intangibleQuery = IntangibleAsset::with('unit');
         if (! Gate::allows('manage-intangible-assets')) {
-            $intangibleQuery->whereRaw('1 = 0');
+            $authUser = $request->user();
+            if ($authUser && in_array($authUser->level, config('permissions.abilities.intangibleAssets.viewUnit', []), true) && $authUser->unit_id) {
+                $intangibleQuery->where('unit_id', $authUser->unit_id);
+            } else {
+                $intangibleQuery->whereRaw('1 = 0');
+            }
         }
 
         if ($request->filled('type')) {

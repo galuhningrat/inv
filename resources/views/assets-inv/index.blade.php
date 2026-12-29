@@ -156,6 +156,68 @@
         }
     }
 
+    /* Sorot baris aktif saat disentuh/diklik (sangat membantu saat scroll horizontal di mobile) */
+    .data-table-container table tbody tr {
+        transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .data-table-container table tbody tr.is-row-highlighted,
+    .data-table-container table tbody tr.is-row-highlighted > td {
+        background-color: rgba(37, 99, 235, 0.12) !important;
+    }
+    .data-table-container table tbody tr.is-row-highlighted > td:first-child {
+        box-shadow: inset 3.5px 0 0 #2563eb;
+    }
+    body.dark-mode .data-table-container table tbody tr.is-row-highlighted,
+    body.dark-mode .data-table-container table tbody tr.is-row-highlighted > td {
+        background-color: rgba(59, 130, 246, 0.22) !important;
+    }
+    body.dark-mode .data-table-container table tbody tr.is-row-highlighted > td:first-child {
+        box-shadow: inset 3.5px 0 0 #60a5fa;
+    }
+
+    @media screen and (max-width: 768px) {
+        .data-table-container .view-toggle-wrapper {
+            padding: 0.65rem 0.85rem 0.5rem !important;
+            gap: 0.45rem !important;
+        }
+        .data-table-container .table-header {
+            padding: 0.55rem 0.85rem !important;
+        }
+        .data-table-container .table-header > div {
+            width: 100% !important;
+            margin-left: 0 !important;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.4rem !important;
+        }
+        .data-table-container .table-header > div > .btn {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: auto !important;
+            min-height: 38px !important;
+            padding: 0.4rem 0.5rem !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
+            justify-content: center !important;
+            margin: 0 !important;
+        }
+        .data-table-container .table-header > div > a.btn[href*="assets-inv"]:not([href*="create"]) {
+            flex: 0 0 auto !important;
+            padding: 0.4rem 0.65rem !important;
+        }
+        .data-table-container table th,
+        .data-table-container table td {
+            padding: 0.48rem 0.6rem !important;
+            font-size: 0.8rem !important;
+        }
+        .data-table-container table td img {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 7px !important;
+        }
+    }
+
     #bulkActionsBar,
     .bulk-actions-bar,
     .bulk-actions {
@@ -632,6 +694,25 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const tableContainers = document.querySelectorAll('.data-table-container table tbody');
+    tableContainers.forEach(tbody => {
+        tbody.addEventListener('click', (e) => {
+            // Abaikan jika user menekan tombol, link, atau checkbox aksi di dalam sel
+            if (e.target.closest('a, button, input, select, label')) return;
+            const row = e.target.closest('tr');
+            if (!row) return;
+
+            const wasHighlighted = row.classList.contains('is-row-highlighted');
+            tbody.querySelectorAll('tr.is-row-highlighted').forEach(r => r.classList.remove('is-row-highlighted'));
+            if (!wasHighlighted) {
+                row.classList.add('is-row-highlighted');
+            }
+        });
+    });
+});
+</script>
 @endsection
 
 @push('styles')
@@ -892,6 +973,68 @@
             transform: translateY(0);
         }
     }
+    /* Sorot baris aktif saat disentuh/diklik (sangat membantu saat scroll horizontal di mobile) */
+    .data-table-container table tbody tr {
+        transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .data-table-container table tbody tr.is-row-highlighted,
+    .data-table-container table tbody tr.is-row-highlighted > td {
+        background-color: rgba(37, 99, 235, 0.12) !important;
+    }
+    .data-table-container table tbody tr.is-row-highlighted > td:first-child {
+        box-shadow: inset 3.5px 0 0 #2563eb;
+    }
+    body.dark-mode .data-table-container table tbody tr.is-row-highlighted,
+    body.dark-mode .data-table-container table tbody tr.is-row-highlighted > td {
+        background-color: rgba(59, 130, 246, 0.22) !important;
+    }
+    body.dark-mode .data-table-container table tbody tr.is-row-highlighted > td:first-child {
+        box-shadow: inset 3.5px 0 0 #60a5fa;
+    }
+
+    @media screen and (max-width: 768px) {
+        .data-table-container .view-toggle-wrapper {
+            padding: 0.65rem 0.85rem 0.5rem !important;
+            gap: 0.45rem !important;
+        }
+        .data-table-container .table-header {
+            padding: 0.55rem 0.85rem !important;
+        }
+        .data-table-container .table-header > div {
+            width: 100% !important;
+            margin-left: 0 !important;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 0.4rem !important;
+        }
+        .data-table-container .table-header > div > .btn {
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: auto !important;
+            min-height: 38px !important;
+            padding: 0.4rem 0.5rem !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
+            justify-content: center !important;
+            margin: 0 !important;
+        }
+        .data-table-container .table-header > div > a.btn[href*="assets-inv"]:not([href*="create"]) {
+            flex: 0 0 auto !important;
+            padding: 0.4rem 0.65rem !important;
+        }
+        .data-table-container table th,
+        .data-table-container table td {
+            padding: 0.48rem 0.6rem !important;
+            font-size: 0.8rem !important;
+        }
+        .data-table-container table td img {
+            width: 38px !important;
+            height: 38px !important;
+            border-radius: 7px !important;
+        }
+    }
+
     #bulkActionsBar,
     .bulk-actions-bar,
     .bulk-actions {

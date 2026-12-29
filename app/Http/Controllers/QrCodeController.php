@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 use App\Models\ActivityLog;
 use App\Support\QrScanToken;
-use SimpleSoftwareIO\QrCode\Facades\QrCode as QrCodeGenerator;
+use DefectiveCode\QrCode\Laravel\Facades\QrCode as QrCodeGenerator;
 
 class QrCodeController extends Controller
 {

@@ -19,6 +19,29 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
+Route::get('/health', function () {
+    try {
+        \Illuminate\Support\Facades\DB::select('SELECT 1');
+        \Illuminate\Support\Facades\Cache::put('sinadas:health:ping', 'ok', 10);
+        $cacheOk = \Illuminate\Support\Facades\Cache::get('sinadas:health:ping') === 'ok';
+
+        return response()->json([
+            'status' => $cacheOk ? 'healthy' : 'degraded',
+            'app' => config('app.name'),
+            'database' => 'connected',
+            'cache' => $cacheOk ? 'operational' : 'degraded',
+            'timestamp' => now()->toIso8601String(),
+        ], $cacheOk ? 200 : 503);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status' => 'unhealthy',
+            'app' => config('app.name'),
+            'database' => 'error',
+            'timestamp' => now()->toIso8601String(),
+        ], 503);
+    }
+})->name('system.health');
+
 Route::get('/', function () {
     return redirect()->route('login');
 });

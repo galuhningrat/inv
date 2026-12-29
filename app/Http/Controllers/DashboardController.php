@@ -9,6 +9,7 @@ use App\Models\Borrowing;
 use App\Models\Maintenance;
 use App\Models\User;
 use App\Support\AssetSensitiveData;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -18,12 +19,20 @@ class DashboardController extends Controller
         $user = auth()->user();
         $assetVisibility = $this->assetVisibility($user);
         $assets = $this->assetQuery($user, $assetVisibility);
-        $stats = [
-            'total_assets' => (clone $assets)->count(),
-            'borrowed_assets' => (clone $assets)->where('status', 'Dipinjam')->count(),
-            'available_assets' => (clone $assets)->where('status', 'Tersedia')->count(),
-            'maintenance_assets' => (clone $assets)->where('status', 'Maintenance')->count(),
-        ];
+        $statsCacheKey = sprintf('sinadas:dash:stats:v%d:u%d:%s:%d', (int) Cache::get('sinadas:dash:version', 1), $user->id, $user->level, (int) ($user->unit_id ?? 0));
+        $stats = Cache::remember($statsCacheKey, 60, function () use ($assets) {
+            $counts = (clone $assets)
+                ->selectRaw('status, COUNT(*) as aggregate')
+                ->groupBy('status')
+                ->pluck('aggregate', 'status');
+
+            return [
+                'total_assets' => (int) $counts->sum(),
+                'borrowed_assets' => (int) ($counts['Dipinjam'] ?? 0),
+                'available_assets' => (int) ($counts['Tersedia'] ?? 0),
+                'maintenance_assets' => (int) ($counts['Maintenance'] ?? 0),
+            ];
+        });
         $recentAssets = $assetVisibility
             ? AssetSensitiveData::maskCollection((clone $assets)->with(['batch.assetType', 'location_ref'])->latest()->take(5)->get(), $user)
             : collect();
@@ -61,14 +70,22 @@ class DashboardController extends Controller
         $assetVisibility = $this->assetVisibility($user);
         $assets = $this->assetQuery($user, $assetVisibility);
         $privileged = in_array($user->level, config('permissions.abilities.assets.manageAll', []), true);
-        $data = [
-            'total_assets' => (clone $assets)->count(),
-            'borrowed_assets' => (clone $assets)->where('status', 'Dipinjam')->count(),
-            'available_assets' => (clone $assets)->where('status', 'Tersedia')->count(),
-            'maintenance_assets' => (clone $assets)->where('status', 'Maintenance')->count(),
-            'total_users' => $privileged ? User::count() : null,
-            'total_batches' => $privileged ? AssetBatch::count() : null,
-        ];
+        $apiCacheKey = sprintf('sinadas:dash:api:v%d:u%d:%s:%d', (int) Cache::get('sinadas:dash:version', 1), $user->id, $user->level, (int) ($user->unit_id ?? 0));
+        $data = Cache::remember($apiCacheKey, 60, function () use ($assets, $privileged) {
+            $counts = (clone $assets)
+                ->selectRaw('status, COUNT(*) as aggregate')
+                ->groupBy('status')
+                ->pluck('aggregate', 'status');
+
+            return [
+                'total_assets' => (int) $counts->sum(),
+                'borrowed_assets' => (int) ($counts['Dipinjam'] ?? 0),
+                'available_assets' => (int) ($counts['Tersedia'] ?? 0),
+                'maintenance_assets' => (int) ($counts['Maintenance'] ?? 0),
+                'total_users' => $privileged ? User::count() : null,
+                'total_batches' => $privileged ? AssetBatch::count() : null,
+            ];
+        });
 
         if (in_array($user->level, ['Admin', 'Sarpras', 'Rektor', 'Keuangan'], true)) {
             $data['total_asset_value'] = $this->calculateTotalAssetValue();

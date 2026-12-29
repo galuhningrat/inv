@@ -80,6 +80,24 @@ class AppServiceProvider extends ServiceProvider
             in_array($user->level, config('permissions.gates.manageAssetBatches', []), true)
         );
 
+        $bumpDashCache = static function (): void {
+            $next = ((int) \Illuminate\Support\Facades\Cache::get('sinadas:dash:version', 1)) + 1;
+            \Illuminate\Support\Facades\Cache::forever('sinadas:dash:version', $next);
+        };
+
+        foreach ([
+            \App\Models\Asset::class,
+            \App\Models\AssetBatch::class,
+            \App\Models\Borrowing::class,
+            \App\Models\Maintenance::class,
+            \App\Models\AssetRequest::class,
+            \App\Models\IntangibleAsset::class,
+            \App\Models\User::class,
+        ] as $watchedModel) {
+            $watchedModel::saved($bumpDashCache);
+            $watchedModel::deleted($bumpDashCache);
+        }
+
         Gate::define('filter-report-units', fn ($user): bool =>
             in_array($user->level, config('permissions.gates.filterReportUnits', []), true)
         );

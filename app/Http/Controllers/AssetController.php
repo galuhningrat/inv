@@ -30,6 +30,8 @@ class AssetController extends Controller
         $hasUnit = $user && ! empty($user->unit_id);
         $isCrossUnitDirectory = ! $isGlobalRole && $hasUnit && $request->input('scope') === 'all';
         $lockedUnitId = (! $isGlobalRole && $hasUnit && ! $isCrossUnitDirectory) ? (int) $user->unit_id : null;
+        \Illuminate\Support\Facades\View::share('lockedUnitId', $lockedUnitId);
+        \Illuminate\Support\Facades\View::share('isCrossUnitDirectory', $isCrossUnitDirectory);
         $assetTypes = AssetType::getOrdered();
         $units = Unit::whereNotNull('category')->orderBy('type')->orderBy('name')->get();
 

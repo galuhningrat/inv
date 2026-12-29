@@ -191,11 +191,15 @@
             gap: 0.55rem !important;
         }
         .data-table-container .table-header .search-box {
-            flex: 1 1 200px !important;
-            min-width: 180px !important;
-            max-width: 260px !important;
+            flex: 1 1 180px !important;
+            min-width: 165px !important;
+            max-width: 230px !important;
         }
+        .data-table-container .table-header .sinadas-select-wrap,
         .data-table-container .table-header select.form-control {
+            width: auto !important;
+            flex: 0 1 175px !important;
+            min-width: 145px !important;
             max-width: 195px !important;
         }
         .data-table-container .table-header > div:last-child > a.btn:first-of-type {

@@ -252,25 +252,27 @@
             border-color: #334155;
         }
         .ag-table tbody td {
-            border: none;
-            padding: 0;
+            border: none !important;
+            padding: 0 !important;
+            white-space: normal !important;
+            overflow-wrap: break-word !important;
+            word-break: normal !important;
+            max-width: 100% !important;
         }
-        .ag-table tbody td:nth-child(1) {
+        .ag-table tbody td:first-child {
             font-size: 0.9rem;
             font-weight: 800;
             flex: 1 1 auto;
         }
-        .ag-table tbody td:nth-child(2) {
+        .ag-table tbody td:nth-child(2):not(:last-child) {
             flex: 0 0 auto;
         }
-        .ag-table tbody td:nth-child(3) {
+        .ag-table tbody td:last-child {
             flex: 1 1 100%;
             width: 100%;
             font-size: 0.82rem;
             color: var(--text-secondary);
             line-height: 1.55;
-            overflow-wrap: break-word;
-            word-break: normal;
         }
     }
 </style>

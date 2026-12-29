@@ -6,6 +6,8 @@
 @section('content')
 <style>
     .view-toggle-wrapper {
+        position: relative;
+        z-index: 1;
         padding: 1rem 1.5rem 0.75rem;
         margin: 0;
         display: flex;
@@ -13,10 +15,16 @@
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 0.75rem;
+        background: var(--card-bg, #ffffff);
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+    body.dark-mode .view-toggle-wrapper {
+        background: #1e293b;
+        border-bottom-color: #334155;
     }
     .view-toggle {
         display: inline-grid;
-        grid-template-columns: repeat(3, minmax(145px, auto));
+        grid-template-columns: repeat(3, minmax(148px, auto));
         background: var(--light-bg, #f1f5f9);
         border: 1px solid var(--border-color, #cbd5e1);
         border-radius: 13px;
@@ -49,7 +57,7 @@
         color: currentColor;
     }
     .view-toggle-btn .view-toggle-label {
-        display: inline-block;
+        display: inline-block !important;
         font-weight: 700;
         letter-spacing: -0.01em;
     }
@@ -60,7 +68,7 @@
     .view-toggle-btn.active {
         background: #ffffff;
         color: #2563eb;
-        border-color: rgba(37, 99, 235, 0.22);
+        border-color: rgba(37, 99, 235, 0.25);
         box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
     }
     .view-toggle-btn.active .view-toggle-label {
@@ -92,9 +100,29 @@
         color: #60a5fa;
     }
 
-    @media screen and (max-width: 640px) {
+    /* Pastikan filter dropdown di mobile tidak pernah bertumpuk dengan elemen di belakangnya */
+    .data-table-container .table-header {
+        position: relative;
+        z-index: 2;
+        background: var(--card-bg, #ffffff);
+    }
+    body.dark-mode .data-table-container .table-header {
+        background: #1e293b;
+    }
+    .data-table-container .sinadas-select-wrap {
+        position: relative;
+        z-index: 1;
+        margin: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .data-table-container .sinadas-select-wrap.is-open {
+        z-index: 10050 !important;
+    }
+
+    @media screen and (max-width: 768px) {
         .view-toggle-wrapper {
-            padding: 0.85rem 1rem 0.5rem;
+            padding: 0.85rem 1rem 0.75rem;
         }
         .view-toggle-hint {
             display: none;
@@ -107,7 +135,7 @@
         }
         .view-toggle-btn {
             flex-direction: column;
-            gap: 0.24rem;
+            gap: 0.25rem;
             min-height: 54px;
             padding: 0.45rem 0.3rem;
             font-size: 0.73rem;
@@ -120,6 +148,7 @@
             font-size: 0.72rem;
         }
     }
+
     #bulkActionsBar,
     .bulk-actions-bar,
     .bulk-actions {
@@ -183,8 +212,8 @@
 <div class="bulk-action-bar" id="bulkActionBar">
     <p><span id="selectedCount">0</span> aset terpilih</p>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-        <button class="btn btn-secondary" onclick="exportSelected('pdf')">📄 Export PDF</button>
-        <button class="btn btn-success" onclick="exportSelected('excel')">📊 Export Excel</button>
+        <button class="btn btn-secondary" onclick="exportSelected('pdf')">Export PDF</button>
+        <button class="btn btn-success" onclick="exportSelected('excel')">Export Excel</button>
         <button class="btn" onclick="toggleBulkMode()">Batal</button>
         <button class="btn btn-danger" onclick="bulkDelete()">Hapus Terpilih</button>
     </div>
@@ -193,27 +222,34 @@
 
 <div class="data-table-container">
     <div class="view-toggle-wrapper">
-        <div class="view-toggle">
-            <a href="{{ route('assets-inv.index') }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua">
-                <span class="view-toggle-icon">📋</span>
+        <div class="view-toggle" role="tablist" aria-label="Pilih Kategori Inventaris Aset">
+            <a href="{{ route('assets-inv.index') }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
+                <span class="view-toggle-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                </span>
                 <span class="view-toggle-label">Semua Aset</span>
             </a>
-            <a href="{{ route('assets-inv.index', ['view' => 'fisik']) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik">
-                <span class="view-toggle-icon">📦</span>
+            <a href="{{ route('assets-inv.index', ['view' => 'fisik']) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik" role="tab" aria-selected="{{ $view === 'fisik' ? 'true' : 'false' }}">
+                <span class="view-toggle-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                </span>
                 <span class="view-toggle-label">Aset Fisik</span>
             </a>
-            <a href="{{ route('assets-inv.index', ['view' => 'non-fisik']) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik">
-                <span class="view-toggle-icon">💾</span>
+            <a href="{{ route('assets-inv.index', ['view' => 'non-fisik']) }}" class="view-toggle-btn {{ $view === 'non-fisik' ? 'active' : '' }}" data-view="non-fisik" role="tab" aria-selected="{{ $view === 'non-fisik' ? 'true' : 'false' }}">
+                <span class="view-toggle-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </span>
                 <span class="view-toggle-label">Aset Non-Fisik</span>
             </a>
         </div>
+        <span class="view-toggle-hint">Pilih tampilan daftar aset yang ingin dikelola</span>
     </div>
 
     <div class="table-header">
         <h3 class="table-title">Manajemen Data Aset</h3>
         <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
             @if ($view !== 'non-fisik')<div class="search-box">
-                <span class="search-icon">🔍</span>
+                <span class="search-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
                 <input type="text" class="search-input" id="assetSearch" placeholder="Cari aset..." value="{{ request('search') }}">
             </div>
             <select class="form-control" id="filterUnit" style="width: auto; min-width: 180px;">
@@ -242,9 +278,7 @@
             </select>
 
             @endif
-            <a href="{{ route('guides.index') }}" class="btn btn-secondary" style="background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb;">
-                📖 Panduan
-            </a>
+            <a href="{{ route('guides.index') }}" class="btn btn-secondary">Panduan Alur</a>
 
             @if ($view === 'non-fisik')
                 @can('create', App\Models\IntangibleAsset::class)

@@ -95,7 +95,7 @@
                 </div>
                 <div class="form-group">
                     <label for="asset_type_id">Subkategori / Jenis Aset <span style="color: red;">*</span></label>
-                    <select id="asset_type_id" name="asset_type_id" class="form-control @error('asset_type_id') error @enderror" required onchange="handleCategoryChange()" disabled>
+                    <select id="asset_type_id" name="asset_type_id" class="form-control @error('asset_type_id') error @enderror" required onchange="handleCategoryChange()">
                         <option value="">-- Pilih Kategori Utama dulu --</option>
                     </select>
                     @error('asset_type_id')
@@ -967,28 +967,30 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
     });
 </script>
 
-<script id="categoriesData" type="application/json">
-    @json($categories)
-</script>
 <script>
-    const allCategories = JSON.parse(document.getElementById('categoriesData').textContent);
-    const selectedTypeId = "{{ old('asset_type_id') }}";
+    window.allCategories = @json($categories);
+    const selectedTypeId = @json(old('asset_type_id'));
 
-    function updateAssetTypes() {
-        const catId = document.getElementById('asset_category_id')?.value;
+    window.updateAssetTypes = function() {
+        const catSelect = document.getElementById('asset_category_id');
         const typeSelect = document.getElementById('asset_type_id');
-        if (!typeSelect) return;
+        if (!catSelect || !typeSelect) return;
 
+        const catId = String(catSelect.value || '').trim();
         typeSelect.innerHTML = '<option value="">Pilih Subkategori</option>';
 
         if (!catId) {
             typeSelect.disabled = true;
             typeSelect.innerHTML = '<option value="">-- Pilih Kategori Utama dulu --</option>';
+            if (typeof handleCategoryChange === 'function') handleCategoryChange();
             return;
         }
 
-        const category = (Array.isArray(allCategories) ? allCategories : Object.values(allCategories || {}))
-            .find(c => String(c.id) === String(catId));
+        const catArray = Array.isArray(window.allCategories)
+            ? window.allCategories
+            : Object.values(window.allCategories || {});
+        const category = catArray.find(c => String(c.id) === catId);
+
         const rawTypes = category ? (category.types ?? category.asset_types ?? []) : [];
         const typeList = Array.isArray(rawTypes) ? rawTypes : Object.values(rawTypes || {});
 
@@ -1008,24 +1010,40 @@ document.addEventListener('DOMContentLoaded', () => initWaAutoGrow());
         if (typeof handleCategoryChange === 'function') {
             handleCategoryChange();
         }
-    }
+    };
 
     const syncCategoryDropdownState = () => {
         const catSelect = document.getElementById('asset_category_id');
         if (!catSelect) return;
-        if (selectedTypeId) {
-            const typeObj = allCategories.flatMap(c => c.types || c.asset_types || []).find(t => t.id == selectedTypeId);
+
+        if (!catSelect.dataset.subcatBound) {
+            catSelect.dataset.subcatBound = '1';
+            catSelect.addEventListener('change', window.updateAssetTypes);
+            catSelect.addEventListener('input', window.updateAssetTypes);
+        }
+
+        if (selectedTypeId && !catSelect.value) {
+            const catArray = Array.isArray(window.allCategories)
+                ? window.allCategories
+                : Object.values(window.allCategories || {});
+            const allTypes = catArray.flatMap(c => {
+                const rt = c.types ?? c.asset_types ?? [];
+                return Array.isArray(rt) ? rt : Object.values(rt || {});
+            });
+            const typeObj = allTypes.find(t => String(t.id) === String(selectedTypeId));
             if (typeObj) {
                 catSelect.value = typeObj.asset_category_id;
             }
         }
-        if (catSelect.value) {
-            updateAssetTypes();
-        }
+
+        window.updateAssetTypes();
     };
 
     syncCategoryDropdownState();
-    document.addEventListener('DOMContentLoaded', () => { syncCategoryDropdownState(); setTimeout(syncCategoryDropdownState, 80); });
+    document.addEventListener('DOMContentLoaded', () => {
+        syncCategoryDropdownState();
+        setTimeout(syncCategoryDropdownState, 100);
+    });
     window.addEventListener('pageshow', syncCategoryDropdownState);
 
     document.addEventListener('DOMContentLoaded', () => {

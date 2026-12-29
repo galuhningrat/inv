@@ -287,7 +287,7 @@
         </div>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <a href="{{ route('assets-inv.index') }}" class="btn btn-secondary" style="background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);">&larr; Kembali ke Manajemen Aset</a>
-            <a href="{{ route('guides.flowchart') }}" class="btn btn-primary" style="background: #ffffff; color: #1e3a8a; font-weight: 700;">Lihat Flowchart Sistem &rarr;</a>
+            <a id="agFlowchartLink" href="{{ route('guides.flowchart', ['tab' => request('tab') === 'non-fisik' ? 'intangible' : 'lifecycle']) }}" class="btn btn-primary" style="background: #ffffff; color: #1e3a8a; font-weight: 700;">{{ request('tab') === 'non-fisik' ? 'Lihat Flowchart Aset Non-Fisik' : 'Lihat Flowchart Aset & QR' }} &rarr;</a>
         </div>
     </div>
 

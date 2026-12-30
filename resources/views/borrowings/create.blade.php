@@ -1822,6 +1822,12 @@
         background: rgba(245, 158, 11, 0.28) !important;
         color: #fcd34d !important;
     }
+
+    #brwRoomSection .ss-wrapper,
+    #brwRoomSection .ss-trigger {
+        pointer-events: auto !important;
+        opacity: 1 !important;
+    }
 </style>
             <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
                 <div class="form-row">
@@ -2823,8 +2829,8 @@ window.switchBorrowingCategory = function (cat) {
 
     if (roomSec) roomSec.style.display = cat === 'ruangan' ? 'block' : 'none';
     if (ownerRoomSel) {
-        ownerRoomSel.disabled = (cat !== 'ruangan');
-        if (cat === 'ruangan') ownerRoomSel.removeAttribute('disabled');
+        ownerRoomSel.disabled = false;
+        ownerRoomSel.removeAttribute('disabled');
         const unitWrap = ownerRoomSel.nextElementSibling;
         if (unitWrap && unitWrap.classList.contains('ss-wrapper')) {
             unitWrap.classList.toggle('is-disabled', ownerRoomSel.disabled);
@@ -2893,8 +2899,8 @@ window.switchBorrowingCategory = function (cat) {
     }
     if (srvSec) srvSec.style.display = cat === 'jasa' ? 'block' : 'none';
     if (roomInp) roomInp.required = cat === 'ruangan';
-    if (ownerRoomSel) ownerRoomSel.disabled = (cat !== 'ruangan');
-        if (cat === 'ruangan') ownerRoomSel.removeAttribute('disabled');
+    if (ownerRoomSel) ownerRoomSel.disabled = false;
+        ownerRoomSel.removeAttribute('disabled');
     if (ownerSrvSel) ownerSrvSel.disabled = cat !== 'jasa';
 
     if (assetsWrap) {

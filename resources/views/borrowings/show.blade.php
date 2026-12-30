@@ -811,7 +811,7 @@
         {{-- Timeline Histori --}}
         <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
-            @forelse ($borrowing->events as $ev)
+            @forelse ($borrowing->events->reject(fn ($e) => $e->event_type === 'DOCUMENT_GENERATED' || in_array(strtolower(trim((string) $e->notes)), ['form', 'handover', 'return'], true)) as $ev)
                 @php
                     $isDone = in_array($ev->to_status, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
                     $isRejected = in_array($ev->to_status, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
@@ -842,9 +842,11 @@
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
                         <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
                             {{ $titleLabel }}
-                            <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
-                                {{ $ev->to_status }}
-                            </span>
+                            @if ($ev->to_status)
+                                <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                    {{ $ev->to_status }}
+                                </span>
+                            @endif
                         </div>
                         <div style="font-size: 0.75rem; color: var(--text-secondary);">
                             {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
@@ -861,8 +863,9 @@
                     @endif
                 </div>
             @empty
-                <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
+                <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada histori peminjaman.</div>
             @endforelse
         </div>
+    </div>
 </div>
 @endsection

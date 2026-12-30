@@ -406,32 +406,6 @@
                 && $borrowing->items->every(fn ($it) => ($it->item_kind ?? 'barang') === 'ruangan');
         @endphp
 
-                @php
-            $orgUnit = trim((string) ($borrowing->requester_unit_snapshot ?? ''));
-            $orgForm = trim((string) ($borrowing->organization_name ?? ''));
-            if ($orgForm !== '' && ($orgUnit === '' || stripos($orgForm, $orgUnit) !== false)) {
-                $orgDisplay = $orgForm;
-            } elseif ($orgUnit !== '' && ($orgForm === '' || stripos($orgUnit, $orgForm) !== false)) {
-                $orgDisplay = $orgUnit;
-            } elseif ($orgForm !== '' && $orgUnit !== '') {
-                $orgDisplay = $orgForm . ' (' . $orgUnit . ')';
-            } else {
-                $orgDisplay = '-';
-            }
-
-            $sameDayPeriod = $borrowing->borrow_date && $borrowing->return_date && $borrowing->borrow_date->equalTo($borrowing->return_date);
-            $periodDisplay = $sameDayPeriod
-                ? $borrowing->borrow_date->format('d/m/Y')
-                : ($borrowing->borrow_date->format('d/m/Y') . ' - ' . $borrowing->return_date->format('d/m/Y'));
-            if ($borrowing->start_time || $borrowing->end_time) {
-                $periodDisplay .= ' (' . ($borrowing->start_time ?: '08:00') . ' - ' . ($borrowing->end_time ?: '12:00') . ' WIB)';
-            }
-
-            $contactDisplay = collect([$borrowing->borrower_phone, $borrowing->borrower_email])->filter()->implode(' | ') ?: '-';
-            $isRoomOnlyBorrowing = $borrowing->borrowing_category === 'ruangan'
-                && $borrowing->items->every(fn ($it) => ($it->item_kind ?? 'barang') === 'ruangan');
-        @endphp
-
         <div class="brw-meta-grid">
             <div class="brw-meta-card">
                 <div class="brw-meta-label">Peminjam</div>
@@ -835,7 +809,7 @@
         @endcan
 
         {{-- Timeline Histori --}}
-        <h4 class="brw-section-title">Histori Peminjaman</h4>
+                <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
             @forelse ($borrowing->events as $ev)
                 @php
@@ -864,34 +838,44 @@
                     }
                 @endphp
                 <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
-                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
-                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">
-                            {{ $titleLabel }}
-                            <span style="margin-left: 0.35rem; font-size: 0.74rem; font-weight: 600; padding: 0.12rem 0.45rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);"></span>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.35rem;">
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+                            <strong style="font-size: 0.84rem; color: var(--text-primary);">{{ $titleLabel }}</strong>
+                            <span style="font-size: 0.7rem; font-weight: 700; padding: 0.14rem 0.48rem; border-radius: 999px; background: {{ $dotColor }}18; color: {{ $dotColor }}; border: 1px solid {{ $dotColor }}44;">
                                 {{ $ev->to_status }}
                             </span>
                         </div>
-                        <div style="font-size: 0.76rem; color: var(--text-secondary);">
+                        <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">
                             {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
-                        </div>
+                        </span>
                     </div>
                     @if ($ev->notes || $ev->actor)
-                        <div style="margin-top: 0.3rem; font-size: 0.82rem; color: var(--text-secondary);">
+                        <div style="margin-top: 0.3rem; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;">
                             @if ($ev->notes)
                                 {{ $ev->notes }}
                             @elseif ($ev->actor)
-                                Diproses oleh {{ $ev->actor->name }}
+                                Diproses oleh <strong>{{ $ev->actor->name }}</strong>
                             @endif
                         </div>
                     @endif
                 </div>
             @empty
-                <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
+                <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
             @endforelse
         </div>
+        @endif
+                    </div>
+                    <span style="color: var(--text-secondary); font-size: 0.78rem;">{{ $event->created_at?->format('d/m/Y H:i') ?? '-' }}</span>
+                </div>
+                @if($event->notes)
+                <div style="color: var(--text-secondary);">{{ $event->notes }}</div>
+                @endif
+            </li>
+            @empty
+            <li class="brw-timeline-item" style="color: var(--text-secondary);">Belum ada histori peminjaman.</li>
+            @endforelse
+        </ul>
+    </div>
 </div>
-@endif
-@endif
-@endif
 @endsection

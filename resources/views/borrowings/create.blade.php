@@ -935,6 +935,183 @@
     .lab-pc-slot:last-child .lab-empty-cell { border-right: none; }
     html.dark-mode .lab-empty-cell,
     body.dark-mode .lab-empty-cell { border-right-color: #60a5fa; }
+
+    .e04-sign-open-col {
+        display: grid;
+        grid-template-rows: minmax(2.2em, auto) 50px minmax(2.2em, auto) auto;
+        align-items: center;
+        justify-items: center;
+    }
+    @media screen and (max-width: 680px) {
+        .e04-sheet {
+            padding: 0.7rem 0.65rem !important;
+            border-radius: 10px !important;
+        }
+        .e04-kop-logo {
+            width: 20% !important;
+            padding: 0.2rem !important;
+        }
+        .e04-kop-logo img {
+            height: 46px !important;
+            width: auto !important;
+            max-width: 100% !important;
+        }
+        .e04-kop-title {
+            font-size: 0.74rem !important;
+            line-height: 1.25 !important;
+            padding: 0.3rem 0.35rem !important;
+        }
+        .e04-kop-subtitle {
+            font-size: 0.68rem !important;
+            margin-top: 0.1rem !important;
+        }
+        .e04-kop-meta {
+            font-size: 0.66rem !important;
+            padding: 0.2rem 0.25rem !important;
+            white-space: nowrap !important;
+        }
+        .e04-sec-title {
+            font-size: 0.8rem !important;
+            margin: 0.75rem 0 0.3rem !important;
+        }
+        .e04-table td {
+            padding: 0.25rem 0.4rem !important;
+            font-size: 0.8rem !important;
+        }
+        .e04-table td.e04-lbl {
+            width: 33% !important;
+            font-size: 0.76rem !important;
+        }
+        .e04-table td.e04-sep {
+            width: 3% !important;
+            padding: 0.2rem 0.1rem !important;
+        }
+        .e04-table td.e04-val {
+            width: 64% !important;
+        }
+        .e04-table .form-control,
+        .e04-table textarea.wa-autogrow {
+            height: auto !important;
+            min-height: 28px !important;
+            font-size: 0.82rem !important;
+            padding: 0.18rem 0.28rem !important;
+        }
+        .e04-strike-hint {
+            display: block !important;
+            margin-left: 0 !important;
+            margin-top: 0.15rem !important;
+            font-size: 0.68rem !important;
+        }
+        /* Denah 20 PC Muat Utuh 1 Layar Ponsel (Kiri + Lorong + Kanan tanpa terpotong) */
+        .lab-map-wrap {
+            padding: 0.65rem 0.55rem !important;
+        }
+        .lab-map-topbar {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.45rem !important;
+        }
+        .lab-map-topbar > div:last-child {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.35rem !important;
+        }
+        .lab-map-topbar > div:last-child input,
+        .lab-map-topbar > div:last-child select {
+            width: 100% !important;
+        }
+        .lab-map-topbar > div:last-child button {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+        }
+        .lab-map-legend {
+            gap: 0.45rem 0.65rem !important;
+            font-size: 0.68rem !important;
+        }
+        .lab-blueprint-title {
+            font-size: 0.8rem !important;
+        }
+        .lab-room-wall {
+            min-width: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 5px !important;
+        }
+        .lab-room-interior {
+            padding: 0 0.45rem 0.65rem !important;
+        }
+        .lab-whiteboard-bar {
+            width: 54% !important;
+            font-size: 0.64rem !important;
+            padding: 0.14rem 0.3rem !important;
+        }
+        .lab-front-area {
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.65rem !important;
+        }
+        .lab-lecturer-unit {
+            margin-left: 0.15rem !important;
+        }
+        .lab-lecturer-desk {
+            width: 68px !important;
+            height: 26px !important;
+            font-size: 0.56rem !important;
+        }
+        .lab-door-wrap {
+            margin-right: -0.45rem !important;
+            gap: 0.2rem !important;
+        }
+        .lab-door-label {
+            font-size: 0.6rem !important;
+        }
+        .lab-door-swing {
+            width: 24px !important;
+            height: 24px !important;
+        }
+        .lab-grid-row {
+            gap: 0.65rem !important;
+            margin-bottom: 0.55rem !important;
+        }
+        .lab-pc-btn {
+            width: 44px !important;
+            padding: 0.22rem 0.1rem 0.2rem !important;
+        }
+        .lab-pc-btn svg {
+            width: 16px !important;
+            height: 14px !important;
+        }
+        .lab-pc-num {
+            font-size: 0.6rem !important;
+            margin-top: 0.1rem !important;
+        }
+        .lab-pc-sub {
+            font-size: 0.5rem !important;
+        }
+        .lab-chair-glyph {
+            width: 16px !important;
+            height: 10px !important;
+            margin-top: 2px !important;
+        }
+        .lab-empty-cell {
+            width: 44px !important;
+            height: 28px !important;
+        }
+        /* Bagian E Tanda Tangan Sejajar di Mobile */
+        .e04-sign-open-grid {
+            gap: 0.25rem !important;
+            font-size: 0.7rem !important;
+        }
+        .e04-sign-open-space {
+            height: 40px !important;
+        }
+        .e04-sign-open-space img {
+            max-height: 36px !important;
+            max-width: 85px !important;
+        }
+        .e04-footnote {
+            font-size: 0.72rem !important;
+        }
+    }
 </style>
 
 @php

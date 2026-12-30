@@ -1460,6 +1460,25 @@
             padding: 0 0.25rem !important;
         }
     }
+
+    @media screen and (max-width: 680px) {
+        .lab-map-legend {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            column-gap: 0.85rem !important;
+            row-gap: 0.32rem !important;
+            padding: 0 0.35rem !important;
+            font-size: 0.68rem !important;
+        }
+        .lab-map-legend span {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.3rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+    }
 </style>
 
 @php
@@ -2248,6 +2267,7 @@ window.toggleE04OfficialSheet = function (cat) {
 
     if (cat !== 'ruangan') {
         unifiedCard.style.display = '';
+        if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(false);
         e04Sheet.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
@@ -2260,6 +2280,7 @@ window.toggleE04OfficialSheet = function (cat) {
 
     // Mode Ruangan aktif: sembunyikan kartu standar #brwUnifiedApplicantCard
     unifiedCard.style.display = 'none';
+    if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(true);
     const hasUnitChosen = Boolean(String(unitSel?.value || '').trim());
     const isKomputer = window.isLabKomputerRoomSelected();
 
@@ -2353,6 +2374,13 @@ window._labAvailabilityState = {
 };
 window.updateLabPcCounters = function () {
     const target = Math.min(20, Math.max(1, parseInt(document.getElementById('e04ParticipantInput')?.value || '1', 10) || 1));
+    if (window._labSelectedPcs.length > target) {
+        window._labSelectedPcs = window._labSelectedPcs.slice(0, target);
+        if (typeof window.renderLabPcGrid === 'function') {
+            window.renderLabPcGrid();
+            return;
+        }
+    }
     const selEl = document.getElementById('labSelectedCounter');
     const tgtEl = document.getElementById('labTargetCounter');
     if (selEl) selEl.textContent = String(window._labSelectedPcs.length);
@@ -2443,10 +2471,7 @@ window.toggleLabPcSeat = function (pcNum) {
 window.autoSelectLabCluster = function () {
     if (window._labAvailabilityState.gender_blocked) return;
     const needed = Math.min(20, Math.max(1, parseInt(document.getElementById('e04ParticipantInput')?.value || '1', 10) || 1));
-    const clusters = [
-        [4, 3], [2, 1], [5, 6], [7, 8],
-        [14, 13, 12], [11, 10, 9], [15, 16, 17], [18, 19, 20]
-    ];
+    const clusters = [[4, 3], [2, 1], [5, 6], [7, 8], [14, 13, 12], [11, 10, 9], [15, 16, 17], [18, 19, 20]];
     const isFree = (pc) => !window._labAvailabilityState.maintenance_pcs.includes(pc)
         && !(window._labAvailabilityState.occupied_pcs && window._labAvailabilityState.occupied_pcs[pc]);
     const freeClusters = clusters.map(c => c.filter(isFree)).filter(c => c.length > 0);
@@ -2489,6 +2514,56 @@ window.refreshLabPcAvailability = async function () {
             window.renderLabPcGrid();
         }
     } catch (e) {}
+};
+
+window.syncE04ToMainForm = function () {
+    const mapPairs = [
+        ['e04NameInput', '[name="borrower_name"]'],
+        ['e04IdentifierInput', '[name="borrower_identifier"]'],
+        ['e04OrgInput', '[name="organization_name"]'],
+        ['e04PhoneInput', '[name="borrower_phone"]'],
+        ['e04EmailInput', '[name="borrower_email"]'],
+        ['e04StartTimeInput', '[name="start_time"]'],
+        ['e04EndTimeInput', '[name="end_time"]'],
+        ['e04ParticipantInput', '[name="participant_count"]'],
+        ['e04DevicesInput', '[name="required_devices"]'],
+        ['e04SupervisorInput', '[name="supervisor_lecturer"]'],
+        ['e04PurposeInput', '[name="purpose"]'],
+    ];
+    mapPairs.forEach(([srcId, targetSel]) => {
+        const src = document.getElementById(srcId);
+        const dst = document.querySelector(targetSel);
+        if (src && dst) {
+            dst.value = src.value;
+        }
+    });
+
+    const signName = document.getElementById('e04SignBorrowerName');
+    const nameVal = document.getElementById('e04NameInput')?.value?.trim();
+    if (signName && nameVal) {
+        signName.textContent = nameVal;
+    }
+
+    const rombelHidden = document.getElementById('brwRombelCodeInput');
+    const rombelVis = document.getElementById('brwRombelVisibleInput');
+    if (rombelHidden && rombelVis) {
+        rombelHidden.value = rombelVis.value.trim();
+    }
+};
+
+window.syncHiddenCardRequiredState = function (isHidden) {
+    const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
+    if (!unifiedCard) return;
+    unifiedCard.querySelectorAll('input, select, textarea').forEach(el => {
+        if (isHidden) {
+            if (el.hasAttribute('required')) {
+                el.dataset.wasRequired = '1';
+                el.removeAttribute('required');
+            }
+        } else if (el.dataset.wasRequired === '1') {
+            el.setAttribute('required', 'required');
+        }
+    });
 };
 
 window.switchBorrowingCategory = function (cat) {

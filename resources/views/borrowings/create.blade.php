@@ -918,7 +918,7 @@
                         <table class="e04-kop-table">
                 <tr>
                     <td class="e04-kop-logo" style="width: 22%; overflow: hidden; padding: 0.25rem;">
-                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="height: 74px; width: auto; transform: scale(1.42); transform-origin: center;">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="height: 62px; width: auto; transform: scale(1.22); transform-origin: center;">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>

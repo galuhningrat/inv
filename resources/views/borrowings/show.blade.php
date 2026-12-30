@@ -811,64 +811,59 @@
         {{-- Timeline Histori --}}
         <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
-            @php
-                $filteredHistoryEvents = $borrowing->events->reject(function ($e) {
-                    $noteLow = strtolower(trim((string) $e->notes));
-                    return $e->event_type === 'DOCUMENT_GENERATED' || in_array($noteLow, ['form', 'handover', 'return'], true);
-                });
-            @endphp
-            @if ($filteredHistoryEvents->isNotEmpty())
-                @foreach ($filteredHistoryEvents as $ev)
-                @php
-                    $isDone = in_array($ev->to_status, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
-                    $isRejected = in_array($ev->to_status, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
-                    $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
-                    $evType = (string) ($ev->event_type ?? '');
-                    if ($evType === 'SUBMITTED' || $evType === 'CREATED') {
-                        $titleLabel = 'Pengajuan Peminjaman Dibuat';
-                    } elseif ($evType === 'ASLAB_VERIFIED') {
-                        $titleLabel = 'Diverifikasi Asisten Laboratorium';
-                    } elseif ($evType === 'KALAB_CLEARED') {
-                        $titleLabel = 'Disahkan Kepala Laboratorium';
-                    } elseif ($evType === 'LAB_APPROVED') {
-                        $titleLabel = 'Permohonan Resmi Disetujui';
-                    } elseif ($evType === 'REJECTED') {
-                        $titleLabel = 'Permohonan Ditolak';
-                    } elseif ($evType === 'HANDED_OVER') {
-                        $titleLabel = 'Serah Terima Aset / Ruangan';
-                    } elseif ($evType === 'RETURNED') {
-                        $titleLabel = 'Pengembalian Selesai';
-                    } else {
-                        $titleLabel = $ev->from_status
-                            ? ('Perubahan Status: ' . $ev->from_status . ' ke ' . $ev->to_status)
-                            : ('Status Awal: ' . $ev->to_status);
-                    }
-                @endphp
-                <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
-                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
-                        <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
-                            {{ $titleLabel }}
-                            @if ($ev->to_status)
-                                <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
-                                    {{ $ev->to_status }}
-                                </span>
-                            @endif
+            @if ($borrowing->events->count() > 0)
+                @foreach ($borrowing->events as $ev)
+                    @continue($ev->event_type === 'DOCUMENT_GENERATED')
+                    @php
+                        $isDone = in_array($ev->to_status, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
+                        $isRejected = in_array($ev->to_status, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
+                        $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
+                        $evType = (string) ($ev->event_type ?? '');
+                        if ($evType === 'SUBMITTED' || $evType === 'CREATED') {
+                            $titleLabel = 'Pengajuan Peminjaman Dibuat';
+                        } elseif ($evType === 'ASLAB_VERIFIED') {
+                            $titleLabel = 'Diverifikasi Asisten Laboratorium';
+                        } elseif ($evType === 'KALAB_CLEARED') {
+                            $titleLabel = 'Disahkan Kepala Laboratorium';
+                        } elseif ($evType === 'LAB_APPROVED') {
+                            $titleLabel = 'Permohonan Resmi Disetujui';
+                        } elseif ($evType === 'REJECTED') {
+                            $titleLabel = 'Permohonan Ditolak';
+                        } elseif ($evType === 'HANDED_OVER') {
+                            $titleLabel = 'Serah Terima Aset / Ruangan';
+                        } elseif ($evType === 'RETURNED') {
+                            $titleLabel = 'Pengembalian Selesai';
+                        } else {
+                            $titleLabel = $ev->from_status
+                                ? ('Perubahan Status: ' . $ev->from_status . ' ke ' . $ev->to_status)
+                                : ('Status Awal: ' . $ev->to_status);
+                        }
+                    @endphp
+                    <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
+                        <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
+                            <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
+                                {{ $titleLabel }}
+                                @if ($ev->to_status)
+                                    <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                        {{ $ev->to_status }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                                {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
+                            </div>
                         </div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">
-                            {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
-                        </div>
+                        @if ($ev->notes || $ev->actor)
+                            <div style="margin-top: 0.3rem; font-size: 0.8rem; color: var(--text-secondary);">
+                                @if ($ev->notes)
+                                    {{ $ev->notes }}
+                                @elseif ($ev->actor)
+                                    Diproses oleh {{ $ev->actor->name }}
+                                @endif
+                            </div>
+                        @endif
                     </div>
-                    @if ($ev->notes || $ev->actor)
-                        <div style="margin-top: 0.3rem; font-size: 0.8rem; color: var(--text-secondary);">
-                            @if ($ev->notes)
-                                {{ $ev->notes }}
-                            @elseif ($ev->actor)
-                                Diproses oleh {{ $ev->actor->name }}
-                            @endif
-                        </div>
-                    @endif
-                </div>
                 @endforeach
             @else
                 <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada histori peminjaman.</div>

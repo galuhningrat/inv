@@ -84,7 +84,7 @@
                         <th>Level</th>
                         <th>Unit</th>
                         <th>Status</th>
-                        <th style="width: 130px;">Aksi</th>
+                        <th style="width: 1%; white-space: nowrap;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -105,7 +105,7 @@
                                     {{ $user->status }}
                                 </span>
                             </td>
-                            <td>
+                            <td style="white-space: nowrap;">
                                 <div class="action-buttons usr-actions">
                                     @can('update', $user)
                                         <a href="{{ route('users.edit', $user) }}" class="btn btn-secondary">Edit</a>

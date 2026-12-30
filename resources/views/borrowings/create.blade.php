@@ -2176,7 +2176,7 @@
     <div class="lab-map-legend">
         <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
         <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
-        <span><i class="lab-dot" style="background:#94a3b8;"></i> Terpakai</span>
+        <span><i class="lab-dot" style="background:#fecaca;border:1.5px solid #dc2626;"></i> Terpakai</span>
         <span><i class="lab-dot" style="background:#f59e0b;"></i> Perbaikan</span>
     </div>
     <div class="lab-blueprint-title">Denah LABKOM &amp; Nomor PC 1–20</div>
@@ -3504,5 +3504,15 @@ document.addEventListener('change', (e) => {
         setTimeout(() => window.restoreE04ExtraDraft(), 180);
     });
 })();
+
+document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest('button[type="submit"]');
+    if (!btn) return;
+    const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+    if (activeCat === 'ruangan' && typeof window.isLabKomputerRoomSelected === 'function' && window.isLabKomputerRoomSelected()) {
+        if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+        if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
+    }
+}, true);
 </script>
 @endpush

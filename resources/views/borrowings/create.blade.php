@@ -956,7 +956,7 @@
                         <table class="e04-kop-table">
                 <tr>
                     <td class="e04-kop-logo" style="width: 22%; overflow: hidden; padding: 0.25rem;">
-                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="height: 62px; width: auto; transform: scale(1.22); transform-origin: center;">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="width: 74px; height: 74px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto;">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>
@@ -1314,17 +1314,19 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
         window.filterRoomsBySelectedUnit();
+        const initCat2 = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+        if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(initCat2);
     }
 });
 
 window.isLabKomputerRoomSelected = function () {
     const unitSel = document.getElementById('brwOwnerUnitSelect');
-    const roomSel = document.getElementById('brwRoomNameInput');
-    const unitVal = String(unitSel?.value || '').trim();
-    const unitText = (unitSel && unitSel.selectedIndex >= 0 ? unitSel.options[unitSel.selectedIndex].textContent : '').toLowerCase();
-    const roomText = (roomSel ? roomSel.value : '').toLowerCase();
-    if (!unitVal && !roomText) return false;
-    return unitText.includes('komputer') || roomText.includes('komputer');
+    if (!unitSel) return false;
+    const unitVal = String(unitSel.value || '').trim();
+    if (!unitVal) return false;
+    const selectedOpt = unitSel.options[unitSel.selectedIndex];
+    const unitText = (selectedOpt ? selectedOpt.textContent : '').toLowerCase();
+    return unitText.includes('komputer');
 };
 
 window.toggleE04OfficialSheet = function (cat) {
@@ -1517,6 +1519,8 @@ window.switchBorrowingCategory = function (cat) {
     }
     if (cat === 'ruangan' && typeof window.filterRoomsBySelectedUnit === 'function') {
         window.filterRoomsBySelectedUnit();
+        const initCat2 = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+        if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(initCat2);
     }
     if (srvSec) srvSec.style.display = cat === 'jasa' ? 'block' : 'none';
     if (roomInp) roomInp.required = cat === 'ruangan';

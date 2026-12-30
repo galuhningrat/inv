@@ -2,150 +2,118 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <title>Formulir Permohonan Penggunaan Ruangan Laboratorium - {{ $borrowing->borrowing_id }}</title>
-    <style>
-        @page { margin: 8mm 14mm 10mm; }
-        body { font-family: "Times New Roman", DejaVu Serif, serif; font-size: 10.5pt; line-height: 1.32; color: #000000; margin: 0; padding: 0; }
-        img.kop { display: block; width: 100%; height: auto; margin: -2mm 0 4mm 0; }
-        .doc-title { text-align: center; font-weight: bold; font-size: 12pt; text-transform: uppercase; margin: 2mm 0 1mm; }
-        .doc-subtitle { text-align: center; font-size: 9.5pt; margin-bottom: 4mm; }
-        .sec-title { font-weight: bold; font-size: 10.5pt; margin: 3.5mm 0 1.5mm; }
-        table.form-tbl { width: 100%; border-collapse: collapse; margin-bottom: 2mm; }
-        table.form-tbl td { border: 1px solid #000000; padding: 4px 7px; vertical-align: top; }
-        table.form-tbl td.lbl { width: 32%; }
-        table.form-tbl td.sep { width: 3%; text-align: center; }
-        table.form-tbl td.val { width: 65%; }
-        .bg-box { border: 1px solid #000000; min-height: 16mm; padding: 5px 8px; margin-bottom: 3mm; }
-        .status-box { margin: 1.5mm 0 3mm; font-size: 10.5pt; }
-        table.sign-tbl { width: 100%; border-collapse: collapse; margin-top: 2mm; page-break-inside: avoid; }
-        table.sign-tbl td { border: 1px solid #000000; width: 33.33%; text-align: center; padding: 4px 6px; vertical-align: top; }
-        table.sign-tbl tr.sign-space td { height: 17mm; vertical-align: middle; }
-        table.sign-tbl tr.sign-space img { max-height: 15mm; max-width: 44mm; }
-        .footnote { font-size: 8.5pt; margin-top: 2.5mm; line-height: 1.35; }
-        .strike { text-decoration: line-through; color: #555555; }
-    </style>
+<meta charset="utf-8">
+<title>Form Permohonan Penggunaan Lab - {{ $borrowing->borrowing_id }}</title>
+<style>
+@page { margin: 12mm 16mm 12mm; }
+body { font-family: "Times New Roman", DejaVu Serif, serif; font-size: 10.5pt; line-height: 1.32; color: #000000; margin: 0; padding: 0; }
+table.kop-tbl { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+table.kop-tbl td { border: 1.2pt solid #000000; padding: 4px 6px; text-align: center; vertical-align: middle; }
+.kop-title { font-weight: bold; font-size: 11pt; line-height: 1.28; text-transform: uppercase; }
+.kop-sub { font-weight: bold; font-size: 9.5pt; text-transform: none; margin-top: 2px; }
+.kop-meta { font-size: 8.5pt; line-height: 1.25; }
+.kop-meta strong { display: block; text-decoration: underline; margin-bottom: 1px; }
+.sec-title { font-weight: bold; font-size: 10.5pt; margin: 3.5mm 0 1.5mm; }
+table.form-tbl { width: 100%; border-collapse: collapse; margin-bottom: 2.5mm; }
+table.form-tbl td { border: 1pt solid #000000; padding: 3.5px 7px; vertical-align: top; }
+table.form-tbl td.lbl { width: 32%; }
+table.form-tbl td.sep { width: 3%; text-align: center; }
+table.form-tbl td.val { width: 65%; }
+.bg-box { border: 1pt solid #000000; min-height: 18mm; padding: 5px 8px; margin-bottom: 3.5mm; }
+.status-box { margin: 1.5mm 0 4mm; font-size: 10.5pt; }
+table.sign-open { width: 100%; border-collapse: collapse; margin-top: 2mm; page-break-inside: avoid; }
+table.sign-open td { border: none; width: 33.33%; text-align: center; padding: 2px 4px; vertical-align: top; }
+table.sign-open tr.sign-space td { height: 18mm; vertical-align: middle; }
+table.sign-open tr.sign-space img { max-height: 15mm; max-width: 44mm; }
+.footnote { font-size: 9pt; margin-top: 4mm; line-height: 1.38; }
+.strike { text-decoration: line-through; color: #333333; }
+</style>
 </head>
 <body>
 @php
-    $resolveSigBase64 = static function ($user) {
-        if (! $user || empty($user->signature_path)) return null;
-        $fullPath = public_path('storage/' . ltrim($user->signature_path, '/'));
-        if (! is_file($fullPath)) return null;
-        $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
-        return 'data:image/' . ($ext === 'jpg' ? 'jpeg' : $ext) . ';base64,' . base64_encode(file_get_contents($fullPath));
-    };
-
-    $requesterUser = $borrowing->requester ?? \App\Models\User::where('name', $borrowing->borrower_name)->first();
-    $statusVal = $borrowing->borrower_status_label ?? $borrowing->borrower_role ?? 'Mahasiswa';
-    $actVal = $borrowing->activity_type ?? 'Praktikum mandiri';
-    $isApproved = in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif', 'Selesai'], true);
-    $isRejected = in_array($borrowing->status, ['Ditolak'], true);
-
-    $aslabUser = ($borrowing->owner_unit_id ? \App\Models\User::where('level', 'Aslab')->where('unit_id', $borrowing->owner_unit_id)->first() : null)
-        ?? \App\Models\User::where('username', 'galuh')->first();
-    $kalabUser = $borrowing->kalabApprover
-        ?? ($borrowing->owner_unit_id ? \App\Models\User::where('level', 'Kalab')->where('unit_id', $borrowing->owner_unit_id)->first() : null)
-        ?? \App\Models\User::where('username', 'siswo')->first();
-
-    $aslabName = $aslabUser?->name ?? 'Galuh Rokhmannudin';
-    $kalabName = $kalabUser?->name ?? 'Siswo Teguh Adinugraha, S.Kom.';
-    $reqSigData = $resolveSigBase64($requesterUser);
-    $aslabSigData = $isApproved ? $resolveSigBase64($aslabUser) : null;
-    $kalabSigData = $isApproved ? $resolveSigBase64($kalabUser) : null;
-    $yearNow = ($borrowing->borrow_date ?? now('Asia/Jakarta'))->format('Y');
+$resolveSigBase64 = static function ($user) {
+    if (! $user || empty($user->signature_path)) return null;
+    $fullPath = public_path('storage/' . ltrim($user->signature_path, '/'));
+    if (! is_file($fullPath)) return null;
+    $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
+    return 'data:image/' . ($ext === 'jpg' ? 'jpeg' : $ext) . ';base64,' . base64_encode(file_get_contents($fullPath));
+};
+$logoFullPath = public_path('images/logo.png');
+$logoBase64 = is_file($logoFullPath)
+    ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoFullPath))
+    : null;
+$requesterUser = $borrowing->requester ?? \App\Models\User::where('name', $borrowing->borrower_name)->first();
+$statusVal = $borrowing->borrower_status_label ?? $borrowing->borrower_role ?? 'Mahasiswa';
+$actVal = $borrowing->activity_type ?? 'Praktikum mandiri';
+$isApproved = in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif', 'Selesai'], true);
+$isRejected = in_array($borrowing->status, ['Ditolak'], true);
+$aslabUser = ($borrowing->owner_unit_id ? \App\Models\User::where('level', 'Aslab')->where('unit_id', $borrowing->owner_unit_id)->first() : null)
+    ?? \App\Models\User::where('username', 'galuh')->first();
+$kalabUser = $borrowing->kalabApprover
+    ?? ($borrowing->owner_unit_id ? \App\Models\User::where('level', 'Kalab')->where('unit_id', $borrowing->owner_unit_id)->first() : null)
+    ?? \App\Models\User::where('username', 'siswo')->first();
+$aslabName = $aslabUser?->name ?? 'Galuh Rokhmannudin';
+$kalabName = $kalabUser?->name ?? 'Siswo Teguh Adinugraha, S.Kom.';
+$reqSigData = $resolveSigBase64($requesterUser);
+$aslabSigData = $isApproved ? $resolveSigBase64($aslabUser) : null;
+$kalabSigData = $isApproved ? $resolveSigBase64($kalabUser) : null;
+$yearNow = ($borrowing->borrow_date ?? now('Asia/Jakarta'))->format('Y');
+$idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($statusVal, 'Dosen') === 0 ? 'NIP / NIDN' : 'NIM / NIP / NIDN');
 @endphp
 
-@if (! empty($kop))
-    <img src="{{ $kop }}" alt="Kop Surat" class="kop">
-@endif
-
-<div class="doc-title">FORMULIR PERMOHONAN PENGGUNAAN {{ strtoupper($borrowing->usage_location ?? 'LABORATORIUM KOMPUTER') }}</div>
-<div class="doc-subtitle">Nomor Registrasi: {{ $borrowing->borrowing_id }}</div>
+<table class="kop-tbl">
+    <tr>
+        <td rowspan="2" style="width: 24%;">
+            @if ($logoBase64)<img src="{{ $logoBase64 }}" style="max-height: 18mm;" alt="Logo STTI">@endif
+        </td>
+        <td colspan="4" class="kop-title">
+            DOKUMEN OPERASIONAL HARIAN<br>
+            FORM PERMOHONAN PENGGUNAAN {{ strtoupper($borrowing->usage_location ?: 'LAB') }}
+            <div class="kop-sub">Penggunaan Lab di Luar Jadwal Resmi / Keperluan Penelitian</div>
+        </td>
+    </tr>
+    <tr>
+        <td class="kop-meta" style="width: 34%;"><strong>No. Dokumen</strong>STTI/TI-LAB/E-04/{{ $yearNow }}</td>
+        <td class="kop-meta" style="width: 14%;"><strong>Revisi</strong>00</td>
+        <td class="kop-meta" style="width: 16%;"><strong>Berlaku</strong>Juli {{ $yearNow }}</td>
+        <td class="kop-meta" style="width: 12%;"><strong>Hal.</strong>1 dari 1</td>
+    </tr>
+</table>
 
 <div class="sec-title">A. DATA PEMOHON</div>
 <table class="form-tbl">
+    <tr><td class="lbl">Nama Pemohon</td><td class="sep">:</td><td class="val">{{ $borrowing->borrower_name }}</td></tr>
+    <tr><td class="lbl">{{ $idRowLabel }}</td><td class="sep">:</td><td class="val">{{ $borrowing->borrower_identifier ?: '-' }}</td></tr>
     <tr>
-        <td class="lbl">Nama Pemohon</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->borrower_name }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">NIM / NIP / NIDN</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->borrower_identifier ?: '-' }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Status</td>
-        <td class="sep">:</td>
+        <td class="lbl">Status</td><td class="sep">:</td>
         <td class="val">
             @foreach (['Mahasiswa', 'Dosen', 'Peneliti', 'Lainnya'] as $idx => $stOpt)
                 @if ($idx > 0) / @endif
                 <span class="{{ strcasecmp($statusVal, $stOpt) === 0 ? '' : 'strike' }}">{{ $stOpt }}</span>
-            @endforeach
-            *
+            @endforeach *
         </td>
     </tr>
-    <tr>
-        <td class="lbl">Program Studi / Unit</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->requester_unit_snapshot ?? $borrowing->requesterUnit?->name ?? $borrowing->organization_name ?? '-' }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">No. HP / Email</td>
-        <td class="sep">:</td>
-        <td class="val">{{ collect([$borrowing->borrower_phone, $borrowing->borrower_email])->filter()->implode(' / ') ?: '-' }}</td>
-    </tr>
+    <tr><td class="lbl">Program Studi / Unit</td><td class="sep">:</td><td class="val">{{ $borrowing->requester_unit_snapshot ?? $borrowing->requesterUnit?->name ?? $borrowing->organization_name ?? '-' }}</td></tr>
+    <tr><td class="lbl">No. HP / Email</td><td class="sep">:</td><td class="val">{{ collect([$borrowing->borrower_phone, $borrowing->borrower_email])->filter()->implode(' / ') ?: '-' }}</td></tr>
 </table>
 
 <div class="sec-title">B. RINCIAN PERMOHONAN</div>
 <table class="form-tbl">
     <tr>
-        <td class="lbl">Tujuan / Kegiatan</td>
-        <td class="sep">:</td>
+        <td class="lbl">Tujuan / Kegiatan</td><td class="sep">:</td>
         <td class="val">
             @foreach (['Praktikum mandiri', 'Penelitian', 'Lainnya'] as $idx => $actOpt)
                 @if ($idx > 0) / @endif
                 <span class="{{ strcasecmp($actVal, $actOpt) === 0 ? '' : 'strike' }}">{{ $actOpt }}</span>
-            @endforeach
-            *
+            @endforeach *
         </td>
     </tr>
-    <tr>
-        <td class="lbl">Tanggal Penggunaan</td>
-        <td class="sep">:</td>
-        <td class="val">
-            {{ $borrowing->borrow_date?->translatedFormat('d F Y') ?? '-' }}
-            @if ($borrowing->return_date && ! $borrowing->return_date->equalTo($borrowing->borrow_date))
-                s.d. {{ $borrowing->return_date->translatedFormat('d F Y') }}
-            @endif
-        </td>
-    </tr>
-    <tr>
-        <td class="lbl">Waktu Mulai</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->start_time ? $borrowing->start_time . ' WIB' : '-' }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Waktu Selesai</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->end_time ? $borrowing->end_time . ' WIB' : '-' }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Jumlah Peserta</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->participant_count ? $borrowing->participant_count . ' Orang' : '-' }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Perangkat Diperlukan</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->required_devices ?: '-' }}</td>
-    </tr>
-    <tr>
-        <td class="lbl">Dosen Pendamping</td>
-        <td class="sep">:</td>
-        <td class="val">{{ $borrowing->supervisor_lecturer ?: '-' }}</td>
-    </tr>
+    <tr><td class="lbl">Tanggal Penggunaan</td><td class="sep">:</td><td class="val">{{ $borrowing->borrow_date?->format('d / m / Y') ?? '-' }}</td></tr>
+    <tr><td class="lbl">Waktu Mulai</td><td class="sep">:</td><td class="val">{{ $borrowing->start_time ? $borrowing->start_time . ' WIB' : '-' }}</td></tr>
+    <tr><td class="lbl">Waktu Selesai</td><td class="sep">:</td><td class="val">{{ $borrowing->end_time ? $borrowing->end_time . ' WIB' : '-' }}</td></tr>
+    <tr><td class="lbl">Jumlah Peserta</td><td class="sep">:</td><td class="val">{{ $borrowing->participant_count ? $borrowing->participant_count . ' Orang' : '-' }}</td></tr>
+    <tr><td class="lbl">Perangkat Diperlukan</td><td class="sep">:</td><td class="val">{{ $borrowing->required_devices ?: '-' }}</td></tr>
+    <tr><td class="lbl">Dosen Pendamping</td><td class="sep">:</td><td class="val">{{ $borrowing->supervisor_lecturer ?: '-' }}</td></tr>
 </table>
 
 <div class="sec-title">C. LATAR BELAKANG KEGIATAN</div>
@@ -153,30 +121,18 @@
 
 <div class="sec-title">D. STATUS PERMOHONAN</div>
 <div class="status-box">
-    [ &nbsp;{{ $isApproved ? '✓' : ' ' }}&nbsp; ] Disetujui** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-    [ &nbsp;{{ $isRejected ? '✓' : ' ' }}&nbsp; ] Ditolak**
-    @if ($isRejected && $borrowing->kalab_rejection_notes)
-        <div style="margin-top: 2mm; font-size: 9.5pt;">Alasan Penolakan: {{ $borrowing->kalab_rejection_notes }}</div>
-    @endif
+    [ {{ $isApproved ? '✓' : ' ' }} ] Disetujui** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ {{ $isRejected ? '✓' : ' ' }} ] Ditolak**
 </div>
 
 <div class="sec-title">E. KEPUTUSAN PERSETUJUAN</div>
-<table class="sign-tbl">
-    <tr>
-        <td>Pemohon</td>
-        <td>Asisten Laboratorium</td>
-        <td>Kepala Laboratorium</td>
-    </tr>
+<table class="sign-open">
+    <tr><td>Pemohon</td><td>Asisten Laboratorium</td><td>Kepala Laboratorium</td></tr>
     <tr class="sign-space">
         <td>@if ($reqSigData)<img src="{{ $reqSigData }}" alt="TTD Pemohon">@endif</td>
         <td>@if ($aslabSigData)<img src="{{ $aslabSigData }}" alt="TTD Aslab">@endif</td>
         <td>@if ($kalabSigData)<img src="{{ $kalabSigData }}" alt="TTD Kalab">@endif</td>
     </tr>
-    <tr>
-        <td>({{ $borrowing->borrower_name }})</td>
-        <td>({{ $aslabName }})</td>
-        <td>({{ $kalabName }})</td>
-    </tr>
+    <tr><td>({{ $borrowing->borrower_name }})</td><td>{{ $aslabName }}</td><td>{{ $kalabName }}</td></tr>
     <tr>
         <td>Tgl: {{ $borrowing->created_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
         <td>Tgl: {{ $borrowing->kalab_approved_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
@@ -185,7 +141,7 @@
 </table>
 
 <div class="footnote">
-    <strong>Keterangan:</strong><br>
+    Keterangan:<br>
     * Coret yang tidak perlu<br>
     ** Pilih salah satu dengan memberi tanda (✓)
 </div>

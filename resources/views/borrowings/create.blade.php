@@ -3346,5 +3346,130 @@ document.addEventListener('change', (e) => {
         if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
     }
 }, true);
+
+document.addEventListener('DOMContentLoaded', () => {
+    const E04_EXTRA_KEY = BRW_DRAFT_KEY + '__e04_state';
+
+    const saveE04ExtraDraft = () => {
+        try {
+            const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+            const statusStruck = Array.from(document.querySelectorAll('#e04StatusStrikeGroup .e04-strike-opt.is-struck')).map(el => el.dataset.value);
+            const actStruck = Array.from(document.querySelectorAll('#e04ActivityStrikeGroup .e04-strike-opt.is-struck')).map(el => el.dataset.value);
+            const state = {
+                category: activeCat,
+                owner_unit_id: document.getElementById('brwOwnerUnitSelect')?.value || '',
+                room_name: document.getElementById('brwRoomNameInput')?.value || '',
+                e04_name: document.getElementById('e04NameInput')?.value || '',
+                e04_id: document.getElementById('e04IdentifierInput')?.value || '',
+                e04_org: document.getElementById('e04OrgInput')?.value || '',
+                e04_phone: document.getElementById('e04PhoneInput')?.value || '',
+                e04_email: document.getElementById('e04EmailInput')?.value || '',
+                e04_date: document.getElementById('e04DateInput')?.value || '',
+                e04_start: document.getElementById('e04StartTimeInput')?.value || '',
+                e04_end: document.getElementById('e04EndTimeInput')?.value || '',
+                e04_part: document.getElementById('e04ParticipantInput')?.value || '',
+                e04_dev: document.getElementById('e04DevicesInput')?.value || '',
+                e04_sup: document.getElementById('e04SupervisorInput')?.value || '',
+                e04_purpose: document.getElementById('e04PurposeInput')?.value || '',
+                rombel: document.getElementById('brwRombelVisibleInput')?.value || '',
+                gender: document.getElementById('brwSessionGenderSelect')?.value || '',
+                selected_pcs: Array.isArray(window._labSelectedPcs) ? window._labSelectedPcs : [],
+                status_struck: statusStruck,
+                act_struck: actStruck,
+            };
+            localStorage.setItem(E04_EXTRA_KEY, JSON.stringify(state));
+        } catch (e) {}
+    };
+
+    const restoreE04ExtraDraft = () => {
+        try {
+            const raw = localStorage.getItem(E04_EXTRA_KEY);
+            if (!raw) return;
+            const s = JSON.parse(raw);
+            if (!s || typeof s !== 'object') return;
+
+            if (s.category) {
+                const rad = document.querySelector(`input[name="borrowing_category"][value="${s.category}"]`);
+                if (rad) rad.checked = true;
+                if (typeof window.switchBorrowingCategory === 'function') window.switchBorrowingCategory(s.category);
+            }
+            if (s.owner_unit_id) {
+                const uSel = document.getElementById('brwOwnerUnitSelect');
+                if (uSel) {
+                    uSel.value = s.owner_unit_id;
+                    uSel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+            if (s.room_name) {
+                const rSel = document.getElementById('brwRoomNameInput');
+                if (rSel) {
+                    rSel.value = s.room_name;
+                    rSel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+
+            const fieldMap = {
+                e04NameInput: s.e04_name,
+                e04IdentifierInput: s.e04_id,
+                e04OrgInput: s.e04_org,
+                e04PhoneInput: s.e04_phone,
+                e04EmailInput: s.e04_email,
+                e04DateInput: s.e04_date,
+                e04StartTimeInput: s.e04_start,
+                e04EndTimeInput: s.e04_end,
+                e04ParticipantInput: s.e04_part,
+                e04DevicesInput: s.e04_dev,
+                e04SupervisorInput: s.e04_sup,
+                e04PurposeInput: s.e04_purpose,
+                brwRombelVisibleInput: s.rombel,
+                brwSessionGenderSelect: s.gender,
+            };
+            Object.entries(fieldMap).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined && val !== '') el.value = val;
+            });
+
+            if (Array.isArray(s.status_struck)) {
+                document.querySelectorAll('#e04StatusStrikeGroup .e04-strike-opt').forEach(opt => {
+                    opt.classList.toggle('is-struck', s.status_struck.includes(opt.dataset.value));
+                });
+            }
+            if (Array.isArray(s.act_struck)) {
+                document.querySelectorAll('#e04ActivityStrikeGroup .e04-strike-opt').forEach(opt => {
+                    opt.classList.toggle('is-struck', s.act_struck.includes(opt.dataset.value));
+                });
+            }
+
+            if (Array.isArray(s.selected_pcs) && s.selected_pcs.length > 0) {
+                window._labSelectedPcs = s.selected_pcs.map(Number);
+            }
+
+            if (typeof window.toggleE04OfficialSheet === 'function' && s.category) {
+                window.toggleE04OfficialSheet(s.category);
+            }
+            if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+            if (typeof window.refreshLabPcAvailability === 'function') window.refreshLabPcAvailability();
+        } catch (e) {}
+    };
+
+    const formEl = document.querySelector('#borrowingCreateForm, form');
+    formEl?.addEventListener('input', saveE04ExtraDraft, true);
+    formEl?.addEventListener('change', saveE04ExtraDraft, true);
+    formEl?.addEventListener('click', (ev) => {
+        if (ev.target && (ev.target.closest('.lab-pc-btn') || ev.target.closest('.e04-strike-opt') || ev.target.id === 'btnAutoClusterPc' || ev.target.closest('button'))) {
+            setTimeout(saveE04ExtraDraft, 40);
+        }
+    }, true);
+    formEl?.addEventListener('submit', () => {
+        try { localStorage.removeItem(E04_EXTRA_KEY); } catch (e) {}
+    });
+
+    const resetBtn = document.querySelector('#brwDraftStatusBar button');
+    resetBtn?.addEventListener('click', () => {
+        try { localStorage.removeItem(E04_EXTRA_KEY); } catch (e) {}
+    });
+
+    setTimeout(restoreE04ExtraDraft, 160);
+});
 </script>
 @endpush

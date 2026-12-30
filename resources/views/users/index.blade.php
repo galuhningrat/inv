@@ -319,5 +319,29 @@
             font-size: 0.8rem !important;
         }
     }
+
+    .data-table td .action-buttons.usr-actions {
+        display: inline-flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0.35rem !important;
+        width: auto !important;
+    }
+    .data-table td .action-buttons.usr-actions form {
+        display: inline-flex !important;
+        width: auto !important;
+        margin: 0 !important;
+    }
+    .data-table td .action-buttons.usr-actions .btn {
+        display: inline-flex !important;
+        width: auto !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0.2rem 0.62rem !important;
+        font-size: 0.76rem !important;
+        white-space: nowrap !important;
+    }
 </style>
 @endpush

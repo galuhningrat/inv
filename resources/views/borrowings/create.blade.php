@@ -1197,6 +1197,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (unitSel && roomSel) {
         unitSel.addEventListener('change', window.filterRoomsBySelectedUnit);
         roomSel.addEventListener('change', () => {
+            const titleEl = document.getElementById('e04DynamicTitle');
+            if (titleEl && roomSel.value) titleEl.textContent = 'FORMULIR PERMOHONAN PENGGUNAAN ' + roomSel.value.toUpperCase();
             const locInput = document.querySelector('[name="usage_location"]');
             const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
             if (activeCat === 'ruangan' && locInput) {
@@ -1207,7 +1209,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+window.toggleE04OfficialSheet = function (cat) {
+    const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
+    const e04Sheet = document.getElementById('brwE04OfficialSheet');
+    if (!unifiedCard || !e04Sheet) return;
+
+    const isRoom = cat === 'ruangan';
+    unifiedCard.style.display = isRoom ? 'none' : '';
+    e04Sheet.style.display = isRoom ? 'block' : 'none';
+
+    if (isRoom) {
+        const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
+        const titleEl = document.getElementById('e04DynamicTitle');
+        if (titleEl) {
+            titleEl.textContent = 'FORMULIR PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase();
+        }
+        if (typeof window.syncE04ToMainForm === 'function') {
+            window.syncE04ToMainForm();
+        }
+        if (typeof initBrwAutoGrow === 'function') {
+            setTimeout(() => initBrwAutoGrow(e04Sheet), 25);
+        }
+    }
+};
+
 window.switchBorrowingCategory = function (cat) {
+    if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(cat);
     const roomSec = document.getElementById('brwRoomSection');
     const srvSec = document.getElementById('brwServiceSection');
     const assetsWrap = document.getElementById('brwAssetsWrapper');

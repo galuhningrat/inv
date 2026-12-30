@@ -265,7 +265,7 @@
 
 @push('scripts')
 <script>
-const DRAFT_KEY = 'sinadas_proc_draft_{{ $assetRequest->id }}';
+const DRAFT_KEY = @json('sinadas_procurement_draft_v2_' . $assetRequest->id . '__u' . auth()->id() . '_' . \Illuminate\Support\Str::slug((string) auth()->user()->level));
 const formEl = document.getElementById('procurementOfferForm');
 const statusTextEl = document.getElementById('draftStatusText');
 const clearBtnEl = document.getElementById('clearDraftBtn');

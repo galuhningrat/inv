@@ -1189,7 +1189,7 @@ window.switchBorrowingCategory = function (cat) {
     syncItemBadges();
 
     // ==================== AUTO-SAVE DRAFT FORM PEMINJAMAN ====================
-    const BRW_DRAFT_KEY = 'sinadas_borrowing_create_draft_v1';
+    const BRW_DRAFT_KEY = @json('sinadas_borrowing_draft_v2__u' . auth()->id() . '_' . \Illuminate\Support\Str::slug((string) auth()->user()->level));
     const formEl = document.querySelector('form[action*="borrowings"]');
     const statusEl = document.getElementById('brwDraftStatus');
     const clearBtn = document.getElementById('brwClearDraftBtn');

@@ -2003,6 +2003,20 @@
         display: none !important;
     }
     </style>
+    <script>
+        window.__SINADAS_AUTH_SCOPE__ = @json(auth()->check() ? ('u' . auth()->id() . '_' . \Illuminate\Support\Str::slug((string) auth()->user()->level)) : 'guest');
+        window.__SINADAS_AUTH_USER_ID__ = @json(auth()->id());
+        window.__SINADAS_AUTH_ROLE__ = @json(auth()->user()?->level);
+        try {
+            const legacyPrefixes = ['sinadas_borrowing_draft_v', 'sinadas_procurement_draft_v', 'sinadas_service_request_draft_v', 'sinadas:draft:'];
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const k = localStorage.key(i);
+                if (!k) continue;
+                const isLegacy = legacyPrefixes.some(p => k.startsWith(p)) && !k.includes('__u');
+                if (isLegacy) localStorage.removeItem(k);
+            }
+        } catch (e) {}
+    </script>
 </head>
 
 <body class="@if (session('dark_mode')) dark-mode @endif"

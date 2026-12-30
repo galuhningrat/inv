@@ -374,6 +374,7 @@ function init(form, options = {}) {
         const payload = serializeForm(form, config);
         const record = {
             version: 1,
+            owner_scope: resolveAuthScope(config),
             schema_version: config.schemaVersion,
             user_id: String(config.userId),
             form_type: String(config.formType),

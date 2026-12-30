@@ -460,7 +460,7 @@
         @endif
 
                 {{-- Pilihan Jenis Objek Peminjaman: Barang, Ruangan, atau Terkait Pengajuan Jasa --}}
-        <div style="margin-bottom: 1.15rem; padding: 0.9rem 1rem; background: var(--light-bg, #f8fafc); border: 1px solid var(--border-color, #cbd5e1); border-radius: 10px;">
+        <div style="margin-bottom: 1rem; padding: 0;">
             <label style="display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.55rem;">Jenis Objek Peminjaman <span style="color: #dc2626;">*</span></label>
             <div class="brw-category-tabs" id="brwCategoryTabs">
                 <label style="display: flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.75rem; border: 1.5px solid var(--primary-color); background: rgba(37,99,235,0.08); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 700;">
@@ -568,7 +568,7 @@
             $initDisplayBorrowDate = \Carbon\Carbon::parse($initIsoBorrowDate)->format('d/m/Y');
         @endphp
 
-        <div id="brwUnifiedApplicantCard" style="margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
+        <div id="brwUnifiedApplicantCard" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
             <div style="font-size: 0.88rem; font-weight: 800; color: var(--primary-color); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.45rem;">
                 DATA PEMOHON
             </div>

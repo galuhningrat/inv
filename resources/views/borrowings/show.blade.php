@@ -809,25 +809,33 @@
         @endcan
 
         {{-- Timeline Histori --}}
-                <h4 class="brw-section-title">Histori Peminjaman</h4>
+                        <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
             @forelse ($borrowing->events as $ev)
                 @php
                     $isDone = in_array($ev->to_status, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
                     $isRejected = in_array($ev->to_status, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
                     $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
-                    $titleLabel = match ($ev->event_type ?? '') {
-                        'SUBMITTED', 'CREATED' => 'Pengajuan Peminjaman Dibuat',
-                        'ASLAB_VERIFIED' => 'Diverifikasi Asisten Laboratorium',
-                        'KALAB_CLEARED' => 'Disahkan Kepala Laboratorium',
-                        'LAB_APPROVED' => 'Permohonan Resmi Disetujui',
-                        'REJECTED' => 'Permohonan Ditolak',
-                        'HANDED_OVER' => 'Serah Terima Aset / Ruangan',
-                        'RETURNED' => 'Pengembalian Selesai',
-                        default => $ev->from_status
+                    $evType = (string) ($ev->event_type ?? '');
+                    if ($evType === 'SUBMITTED' || $evType === 'CREATED') {
+                        $titleLabel = 'Pengajuan Peminjaman Dibuat';
+                    } elseif ($evType === 'ASLAB_VERIFIED') {
+                        $titleLabel = 'Diverifikasi Asisten Laboratorium';
+                    } elseif ($evType === 'KALAB_CLEARED') {
+                        $titleLabel = 'Disahkan Kepala Laboratorium';
+                    } elseif ($evType === 'LAB_APPROVED') {
+                        $titleLabel = 'Permohonan Resmi Disetujui';
+                    } elseif ($evType === 'REJECTED') {
+                        $titleLabel = 'Permohonan Ditolak';
+                    } elseif ($evType === 'HANDED_OVER') {
+                        $titleLabel = 'Serah Terima Aset / Ruangan';
+                    } elseif ($evType === 'RETURNED') {
+                        $titleLabel = 'Pengembalian Selesai';
+                    } else {
+                        $titleLabel = $ev->from_status
                             ? ('Perubahan Status: ' . $ev->from_status . ' ke ' . $ev->to_status)
-                            : ('Status Awal: ' . $ev->to_status),
-                    };
+                            : ('Status Awal: ' . $ev->to_status);
+                    }
                 @endphp
                 <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
                     <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg); box-shadow: 0 0 0 2px {{ $dotColor }}33;"></span>
@@ -856,6 +864,7 @@
                 <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
             @endforelse
         </div>
+
 
     </div>
 </div>

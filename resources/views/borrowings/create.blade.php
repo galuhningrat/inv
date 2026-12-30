@@ -1718,54 +1718,52 @@
 
                         <style>
                 @media screen and (max-width: 768px) {
-                    #brwRoomSection .form-row {
+                    html body #brwRoomSection .form-row {
                         display: grid !important;
                         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                         gap: 0.45rem !important;
                         align-items: end !important;
                     }
-                    #brwRoomSection .form-group {
+                    html body #brwRoomSection .form-group {
                         min-width: 0 !important;
                         max-width: 100% !important;
                     }
-                    #brwRoomSection label {
-                        font-size: 0.72rem !important;
+                    html body #brwRoomSection label {
+                        font-size: 0.68rem !important;
                         white-space: nowrap !important;
-                        overflow: hidden !important;
-                        text-overflow: ellipsis !important;
+                        overflow: visible !important;
+                        margin-bottom: 0.25rem !important;
                     }
-                    #brwRoomSection .ss-wrapper {
+                    html body #brwRoomSection .ss-wrapper {
+                        display: block !important;
                         width: 100% !important;
                         max-width: 100% !important;
                         min-width: 0 !important;
                     }
-                    #brwRoomSection .ss-trigger {
-                        display: flex !important;
-                        align-items: center !important;
-                        justify-content: space-between !important;
-                        gap: 0.25rem !important;
+                    html body #brwRoomSection button.ss-trigger {
+                        display: block !important;
+                        position: relative !important;
                         width: 100% !important;
                         max-width: 100% !important;
                         min-width: 0 !important;
                         height: 36px !important;
                         min-height: 36px !important;
                         max-height: 36px !important;
-                        padding: 0 0.5rem !important;
-                        overflow: hidden !important;
-                        font-size: 0.75rem !important;
-                    }
-                    #brwRoomSection .ss-trigger > *:first-child {
-                        flex: 1 1 auto !important;
-                        min-width: 0 !important;
+                        line-height: 34px !important;
+                        padding: 0 1.4rem 0 0.5rem !important;
                         white-space: nowrap !important;
                         overflow: hidden !important;
                         text-overflow: ellipsis !important;
                         word-break: normal !important;
                         overflow-wrap: normal !important;
                         text-align: left !important;
+                        font-size: 0.74rem !important;
                     }
-                    #brwRoomSection .ss-trigger svg {
-                        flex: 0 0 auto !important;
+                    html body #brwRoomSection button.ss-trigger svg {
+                        position: absolute !important;
+                        right: 0.45rem !important;
+                        top: 50% !important;
+                        transform: translateY(-50%) !important;
                     }
                 }
             </style>

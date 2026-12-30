@@ -510,15 +510,14 @@
         padding: 0.62rem 0.95rem !important;
         border: 1.5px solid var(--border-color, #cbd5e1) !important;
         border-radius: 10px !important;
-        background-color: var(--card-bg, #ffffff) !important;
+        background: var(--card-bg, #ffffff) !important;
         color: var(--text-primary, #0f172a) !important;
-        -webkit-text-fill-color: var(--text-primary, #0f172a) !important;
-        -webkit-box-shadow: 0 0 0 1000px var(--card-bg, #ffffff) inset !important;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
         font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
         font-size: 0.9rem !important;
         font-weight: 500 !important;
+        box-shadow: none !important;
         appearance: none !important;
+        transition: none !important;
     }
     #profile-phone:focus,
     #profile-email:focus {
@@ -530,11 +529,9 @@
     html.dark-mode #profile-email,
     body.dark-mode #profile-phone,
     body.dark-mode #profile-email {
-        background-color: #0f172a !important;
+        background: #0f172a !important;
         border-color: #334155 !important;
         color: #f8fafc !important;
-        -webkit-text-fill-color: #f8fafc !important;
-        -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
     }
 </style>
 @endpush

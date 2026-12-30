@@ -502,8 +502,15 @@
         </div>
         <div class="form-row">
             <div class="form-group">
-                <label>Nama Unit / Organisasi Pemohon <span style="color: #dc2626;">*</span></label>
-                <textarea rows="1" class="form-control wa-autogrow" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required>{{ old('organization_name', auth()->user()->unit?->name) }}</textarea>
+                <label>@php
+    $uUnitName = auth()->user()->unit?->name;
+    $uRombel = auth()->user()->rombel;
+    $defaultOrgName = $uUnitName
+        ? ($uRombel ? "Prodi {$uUnitName} — Rombel {$uRombel}" : $uUnitName)
+        : '';
+@endphp
+                Nama Unit / Organisasi Pemohon <span style="color: #dc2626;">*</span></label>
+                <textarea rows="1" class="form-control wa-autogrow" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required>{{ old('organization_name', $defaultOrgName) }}</textarea>
                 @error('organization_name')<small class="error-message">{{ $message }}</small>@enderror
             </div>
             <div class="form-group">

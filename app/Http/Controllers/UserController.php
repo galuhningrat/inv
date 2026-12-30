@@ -77,7 +77,8 @@ class UserController extends Controller
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
             'level' => ['required', Rule::in(config('permissions.levels', []))],
-            'unit_id' => 'nullable|exists:units,id', // 🔥 Validasi Unit
+            'unit_id' => $request->input('level') === 'Mahasiswa' ? 'required|exists:units,id' : 'nullable|exists:units,id',
+            'rombel' => $request->input('level') === 'Mahasiswa' ? 'required|string|max:50' : 'nullable|string|max:50',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
@@ -91,6 +92,9 @@ class UserController extends Controller
             $validated['avatar'] = $avatarPath;
         }
 
+        if (($validated['level'] ?? '') !== 'Mahasiswa') {
+            $validated['rombel'] = null;
+        }
         User::create($validated);
 
         return redirect()->route('users.index')
@@ -126,7 +130,8 @@ class UserController extends Controller
             'level' => ['required', Rule::in($isSelf ? [$user->level] : config('permissions.levels', []))],
             'unit_id' => $isSelf
                 ? ['nullable', Rule::in([$user->unit_id])]
-                : 'nullable|exists:units,id',
+                : ($request->input('level') === 'Mahasiswa' ? 'required|exists:units,id' : 'nullable|exists:units,id'),
+            'rombel' => $request->input('level') === 'Mahasiswa' ? 'required|string|max:50' : 'nullable|string|max:50',
             'status' => 'required|in:Aktif,Nonaktif',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -147,6 +152,9 @@ class UserController extends Controller
             $validated['avatar'] = $avatarPath;
         }
 
+        if (($validated['level'] ?? '') !== 'Mahasiswa') {
+            $validated['rombel'] = null;
+        }
         $user->fill($validated);
         if ($validated['email'] !== $originalEmail) {
             $user->email_verified_at = null;

@@ -23,6 +23,7 @@ class User extends Authenticatable
         'signature_path',
         'status',
         'unit_id',
+        'rombel',
     ];
 
     protected $hidden = [

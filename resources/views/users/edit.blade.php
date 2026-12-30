@@ -157,5 +157,82 @@
                 preview.innerHTML = '';
             }
         }
-    </script>
+    
+        function syncRoleProdiRombel() {
+            const levelSel = document.getElementById('level');
+            const unitSel = document.getElementById('unit_id');
+            const unitLabel = document.getElementById('unitFieldLabel');
+            const unitHint = document.getElementById('unitFieldHint');
+            const rombelGroup = document.getElementById('rombelFieldGroup');
+            const rombelInput = document.getElementById('rombel');
+            if (!levelSel || !unitSel) return;
+
+            if (!unitSel._allUnitOptions) {
+                unitSel._allUnitOptions = Array.from(unitSel.options)
+                    .slice(1)
+                    .map(o => ({
+                        value: o.value,
+                        text: o.textContent.trim(),
+                        category: String(o.dataset.category || '').toLowerCase()
+                    }));
+            }
+
+            const isMahasiswa = levelSel.value === 'Mahasiswa';
+            const prevUnitVal = unitSel.value;
+
+            const existingWrap = unitSel.nextElementSibling;
+            if (existingWrap && existingWrap.classList.contains('ss-wrapper')) {
+                existingWrap.remove();
+                unitSel.style.display = '';
+            }
+
+            if (isMahasiswa) {
+                if (unitLabel) unitLabel.innerHTML = 'Program Studi <span style="color: red;">*</span>';
+                if (unitHint) unitHint.textContent = 'Pilih Program Studi mahasiswa ini (misal: Teknik Informatika, Teknik Elektro, Teknik Mesin).';
+                if (rombelGroup) rombelGroup.style.display = '';
+                if (rombelInput) rombelInput.setAttribute('required', 'required');
+                unitSel.setAttribute('required', 'required');
+
+                unitSel.innerHTML = '<option value="">-- Pilih Program Studi --</option>';
+                unitSel._allUnitOptions
+                    .filter(u => u.category.includes('prodi') || u.category.includes('program studi'))
+                    .forEach(u => {
+                        const opt = document.createElement('option');
+                        opt.value = u.value;
+                        opt.textContent = u.text.replace(/^Program Studi:\s*/i, '').replace(/^Prodi:\s*/i, '');
+                        opt.dataset.category = u.category;
+                        if (u.value === prevUnitVal) opt.selected = true;
+                        unitSel.appendChild(opt);
+                    });
+            } else {
+                if (unitLabel) unitLabel.textContent = 'Unit Kerja / Homebase';
+                if (unitHint) unitHint.textContent = 'Pilih unit tempat pengguna ini bernaung (misal: Rektorat, Fasilitas Umum, Teknik Informatika).';
+                if (rombelGroup) rombelGroup.style.display = 'none';
+                if (rombelInput) rombelInput.removeAttribute('required');
+                unitSel.removeAttribute('required');
+
+                unitSel.innerHTML = '<option value="">-- Tidak ditentukan (Global) --</option>';
+                unitSel._allUnitOptions.forEach(u => {
+                    const opt = document.createElement('option');
+                    opt.value = u.value;
+                    opt.textContent = u.text;
+                    opt.dataset.category = u.category;
+                    if (u.value === prevUnitVal) opt.selected = true;
+                    unitSel.appendChild(opt);
+                });
+            }
+
+            if (typeof window.initSearchableSelects === 'function') {
+                window.initSearchableSelects(unitSel.parentElement);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const levelSel = document.getElementById('level');
+            if (levelSel) {
+                levelSel.addEventListener('change', syncRoleProdiRombel);
+                syncRoleProdiRombel();
+            }
+        });
+</script>
 @endpush

@@ -213,7 +213,7 @@
     .profile-field input[type="text"],
     .profile-field input[type="email"],
     .profile-field input[type="tel"],
-    .profile-field input[type="password"] {
+    .profile-field input[type="email"], .profile-field input[type="tel"], .profile-field input[type="password"] {
         width: 100%;
         min-height: 44px;
         padding: 0.58rem 0.85rem;
@@ -235,7 +235,7 @@
     body.dark-mode .profile-field input[type="text"],
     .profile-field input[type="email"],
     .profile-field input[type="tel"],
-    body.dark-mode .profile-field input[type="password"] {
+    body.dark-mode .profile-field input[type="email"], .profile-field input[type="tel"], .profile-field input[type="password"] {
         background: #0f172a;
         border-color: #334155;
     }
@@ -470,7 +470,7 @@
     .profile-field input[type="text"],
     .profile-field input[type="email"],
     .profile-field input[type="tel"],
-    .profile-field input[type="password"] {
+    .profile-field input[type="email"], .profile-field input[type="tel"], .profile-field input[type="password"] {
         width: 100% !important;
         min-height: 44px !important;
         padding: 0.62rem 0.95rem !important;
@@ -497,7 +497,7 @@
     body.dark-mode .profile-field input[type="text"],
     .profile-field input[type="email"],
     .profile-field input[type="tel"],
-    body.dark-mode .profile-field input[type="password"] {
+    body.dark-mode .profile-field input[type="email"], .profile-field input[type="tel"], .profile-field input[type="password"] {
         background: #0f172a !important;
         border-color: #334155 !important;
         color: #f8fafc !important;
@@ -563,8 +563,8 @@
                         </div>
 
                         <div class="profile-field">
-                            <label for="profile-identity">NIM / NIP / NIDN</label>
-                            <input id="profile-identity" name="identity_number" type="text" value="{{ old('identity_number', $user->identity_number) }}" placeholder="Contoh: 23110042">
+                            <label for="profile-identity">{{ $user->level === 'Mahasiswa' ? 'NIM' : (in_array($user->level, ['Dosen', 'Kaprodi', 'Kalab', 'Rektor'], true) ? 'NIP / NIDN' : 'NIP / NIK') }}</label>
+                            <input id="profile-identity" name="identity_number" type="text" value="{{ old('identity_number', $user->identity_number) }}" placeholder="{{ $user->level === 'Mahasiswa' ? 'Contoh: 23110042' : 'Contoh: 0415088902' }}">
                             <small>Nomor induk resmi yang tampil pada formulir &amp; surat permohonan.</small>
                             @error('identity_number')<div class="profile-field-error">{{ $message }}</div>@enderror
                         </div>

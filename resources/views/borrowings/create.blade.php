@@ -466,9 +466,10 @@
     }
     .e04-table td {
         border: 1px solid var(--text-primary);
-        padding: 0.32rem 0.55rem;
+        padding: 0.2rem 0.45rem;
         vertical-align: middle;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+        line-height: 1.25;
     }
     .e04-table td.e04-lbl {
         width: 30%;
@@ -487,49 +488,51 @@
         width: 100% !important;
         border: 1px dashed transparent !important;
         background: transparent !important;
-        padding: 0.2rem 0.35rem !important;
-        min-height: 28px !important;
+        padding: 0.12rem 0.3rem !important;
+        min-height: 24px !important;
+        height: 24px;
         box-shadow: none !important;
-        border-radius: 4px !important;
+        border-radius: 3px !important;
         font-family: "Times New Roman", Georgia, serif !important;
-        font-size: 0.92rem !important;
+        font-size: 0.9rem !important;
+        line-height: 1.25 !important;
     }
     .e04-table .form-control:hover,
     .e04-table .form-control:focus,
     .e04-table textarea.wa-autogrow:hover,
     .e04-table textarea.wa-autogrow:focus {
-        border-color: var(--primary-color) !important;
+        border-color: var(--border-color) !important;
         background: var(--light-bg) !important;
     }
     .e04-inline-pair {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.45rem;
+        gap: 0.35rem;
     }
     .e04-strike-group {
         display: inline-flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.3rem;
-        padding: 0.1rem 0.2rem;
+        gap: 0.25rem;
+        padding: 0.05rem 0.25rem;
     }
     .e04-strike-opt {
         cursor: pointer;
-        padding: 0.1rem 0.35rem;
-        border-radius: 4px;
+        padding: 0.05rem 0.15rem;
+        border-radius: 0;
         font-weight: 700;
-        color: var(--primary-color);
-        background: rgba(37, 99, 235, 0.08);
-        transition: all 0.14s ease;
+        color: var(--text-primary);
+        background: transparent !important;
+        border: none !important;
         user-select: none;
     }
     .e04-strike-opt.is-struck {
         text-decoration: line-through;
         text-decoration-thickness: 1.5px;
-        color: var(--text-secondary);
-        background: transparent;
+        color: var(--text-primary);
+        background: transparent !important;
         font-weight: 400;
-        opacity: 0.7;
+        opacity: 0.78;
     }
     .e04-strike-opt:hover {
         opacity: 1;
@@ -908,7 +911,7 @@
             <table class="e04-kop-table">
                 <tr>
                     <td rowspan="2" class="e04-kop-logo">
-                        <img src="{{ asset('images/logo.png') }}" alt="Logo STTI" onerror="this.style.display='none'">
+                        <img src="{{ asset('assets/logo.png') }}" alt="Logo STTI" onerror="this.onerror=null;this.src='{{ asset('images/logo.png') }}';">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>
@@ -949,7 +952,7 @@
                     <td class="e04-lbl"><span id="e04IdLabelText">{{ $brwIdLabel }}</span></td>
                     <td class="e04-sep">:</td>
                     <td class="e04-val">
-                        <textarea rows="1" class="form-control wa-autogrow" id="e04IdentifierInput" placeholder="Masukkan {{ $brwIdLabel }}" oninput="syncE04ToMainForm()">{{ old('borrower_identifier', $defaultIdentifier) }}</textarea>
+                        <textarea rows="1" class="form-control wa-autogrow" id="e04IdentifierInput" placeholder="Masukkan {{ $brwIdLabel }}" oninput="syncE04ToMainForm()">{{ old('borrower_identifier', auth()->user()?->identity_number ?? $defaultIdentifier) }}</textarea>
                     </td>
                 </tr>
                 <tr>
@@ -1062,7 +1065,13 @@
             <div class="e04-sign-open-grid">
                 <div class="e04-sign-open-col">
                     <div>Pemohon</div>
-                    <div class="e04-sign-open-space">Tanda tangan digital pemohon</div>
+                    <div class="e04-sign-open-space">
+    @if (!empty(auth()->user()?->signature_path))
+        <img src="{{ Storage::url(auth()->user()->signature_path) }}" alt="Tanda Tangan Pemohon" style="max-height: 48px; max-width: 140px; object-fit: contain;">
+    @else
+        <span>Tanda tangan digital pemohon</span>
+    @endif
+</div>
                     <div>(<span id="e04SignBorrowerName">{{ old('borrower_name', $authUser?->name) }}</span>)</div>
                     <div>Tgl: {{ now('Asia/Jakarta')->format('d / m / Y') }}</div>
                 </div>
@@ -1275,6 +1284,11 @@ window.toggleE04OfficialSheet = function (cat) {
         const titleEl = document.getElementById('e04DynamicTitle');
         if (titleEl) {
             titleEl.textContent = 'FORM PERMOHONAN PENGGUNAAN ' + (roomNameVal ? roomNameVal.toUpperCase() : 'LAB');
+        }
+        const e04IdInp = document.getElementById('e04IdentifierInput');
+        const mainIdInp = document.querySelector('[name="borrower_identifier"]');
+        if (e04IdInp && !e04IdInp.value.trim() && mainIdInp && mainIdInp.value.trim()) {
+            e04IdInp.value = mainIdInp.value.trim();
         }
         if (typeof window.syncE04ToMainForm === 'function') {
             window.syncE04ToMainForm();

@@ -1277,6 +1277,81 @@
             height: 24px !important;
         }
     }
+
+    /* Kesejajaran presisi lebar blok meja kiri & kanan (isi 2 PC == lebar isi 3 PC) */
+    .lab-desk-unit {
+        width: 230px !important;
+        display: grid !important;
+        grid-auto-flow: column !important;
+        grid-auto-columns: 1fr !important;
+    }
+    .lab-pc-btn,
+    .lab-empty-cell {
+        width: 100% !important;
+    }
+    .lab-map-topbar {
+        background: var(--card-background);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.5rem 0.65rem !important;
+        margin-bottom: 0.55rem !important;
+    }
+    #labSessionStatusBanner {
+        font-size: 0.76rem !important;
+        line-height: 1.35 !important;
+        text-transform: none !important;
+    }
+
+    @media screen and (max-width: 680px) {
+        .lab-map-wrap {
+            padding: 0.55rem 0.45rem !important;
+        }
+        .lab-map-topbar {
+            padding: 0.45rem 0.5rem !important;
+            gap: 0.4rem !important;
+        }
+        #labSessionStatusBanner {
+            font-size: 0.72rem !important;
+            text-align: center !important;
+        }
+        /* Rombel + Gender + Tombol Otomatis dalam 1 baris kompak */
+        .lab-map-topbar > div:last-child {
+            display: grid !important;
+            grid-template-columns: 0.9fr 1.15fr 1.15fr !important;
+            gap: 0.3rem !important;
+            width: 100% !important;
+        }
+        .lab-map-topbar > div:last-child input,
+        .lab-map-topbar > div:last-child select,
+        .lab-map-topbar > div:last-child button {
+            width: 100% !important;
+            height: 30px !important;
+            font-size: 0.68rem !important;
+            padding: 0.15rem 0.35rem !important;
+            grid-column: auto !important;
+        }
+        /* Legenda simetris 2x2 di mobile */
+        .lab-map-legend {
+            display: grid !important;
+            grid-template-columns: repeat(2, max-content) !important;
+            justify-content: center !important;
+            gap: 0.25rem 0.95rem !important;
+            font-size: 0.68rem !important;
+            margin-bottom: 0.45rem !important;
+        }
+        .lab-blueprint-title {
+            font-size: 0.76rem !important;
+            margin-bottom: 0.4rem !important;
+        }
+        /* Lebar blok meja kiri & kanan identik (108px masing-masing) sehingga lurus vertikal dari Baris 1 ke Baris 5 */
+        .lab-desk-unit {
+            width: 108px !important;
+        }
+        .lab-grid-row {
+            gap: 0.32rem !important;
+            margin-bottom: 0.42rem !important;
+        }
+    }
 </style>
 
 @php
@@ -1721,7 +1796,7 @@
             <div class="e04-sec-title"><div id="labPcSelectorSection" class="lab-map-wrap">
     <input type="hidden" name="selected_pcs" id="brwSelectedPcsInput" value="{{ old('selected_pcs', '[]') }}">
     <div class="lab-map-topbar">
-        <div id="labSessionStatusBanner">Memeriksa ketersediaan sesi &amp; aturan Join Session...</div>
+        <div id="labSessionStatusBanner">Sesi Kosong (20 PC Tersedia) &mdash; Siap dipilih</div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             @php
                 $rawRombelUpper = strtoupper(str_replace([' ', '-'], '', (string) ($authUser?->rombel ?? '')));

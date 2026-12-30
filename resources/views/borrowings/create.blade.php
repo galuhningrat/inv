@@ -1520,6 +1520,24 @@
             font-size: 0.76rem !important;
         }
     }
+    @media screen and (max-width: 680px) {
+        #brwRoomSection .ss-trigger {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            line-height: 34px !important;
+            padding: 0 1.45rem 0 0.55rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            text-align: left !important;
+            font-size: 0.76rem !important;
+        }
+    }
 </style>
 
 @php

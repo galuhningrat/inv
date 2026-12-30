@@ -421,6 +421,8 @@
 
                             </div>
 
+            </div>
+
             <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
                 <div class="form-row">
                     <div class="form-group">
@@ -446,19 +448,30 @@
         </div>
 
         @php
-            $uUnitName = auth()->user()->unit?->name;
-            $uRombel = auth()->user()->rombel;
+            $authUser = auth()->user();
+            $uUnitName = $authUser?->unit?->name;
+            $uRombel = $authUser?->rombel;
             $defaultOrgName = $uUnitName
                 ? ($uRombel ? "Prodi {$uUnitName} — Rombel {$uRombel}" : $uUnitName)
-                : '';
-            $userLevel = auth()->user()->level ?? '';
+                : ($authUser?->level ?: '');
+
+            $userLevel = $authUser?->level ?? '';
             $defaultBorrowerCategory = match ($userLevel) {
                 'Mahasiswa', 'Aslab' => 'Mahasiswa',
                 'Dosen', 'Kaprodi', 'Kalab', 'Rektor' => 'Dosen',
                 'Karyawan' => 'Karyawan',
                 default => 'Staff',
             };
-            $defStatus = old('borrower_status_label', in_array($userLevel, ['Mahasiswa', 'Dosen']) ? $userLevel : 'Mahasiswa');
+
+            $defStatus = old('borrower_status_label', match ($userLevel) {
+                'Mahasiswa', 'Aslab' => 'Mahasiswa',
+                'Dosen', 'Kaprodi', 'Kalab', 'Rektor' => 'Dosen',
+                default => 'Lainnya',
+            });
+
+            $rawUsername = trim((string) ($authUser?->username ?? ''));
+            $defaultIdentifier = preg_match('/^\d{5,}$/', $rawUsername) ? $rawUsername : '';
+
             $initIsoBorrowDate = old('borrow_date', now('Asia/Jakarta')->toDateString());
             $initDisplayBorrowDate = \Carbon\Carbon::parse($initIsoBorrowDate)->format('d/m/Y');
         @endphp
@@ -477,12 +490,12 @@
 
                 <div class="form-group" style="margin: 0;">
                     <label>Nama Peminjam <span style="color: #dc2626;">*</span></label>
-                    <textarea rows="1" class="form-control wa-autogrow" name="borrower_name" placeholder="Nama lengkap peminjam" required>{{ old('borrower_name', auth()->user()->name) }}</textarea>
+                    <textarea rows="1" class="form-control wa-autogrow" name="borrower_name" placeholder="Nama lengkap peminjam" required>{{ old('borrower_name', $authUser?->name) }}</textarea>
                 </div>
 
                 <div class="form-group brw-room-only-field" style="margin: 0;">
                     <label for="brwIdentifierInput">NIM / NIP / NIDN <span style="color: #dc2626;">*</span></label>
-                    <textarea name="borrower_identifier" id="brwIdentifierInput" rows="1" class="form-control wa-autogrow" placeholder="Masukkan NIM / NIP / NIDN">{{ old('borrower_identifier') }}</textarea>
+                    <textarea name="borrower_identifier" id="brwIdentifierInput" rows="1" class="form-control wa-autogrow" placeholder="Masukkan NIM / NIP / NIDN">{{ old('borrower_identifier', $defaultIdentifier) }}</textarea>
                 </div>
 
                 <div class="form-group brw-room-only-field" style="margin: 0;">
@@ -512,7 +525,7 @@
 
                 <div class="form-group brw-room-only-field" style="margin: 0;">
                     <label for="brwEmailInput">Email Pemohon <span style="color: #dc2626;">*</span></label>
-                    <input type="email" name="borrower_email" id="brwEmailInput" class="form-control" value="{{ old('borrower_email', auth()->user()->email) }}" placeholder="email@stti.ac.id">
+                    <input type="email" name="borrower_email" id="brwEmailInput" class="form-control" value="{{ old('borrower_email', $authUser?->email) }}" placeholder="email@stti.ac.id">
                 </div>
 
                 <div class="form-group brw-room-only-field" style="margin: 0;">
@@ -557,7 +570,7 @@
 
                 <div class="form-group brw-room-only-field" style="margin: 0;">
                     <label for="brwSupervisorInput">Dosen Pendamping</label>
-                    <input type="text" name="supervisor_lecturer" id="brwSupervisorInput" class="form-control" value="{{ old('supervisor_lecturer') }}" placeholder="Nama dosen pendamping (jika ada)">
+                    <textarea name="supervisor_lecturer" id="brwSupervisorInput" rows="1" class="form-control wa-autogrow" placeholder="Nama dosen pendamping (jika ada)">{{ old('supervisor_lecturer') }}</textarea>
                 </div>
             </div>
 
@@ -783,6 +796,28 @@ window.switchBorrowingCategory = function (cat) {
     const reqDevices = document.getElementById('brwRequiredDevicesInput');
     if (itemsCard) {
         itemsCard.style.display = cat === 'ruangan' ? 'none' : '';
+    }
+    const returnGroup = document.getElementById('brwReturnDateGroup');
+    const returnInput = document.getElementById('brw_return_date');
+    const borrowIsoInput = document.getElementById('brw_borrow_date');
+    const nonRoomRoleGroup = document.getElementById('brwNonRoomRoleGroup');
+    document.querySelectorAll('.brw-room-only-field').forEach(el => {
+        el.style.display = cat === 'ruangan' ? '' : 'none';
+    });
+    if (nonRoomRoleGroup) {
+        nonRoomRoleGroup.style.display = cat === 'ruangan' ? 'none' : '';
+    }
+    if (returnGroup && returnInput) {
+        if (cat === 'ruangan') {
+            returnGroup.style.display = 'none';
+            returnInput.removeAttribute('required');
+            if (borrowIsoInput && borrowIsoInput.value) {
+                returnInput.value = borrowIsoInput.value;
+            }
+        } else {
+            returnGroup.style.display = '';
+            returnInput.setAttribute('required', 'required');
+        }
     }
     if (purposeLbl) {
         purposeLbl.innerHTML = cat === 'ruangan'
@@ -1186,5 +1221,12 @@ window.switchBorrowingCategory = function (cat) {
 
     restoreBorrowingDraft();
 })();
+
+document.addEventListener('DOMContentLoaded', function syncInitialBorrowingCategoryState() {
+    const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+    if (typeof window.switchBorrowingCategory === 'function') {
+        window.switchBorrowingCategory(activeCat);
+    }
+});
 </script>
 @endpush

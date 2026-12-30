@@ -809,24 +809,7 @@
         @endcan
 
         {{-- Timeline Histori --}}
-                @endif
-                        </div>
-                    @endif
-                </div>
-            @empty
-                <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
-            @endforelse
-        </div>
-        @endif
-    
-        @endif
-        @endif
-        @endif
-        @endif
-        @endif
-        @endif
-
-        <h4 class="brw-section-title">Histori Peminjaman</h4>
+                <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
             @forelse ($borrowing->events as $ev)
                 @php
@@ -881,6 +864,18 @@
                 <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
             @endforelse
         </div>
+        @endif
+                    </div>
+                    <span style="color: var(--text-secondary); font-size: 0.78rem;">{{ $event->created_at?->format('d/m/Y H:i') ?? '-' }}</span>
+                </div>
+                @if($event->notes)
+                <div style="color: var(--text-secondary);">{{ $event->notes }}</div>
+                @endif
+            </li>
+            @empty
+            <li class="brw-timeline-item" style="color: var(--text-secondary);">Belum ada histori peminjaman.</li>
+            @endforelse
+        </ul>
     </div>
 </div>
 @endsection

@@ -838,7 +838,7 @@
                     }
                 @endphp
                 <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
-                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg); box-shadow: 0 0 0 2px {{ $dotColor }}33;"></span>
+                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);"></span>
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.35rem;">
                         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
                             <strong style="font-size: 0.84rem; color: var(--text-primary);">{{ $titleLabel }}</strong>
@@ -847,7 +847,7 @@
                             </span>
                         </div>
                         <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">
-                            {{ $ev->created_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB
+                            {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
                         </span>
                     </div>
                     @if ($ev->notes || $ev->actor)

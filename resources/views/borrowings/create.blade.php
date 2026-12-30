@@ -639,8 +639,13 @@ window.filterRoomsBySelectedUnit = function () {
         roomSel.appendChild(opt);
     });
 
-    if (!stillValid) roomSel.value = '';
+    if (!stillValid) {
+        roomSel.value = matched.length === 1 ? matched[0].value : '';
+    }
     roomSel.disabled = matched.length === 0;
+    const locInput = document.querySelector('[name="usage_location"]');
+    const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+    if (activeCat === 'ruangan' && locInput) locInput.value = roomSel.value;
 
     if (typeof window.initSearchableSelects === 'function') {
         window.initSearchableSelects(roomSel.parentElement);

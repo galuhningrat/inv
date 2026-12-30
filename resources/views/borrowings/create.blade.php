@@ -1739,7 +1739,40 @@
                         font-size: 0.8rem !important;
                     }
                 }
-            </style>
+            
+    @media screen and (max-width: 680px) {
+        .e04-sign-open-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.35rem !important;
+            align-items: stretch !important;
+            font-size: 0.66rem !important;
+        }
+        .e04-sign-open-col {
+            display: grid !important;
+            grid-template-rows: 2.4em 38px 1fr auto !important;
+            align-items: start !important;
+            justify-items: center !important;
+            text-align: center !important;
+            line-height: 1.22 !important;
+        }
+        .e04-sign-open-space {
+            height: 38px !important;
+            align-self: center !important;
+        }
+        .e04-sign-person {
+            padding: 0 0.1rem !important;
+            word-break: break-word !important;
+        }
+        .e04-sign-date,
+        .e04-sign-open-col > div:last-child {
+            margin-top: 0.28rem !important;
+            white-space: nowrap !important;
+            font-size: 0.58rem !important;
+            color: var(--text-secondary) !important;
+        }
+    }
+</style>
             <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
                 <div class="form-row">
                     <div class="form-group">
@@ -2195,13 +2228,13 @@ C. LATAR BELAKANG KEGIATAN</div>
                     <div>Asisten Laboratorium</div>
                     <div class="e04-sign-open-space"></div>
                     <div>Galuh Rokhmannudin</div>
-                    <div>Tgl: ___ / ___ / {{ $docYear }}</div>
+                    <div>Tgl: __/__/{{ $docYear }}</div>
                 </div>
                 <div class="e04-sign-open-col">
                     <div>Kepala Laboratorium</div>
                     <div class="e04-sign-open-space"></div>
                     <div>Siswo Teguh Adinugraha, S.Kom.</div>
-                    <div>Tgl: ___ / ___ / {{ $docYear }}</div>
+                    <div>Tgl: __/__/{{ $docYear }}</div>
                 </div>
             </div>
 

@@ -864,6 +864,7 @@
                 <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
             @endforelse
         </div>
+        @endif
     </div>
 </div>
 @endsection

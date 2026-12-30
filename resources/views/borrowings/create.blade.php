@@ -1867,6 +1867,7 @@ document.addEventListener('DOMContentLoaded', function syncInitialBorrowingCateg
     const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
     if (typeof window.switchBorrowingCategory === 'function') {
         window.switchBorrowingCategory(activeCat);
+    if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(activeCat);
     }
 });
 

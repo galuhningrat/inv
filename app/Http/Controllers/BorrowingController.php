@@ -76,7 +76,7 @@ class BorrowingController extends Controller
             'borrowing_category' => 'nullable|in:barang,ruangan,jasa',
             'owner_unit_id' => 'nullable|integer|exists:units,id',
             'service_request_id' => 'nullable|integer|exists:asset_requests,id',
-            'room_name' => $category === 'ruangan' ? 'required|string|max:255' : 'nullable|string|max:255',
+            if ($category === 'ruangan' && !empty($data['room_name']) && stripos((string) $data['room_name'], 'komputer') === false) {
             'borrower_identifier' => 'nullable|string|max:80',
             'borrower_status_label' => 'nullable|string|max:50',
             'borrower_email' => 'nullable|email|max:150',

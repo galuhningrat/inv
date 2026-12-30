@@ -486,6 +486,8 @@
     }
     #profile-name:focus,
     .profile-field input[type="text"]:focus,
+    .profile-field input[type="email"]:focus,
+    .profile-field input[type="tel"]:focus,
     .profile-field input[type="password"]:focus {
         outline: none !important;
         border-color: var(--primary-color, #2563eb) !important;

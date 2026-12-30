@@ -81,7 +81,7 @@ $isRejected = in_array($borrowing->status, ['Ditolak'], true);
     $kalabName = $kalabUser?->name ?: 'Siswo Teguh Adinugraha, S.Kom.';
     $reqSigData = $resolveSigBase64($requesterUser);
     $aslabSigData = $borrowing->aslab_approved_at ? $resolveSigBase64($aslabUser) : null;
-    $kalabSigData = ($isApproved && $borrowing->kalab_approved_at) ? $resolveSigBase64($kalabUser) : null;
+    $kalabSigData = $borrowing->kalab_approved_at ? $resolveSigBase64($kalabUser) : null;
 $yearNow = ($borrowing->borrow_date ?? now('Asia/Jakarta'))->format('Y');
 $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($statusVal, 'Dosen') === 0 ? 'NIP / NIDN' : 'NIM / NIP / NIDN');
 @endphp
@@ -169,7 +169,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
     <tr>
         <td>Tgl: {{ $borrowing->created_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
         <td>Tgl: {{ $borrowing->aslab_approved_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
-        <td>Tgl: {{ ($isApproved && $borrowing->kalab_approved_at) ? $borrowing->kalab_approved_at->format('d / m / Y') : '___ / ___ / ' . $yearNow }}</td>
+        <td>Tgl: {{ $borrowing->kalab_approved_at ? $borrowing->kalab_approved_at->format('d / m / Y') : '___ / ___ / ' . $yearNow }}</td>
     </tr>
 </table>
 

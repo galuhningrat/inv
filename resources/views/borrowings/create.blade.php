@@ -1844,7 +1844,7 @@
                 <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (A)</option>
                 <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (B)</option>
             </select>
-            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis</button>
+            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis 1 Blok Meja</button>
         </div>
     </div>
     <div class="lab-map-legend">

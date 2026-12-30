@@ -5,27 +5,27 @@
 <meta charset="utf-8">
 <title>Form Permohonan Penggunaan Lab - {{ $borrowing->borrowing_id }}</title>
 <style>
-@page { margin: 12mm 16mm 12mm; }
-body { font-family: "Times New Roman", DejaVu Serif, serif; font-size: 10.5pt; line-height: 1.32; color: #000000; margin: 0; padding: 0; }
-table.kop-tbl { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
+@page { margin: 8mm 14mm 7mm; }
+body { font-family: "Times New Roman", DejaVu Serif, serif; font-size: 10pt; line-height: 1.24; color: #000000; margin: 0; padding: 0; }
+table.kop-tbl { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
 table.kop-tbl td { border: 1.2pt solid #000000; padding: 4px 6px; text-align: center; vertical-align: middle; }
 .kop-title { font-weight: bold; font-size: 11pt; line-height: 1.28; text-transform: uppercase; }
 .kop-sub { font-weight: bold; font-size: 9.5pt; text-transform: none; margin-top: 2px; }
 .kop-meta { font-size: 8.5pt; line-height: 1.25; }
 .kop-meta strong { display: block; text-decoration: underline; margin-bottom: 1px; }
-.sec-title { font-weight: bold; font-size: 10.5pt; margin: 3.5mm 0 1.5mm; }
+.sec-title { font-weight: bold; font-size: 10pt; margin: 2.5mm 0 1mm; }
 table.form-tbl { width: 100%; border-collapse: collapse; margin-bottom: 2.5mm; }
-table.form-tbl td { border: 1pt solid #000000; padding: 3.5px 7px; vertical-align: top; }
+table.form-tbl td { border: 1pt solid #000000; padding: 2.5px 6px; vertical-align: top; }
 table.form-tbl td.lbl { width: 32%; }
 table.form-tbl td.sep { width: 3%; text-align: center; }
 table.form-tbl td.val { width: 65%; }
-.bg-box { border: 1pt solid #000000; min-height: 18mm; padding: 5px 8px; margin-bottom: 3.5mm; }
-.status-box { margin: 1.5mm 0 4mm; font-size: 10.5pt; }
+.bg-box { border: 1pt solid #000000; min-height: 12mm; padding: 4px 7px; margin-bottom: 2.5mm; }
+.status-box { margin: 1mm 0 2.5mm; font-size: 10pt; }
 table.sign-open { width: 100%; border-collapse: collapse; margin-top: 2mm; page-break-inside: avoid; }
 table.sign-open td { border: none; width: 33.33%; text-align: center; padding: 2px 4px; vertical-align: top; }
-table.sign-open tr.sign-space td { height: 18mm; vertical-align: middle; }
-table.sign-open tr.sign-space img { max-height: 15mm; max-width: 44mm; }
-.footnote { font-size: 9pt; margin-top: 4mm; line-height: 1.38; }
+table.sign-open tr.sign-space td { height: 14mm; vertical-align: middle; }
+table.sign-open tr.sign-space img { max-height: 13mm; max-width: 40mm; }
+.footnote { font-size: 8.5pt; margin-top: 2.5mm; line-height: 1.28; }
 .strike { text-decoration: line-through; color: #333333; }
 </style>
 </head>
@@ -120,7 +120,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
     <tr><td class="lbl">Waktu Mulai</td><td class="sep">:</td><td class="val">{{ $borrowing->start_time ? $borrowing->start_time . ' WIB' : '-' }}</td></tr>
     <tr><td class="lbl">Waktu Selesai</td><td class="sep">:</td><td class="val">{{ $borrowing->end_time ? $borrowing->end_time . ' WIB' : '-' }}</td></tr>
     <tr><td class="lbl">Jumlah Peserta</td><td class="sep">:</td><td class="val">{{ $borrowing->participant_count ? $borrowing->participant_count . ' Orang' : '-' }}</td></tr>
-    <tr><td class="lbl">Perangkat Diperlukan</td><td class="sep">:</td><td class="val">{{ $borrowing->required_devices ?: '-' }}@if(!empty($borrowing->selected_pcs)) ({{ collect($borrowing->selected_pcs)->map(fn($n) => 'PC ' . $n)->implode(', ') }})@endif</td></tr>
+    <tr><td class="lbl">Perangkat Diperlukan</td><td class="sep">:</td><td class="val">{{ $borrowing->required_devices ?: (!empty($borrowing->selected_pcs) ? collect($borrowing->selected_pcs)->map(fn($n) => 'PC ' . $n)->implode(', ') : '-') }}</td></tr>
     <tr><td class="lbl">Dosen Pendamping</td><td class="sep">:</td><td class="val">{{ $borrowing->supervisor_lecturer ?: '-' }}</td></tr>
 </table>
 

@@ -709,12 +709,12 @@ class BorrowingController extends Controller
             ->get();
 
         $maintenancePcs = [];
-        $brokenAssets = Asset::with('assetBatch')
+        $brokenAssets = Asset::with('batch')
             ->where('location', 'ILIKE', '%komputer%')
             ->whereIn('condition', ['Rusak Ringan', 'Rusak Berat', 'Perbaikan', 'Maintenance'])
             ->get();
         foreach ($brokenAssets as $assetRow) {
-            $assetName = ($assetRow->assetBatch?->name ?? '') . ' ' . ($assetRow->asset_code ?? '') . ' ' . ($assetRow->notes ?? '');
+            $assetName = ($assetRow->batch?->name ?? '') . ' ' . ($assetRow->asset_code ?? '') . ' ' . ($assetRow->notes ?? '');
             if (preg_match('/\bPC[\s\-_#]*0*(\d{1,2})\b/i', (string) $assetName, $m)) {
                 $num = (int) $m[1];
                 if ($num >= 1 && $num <= 20) {

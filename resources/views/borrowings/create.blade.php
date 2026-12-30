@@ -2158,37 +2158,38 @@
             <div class="e04-sec-title"><div id="labPcSelectorSection" class="lab-map-wrap">
     <input type="hidden" name="selected_pcs" id="brwSelectedPcsInput" value="{{ old('selected_pcs', '[]') }}">
     <div class="lab-map-topbar">
-        <div id="labSessionStatusBanner">Sesi masih kosong dengan 20 PC tersedia, silakan pilih kursi PC yang dibutuhkan.</div>
+        <div id="labSessionStatusBanner">Memeriksa ketersediaan sesi &amp; aturan Join Session...</div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             @php
                 $rawRombelUpper = strtoupper(str_replace([' ', '-'], '', (string) ($authUser?->rombel ?? '')));
                 $initGender = old('session_gender', str_ends_with($rawRombelUpper, 'B') ? 'P' : (str_ends_with($rawRombelUpper, 'A') ? 'L' : ''));
             @endphp
-            <input type="text" name="rombel_code" id="brwRombelCodeInput" value="{{ old('rombel_code', $authUser?->rombel ?? '') }}" placeholder="Ketik rombel (mis. TI24A)" onchange="refreshLabPcAvailability()" style="width:130px;padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
+            <input type="text" name="rombel_code" id="brwRombelCodeInput" value="{{ old('rombel_code', $authUser?->rombel ?? '') }}" placeholder="Rombel (cth: TI24B)" onchange="refreshLabPcAvailability()" style="width:130px;padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
             <select name="session_gender" id="brwSessionGenderSelect" data-no-custom-select="1" onchange="refreshLabPcAvailability()" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
                 <option value="">Gender: Otomatis</option>
-                <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki</option>
-                <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan</option>
+                <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (A)</option>
+                <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (B)</option>
             </select>
-            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilihkan 1 Meja Otomatis</button>
+            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis 1 Blok Meja</button>
         </div>
     </div>
     <div class="lab-map-legend">
         <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
         <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
-        <span><i class="lab-dot" style="background:#fecaca;border:1.5px solid #dc2626;"></i> Terpakai</span>
-        <span><i class="lab-dot" style="background:#f59e0b;"></i> Perbaikan</span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Rombel Lain</span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i> Rusak / Maintenance</span>
     </div>
-    <div class="lab-blueprint-title">Denah LABKOM &amp; Nomor PC 1–20</div>
+    <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
     <div class="lab-room-scroll">
         <div class="lab-room-wall">
+            <div class="lab-window-strip" title="Jendela"></div>
             <div class="lab-room-interior">
                 <div class="lab-whiteboard-bar">Whiteboard</div>
                 <div class="lab-front-area">
                     <div class="lab-lecturer-unit">
-    <div class="lab-chair-glyph" style="margin-top: 0; margin-bottom: 6px; transform: rotate(180deg);"></div>
-    <div class="lab-lecturer-desk">Meja Dosen</div>
-</div>
+                        <div class="lab-lecturer-desk">Meja Dosen</div>
+                        <div class="lab-chair-glyph"></div>
+                    </div>
                     <div class="lab-door-wrap">
                         <div class="lab-door-label">Pintu<br>Masuk</div>
                         <div class="lab-door-swing"></div>
@@ -2197,7 +2198,7 @@
                 @php
                     $denahRows = [
                         ['left' => [4, 3], 'right' => [2, 1]],
-                        ['left' => [5, 6], 'right' => [7, 8]],
+                        ['left' => [5, 6], 'right' => [8, 7]],
                         ['left' => [14, 13, 12], 'right' => [11, 10, 9]],
                         ['left' => [15, 16, 17], 'right' => [18, 19, 20]],
                     ];
@@ -2252,6 +2253,8 @@
         </div>
     </div>
 </div>
+
+
 
 
 

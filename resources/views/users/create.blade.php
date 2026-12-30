@@ -250,12 +250,13 @@
             unitSel.setAttribute('required', 'required');
 
             const prodiList = unitSel._allUnitOptions.filter(u =>
-                u.category.includes('akademik') ||
-                u.category.includes('prodi') ||
-                u.category.includes('program studi') ||
-                u.name.includes('teknik informatika') ||
-                u.name.includes('teknik elektro') ||
-                u.name.includes('teknik mesin')
+                !u.category.includes('non-akademik') && (
+                    u.category.includes('program studi') ||
+                    u.category.includes('prodi') ||
+                    u.name.includes('teknik informatika') ||
+                    u.name.includes('teknik elektro') ||
+                    u.name.includes('teknik mesin')
+                )
             );
 
             const sourceList = prodiList.length > 0 ? prodiList : unitSel._allUnitOptions;
@@ -263,7 +264,7 @@
             sourceList.forEach(u => {
                 const opt = document.createElement('option');
                 opt.value = u.value;
-                opt.textContent = u.text.replace(/^(Akademik|Program Studi|Prodi):\s*/i, '');
+                opt.textContent = u.text.replace(/^Unit Akademik \(Program Studi\):\s*/i, '').replace(/^(Akademik|Program Studi|Prodi):\s*/i, '');
                 opt.dataset.category = u.category;
                 opt.dataset.name = u.name;
                 if (u.value === prevUnitVal) opt.selected = true;

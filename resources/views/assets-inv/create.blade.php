@@ -6,12 +6,12 @@
 @section('content')
 <div class="asset-type-selector">
     <div class="asset-type-selector__inner">
-        <div class="asset-type-selector__top">
+        <div class="asset-type-selector__top" style="justify-content: flex-start; gap: 0.85rem;">
+            
             <div>
                 <h2 class="asset-type-selector__title">Pilih Jenis Aset</h2>
                 <p class="asset-type-selector__subtitle">Tentukan kategori aset sebelum mengisi formulir di bawah.</p>
             </div>
-            <x-back-button :href="route('assets-inv.index')" title="Kembali" />
         </div>
 
         <div class="asset-type-cards">
@@ -53,7 +53,10 @@
 {{-- ============================================================ --}}
 <div class="data-table-container af-form-card" style="margin-top: 1rem;">
     <div class="table-header">
-        <h3 class="table-title">Formulir Aset Fisik</h3>
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('assets-inv.index')" title="Kembali ke Manajemen Aset" />
+            <h3 class="table-title">Formulir Aset Fisik</h3>
+        </div>
         <x-back-button :href="route('assets-inv.index')" title="Kembali ke Daftar" />
     </div>
 

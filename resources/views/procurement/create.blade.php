@@ -100,13 +100,16 @@
 @section('content')
 <div class="data-table-container">
     <div class="table-header proc-create-header">
-        <div>
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('procurement.index', $assetRequest)" title="Kembali" />
+            <div>
             <h3 class="table-title" style="margin: 0;">Input Penawaran Vendor</h3>
+        </div>
             <p style="margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--text-secondary);">
                 Lengkapi rincian harga penawaran dari supplier untuk {{ $assetRequest->request_id }}
             </p>
         </div>
-        <x-back-button :href="route('procurement.index', $assetRequest)" title="Kembali" />
+        
     </div>
 
     <div class="proc-form-body">

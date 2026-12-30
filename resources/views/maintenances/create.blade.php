@@ -222,8 +222,11 @@
 @section('content')
 <div class="data-table-container">
     <div class="table-header mnt-create-header">
-        <h3 class="table-title">Catat Pemeliharaan</h3>
-        <x-back-button :href="route('maintenances.index')" title="Kembali" />
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('maintenances.index')" title="Kembali" />
+            <h3 class="table-title">Catat Pemeliharaan</h3>
+        </div>
+        
     </div>
     <div class="mnt-form-body">
 

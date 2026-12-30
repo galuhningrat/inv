@@ -68,8 +68,11 @@
 
     <div class="data-table-container" style="max-width: 900px; margin: 0 auto;">
         <div class="table-header">
-            <h3 class="table-title">Panduan Pengisian Formulir Aset Non-Fisik</h3>
+            <div class="sinadas-title-with-back">
             <x-back-button :href="route('intangible-assets.index')" title="Kembali" />
+            <h3 class="table-title">Panduan Pengisian Formulir Aset Non-Fisik</h3>
+        </div>
+            
         </div>
 
         <div style="padding: 2rem;">

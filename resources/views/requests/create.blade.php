@@ -221,8 +221,11 @@
 {{-- ============================================================ --}}
 <div class="data-table-container">
     <div class="table-header">
-        <h3 class="table-title">Ajukan Aset Baru</h3>
-        <x-back-button :href="route('requests.index')" title="Kembali" />
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('requests.index')" title="Kembali" />
+            <h3 class="table-title">Ajukan Aset Baru</h3>
+        </div>
+        
     </div>
 
     {{-- Notifikasi Rollover (jika ada) --}}

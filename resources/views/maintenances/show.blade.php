@@ -450,7 +450,7 @@
                 {{ $maintenance->type }}
             </span>
         </div>
-        <x-back-button :href="route('maintenances.index')" title="Kembali" />
+        
     </div>
 
     <div class="mnt-body">

@@ -135,8 +135,11 @@
     @can('manage-qr-codes')
 <div class="data-table-container" style="min-height: 0 !important; height: auto !important; flex: 0 0 auto !important; padding-bottom: 0 !important;">
     <div class="table-header">
-        <h3 class="table-title">Detail QR Code: {{ $qrCode->qr_code_id }}</h3>
-        <x-back-button :href="route('qrcodes.index')" title="Kembali" />
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('qrcodes.index')" title="Kembali" />
+            <h3 class="table-title">Detail QR Code: {{ $qrCode->qr_code_id }}</h3>
+        </div>
+        
     </div>
     <div class="qr-show-body">
         <div class="qr-show-grid">

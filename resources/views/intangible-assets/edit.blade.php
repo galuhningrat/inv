@@ -6,8 +6,11 @@
 @section('content')
     <div class="data-table-container" style="margin-top: 2rem;">
         <div class="table-header">
-            <h3 class="table-title">Edit: {{ $intangibleAsset->name }}</h3>
+            <div class="sinadas-title-with-back">
             <x-back-button :href="route('intangible-assets.show', $intangibleAsset)" title="Kembali ke Detail" />
+            <h3 class="table-title">Edit: {{ $intangibleAsset->name }}</h3>
+        </div>
+            
         </div>
 
         <div style="padding: 2rem;">

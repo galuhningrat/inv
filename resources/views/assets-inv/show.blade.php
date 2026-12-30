@@ -395,8 +395,11 @@
 
 <div class="ad-shell">
     <div class="ad-topbar">
-        <h3 class="ad-topbar-title">Detail Informasi Aset</h3>
-        <x-back-button :href="$backUrl" title="Kembali ke Grup" />
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="$backUrl" title="Kembali ke Grup" />
+            <h3 class="ad-topbar-title">Detail Informasi Aset</h3>
+        </div>
+        
     </div>
 
     <div class="ad-grid">

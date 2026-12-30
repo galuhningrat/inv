@@ -369,11 +369,14 @@
 
 <div class="data-table-container">
     <div class="table-header brw-show-header">
-        <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('borrowings.index')" title="Kembali" />
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
             <h3 class="table-title" style="margin: 0;">{{ $borrowing->borrowing_id }}</h3>
+        </div>
             <span class="status-badge {{ $statusBadgeClass }}">{{ $displayStatus }}</span>
         </div>
-        <x-back-button :href="route('borrowings.index')" title="Kembali" />
+        
     </div>
 
     <div class="brw-body">

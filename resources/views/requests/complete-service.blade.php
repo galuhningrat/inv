@@ -6,10 +6,13 @@
 @section("content")
   <div class="data-table-container">
     <div class="table-header">
-      <h3 class="table-title">
+      <div class="sinadas-title-with-back">
+            <x-back-button :href="route("requests.index")" title="Kembali" />
+            <h3 class="table-title">
         ✅ Penyelesaian Jasa: {{ $assetRequest->request_id }}
       </h3>
-      <x-back-button :href="route("requests.index")" title="Kembali" />
+        </div>
+      
     </div>
 
     <div style="padding: 2rem">

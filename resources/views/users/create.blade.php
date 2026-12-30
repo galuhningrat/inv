@@ -6,8 +6,11 @@
 @section('content')
     <div class="data-table-container">
         <div class="table-header">
-            <h3 class="table-title">Tambah Pengguna</h3>
+            <div class="sinadas-title-with-back">
             <x-back-button :href="route('users.index')" title="Kembali" />
+            <h3 class="table-title">Tambah Pengguna</h3>
+        </div>
+            
         </div>
         <div style="padding: 2rem;">
             <form action="{{ route('users.store') }}" method="POST" enctype="multipart/form-data">

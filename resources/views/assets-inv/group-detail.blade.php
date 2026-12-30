@@ -84,9 +84,12 @@
 @section('content')
 <div class="data-table-container">
     <div class="table-header gd-title-bar">
-        <h3 class="table-title">{{ $batch->name }} ({{ $batch->brand ?? $batch->assetType->name }}) —
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('assets-inv.index')" title="Kembali" />
+            <h3 class="table-title">{{ $batch->name }} ({{ $batch->brand ?? $batch->assetType->name }}) —
             {{ $batch->assets->count() }} Unit
         </h3>
+        </div>
         <div class="gd-actions">
             {{-- Tombol Cetak via Browser --}}
             @can('manage-qr-codes')
@@ -101,7 +104,7 @@
             @can('manage-asset-batches')
             <a href="{{ route('assets-inv.edit-batch', $batch->id) }}" class="btn btn-primary">✏️ Edit Info Batch</a>
             @endcan
-            <x-back-button :href="route('assets-inv.index')" title="Kembali" />
+            
         </div>
     </div>
 

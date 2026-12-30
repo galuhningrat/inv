@@ -222,8 +222,11 @@
 
 <div class="ae-shell">
     <div class="ae-topbar">
-        <h3 class="ae-topbar-title">Formulir Edit Unit Aset</h3>
-        <x-back-button :href="$backUrl" title="Kembali" />
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="$backUrl" title="Kembali" />
+            <h3 class="ae-topbar-title">Formulir Edit Unit Aset</h3>
+        </div>
+        
     </div>
 
     @if ($errors->any())

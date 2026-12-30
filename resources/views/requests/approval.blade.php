@@ -611,7 +611,7 @@
             <span class="desk-pill dp-no">&#10007; Ditolak: {{ $rejectedCount }}</span>
             <span class="desk-pill dp-hold">&#9208; Ditangguhkan: {{ $deferredCount }}</span>
         </div>
-        <x-back-button :href="route('requests.show', $assetRequest)" title="Kembali ke Detail" />
+        
     </div>
 
     <div class="official-letter-sheet">

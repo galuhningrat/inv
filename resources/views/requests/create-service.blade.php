@@ -92,11 +92,14 @@
 
     <div class="data-table-container">
         <div class="table-header svc-create-header">
+            <div class="sinadas-title-with-back">
+            <x-back-button :href="route('requests.index')" title="Kembali" />
             <div>
                 <span class="service-badge">Jasa</span>
                 <h3 class="table-title" style="margin: 0;">{{ $categoryLabel }}</h3>
+        </div>
             </div>
-            <x-back-button :href="route('requests.index')" title="Kembali" />
+            
         </div>
 
         <div class="service-period-banner">

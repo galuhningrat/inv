@@ -235,8 +235,11 @@
 @section('content')
 <div class="data-table-container">
     <div class="table-header proc-header">
-        <div>
+        <div class="sinadas-title-with-back">
+            <x-back-button :href="route('requests.show', $assetRequest)" title="Kembali ke Pengajuan" />
+            <div>
             <h3 class="table-title" style="margin: 0;">Perbandingan Penawaran Vendor</h3>
+        </div>
             <p style="margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--text-secondary);">
                 Evaluasi harga dan penawaran vendor untuk {{ $assetRequest->request_id }}
             </p>
@@ -248,7 +251,7 @@
                 @endcan
             @endif
             @can('view', $assetRequest)
-            <x-back-button :href="route('requests.show', $assetRequest)" title="Kembali ke Pengajuan" />
+            
             @endcan
         </div>
     </div>

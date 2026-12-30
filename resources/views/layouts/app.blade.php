@@ -26,7 +26,7 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
+    
         /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
         .sinadas-circle-back {
             display: inline-flex !important;
@@ -70,6 +70,12 @@
             background: #273549 !important;
             border-color: #60a5fa !important;
             color: #60a5fa !important;
+        }
+        .sinadas-title-with-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
         }
     </style>
     <meta charset="UTF-8">
@@ -430,51 +436,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     @stack('styles')
     <style>
@@ -661,51 +622,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <style>
         @media (min-width: 1024px) {
@@ -983,51 +899,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -1175,51 +1046,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     @include('partials.dark-mode-theme')
     @include('partials.mobile-ux-styles')
@@ -1364,51 +1190,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <style>
         @media (min-width: 1024px) {
@@ -1552,51 +1333,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <style>
         /* Haluskan transisi perpindahan halaman & cegah layout shift avatar/logo saat refresh */
@@ -1741,51 +1477,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <script>
         // Prefetch halaman tujuan seketika saat jari menyentuh atau kursor mengarah ke tautan internal (perpindahan halaman instan)
@@ -1993,51 +1684,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <style>
         @media (min-width: 1024px) {
@@ -2191,51 +1837,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
     <style>
         /* Cegah header tabel & table-header menimpa / memotong baris data saat scroll di SEMUA halaman */
@@ -2377,51 +1978,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
 </head>
 
@@ -3337,51 +2893,6 @@
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
 <script>
 (function () {
@@ -3738,51 +3249,6 @@ document.addEventListener('DOMContentLoaded', function () {
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
 <script>
 (function () {
@@ -4132,51 +3598,6 @@ document.addEventListener('DOMContentLoaded', function () {
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
 <style>
     /* ==================== NAVBAR LIVE CLOCK & DENSE FOOTER ==================== */
@@ -4475,51 +3896,6 @@ document.addEventListener('DOMContentLoaded', function () {
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
 <script src="{{ asset('js/sinadas-select.js') }}?v={{ filemtime(public_path('js/sinadas-select.js')) }}"></script>
 <style>
@@ -4681,51 +4057,6 @@ document.addEventListener('DOMContentLoaded', function () {
     .sinadas-nav-datetime {
         display: none !important;
     }
-
-        /* Tombol Kembali Lingkaran Universal (Light & Dark Mode) */
-        .sinadas-circle-back {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 40px !important;
-            height: 40px !important;
-            min-width: 40px !important;
-            min-height: 40px !important;
-            padding: 0 !important;
-            border-radius: 9999px !important;
-            background: var(--card-background, #ffffff) !important;
-            color: var(--text-primary, #1e293b) !important;
-            border: 1.5px solid var(--border-color, #e2e8f0) !important;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-            text-decoration: none !important;
-            flex-shrink: 0 !important;
-            cursor: pointer !important;
-            transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
-        }
-        .sinadas-circle-back:hover {
-            transform: translateX(-2px) !important;
-            border-color: var(--primary-color, #2563eb) !important;
-            color: var(--primary-color, #2563eb) !important;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14) !important;
-        }
-        .sinadas-circle-back:active {
-            transform: scale(0.95) !important;
-        }
-        .sinadas-circle-back:focus-visible {
-            outline: 3px solid var(--primary-color, #2563eb) !important;
-            outline-offset: 2px !important;
-        }
-        body.dark-mode .sinadas-circle-back {
-            background: #1e293b !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-        body.dark-mode .sinadas-circle-back:hover {
-            background: #273549 !important;
-            border-color: #60a5fa !important;
-            color: #60a5fa !important;
-        }
     </style>
 <script>
 (function () {

@@ -154,7 +154,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
 
 <div class="sec-title">D. STATUS PERMOHONAN</div>
 <div class="status-box">
-    [ {{ $isApproved ? '✓' : ' ' }} ] Disetujui** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ {{ $isRejected ? '✓' : ' ' }} ] Ditolak**
+    [ {!! $isApproved ? $checkHtml : '&nbsp;&nbsp;' !!} ] Disetujui** &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [ {!! $isRejected ? $checkHtml : '&nbsp;&nbsp;' !!} ] Ditolak**
 </div>
 
 <div class="sec-title">E. KEPUTUSAN PERSETUJUAN</div>

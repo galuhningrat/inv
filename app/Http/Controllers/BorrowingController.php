@@ -352,7 +352,7 @@ class BorrowingController extends Controller
         $actor = $request->user();
         $event = DB::transaction(function () use ($actor, $borrowing) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
-            if (! in_array($b->status, ['Menunggu Persetujuan Kalab/Aslab', 'Diverifikasi Aslab (Menunggu Kalab)'], true)) {
+            if (! in_array($b->status, ['Menunggu Persetujuan Kalab/Aslab', 'Diverifikasi Aslab (Menunggu Kalab)', 'Disetujui Kalab (Menunggu Aslab)'], true)) {
                 abort(409);
             }
             $old = $b->status;
@@ -365,26 +365,34 @@ class BorrowingController extends Controller
                 }
                 $b->aslab_approved_by = $actor->id;
                 $b->aslab_approved_at = now();
-                $b->status = 'Diverifikasi Aslab (Menunggu Kalab)';
+                $bothApproved = (bool) $b->kalab_approved_at;
+                $b->status = $bothApproved
+                    ? ($isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor')
+                    : 'Diverifikasi Aslab (Menunggu Kalab)';
                 $b->save();
 
-                $event = $this->event($b, 'ASLAB_VERIFIED', $old, $b->status, 'Diverifikasi Asisten Laboratorium (' . $actor->name . '), diteruskan ke Kepala Laboratorium.');
-                ActivityLog::record('BORROWING_ASLAB_VERIFIED', "Aslab ({$actor->name}) memverifikasi {$b->borrowing_id}", 'borrowings');
+                $event = $this->event($b, $bothApproved ? 'LAB_APPROVED' : 'ASLAB_VERIFIED', $old, $b->status, 'Diverifikasi Asisten Laboratorium (' . $actor->name . ').');
+                ActivityLog::record('BORROWING_ASLAB_VERIFIED', "Aslab ({$actor->name}) menyetujui {$b->borrowing_id}", 'borrowings');
                 return $event;
             }
 
-            $b->status = $isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor';
+            if ($b->kalab_approved_at && $actor->level === 'Kalab') {
+                abort(409, 'Permohonan ini sudah disahkan oleh Kepala Laboratorium.');
+            }
             $b->kalab_approved_by = $actor->id;
             $b->kalab_approved_at = now();
+            $bothApproved = (bool) $b->aslab_approved_at;
+            $b->status = $bothApproved
+                ? ($isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor')
+                : 'Disetujui Kalab (Menunggu Aslab)';
 
             $b->save();
-            $event = $this->event($b, $isLabOwned ? 'LAB_APPROVED' : 'KALAB_CLEARED', $old, $b->status);
+            $event = $this->event($b, $bothApproved ? 'LAB_APPROVED' : 'KALAB_CLEARED', $old, $b->status, 'Disahkan Kepala Laboratorium (' . $actor->name . ').');
             ActivityLog::record('BORROWING_KALAB_CLEARED', "Kepala Lab ({$actor->name}) menyetujui {$b->borrowing_id}", 'borrowings');
 
             return $event;
         });
 
-        // Segarkan arsip PDF resmi agar tanda tangan & centang Disetujui langsung terbarui
         if (method_exists($this, 'upsertDocument')) {
             try {
                 $this->upsertDocument($borrowing->fresh(), 'form');
@@ -394,11 +402,14 @@ class BorrowingController extends Controller
         $this->dispatchBorrowingEmail($event);
 
         if ($event->to_status === 'Diverifikasi Aslab (Menunggu Kalab)') {
-            return back()->with('success', 'Verifikasi Aslab tersimpan; pengajuan diteruskan kepada Kepala Laboratorium (Pak Siswo) untuk pengesahan.');
+            return back()->with('success', 'Persetujuan Aslab tersimpan; menunggu pengesahan Kepala Laboratorium.');
+        }
+        if ($event->to_status === 'Disetujui Kalab (Menunggu Aslab)') {
+            return back()->with('success', 'Persetujuan Kepala Laboratorium tersimpan; menunggu verifikasi Asisten Laboratorium.');
         }
 
         return back()->with('success', $event->to_status === 'Disetujui'
-            ? 'Peminjaman resmi disetujui oleh Kepala Laboratorium dan siap diserahterimakan.'
+            ? 'Peminjaman resmi disetujui oleh Aslab dan Kepala Laboratorium.'
             : 'Persetujuan Kalab / Aslab tersimpan; pengajuan diteruskan kepada Rektor.');
     }
 

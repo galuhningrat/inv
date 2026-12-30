@@ -60,8 +60,9 @@ class BorrowingPolicy
 
     public function approveCrossUnit(User $user, Borrowing $borrowing): bool
     {
-        if (! in_array($borrowing->status, ['Menunggu Persetujuan Kalab/Aslab', 'Diverifikasi Aslab (Menunggu Kalab)'], true)) return false;
+        if (! in_array($borrowing->status, ['Menunggu Persetujuan Kalab/Aslab', 'Diverifikasi Aslab (Menunggu Kalab)', 'Disetujui Kalab (Menunggu Aslab)'], true)) return false;
         if ($borrowing->status === 'Diverifikasi Aslab (Menunggu Kalab)' && $user->level === 'Aslab') return false;
+        if ($borrowing->status === 'Disetujui Kalab (Menunggu Aslab)' && $user->level === 'Kalab') return false;
         if (! $this->has($user, 'approveCrossUnit')) return false;
         if ($user->level === 'Admin') return true;
         $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);

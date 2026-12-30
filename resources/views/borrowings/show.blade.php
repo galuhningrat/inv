@@ -435,7 +435,8 @@
             </table>
         </div>
 
-        <div class="card" style="margin-top: 16px;">
+        @if ($borrowing->borrowing_category !== 'ruangan' || in_array(auth()->user()->level, ['Admin', 'Sarpras', 'Kalab', 'Aslab'], true))
+<div class="card" style="margin-top: 16px;">
     <div class="card-header">
         <h4 style="margin: 0;">Dokumen &amp; Berita Acara Terpadu</h4>
     </div>
@@ -471,6 +472,9 @@
         @endforeach
     </div>
 </div>
+@else
+<div class="card" style="margin-top: 1rem;"><div class="card-body" style="font-size: 0.85rem; color: var(--text-secondary);">Formulir cetak resmi permohonan penggunaan ruangan laboratorium telah diteruskan langsung ke <strong>Asisten Laboratorium</strong> dan <strong>Kepala Laboratorium</strong> untuk proses verifikasi dan persetujuan.</div></div>
+@endif
 
 {{-- Batalkan Pengajuan --}}
         @can('cancel', $borrowing)

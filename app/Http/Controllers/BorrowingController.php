@@ -77,6 +77,15 @@ class BorrowingController extends Controller
             'owner_unit_id' => 'nullable|integer|exists:units,id',
             'service_request_id' => 'nullable|integer|exists:asset_requests,id',
             'room_name' => $category === 'ruangan' ? 'required|string|max:255' : 'nullable|string|max:255',
+            'borrower_identifier' => 'nullable|string|max:80',
+            'borrower_status_label' => 'nullable|string|max:50',
+            'borrower_email' => 'nullable|email|max:150',
+            'activity_type' => 'nullable|string|max:80',
+            'start_time' => 'nullable|string|max:20',
+            'end_time' => 'nullable|string|max:20',
+            'participant_count' => 'nullable|integer|min:1|max:500',
+            'required_devices' => 'nullable|string|max:1000',
+            'supervisor_lecturer' => 'nullable|string|max:150',
             'organization_name' => 'required|string|max:255', 'borrower_name' => 'required|string|max:255', 'borrower_phone' => 'required|string|max:40',
             'usage_location' => 'required|string|max:255', 'purpose' => 'required|string|max:5000', 'borrow_date' => 'required|date',
             'return_date' => 'required|date|after_or_equal:borrow_date', 'borrower_role' => 'required|in:Dosen,Mahasiswa,Staff,Karyawan',
@@ -133,7 +142,16 @@ class BorrowingController extends Controller
                 'borrowing_category' => $category,
                 'service_request_id' => $data['service_request_id'] ?? null,
                 'organization_name' => $data['organization_name'],
-                'borrower_phone' => $data['borrower_phone'], 'usage_location' => $data['usage_location'], 'borrow_date' => $data['borrow_date'],
+                'borrower_phone' => $data['borrower_phone'], 'usage_location' => $data['usage_location'],
+                'borrower_identifier' => $data['borrower_identifier'] ?? null,
+                'borrower_status_label' => $data['borrower_status_label'] ?? $data['borrower_role'],
+                'borrower_email' => $data['borrower_email'] ?? $request->user()?->email,
+                'activity_type' => $data['activity_type'] ?? null,
+                'start_time' => $data['start_time'] ?? null,
+                'end_time' => $data['end_time'] ?? null,
+                'participant_count' => $data['participant_count'] ?? null,
+                'required_devices' => $data['required_devices'] ?? null,
+                'supervisor_lecturer' => $data['supervisor_lecturer'] ?? null, 'borrow_date' => $data['borrow_date'],
                 'return_date' => $data['return_date'], 'purpose' => $data['purpose'], 'status' => $initialStatus,
                 'asset_id' => $ids->first() ?? Asset::value('id'),
             ]);
@@ -555,6 +573,9 @@ class BorrowingController extends Controller
         $borrowingDocument->loadMissing('borrowing');
         abort_unless($borrowingDocument->borrowing, 404);
         $this->authorize('view', $borrowingDocument->borrowing);
+        if ($borrowingDocument->borrowing->borrowing_category === 'ruangan' && ! in_array(auth()->user()?->level, ['Admin', 'Sarpras', 'Kalab', 'Aslab'], true)) {
+            abort(403, 'Dokumen permohonan peminjaman ruangan laboratorium hanya diterima dan dapat diunduh oleh Asisten Laboratorium dan Kepala Laboratorium.');
+        }
         abort_unless(Str::startsWith($borrowingDocument->storage_path, 'borrowings/'.$borrowingDocument->borrowing_id.'/'), 404);
         abort_unless(Storage::disk('local')->exists($borrowingDocument->storage_path), 404);
 

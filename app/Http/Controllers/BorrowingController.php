@@ -111,7 +111,7 @@ class BorrowingController extends Controller
                 }
             }
 
-            if ($category === 'ruangan' && ! empty($data['room_name'])) {
+            if ($category === 'ruangan' && !empty($data['room_name']) && stripos((string) $data['room_name'], 'komputer') === false) {
                 $roomConflict = DB::table('borrowing_items')
                     ->join('borrowings', 'borrowings.id', '=', 'borrowing_items.borrowing_id')
                     ->whereNull('borrowings.deleted_at')

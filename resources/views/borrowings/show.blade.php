@@ -809,7 +809,7 @@
         @endcan
 
         {{-- Timeline Histori --}}
-                <h4 class="brw-section-title">Histori Peminjaman</h4>
+        <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
             @forelse ($borrowing->events as $ev)
                 @php
@@ -838,44 +838,31 @@
                     }
                 @endphp
                 <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
-                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);"></span>
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.35rem;">
-                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
-                            <strong style="font-size: 0.84rem; color: var(--text-primary);">{{ $titleLabel }}</strong>
-                            <span style="font-size: 0.7rem; font-weight: 700; padding: 0.14rem 0.48rem; border-radius: 999px; background: {{ $dotColor }}18; color: {{ $dotColor }}; border: 1px solid {{ $dotColor }}44;">
+                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
+                        <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
+                            {{ $titleLabel }}
+                            <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
                                 {{ $ev->to_status }}
                             </span>
                         </div>
-                        <span style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 500;">
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">
                             {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
-                        </span>
+                        </div>
                     </div>
                     @if ($ev->notes || $ev->actor)
-                        <div style="margin-top: 0.3rem; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;">
+                        <div style="margin-top: 0.3rem; font-size: 0.8rem; color: var(--text-secondary);">
                             @if ($ev->notes)
                                 {{ $ev->notes }}
                             @elseif ($ev->actor)
-                                Diproses oleh <strong>{{ $ev->actor->name }}</strong>
+                                Diproses oleh {{ $ev->actor->name }}
                             @endif
                         </div>
                     @endif
                 </div>
             @empty
-                <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
+                <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
             @endforelse
         </div>
-        @endif
-                    </div>
-                    <span style="color: var(--text-secondary); font-size: 0.78rem;">{{ $event->created_at?->format('d/m/Y H:i') ?? '-' }}</span>
-                </div>
-                @if($event->notes)
-                <div style="color: var(--text-secondary);">{{ $event->notes }}</div>
-                @endif
-            </li>
-            @empty
-            <li class="brw-timeline-item" style="color: var(--text-secondary);">Belum ada histori peminjaman.</li>
-            @endforelse
-        </ul>
-    </div>
 </div>
 @endsection

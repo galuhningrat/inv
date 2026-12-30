@@ -810,62 +810,65 @@
 
         {{-- Timeline Histori --}}
         <h4 class="brw-section-title">Histori Peminjaman</h4>
+        <?php $timelineEventsList = $borrowing->events()->with('actor')->orderBy('id')->get(); ?>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
-            @forelse ($borrowing->events as $ev)
-                @php
-                    $toSt = (string) ($ev->to_status ?? '');
-                    $fromSt = (string) ($ev->from_status ?? '');
-                    $noteStr = (string) ($ev->notes ?? '');
-                    $isDone = in_array($toSt, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
-                    $isRejected = in_array($toSt, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
-                    $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
+            @if ($timelineEventsList->count() > 0)
+                @foreach ($timelineEventsList as $ev)
+                    <?php
+                        $toSt = (string) ($ev->to_status ?? '');
+                        $fromSt = (string) ($ev->from_status ?? '');
+                        $noteStr = (string) ($ev->notes ?? '');
+                        $isDone = in_array($toSt, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
+                        $isRejected = in_array($toSt, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
+                        $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
 
-                    if ($fromSt === '') {
-                        $titleLabel = 'Pengajuan Peminjaman Dibuat';
-                    } elseif (stripos($noteStr, 'Asisten Laboratorium') !== false || stripos($fromSt, 'Aslab') !== false) {
-                        $titleLabel = $toSt === 'Disetujui'
-                            ? 'Diverifikasi Aslab & Resmi Disetujui'
-                            : 'Diverifikasi Asisten Laboratorium';
-                    } elseif (stripos($noteStr, 'Kepala Laboratorium') !== false || stripos($toSt, 'Kalab') !== false || ($toSt === 'Disetujui' && $fromSt === 'Menunggu Persetujuan Kalab/Aslab')) {
-                        $titleLabel = 'Disahkan Kepala Laboratorium';
-                    } elseif ($toSt === 'Ditolak') {
-                        $titleLabel = 'Permohonan Ditolak';
-                    } elseif ($toSt === 'Dipinjam' || $toSt === 'Aktif') {
-                        $titleLabel = 'Serah Terima Aset / Ruangan';
-                    } elseif ($toSt === 'Selesai') {
-                        $titleLabel = 'Pengembalian Selesai';
-                    } else {
-                        $titleLabel = 'Perubahan Status Peminjaman';
-                    }
-                @endphp
-                <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
-                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
-                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
-                        <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
-                            {{ $titleLabel }}
-                            @if ($toSt !== '')
-                                <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
-                                    {{ $toSt }}
-                                </span>
-                            @endif
+                        if ($fromSt === '') {
+                            $titleLabel = 'Pengajuan Peminjaman Dibuat';
+                        } elseif (stripos($noteStr, 'Asisten Laboratorium') !== false || stripos($fromSt, 'Aslab') !== false) {
+                            $titleLabel = $toSt === 'Disetujui'
+                                ? 'Diverifikasi Aslab & Resmi Disetujui'
+                                : 'Diverifikasi Asisten Laboratorium';
+                        } elseif (stripos($noteStr, 'Kepala Laboratorium') !== false || stripos($toSt, 'Kalab') !== false || ($toSt === 'Disetujui' && $fromSt === 'Menunggu Persetujuan Kalab/Aslab')) {
+                            $titleLabel = 'Disahkan Kepala Laboratorium';
+                        } elseif ($toSt === 'Ditolak') {
+                            $titleLabel = 'Permohonan Ditolak';
+                        } elseif ($toSt === 'Dipinjam' || $toSt === 'Aktif') {
+                            $titleLabel = 'Serah Terima Aset / Ruangan';
+                        } elseif ($toSt === 'Selesai') {
+                            $titleLabel = 'Pengembalian Selesai';
+                        } else {
+                            $titleLabel = 'Perubahan Status Peminjaman';
+                        }
+                    ?>
+                    <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
+                        <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
+                            <div style="font-weight: 700; font-size: 0.86rem; color: var(--text-primary);">
+                                {{ $titleLabel }}
+                                @if ($toSt !== '')
+                                    <span style="margin-left: 0.35rem; font-size: 0.72rem; font-weight: 600; padding: 0.12rem 0.48rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                        {{ $toSt }}
+                                    </span>
+                                @endif
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-secondary);">
+                                {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
+                            </div>
                         </div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">
-                            {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
-                        </div>
+                        @if ($noteStr !== '' || $ev->actor)
+                            <div style="margin-top: 0.3rem; font-size: 0.8rem; color: var(--text-secondary);">
+                                @if ($noteStr !== '')
+                                    {{ $noteStr }}
+                                @elseif ($ev->actor)
+                                    Diproses oleh <strong>{{ $ev->actor->name }}</strong>
+                                @endif
+                            </div>
+                        @endif
                     </div>
-                    @if ($noteStr !== '' || $ev->actor)
-                        <div style="margin-top: 0.3rem; font-size: 0.8rem; color: var(--text-secondary);">
-                            @if ($noteStr !== '')
-                                {{ $noteStr }}
-                            @elseif ($ev->actor)
-                                Diproses oleh <strong>{{ $ev->actor->name }}</strong>
-                            @endif
-                        </div>
-                    @endif
-                </div>
-            @empty
+                @endforeach
+            @else
                 <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada histori peminjaman.</div>
-            @endforelse
+            @endif
         </div>
     </div>
 </div>

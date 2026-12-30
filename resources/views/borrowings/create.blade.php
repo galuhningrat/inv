@@ -426,7 +426,7 @@
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
                         <div class="form-group" style="margin: 0;">
                             <label for="brwIdentifierInput">NIM / NIP / NIDN <span style="color: #dc2626;">*</span></label>
-                            <input type="text" name="borrower_identifier" id="brwIdentifierInput" class="form-control" value="{{ old('borrower_identifier') }}" placeholder="Masukkan NIM / NIP / NIDN">
+                            <textarea name="borrower_identifier" id="brwIdentifierInput" rows="1" class="form-control wa-autogrow" placeholder="Masukkan NIM / NIP / NIDN">{{ old('borrower_identifier') }}</textarea>
                         </div>
                         <div class="form-group" style="margin: 0;">
                             <label for="brwStatusLabelInput">Status Pemohon <span style="color: #dc2626;">*</span></label>
@@ -464,7 +464,7 @@
                         </div>
                         <div class="form-group" style="margin: 0;">
                             <label for="brwSupervisorInput">Dosen Pendamping</label>
-                            <input type="text" name="supervisor_lecturer" id="brwSupervisorInput" class="form-control" value="{{ old('supervisor_lecturer') }}" placeholder="Nama dosen pendamping (jika ada)">
+                            <textarea name="supervisor_lecturer" id="brwSupervisorInput" rows="1" class="form-control wa-autogrow" placeholder="Nama dosen pendamping (jika ada)">{{ old('supervisor_lecturer') }}</textarea>
                         </div>
                     </div>
                     <div class="form-group" style="margin: 0.75rem 0 0;">
@@ -503,12 +503,12 @@
         <div class="form-row">
             <div class="form-group">
                 <label>Nama Unit / Organisasi Pemohon <span style="color: #dc2626;">*</span></label>
-                <input type="text" class="form-control" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required value="{{ old('organization_name', auth()->user()->unit?->name) }}">
+                <textarea rows="1" class="form-control wa-autogrow" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required>{{ old('organization_name', auth()->user()->unit?->name) }}</textarea>
                 @error('organization_name')<small class="error-message">{{ $message }}</small>@enderror
             </div>
             <div class="form-group">
                 <label>Nama Peminjam <span style="color: #dc2626;">*</span></label>
-                <input type="text" class="form-control" name="borrower_name" placeholder="Nama lengkap peminjam" required value="{{ old('borrower_name', auth()->user()->name) }}">
+                <textarea rows="1" class="form-control wa-autogrow" name="borrower_name" placeholder="Nama lengkap peminjam" required>{{ old('borrower_name', auth()->user()->name) }}</textarea>
             </div>
             <div class="form-group">
                 <label>No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
@@ -516,7 +516,7 @@
             </div>
             <div class="form-group" id="brwUsageLocationGroup">
                     <label>Lokasi Penggunaan <span style="color: #dc2626;">*</span></label>
-                <input type="text" class="form-control" name="usage_location" placeholder="Contoh: Aula STTI / Lab Komputer 1" required value="{{ old('usage_location') }}">
+                <textarea rows="1" class="form-control wa-autogrow" name="usage_location" placeholder="Contoh: Aula STTI / Lab Komputer 1" required>{{ old('usage_location') }}</textarea>
             </div>
             <div class="form-group">
                 <label>Tanggal Pinjam <span style="color: #dc2626;">*</span></label>
@@ -554,7 +554,7 @@
             <textarea class="form-control" name="purpose" rows="2" placeholder="Jelaskan kegiatan atau keperluan peminjaman aset ini..." required>{{ old('purpose') }}</textarea>
         </div>
 
-        <div id="brwAssetsWrapper"><h3 style="margin-top: 1.25rem; margin-bottom: 0.35rem;">Daftar Aset yang Dipinjam</h3>
+        <div id="brwAssetsWrapper"><div id="brwItemsWrapper"><h3 style="margin-top: 1.25rem; margin-bottom: 0.35rem;">Daftar Aset yang Dipinjam</h3>
 
         {{-- Filter Unit Pemilik Aset untuk memudahkan peminjaman lintas Prodi/Unit --}}
         <div class="brw-cross-unit-bar">
@@ -613,7 +613,8 @@
             </div>
         </div>
 
-        <button type="button" id="add-item" class="btn btn-secondary" style="margin-top: 0.25rem;">+ Tambah Aset</button></div>
+        <button type="button" id="add-item" class="btn btn-secondary" style="margin-top: 0.25rem;">+ Tambah Aset</button>
+        </div></div>
 
         <div class="btn-group" style="margin-top: 1.5rem;">
             <a class="btn btn-secondary" href="{{ route('borrowings.index') }}">Batal</a>
@@ -755,7 +756,7 @@ window.switchBorrowingCategory = function (cat) {
             locInput.setAttribute('required', 'required');
         }
     }
-    const itemsCard = document.getElementById('brwItemsCardSection');
+    const itemsCard = document.getElementById('brwItemsWrapper') || document.getElementById('brwItemsCardSection');
     const purposeLbl = document.getElementById('brwPurposeLabel');
     const reqDevices = document.getElementById('brwRequiredDevicesInput');
     if (itemsCard) {
@@ -766,8 +767,8 @@ window.switchBorrowingCategory = function (cat) {
             ? 'C. Latar Belakang Kegiatan <span style="color: #dc2626;">*</span>'
             : 'Keperluan / Kegiatan <span style="color: #dc2626;">*</span>';
     }
-    if (cat === 'ruangan' && reqDevices && typeof autoGrowNoteField === 'function') {
-        autoGrowNoteField(reqDevices);
+    if (typeof initBrwAutoGrow === 'function') {
+        setTimeout(() => initBrwAutoGrow(), 20);
     }
     if (cat === 'ruangan' && typeof window.filterRoomsBySelectedUnit === 'function') {
         window.filterRoomsBySelectedUnit();

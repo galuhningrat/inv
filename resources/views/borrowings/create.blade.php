@@ -3348,7 +3348,7 @@ document.addEventListener('change', (e) => {
 }, true);
 
 document.addEventListener('DOMContentLoaded', () => {
-    const E04_EXTRA_KEY = BRW_DRAFT_KEY + '__e04_state';
+    const E04_EXTRA_KEY = 'sinadas_e04_draft_v2__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest');
 
     const saveE04ExtraDraft = () => {
         try {

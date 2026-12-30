@@ -1716,6 +1716,59 @@
 
             </div>
 
+                        <style>
+                @media screen and (max-width: 768px) {
+                    #brwRoomSection .form-row {
+                        display: grid !important;
+                        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                        gap: 0.45rem !important;
+                        align-items: end !important;
+                    }
+                    #brwRoomSection .form-group {
+                        min-width: 0 !important;
+                        max-width: 100% !important;
+                    }
+                    #brwRoomSection label {
+                        font-size: 0.72rem !important;
+                        white-space: nowrap !important;
+                        overflow: hidden !important;
+                        text-overflow: ellipsis !important;
+                    }
+                    #brwRoomSection .ss-wrapper {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        min-width: 0 !important;
+                    }
+                    #brwRoomSection .ss-trigger {
+                        display: flex !important;
+                        align-items: center !important;
+                        justify-content: space-between !important;
+                        gap: 0.25rem !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        min-width: 0 !important;
+                        height: 36px !important;
+                        min-height: 36px !important;
+                        max-height: 36px !important;
+                        padding: 0 0.5rem !important;
+                        overflow: hidden !important;
+                        font-size: 0.75rem !important;
+                    }
+                    #brwRoomSection .ss-trigger > *:first-child {
+                        flex: 1 1 auto !important;
+                        min-width: 0 !important;
+                        white-space: nowrap !important;
+                        overflow: hidden !important;
+                        text-overflow: ellipsis !important;
+                        word-break: normal !important;
+                        overflow-wrap: normal !important;
+                        text-align: left !important;
+                    }
+                    #brwRoomSection .ss-trigger svg {
+                        flex: 0 0 auto !important;
+                    }
+                }
+            </style>
             <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
                 <div class="form-row">
                     <div class="form-group">

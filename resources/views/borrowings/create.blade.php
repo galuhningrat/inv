@@ -1575,6 +1575,32 @@
             overflow-wrap: normal !important;
         }
     }
+
+    @media screen and (max-width: 768px) {
+        html body #brwRoomSection .ss-wrapper,
+        html body #brwRoomSection .ss-trigger {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            max-height: 36px !important;
+            line-height: 34px !important;
+            padding: 0 1.45rem 0 0.5rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            text-align: left !important;
+            font-size: 0.74rem !important;
+        }
+        html body div:has(> label input[name="borrowing_category"]) > label {
+            font-size: 0.68rem !important;
+            padding: 0.4rem 0.15rem !important;
+            gap: 0.2rem !important;
+        }
+    }
 </style>
 
 @php

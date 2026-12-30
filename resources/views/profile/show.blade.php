@@ -211,6 +211,8 @@
         font-weight: 700;
     }
     .profile-field input[type="text"],
+    .profile-field input[type="email"],
+    .profile-field input[type="tel"],
     .profile-field input[type="password"] {
         width: 100%;
         min-height: 44px;
@@ -231,6 +233,8 @@
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     body.dark-mode .profile-field input[type="text"],
+    .profile-field input[type="email"],
+    .profile-field input[type="tel"],
     body.dark-mode .profile-field input[type="password"] {
         background: #0f172a;
         border-color: #334155;
@@ -464,6 +468,8 @@
     }
     #profile-name,
     .profile-field input[type="text"],
+    .profile-field input[type="email"],
+    .profile-field input[type="tel"],
     .profile-field input[type="password"] {
         width: 100% !important;
         min-height: 44px !important;
@@ -487,6 +493,8 @@
     }
     body.dark-mode #profile-name,
     body.dark-mode .profile-field input[type="text"],
+    .profile-field input[type="email"],
+    .profile-field input[type="tel"],
     body.dark-mode .profile-field input[type="password"] {
         background: #0f172a !important;
         border-color: #334155 !important;
@@ -539,16 +547,38 @@
                     <div class="profile-readonly-item"><span>Verifikasi Email</span><strong>{{ $user->email_verified_at ? 'Terverifikasi' : 'Belum terverifikasi' }}</strong></div>
                 </div>
 
-                <p class="profile-admin-note">Perubahan role, unit kerja, username, dan email institusi hanya dapat dilakukan melalui manajemen pengguna oleh Administrator.</p>
+                <p class="profile-admin-note">Perubahan role, unit kerja/prodi, dan username dikelola melalui Manajemen Pengguna oleh Administrator. Data Nama, NIM/NIP/NIDN, No. HP/WhatsApp, dan Email di bawah ini menjadi data bawaan otomatis saat mengajukan peminjaman.</p>
 
                 <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
                     <div class="profile-form-grid">
                         <div class="profile-field">
-                            <label for="profile-name">Nama Lengkap</label>
+                            <label for="profile-name">Nama Lengkap <span style="color:#dc2626;">*</span></label>
                             <input id="profile-name" name="name" type="text" value="{{ old('name', $user->name) }}" required>
+                            <small>Otomatis menjadi Nama Peminjam bawaan di Permohonan Peminjaman.</small>
                             @error('name')<div class="profile-field-error">{{ $message }}</div>@enderror
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="profile-identity">NIM / NIP / NIDN</label>
+                            <input id="profile-identity" name="identity_number" type="text" value="{{ old('identity_number', $user->identity_number) }}" placeholder="Contoh: 23110042">
+                            <small>Nomor induk resmi yang tampil pada formulir &amp; surat permohonan.</small>
+                            @error('identity_number')<div class="profile-field-error">{{ $message }}</div>@enderror
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="profile-phone">No. HP / WhatsApp</label>
+                            <input id="profile-phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" placeholder="Contoh: 081234567801">
+                            <small>Kontak aktif untuk koordinasi peminjaman &amp; serah terima.</small>
+                            @error('phone')<div class="profile-field-error">{{ $message }}</div>@enderror
+                        </div>
+
+                        <div class="profile-field">
+                            <label for="profile-email">Email <span style="color:#dc2626;">*</span></label>
+                            <input id="profile-email" name="email" type="email" value="{{ old('email', $user->email) }}" required>
+                            <small>Alamat email aktif pada profil dan surat permohonan.</small>
+                            @error('email')<div class="profile-field-error">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="profile-field">

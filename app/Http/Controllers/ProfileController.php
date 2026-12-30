@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
@@ -28,6 +29,9 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'identity_number' => ['nullable', 'string', 'max:80'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
         ]);
 
@@ -40,9 +44,15 @@ class ProfileController extends Controller
             }
         }
 
+        $emailChanged = strcasecmp((string) $user->email, (string) $validated['email']) !== 0;
+
         try {
             $user->forceFill([
                 'name' => $validated['name'],
+                'identity_number' => $validated['identity_number'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['email'],
+                ...($emailChanged ? ['email_verified_at' => null] : []),
                 ...($newAvatarPath ? ['avatar' => $newAvatarPath] : []),
             ])->save();
         } catch (Throwable $exception) {
@@ -58,7 +68,7 @@ class ProfileController extends Controller
         }
 
         return redirect()->route('profile.show', ['section' => 'identity'])
-            ->with('success', 'Informasi profil berhasil diperbarui.');
+            ->with('success', 'Informasi profil berhasil diperbarui dan otomatis menjadi data bawaan pada formulir peminjaman.');
     }
 
     public function updatePassword(Request $request): RedirectResponse

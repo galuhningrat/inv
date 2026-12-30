@@ -612,7 +612,7 @@
 
                 <div class="form-group" style="margin: 0;">
                     <label>No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
-                    <input type="tel" class="form-control" name="borrower_phone" placeholder="Contoh: 081234567890" required value="{{ old('borrower_phone') }}">
+                    <input type="tel" class="form-control" name="borrower_phone" placeholder="Contoh: 081234567890" required value="{{ old('borrower_phone', $authUser->phone) }}">
                 </div>
 
                 <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">

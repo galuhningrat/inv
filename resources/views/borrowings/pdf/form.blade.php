@@ -65,7 +65,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
     <tr>
         <td style="width: 22%;">
             @if ($logoBase64)
-                <img src="{{ $logoBase64 }}" style="max-height: 58px; width: auto;" alt="Logo STTI">
+                <img src="{{ $logoBase64 }}" style="max-height: 76px; width: auto;" alt="Logo STTI">
             @endif
         </td>
         <td colspan="4" class="kop-title">

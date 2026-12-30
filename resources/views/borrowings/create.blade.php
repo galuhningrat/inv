@@ -425,7 +425,7 @@
         width: 24%;
     }
     .e04-kop-logo img {
-        max-height: 64px;
+        max-height: 84px;
         width: auto;
         display: inline-block;
     }
@@ -911,7 +911,7 @@
                         <table class="e04-kop-table">
                 <tr>
                     <td class="e04-kop-logo" style="width: 22%;">
-                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="max-height: 62px; width: auto;">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="max-height: 84px; width: auto;">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>

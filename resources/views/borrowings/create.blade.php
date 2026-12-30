@@ -350,10 +350,21 @@
             gap: 0.75rem;
         }
     }
+    .brw-dp-grid .ss-wrapper {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     @media screen and (max-width: 600px) {
+        #brwUnifiedApplicantCard {
+            padding: 0.8rem 0.85rem !important;
+        }
         .brw-dp-grid {
-            grid-template-columns: 1fr;
-            gap: 0.65rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.6rem 0.55rem !important;
+        }
+        .brw-dp-grid .brw-dp-span2-mobile {
+            grid-column: 1 / -1 !important;
         }
     }
 </style>
@@ -530,18 +541,18 @@
             </div>
 
             <div class="brw-dp-grid">
-                <div class="form-group" style="margin: 0;">
+                <div class="form-group brw-dp-span2-mobile" style="margin: 0;">
                     <label>Program Studi atau Unit <span style="color: #dc2626;">*</span></label>
                     <textarea rows="1" class="form-control wa-autogrow" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required>{{ old('organization_name', $defaultOrgName) }}</textarea>
                     @error('organization_name')<small class="error-message">{{ $message }}</small>@enderror
                 </div>
 
-                <div class="form-group" style="margin: 0;">
+                <div class="form-group brw-dp-span2-mobile" style="margin: 0;">
                     <label>Nama Peminjam <span style="color: #dc2626;">*</span></label>
                     <textarea rows="1" class="form-control wa-autogrow" name="borrower_name" placeholder="Nama lengkap peminjam" required>{{ old('borrower_name', $authUser?->name) }}</textarea>
                 </div>
 
-                <div class="form-group brw-room-only-field" style="margin: 0;">
+                <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">
                     <label for="brwIdentifierInput">NIM / NIP / NIDN <span style="color: #dc2626;">*</span></label>
                     <textarea name="borrower_identifier" id="brwIdentifierInput" rows="1" class="form-control wa-autogrow" placeholder="Masukkan NIM / NIP / NIDN">{{ old('borrower_identifier', $defaultIdentifier) }}</textarea>
                 </div>
@@ -571,12 +582,12 @@
                     <input type="tel" class="form-control" name="borrower_phone" placeholder="Contoh: 081234567890" required value="{{ old('borrower_phone') }}">
                 </div>
 
-                <div class="form-group brw-room-only-field" style="margin: 0;">
+                <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">
                     <label for="brwEmailInput">Email Pemohon <span style="color: #dc2626;">*</span></label>
                     <input type="email" name="borrower_email" id="brwEmailInput" class="form-control" value="{{ old('borrower_email', $authUser?->email) }}" placeholder="email@stti.ac.id">
                 </div>
 
-                <div class="form-group brw-room-only-field" style="margin: 0;">
+                <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">
                     <label for="brwActivityTypeInput">Tujuan / Kegiatan <span style="color: #dc2626;">*</span></label>
                     <select name="activity_type" id="brwActivityTypeInput" class="form-control">
                         <option value="Praktikum mandiri" {{ old('activity_type') === 'Praktikum mandiri' ? 'selected' : '' }}>Praktikum mandiri</option>
@@ -616,7 +627,7 @@
                     <input type="number" name="participant_count" id="brwParticipantCountInput" class="form-control" min="1" max="500" value="{{ old('participant_count', 1) }}">
                 </div>
 
-                <div class="form-group brw-room-only-field" style="margin: 0;">
+                <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">
                     <label for="brwSupervisorInput">Dosen Pendamping</label>
                     <textarea name="supervisor_lecturer" id="brwSupervisorInput" rows="1" class="form-control wa-autogrow" placeholder="Nama dosen pendamping (jika ada)">{{ old('supervisor_lecturer') }}</textarea>
                 </div>
@@ -869,7 +880,7 @@ window.switchBorrowingCategory = function (cat) {
     }
     if (purposeLbl) {
         purposeLbl.innerHTML = cat === 'ruangan'
-            ? 'C. Latar Belakang Kegiatan <span style="color: #dc2626;">*</span>'
+            ? 'Latar Belakang Kegiatan <span style="color: #dc2626;">*</span>'
             : 'Keperluan / Kegiatan <span style="color: #dc2626;">*</span>';
     }
     if (typeof initBrwAutoGrow === 'function') {

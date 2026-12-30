@@ -1419,7 +1419,7 @@
                 @php
                     $denahRows = [
                         ['left' => [4, 3], 'right' => [2, 1]],
-                        ['left' => [5, 6], 'right' => [8, 7]],
+                        ['left' => [5, 6], 'right' => [7, 8]],
                         ['left' => [14, 13, 12], 'right' => [11, 10, 9]],
                         ['left' => [15, 16, 17], 'right' => [18, 19, 20]],
                     ];
@@ -1919,7 +1919,7 @@ window.autoSelectLabCluster = function () {
     if (window._labAvailabilityState.gender_blocked) return;
     const needed = Math.min(20, Math.max(1, parseInt(document.getElementById('e04ParticipantInput')?.value || '1', 10) || 1));
     const clusters = [
-        [4, 3], [2, 1], [5, 6], [8, 7],
+        [4, 3], [2, 1], [5, 6], [7, 8],
         [14, 13, 12], [11, 10, 9], [15, 16, 17], [18, 19, 20]
     ];
     const isFree = (pc) => !window._labAvailabilityState.maintenance_pcs.includes(pc)

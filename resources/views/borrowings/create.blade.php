@@ -418,6 +418,63 @@
                         </select>
                     </div>
                 </div>
+
+                <div id="brwLabOfficialFormFields" style="margin-top: 0.9rem; padding: 0.95rem 1rem; border-radius: 10px; border: 1.5px solid var(--primary-color); background: var(--card-background);">
+                    <div style="font-size: 0.84rem; font-weight: 800; color: var(--primary-color); margin-bottom: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em;">
+                        A. Data Pemohon &amp; B. Rincian Permohonan Penggunaan Ruangan
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem;">
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwIdentifierInput">NIM / NIP / NIDN <span style="color: #dc2626;">*</span></label>
+                            <input type="text" name="borrower_identifier" id="brwIdentifierInput" class="form-control" value="{{ old('borrower_identifier') }}" placeholder="Masukkan NIM / NIP / NIDN">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwStatusLabelInput">Status Pemohon <span style="color: #dc2626;">*</span></label>
+                            @php $defStatus = old('borrower_status_label', in_array(auth()->user()->level, ['Mahasiswa', 'Dosen']) ? auth()->user()->level : 'Mahasiswa'); @endphp
+                            <select name="borrower_status_label" id="brwStatusLabelInput" class="form-control">
+                                <option value="Mahasiswa" {{ $defStatus === 'Mahasiswa' ? 'selected' : '' }}>Mahasiswa</option>
+                                <option value="Dosen" {{ $defStatus === 'Dosen' ? 'selected' : '' }}>Dosen</option>
+                                <option value="Peneliti" {{ $defStatus === 'Peneliti' ? 'selected' : '' }}>Peneliti</option>
+                                <option value="Lainnya" {{ $defStatus === 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwEmailInput">Email Pemohon <span style="color: #dc2626;">*</span></label>
+                            <input type="email" name="borrower_email" id="brwEmailInput" class="form-control" value="{{ old('borrower_email', auth()->user()->email) }}" placeholder="email@stti.ac.id">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwActivityTypeInput">Tujuan / Kegiatan <span style="color: #dc2626;">*</span></label>
+                            <select name="activity_type" id="brwActivityTypeInput" class="form-control">
+                                <option value="Praktikum mandiri" {{ old('activity_type') === 'Praktikum mandiri' ? 'selected' : '' }}>Praktikum mandiri</option>
+                                <option value="Penelitian" {{ old('activity_type') === 'Penelitian' ? 'selected' : '' }}>Penelitian</option>
+                                <option value="Lainnya" {{ $defStatus === 'Lainnya' ? 'selected' : '' }}>Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwStartTimeInput">Waktu Mulai <span style="color: #dc2626;">*</span></label>
+                            <input type="time" name="start_time" id="brwStartTimeInput" class="form-control" value="{{ old('start_time', '08:00') }}">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwEndTimeInput">Waktu Selesai <span style="color: #dc2626;">*</span></label>
+                            <input type="time" name="end_time" id="brwEndTimeInput" class="form-control" value="{{ old('end_time', '12:00') }}">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwParticipantCountInput">Jumlah Peserta <span style="color: #dc2626;">*</span></label>
+                            <input type="number" name="participant_count" id="brwParticipantCountInput" class="form-control" min="1" max="500" value="{{ old('participant_count', 1) }}" placeholder="Jumlah orang">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label for="brwSupervisorInput">Dosen Pendamping</label>
+                            <input type="text" name="supervisor_lecturer" id="brwSupervisorInput" class="form-control" value="{{ old('supervisor_lecturer') }}" placeholder="Nama dosen pendamping (jika ada)">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin: 0.75rem 0 0;">
+                        <label for="brwRequiredDevicesInput">Perangkat Diperlukan <span style="color: #dc2626;">*</span></label>
+                        <textarea name="required_devices" id="brwRequiredDevicesInput" rows="1" class="form-control wa-autogrow" placeholder="Contoh: 20 Unit PC Lab Komputer, Proyektor, Switch Mikrotik">{{ old('required_devices') }}</textarea>
+                    </div>
+                    <small style="display: block; margin-top: 0.55rem; color: var(--text-secondary); font-size: 0.78rem;">
+                        Catatan: Formulir cetak resmi permohonan penggunaan ruangan laboratorium diterbitkan langsung kepada <strong>Asisten Laboratorium</strong> dan <strong>Kepala Laboratorium</strong> untuk persetujuan (tidak perlu dicetak oleh pemohon).
+                    </small>
+                </div>
             </div>
 
             <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
@@ -493,7 +550,7 @@
         </div>
 
         <div class="form-group">
-            <label>Keperluan / Kegiatan <span style="color: #dc2626;">*</span></label>
+            <label id="brwPurposeLabel">Keperluan / Kegiatan <span style="color: #dc2626;">*</span></label>
             <textarea class="form-control" name="purpose" rows="2" placeholder="Jelaskan kegiatan atau keperluan peminjaman aset ini..." required>{{ old('purpose') }}</textarea>
         </div>
 
@@ -697,6 +754,20 @@ window.switchBorrowingCategory = function (cat) {
             locGroup.style.display = '';
             locInput.setAttribute('required', 'required');
         }
+    }
+    const itemsCard = document.getElementById('brwItemsCardSection');
+    const purposeLbl = document.getElementById('brwPurposeLabel');
+    const reqDevices = document.getElementById('brwRequiredDevicesInput');
+    if (itemsCard) {
+        itemsCard.style.display = cat === 'ruangan' ? 'none' : '';
+    }
+    if (purposeLbl) {
+        purposeLbl.innerHTML = cat === 'ruangan'
+            ? 'C. Latar Belakang Kegiatan <span style="color: #dc2626;">*</span>'
+            : 'Keperluan / Kegiatan <span style="color: #dc2626;">*</span>';
+    }
+    if (cat === 'ruangan' && reqDevices && typeof autoGrowNoteField === 'function') {
+        autoGrowNoteField(reqDevices);
     }
     if (cat === 'ruangan' && typeof window.filterRoomsBySelectedUnit === 'function') {
         window.filterRoomsBySelectedUnit();

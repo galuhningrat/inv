@@ -25,7 +25,7 @@ class Borrowing extends Model
         'approved_by',
         'kalab_approved_by',
         'kalab_approved_at',
-        'kalab_rejection_notes',
+        'kalab_rejection_notes', 'aslab_approved_by', 'aslab_approved_at',
         'organization_name', 'requester_unit_id', 'requester_unit_snapshot', 'owner_unit_id', 'owner_unit_snapshot', 'borrowing_category', 'service_request_id', 'borrower_identifier', 'borrower_status_label', 'borrower_email', 'activity_type', 'start_time', 'end_time', 'participant_count', 'required_devices', 'selected_pcs', 'rombel_code', 'session_gender', 'supervisor_lecturer',
         'borrower_phone', 'usage_location', 'sarpras_reviewed_by', 'sarpras_reviewed_at',
         'sarpras_notes', 'rektor_approved_by', 'rektor_approved_at', 'rektor_rejection_notes',
@@ -41,6 +41,7 @@ class Borrowing extends Model
         'selected_pcs' => 'array',
         'actual_return_date' => 'date',
         'kalab_approved_at' => 'datetime',
+        'aslab_approved_at' => 'datetime',
         'sarpras_reviewed_at' => 'datetime', 'rektor_approved_at' => 'datetime', 'handed_over_at' => 'datetime',
         'compensation_set_at' => 'datetime', 'academic_sanction_recorded_at' => 'datetime',
         'guarantee_returned' => 'boolean', 'compensation_required' => 'boolean', 'academic_sanction_required' => 'boolean',
@@ -156,6 +157,11 @@ class Borrowing extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function aslabApprover()
+    {
+        return $this->belongsTo(User::class, 'aslab_approved_by');
     }
 
     public function kalabApprover()

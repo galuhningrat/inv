@@ -47,20 +47,19 @@ $statusVal = $borrowing->borrower_status_label ?? $borrowing->borrower_role ?? '
 $actVal = $borrowing->activity_type ?? 'Praktikum mandiri';
 $isApproved = in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif', 'Selesai'], true);
 $isRejected = in_array($borrowing->status, ['Ditolak'], true);
-    $aslabUser = \App\Models\User::where('username', 'galuh')->first()
-        ?? \App\Models\User::where('level', 'Aslab')->whereNotNull('signature_path')->first()
+        $aslabUser = $borrowing->aslabApprover
+        ?? \App\Models\User::where('username', 'galuh')->first()
         ?? \App\Models\User::where('level', 'Aslab')->first();
 
-    $kalabUser = $borrowing->kalabApprover
-        ?? \App\Models\User::where('username', 'siswo')->first()
-        ?? \App\Models\User::where('level', 'Kalab')->whereNotNull('signature_path')->first()
-        ?? \App\Models\User::where('level', 'Kalab')->first();
+    $kalabUser = ($borrowing->kalabApprover && $borrowing->kalabApprover->level !== 'Aslab')
+        ? $borrowing->kalabApprover
+        : (\App\Models\User::where('username', 'siswo')->first() ?? \App\Models\User::where('level', 'Kalab')->first());
 
     $aslabName = $aslabUser?->name ?: 'Galuh Rokhmannudin';
     $kalabName = $kalabUser?->name ?: 'Siswo Teguh Adinugraha, S.Kom.';
     $reqSigData = $resolveSigBase64($requesterUser);
-    $aslabSigData = $resolveSigBase64($aslabUser);
-    $kalabSigData = $resolveSigBase64($kalabUser);
+    $aslabSigData = $borrowing->aslab_approved_at ? $resolveSigBase64($aslabUser) : null;
+    $kalabSigData = ($isApproved && $borrowing->kalab_approved_at) ? $resolveSigBase64($kalabUser) : null;
 $yearNow = ($borrowing->borrow_date ?? now('Asia/Jakarta'))->format('Y');
 $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($statusVal, 'Dosen') === 0 ? 'NIP / NIDN' : 'NIM / NIP / NIDN');
 @endphp
@@ -147,15 +146,15 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
     <tr><td>({{ $borrowing->borrower_name }})</td><td>{{ $aslabName }}</td><td>{{ $kalabName }}</td></tr>
     <tr>
         <td>Tgl: {{ $borrowing->created_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
-        <td>Tgl: {{ $borrowing->kalab_approved_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
-        <td>Tgl: {{ $borrowing->kalab_approved_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
+        <td>Tgl: {{ $borrowing->aslab_approved_at?->format('d / m / Y') ?? '___ / ___ / ' . $yearNow }}</td>
+        <td>Tgl: {{ ($isApproved && $borrowing->kalab_approved_at) ? $borrowing->kalab_approved_at->format('d / m / Y') : '___ / ___ / ' . $yearNow }}</td>
     </tr>
 </table>
 
 <div class="footnote">
     Keterangan:<br>
     * Coret yang tidak perlu<br>
-    ** Pilih salah satu dengan memberi tanda (✓)
+    ** Pilih salah satu dengan memberi tanda (<span style="font-family: DejaVu Sans, sans-serif;">&#10003;</span>)
 </div>
 </body>
 </html>

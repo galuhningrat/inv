@@ -1352,6 +1352,42 @@
             margin-bottom: 0.42rem !important;
         }
     }
+
+    /* Ukuran slot PC 1-8 identik dengan PC 9-20 & menyisakan ruang lorong di tengah */
+    .lab-desk-unit {
+        width: auto !important;
+        display: inline-flex !important;
+    }
+    .lab-pc-btn,
+    .lab-empty-cell {
+        width: 76px !important;
+    }
+    @media screen and (max-width: 680px) {
+        .lab-map-topbar > div:last-child {
+            grid-template-columns: 0.85fr 1.1fr 1.05fr !important;
+        }
+        .lab-map-topbar > div:last-child button {
+            white-space: nowrap !important;
+            font-size: 0.68rem !important;
+        }
+        .lab-whiteboard-bar {
+            width: 38% !important;
+            font-size: 0.58rem !important;
+            padding: 0.1rem 0.25rem !important;
+        }
+        .lab-desk-unit {
+            width: auto !important;
+            display: inline-flex !important;
+        }
+        .lab-pc-btn,
+        .lab-empty-cell {
+            width: 35px !important;
+        }
+        .lab-grid-row {
+            justify-content: space-between !important;
+            gap: 0.45rem !important;
+        }
+    }
 </style>
 
 @php
@@ -1808,7 +1844,7 @@
                 <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (A)</option>
                 <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (B)</option>
             </select>
-            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis 1 Blok Meja</button>
+            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis</button>
         </div>
     </div>
     <div class="lab-map-legend">

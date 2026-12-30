@@ -699,7 +699,9 @@ class BorrowingController extends Controller
             ->whereIn('status', $activeStatuses)
             ->where(function ($q) {
                 $q->where('usage_location', 'ILIKE', '%komputer%')
-                  ->orWhereHas('ownerUnit', fn ($u) => $u->where('name', 'ILIKE', '%komputer%'));
+                  ->orWhere('usage_location', 'ILIKE', '%labkom%')
+                  ->orWhereHas('ownerUnit', fn ($u) => $u->where('name', 'ILIKE', '%komputer%'))
+                  ->orWhereHas('items', fn ($it) => $it->where('asset_name_snapshot', 'ILIKE', '%komputer%'));
             })
             ->where(function ($q) use ($startTime, $endTime) {
                 $q->whereRaw("COALESCE(NULLIF(start_time, ''), '00:00') < ?", [$endTime])

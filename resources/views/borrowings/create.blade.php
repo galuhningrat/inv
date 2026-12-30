@@ -3323,5 +3323,22 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     setTimeout(bindLiveE04Inputs, 120);
 });
+
+document.addEventListener('input', (e) => {
+    if (e.target && ['e04DateInput', 'e04StartTimeInput', 'e04EndTimeInput', 'brwRombelVisibleInput'].includes(e.target.id)) {
+        if (typeof window.refreshLabPcAvailability === 'function') window.refreshLabPcAvailability();
+    }
+    if (e.target && e.target.id === 'e04ParticipantInput') {
+        if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
+    }
+}, true);
+document.addEventListener('change', (e) => {
+    if (e.target && ['e04DateInput', 'e04StartTimeInput', 'e04EndTimeInput', 'brwSessionGenderSelect', 'brwRombelVisibleInput'].includes(e.target.id)) {
+        if (typeof window.refreshLabPcAvailability === 'function') window.refreshLabPcAvailability();
+    }
+    if (e.target && e.target.id === 'e04ParticipantInput') {
+        if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
+    }
+}, true);
 </script>
 @endpush

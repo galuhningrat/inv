@@ -293,6 +293,21 @@
             max-height: 55vh;
         }
     }
+
+    textarea.wa-autogrow {
+        font-family: inherit !important;
+        resize: none !important;
+        overflow-y: hidden !important;
+        min-height: 40px !important;
+        max-height: 220px !important;
+        height: auto;
+        line-height: 1.45 !important;
+        padding-top: 0.52rem !important;
+        padding-bottom: 0.52rem !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        transition: height 0.08s ease;
+    }
 </style>
 
 @php
@@ -538,7 +553,7 @@
                     </div>
                     <div class="form-group" style="flex: 2;">
                         <label>Keterangan</label>
-                        <input type="text" class="form-control" name="items[0][note]" value="{{ old('items.0.note') }}" placeholder="Kelengkapan tambahan / kondisi khusus (opsional)">
+                        <textarea rows="1" class="form-control wa-autogrow" name="items[0][note]" placeholder="Kelengkapan tambahan / kondisi khusus (opsional)">{{ old('items.0.note') }}</textarea>
                     </div>
                 </div>
             </div>
@@ -758,6 +773,28 @@ window.switchBorrowingCategory = function (cat) {
         }
     });
 
+    function autoGrowNoteField(el) {
+        if (!el) return;
+        el.style.setProperty('height', '40px', 'important');
+        const scrollH = el.scrollHeight;
+        const nextH = Math.min(Math.max(40, scrollH), 220);
+        el.style.setProperty('height', nextH + 'px', 'important');
+        el.style.overflowY = scrollH > 220 ? 'auto' : 'hidden';
+    }
+
+    function initBrwAutoGrow(root = document) {
+        root.querySelectorAll('textarea.wa-autogrow').forEach(el => {
+            autoGrowNoteField(el);
+            if (!el.dataset.waBound) {
+                el.dataset.waBound = '1';
+                el.addEventListener('input', () => autoGrowNoteField(el));
+                el.addEventListener('change', () => autoGrowNoteField(el));
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => initBrwAutoGrow());
+
     document.getElementById('add-item').addEventListener('click', () => {
         const idx = n++;
         const card = document.createElement('div');
@@ -798,11 +835,12 @@ window.switchBorrowingCategory = function (cat) {
                 </div>
                 <div class="form-group" style="flex: 2;">
                     <label>Keterangan</label>
-                    <input type="text" class="form-control" name="items[${idx}][note]" placeholder="Kelengkapan tambahan / kondisi khusus (opsional)">
+                    <textarea rows="1" class="form-control wa-autogrow" name="items[${idx}][note]" placeholder="Kelengkapan tambahan / kondisi khusus (opsional)"></textarea>
                 </div>
             </div>
         `;
         root.appendChild(card);
+        initBrwAutoGrow(card);
         syncItemBadges();
     });
 
@@ -840,7 +878,7 @@ window.switchBorrowingCategory = function (cat) {
         const items = Array.from(root.querySelectorAll('.borrowing-item')).map(card => ({
             asset_id: card.querySelector('.brw-asset-id-input')?.value || '',
             unit: card.querySelector('input[name$="[unit]"]')?.value || 'unit',
-            note: card.querySelector('input[name$="[note]"]')?.value || ''
+            note: card.querySelector('[name$="[note]"]')?.value || ''
         }));
 
         const hasData = (mainFields.borrower_phone || '').trim() !== ''
@@ -904,11 +942,11 @@ window.switchBorrowingCategory = function (cat) {
                     if (!card) return;
                     const hidden = card.querySelector('.brw-asset-id-input');
                     const unitInp = card.querySelector('input[name$="[unit]"]');
-                    const noteInp = card.querySelector('input[name$="[note]"]');
+                    const noteInp = card.querySelector('[name$="[note]"]');
                     const picker = card.querySelector('[data-brw-picker]');
                     if (hidden) hidden.value = it.asset_id || '';
                     if (unitInp && it.unit) unitInp.value = it.unit;
-                    if (noteInp) noteInp.value = it.note || '';
+                    if (noteInp) { noteInp.value = it.note || ''; autoGrowNoteField(noteInp); }
                     if (picker) syncPickerDisplay(picker);
                 });
             }

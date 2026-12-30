@@ -1451,6 +1451,19 @@ window.switchBorrowingCategory = function (cat) {
     });
 
     if (roomSec) roomSec.style.display = cat === 'ruangan' ? 'block' : 'none';
+    if (ownerRoomSel) {
+        ownerRoomSel.disabled = cat !== 'ruangan';
+        const unitWrap = ownerRoomSel.nextElementSibling;
+        if (unitWrap && unitWrap.classList.contains('ss-wrapper')) {
+            unitWrap.classList.toggle('is-disabled', ownerRoomSel.disabled);
+            const trig = unitWrap.querySelector('.ss-trigger');
+            if (trig) {
+                trig.disabled = ownerRoomSel.disabled;
+                trig.style.pointerEvents = ownerRoomSel.disabled ? 'none' : 'auto';
+                trig.style.opacity = ownerRoomSel.disabled ? '0.65' : '1';
+            }
+        }
+    }
 
     const locGroup = document.getElementById('brwUsageLocationGroup');
     const locInput = document.querySelector('[name="usage_location"]');

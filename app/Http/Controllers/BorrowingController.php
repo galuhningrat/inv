@@ -712,7 +712,7 @@ class BorrowingController extends Controller
         $brokenAssets = Asset::query()
             ->where('location', 'ILIKE', '%komputer%')
             ->whereIn('condition', ['Rusak Ringan', 'Rusak Berat', 'Perbaikan', 'Maintenance'])
-            ->pluck('name');
+            ->pluck('asset_name');
         foreach ($brokenAssets as $assetName) {
             if (preg_match('/\bPC[\s\-_#]*0*(\d{1,2})\b/i', (string) $assetName, $m)) {
                 $num = (int) $m[1];

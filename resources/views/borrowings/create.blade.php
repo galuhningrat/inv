@@ -409,13 +409,10 @@
                             $unitMap = collect($units ?? [])->pluck('name', 'id');
                         @endphp
                         <select name="room_name" id="brwRoomNameInput" class="form-control">
-                            <option value="">-- Pilih Ruangan --</option>
+                            <option value="">-- Pilih Unit Pengampu terlebih dahulu --</option>
                             @foreach ($uniqueRooms as $loc)
-                                @php
-                                    $uName = $unitMap[$loc->unit_id] ?? null;
-                                @endphp
                                 <option value="{{ $loc->name }}" data-unit-id="{{ $loc->unit_id ?? '' }}" {{ old('room_name') === $loc->name ? 'selected' : '' }}>
-                                    {{ $loc->name }}{{ $uName ? ' — (' . $uName . ')' : '' }}
+                                    {{ $loc->name }}
                                 </option>
                             @endforeach
                         </select>
@@ -572,6 +569,100 @@
 @push('scripts')
 <script>
 (() => {
+window.filterRoomsBySelectedUnit = function () {
+    const unitSel = document.getElementById('brwOwnerUnitSelect');
+    const roomSel = document.getElementById('brwRoomNameInput');
+    if (!unitSel || !roomSel || roomSel.tagName !== 'SELECT') return;
+
+    if (!roomSel._allRooms) {
+        roomSel._allRooms = Array.from(roomSel.options)
+            .slice(1)
+            .map(o => ({
+                value: o.value,
+                text: o.textContent.trim(),
+                unitId: String(o.dataset.unitId || '').trim()
+            }));
+    }
+
+    const selectedUnitId = String(unitSel.value || '').trim();
+    const selectedUnitLabel = (unitSel.options[unitSel.selectedIndex]?.textContent || '').toLowerCase();
+    const prevRoom = roomSel.value;
+
+    const existingWrapper = roomSel.nextElementSibling;
+    if (existingWrapper && existingWrapper.classList.contains('ss-wrapper')) {
+        existingWrapper.remove();
+        roomSel.style.display = '';
+    }
+
+    if (!selectedUnitId) {
+        roomSel.innerHTML = '<option value="">-- Pilih Unit Pengampu terlebih dahulu --</option>';
+        roomSel.value = '';
+        roomSel.disabled = true;
+        if (typeof window.initSearchableSelects === 'function') {
+            window.initSearchableSelects(roomSel.parentElement);
+        }
+        return;
+    }
+
+    // Saring ketat berdasarkan unit_id (atau pencocokan kata kunci unit jika data lokasi belum punya unit_id)
+    const unitKeywords = selectedUnitLabel
+        .replace(/laboratorium/g, 'lab')
+        .split(/[\s\-:()]+/)
+        .filter(w => w.length >= 4 && !['unit', 'prodi', 'teknik', 'bagian'].includes(w));
+
+    const matched = roomSel._allRooms.filter(r => {
+        if (r.unitId !== '') {
+            return r.unitId === selectedUnitId;
+        }
+        const roomLower = r.value.toLowerCase();
+        return unitKeywords.length > 0 && unitKeywords.some(kw => roomLower.includes(kw));
+    });
+
+    roomSel.innerHTML = matched.length > 0
+        ? '<option value="">-- Pilih Ruangan (' + matched.length + ' tersedia) --</option>'
+        : '<option value="">-- Tidak ada ruangan pada unit ini --</option>';
+
+    const seen = new Set();
+    let stillValid = false;
+    matched.forEach(r => {
+        const key = r.value.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        const opt = document.createElement('option');
+        opt.value = r.value;
+        opt.textContent = r.text;
+        opt.dataset.unitId = r.unitId;
+        if (r.value === prevRoom) {
+            opt.selected = true;
+            stillValid = true;
+        }
+        roomSel.appendChild(opt);
+    });
+
+    if (!stillValid) roomSel.value = '';
+    roomSel.disabled = matched.length === 0;
+
+    if (typeof window.initSearchableSelects === 'function') {
+        window.initSearchableSelects(roomSel.parentElement);
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const unitSel = document.getElementById('brwOwnerUnitSelect');
+    const roomSel = document.getElementById('brwRoomNameInput');
+    if (unitSel && roomSel) {
+        unitSel.addEventListener('change', window.filterRoomsBySelectedUnit);
+        roomSel.addEventListener('change', () => {
+            const locInput = document.querySelector('[name="usage_location"]');
+            const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+            if (activeCat === 'ruangan' && locInput) {
+                locInput.value = roomSel.value;
+            }
+        });
+        window.filterRoomsBySelectedUnit();
+    }
+});
+
 window.switchBorrowingCategory = function (cat) {
     const roomSec = document.getElementById('brwRoomSection');
     const srvSec = document.getElementById('brwServiceSection');
@@ -589,6 +680,22 @@ window.switchBorrowingCategory = function (cat) {
     });
 
     if (roomSec) roomSec.style.display = cat === 'ruangan' ? 'block' : 'none';
+
+    const locGroup = document.getElementById('brwUsageLocationGroup');
+    const locInput = document.querySelector('[name="usage_location"]');
+    if (locGroup && locInput) {
+        if (cat === 'ruangan') {
+            locGroup.style.display = 'none';
+            locInput.removeAttribute('required');
+            if (roomInp && roomInp.value) locInput.value = roomInp.value;
+        } else {
+            locGroup.style.display = '';
+            locInput.setAttribute('required', 'required');
+        }
+    }
+    if (cat === 'ruangan' && typeof window.filterRoomsBySelectedUnit === 'function') {
+        window.filterRoomsBySelectedUnit();
+    }
     if (srvSec) srvSec.style.display = cat === 'jasa' ? 'block' : 'none';
     if (roomInp) roomInp.required = cat === 'ruangan';
     if (ownerRoomSel) ownerRoomSel.disabled = cat !== 'ruangan';
@@ -921,7 +1028,7 @@ window.switchBorrowingCategory = function (cat) {
                         const targetOwner = parsed.category === 'ruangan'
                             ? document.getElementById('brwOwnerUnitSelect')
                             : document.getElementById('brwServiceOwnerUnitSelect');
-                        if (targetOwner && val !== undefined) targetOwner.value = val;
+                        if (targetOwner && val !== undefined) { targetOwner.value = val; if (parsed.category === 'ruangan' && typeof window.filterRoomsBySelectedUnit === 'function') window.filterRoomsBySelectedUnit(); }
                         return;
                     }
                     const el = formEl.querySelector(`[name="${name}"]`);

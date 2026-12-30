@@ -1359,30 +1359,6 @@ window.toggleE04OfficialSheet = function (cat) {
     }
 };
 
-window.toggleE04OfficialSheet = function (cat) {
-    const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
-    const e04Sheet = document.getElementById('brwE04OfficialSheet');
-    if (!unifiedCard || !e04Sheet) return;
-
-    const showE04 = cat === 'ruangan' && window.isLabKomputerRoomSelected();
-    unifiedCard.style.display = showE04 ? 'none' : '';
-    e04Sheet.style.display = showE04 ? 'block' : 'none';
-
-    if (showE04) {
-        const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
-        const titleEl = document.getElementById('e04DynamicTitle');
-        if (titleEl) {
-            titleEl.textContent = 'FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase();
-        }
-        if (typeof window.syncE04ToMainForm === 'function') {
-            window.syncE04ToMainForm();
-        }
-        if (typeof initBrwAutoGrow === 'function') {
-            setTimeout(() => initBrwAutoGrow(e04Sheet), 25);
-        }
-    }
-};
-
 window.switchBorrowingCategory = function (cat) {
     if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(cat);
     const roomSec = document.getElementById('brwRoomSection');

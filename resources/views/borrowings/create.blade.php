@@ -653,26 +653,288 @@
         padding-bottom: 0.1rem !important;
     }
 
-/* Denah Interaktif 20 PC Lab Komputer */
-.lab-map-wrap { margin: 0.65rem 0 0.85rem; padding: 0.9rem 1rem; border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--light-bg); }
-.lab-map-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem; }
-.lab-map-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 0.7rem; }
-.lab-map-legend span { display: inline-flex; align-items: center; gap: 0.32rem; }
-.lab-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.lab-room-box { border: 2px solid var(--border-color); border-radius: 10px; padding: 0.85rem; background: var(--card-background); overflow-x: auto; }
-.lab-front-row { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 0.6rem; align-items: center; padding-bottom: 0.7rem; margin-bottom: 0.75rem; border-bottom: 2px dashed var(--border-color); min-width: 520px; }
-.lab-front-item { text-align: center; font-size: 0.75rem; font-weight: 700; padding: 0.42rem 0.5rem; border-radius: 7px; border: 1px solid var(--border-color); background: var(--light-bg); }
-.lab-grid-row { display: grid; grid-template-columns: 5fr 1fr 5fr; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; min-width: 520px; }
-.lab-desk-cluster { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.4rem; background: var(--light-bg); display: grid; gap: 0.38rem; }
-.lab-desk-cluster.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lab-desk-cluster.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lab-aisle-lbl { text-align: center; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto; }
-.lab-pc-btn { border: 1.5px solid #10b981; background: rgba(16, 185, 129, 0.12); color: var(--text-primary); border-radius: 7px; padding: 0.38rem 0.25rem; text-align: center; cursor: pointer; transition: all 0.14s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; }
-.lab-pc-btn.is-selected { background: #2563eb !important; border-color: #1d4ed8 !important; color: #ffffff !important; }
-.lab-pc-btn.is-occupied { background: rgba(148, 163, 184, 0.24) !important; border-color: #94a3b8 !important; color: var(--text-secondary) !important; cursor: not-allowed; }
-.lab-pc-btn.is-maintenance { background: rgba(245, 158, 11, 0.18) !important; border-color: #f59e0b !important; color: #b45309 !important; cursor: not-allowed; }
-.lab-pc-btn.is-blocked { opacity: 0.45; cursor: not-allowed; }
-.lab-nonpc-desk { border: 1px dashed var(--border-color); border-radius: 8px; padding: 0.5rem; text-align: center; font-size: 0.72rem; color: var(--text-secondary); background: var(--light-bg); }
+    /* Denah Arsitektural Interaktif 20 PC Lab Komputer */
+    .lab-map-wrap {
+        margin: 0.75rem 0 0.95rem;
+        padding: 0.95rem 1rem;
+        border: 1.5px solid #94a3b8;
+        border-radius: 12px;
+        background-color: #f4f8fc;
+        background-image:
+            linear-gradient(to right, rgba(59, 130, 246, 0.09) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(59, 130, 246, 0.09) 1px, transparent 1px);
+        background-size: 16px 16px;
+        font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+    html.dark-mode .lab-map-wrap,
+    body.dark-mode .lab-map-wrap {
+        background-color: #0b1324;
+        border-color: #334155;
+        background-image:
+            linear-gradient(to right, rgba(96, 165, 250, 0.08) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(96, 165, 250, 0.08) 1px, transparent 1px);
+    }
+    .lab-map-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 0.6rem;
+        padding-bottom: 0.55rem;
+        border-bottom: 1px dashed rgba(59, 130, 246, 0.3);
+    }
+    .lab-map-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.85rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.65rem;
+    }
+    .lab-map-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+    }
+    .lab-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+    .lab-blueprint-title {
+        text-align: center;
+        font-weight: 800;
+        font-size: 0.92rem;
+        color: #1e3a5f;
+        margin-bottom: 0.55rem;
+    }
+    html.dark-mode .lab-blueprint-title,
+    body.dark-mode .lab-blueprint-title { color: #cbd5e1; }
+    .lab-room-scroll { overflow-x: auto; padding-bottom: 0.25rem; }
+    .lab-room-wall {
+        position: relative;
+        min-width: 560px;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 10px;
+        border: 2px solid #2b4c7e;
+        background: repeating-linear-gradient(
+            -45deg,
+            rgba(43, 76, 126, 0.14),
+            rgba(43, 76, 126, 0.14) 3px,
+            rgba(255, 255, 255, 0.85) 3px,
+            rgba(255, 255, 255, 0.85) 6px
+        );
+    }
+    html.dark-mode .lab-room-wall,
+    body.dark-mode .lab-room-wall {
+        border-color: #60a5fa;
+        background: repeating-linear-gradient(
+            -45deg,
+            rgba(96, 165, 250, 0.18),
+            rgba(96, 165, 250, 0.18) 3px,
+            rgba(15, 23, 42, 0.9) 3px,
+            rgba(15, 23, 42, 0.9) 6px
+        );
+    }
+    .lab-room-interior {
+        position: relative;
+        border: 2px solid #2b4c7e;
+        background-color: rgba(255, 255, 255, 0.92);
+        background-image:
+            linear-gradient(to right, rgba(59, 130, 246, 0.07) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(59, 130, 246, 0.07) 1px, transparent 1px);
+        background-size: 14px 14px;
+        padding: 0 1.25rem 1.15rem;
+    }
+    html.dark-mode .lab-room-interior,
+    body.dark-mode .lab-room-interior {
+        border-color: #60a5fa;
+        background-color: rgba(15, 23, 42, 0.94);
+    }
+    .lab-window-strip {
+        position: absolute;
+        left: -12px;
+        top: 28%;
+        width: 8px;
+        height: 44%;
+        border: 1.5px solid #2b4c7e;
+        background: #dbeafe;
+    }
+    .lab-whiteboard-bar {
+        width: 46%;
+        margin: -2px auto 0;
+        border: 2px solid #2b4c7e;
+        border-top: 4px solid #2b4c7e;
+        background: #ffffff;
+        color: #1e3a5f;
+        text-align: center;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 0.2rem 0.5rem;
+    }
+    html.dark-mode .lab-whiteboard-bar,
+    body.dark-mode .lab-whiteboard-bar {
+        border-color: #60a5fa;
+        background: #1e293b;
+        color: #e2e8f0;
+    }
+    .lab-front-area {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-top: 0.35rem;
+        margin-bottom: 1.05rem;
+    }
+    .lab-lecturer-unit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-left: 0.5rem;
+    }
+    .lab-lecturer-desk {
+        width: 96px;
+        height: 36px;
+        border: 1.8px solid #2b4c7e;
+        background: repeating-linear-gradient(
+            -45deg,
+            rgba(43, 76, 126, 0.12),
+            rgba(43, 76, 126, 0.12) 3px,
+            #ffffff 3px,
+            #ffffff 6px
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.64rem;
+        font-weight: 700;
+        color: #1e3a5f;
+    }
+    html.dark-mode .lab-lecturer-desk,
+    body.dark-mode .lab-lecturer-desk {
+        border-color: #60a5fa;
+        background: #1e293b;
+        color: #cbd5e1;
+    }
+    .lab-door-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-right: -1.25rem;
+    }
+    .lab-door-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #1e3a5f;
+        text-align: right;
+        line-height: 1.15;
+    }
+    html.dark-mode .lab-door-label,
+    body.dark-mode .lab-door-label { color: #cbd5e1; }
+    .lab-door-swing {
+        width: 38px;
+        height: 38px;
+        border-top: 2px solid #2b4c7e;
+        border-left: 1.5px dashed #2b4c7e;
+        border-bottom-left-radius: 38px;
+        background: rgba(59, 130, 246, 0.06);
+    }
+    html.dark-mode .lab-door-swing,
+    body.dark-mode .lab-door-swing {
+        border-top-color: #60a5fa;
+        border-left-color: #60a5fa;
+    }
+    .lab-grid-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1.5rem;
+        margin-bottom: 0.9rem;
+    }
+    .lab-desk-unit {
+        display: inline-flex;
+        border: 1.8px solid #2b4c7e;
+        background: #ffffff;
+    }
+    html.dark-mode .lab-desk-unit,
+    body.dark-mode .lab-desk-unit {
+        border-color: #60a5fa;
+        background: #0f172a;
+    }
+    .lab-pc-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .lab-pc-btn {
+        width: 76px;
+        padding: 0.35rem 0.25rem 0.28rem;
+        border: none;
+        border-right: 1.5px solid #2b4c7e;
+        background: rgba(16, 185, 129, 0.1);
+        color: #1e3a5f;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.14s ease;
+    }
+    .lab-pc-slot:last-child .lab-pc-btn { border-right: none; }
+    html.dark-mode .lab-pc-btn,
+    body.dark-mode .lab-pc-btn {
+        border-right-color: #60a5fa;
+        color: #e2e8f0;
+        background: rgba(16, 185, 129, 0.14);
+    }
+    .lab-pc-btn:hover:not(:disabled) { background: rgba(37, 99, 235, 0.18); }
+    .lab-pc-btn.is-selected { background: #2563eb !important; color: #ffffff !important; }
+    .lab-pc-btn.is-occupied { background: #e2e8f0 !important; color: #64748b !important; cursor: not-allowed; }
+    html.dark-mode .lab-pc-btn.is-occupied,
+    body.dark-mode .lab-pc-btn.is-occupied { background: #1e293b !important; color: #64748b !important; }
+    .lab-pc-btn.is-maintenance { background: #fef3c7 !important; color: #b45309 !important; cursor: not-allowed; }
+    .lab-pc-btn.is-blocked { opacity: 0.45; cursor: not-allowed; }
+    .lab-pc-num { font-weight: 800; font-size: 0.74rem; margin-top: 0.15rem; line-height: 1.1; }
+    .lab-pc-sub { font-size: 0.6rem; opacity: 0.85; line-height: 1.1; margin-top: 1px; }
+    .lab-chair-glyph {
+        width: 24px;
+        height: 15px;
+        margin-top: 3px;
+        border: 1.6px solid #2b4c7e;
+        border-radius: 4px 4px 8px 8px;
+        background: #ffffff;
+        position: relative;
+    }
+    .lab-chair-glyph::after {
+        content: "";
+        position: absolute;
+        left: -2px;
+        right: -2px;
+        bottom: -4px;
+        height: 4px;
+        border: 1.5px solid #2b4c7e;
+        border-radius: 4px;
+        background: #ffffff;
+    }
+    html.dark-mode .lab-chair-glyph,
+    html.dark-mode .lab-chair-glyph::after,
+    body.dark-mode .lab-chair-glyph,
+    body.dark-mode .lab-chair-glyph::after {
+        border-color: #60a5fa;
+        background: #0f172a;
+    }
+    .lab-pc-slot.has-selected .lab-chair-glyph,
+    .lab-pc-slot.has-selected .lab-chair-glyph::after {
+        background: #2563eb;
+        border-color: #1d4ed8;
+    }
+    .lab-empty-cell {
+        width: 76px;
+        height: 42px;
+        border-right: 1.5px solid #2b4c7e;
+        background: rgba(148, 163, 184, 0.08);
+    }
+    .lab-pc-slot:last-child .lab-empty-cell { border-right: none; }
+    html.dark-mode .lab-empty-cell,
+    body.dark-mode .lab-empty-cell { border-right-color: #60a5fa; }
 </style>
 
 @php
@@ -1125,7 +1387,7 @@
             @endphp
             <input type="text" name="rombel_code" id="brwRombelCodeInput" value="{{ old('rombel_code', $authUser?->rombel ?? '') }}" placeholder="Rombel (cth: TI24B)" onchange="refreshLabPcAvailability()" style="width:130px;padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
             <select name="session_gender" id="brwSessionGenderSelect" data-no-custom-select="1" onchange="refreshLabPcAvailability()" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
-                <option value="">Gender Rombel: Otomatis</option>
+                <option value="">Gender: Otomatis</option>
                 <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (A)</option>
                 <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (B)</option>
             </select>
@@ -1138,48 +1400,82 @@
         <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Rombel Lain</span>
         <span><i class="lab-dot" style="background:#f59e0b;"></i> Rusak / Maintenance</span>
     </div>
-    <div class="lab-room-box">
-        <div class="lab-front-row">
-            <div class="lab-front-item">Meja Dosen / Aslab</div>
-            <div class="lab-front-item">WHITEBOARD</div>
-            <div class="lab-front-item">Pintu Masuk</div>
-        </div>
-        @php
-            $denahRows = [
-                ['left' => [4, 3], 'right' => [2, 1]],
-                ['left' => [5, 6], 'right' => [8, 7]],
-                ['left' => [14, 13, 12], 'right' => [11, 10, 9]],
-                ['left' => [15, 16, 17], 'right' => [18, 19, 20]],
-            ];
-        @endphp
-        @foreach ($denahRows as $rIdx => $row)
-            <div class="lab-grid-row">
-                <div class="lab-desk-cluster {{ count($row['left']) === 3 ? 'cols-3' : 'cols-2' }}">
-                    @foreach ($row['left'] as $pcNum)
-                        <button type="button" class="lab-pc-btn" data-pc="{{ $pcNum }}" onclick="toggleLabPcSeat({{ $pcNum }})">
-                            <strong>PC {{ $pcNum }}</strong>
-                            <span class="lab-pc-sub" style="font-size:0.68rem;">Kosong</span>
-                        </button>
-                    @endforeach
+    <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
+    <div class="lab-room-scroll">
+        <div class="lab-room-wall">
+            <div class="lab-window-strip" title="Jendela"></div>
+            <div class="lab-room-interior">
+                <div class="lab-whiteboard-bar">Whiteboard</div>
+                <div class="lab-front-area">
+                    <div class="lab-lecturer-unit">
+                        <div class="lab-lecturer-desk">Meja Dosen</div>
+                        <div class="lab-chair-glyph"></div>
+                    </div>
+                    <div class="lab-door-wrap">
+                        <div class="lab-door-label">Pintu<br>Masuk</div>
+                        <div class="lab-door-swing"></div>
+                    </div>
                 </div>
-                <div class="lab-aisle-lbl">{{ $rIdx === 1 ? 'Lorong' : '' }}</div>
-                <div class="lab-desk-cluster {{ count($row['right']) === 3 ? 'cols-3' : 'cols-2' }}">
-                    @foreach ($row['right'] as $pcNum)
-                        <button type="button" class="lab-pc-btn" data-pc="{{ $pcNum }}" onclick="toggleLabPcSeat({{ $pcNum }})">
-                            <strong>PC {{ $pcNum }}</strong>
-                            <span class="lab-pc-sub" style="font-size:0.68rem;">Kosong</span>
-                        </button>
-                    @endforeach
+                @php
+                    $denahRows = [
+                        ['left' => [4, 3], 'right' => [2, 1]],
+                        ['left' => [5, 6], 'right' => [8, 7]],
+                        ['left' => [14, 13, 12], 'right' => [11, 10, 9]],
+                        ['left' => [15, 16, 17], 'right' => [18, 19, 20]],
+                    ];
+                @endphp
+                @foreach ($denahRows as $row)
+                    <div class="lab-grid-row">
+                        <div class="lab-desk-unit">
+                            @foreach ($row['left'] as $pcNum)
+                                <div class="lab-pc-slot">
+                                    <button type="button" class="lab-pc-btn" data-pc="{{ $pcNum }}" onclick="toggleLabPcSeat({{ $pcNum }})">
+                                        <svg width="20" height="15" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="12" rx="1.5"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+                                        <span class="lab-pc-num">PC {{ $pcNum }}</span>
+                                        <span class="lab-pc-sub">Kosong</span>
+                                    </button>
+                                    <div class="lab-chair-glyph"></div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="lab-desk-unit">
+                            @foreach ($row['right'] as $pcNum)
+                                <div class="lab-pc-slot">
+                                    <button type="button" class="lab-pc-btn" data-pc="{{ $pcNum }}" onclick="toggleLabPcSeat({{ $pcNum }})">
+                                        <svg width="20" height="15" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="12" rx="1.5"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+                                        <span class="lab-pc-num">PC {{ $pcNum }}</span>
+                                        <span class="lab-pc-sub">Kosong</span>
+                                    </button>
+                                    <div class="lab-chair-glyph"></div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+                <div class="lab-grid-row" style="margin-bottom:0;">
+                    <div class="lab-desk-unit">
+                        @for ($k = 0; $k < 3; $k++)
+                            <div class="lab-pc-slot">
+                                <div class="lab-empty-cell"></div>
+                                <div class="lab-chair-glyph"></div>
+                            </div>
+                        @endfor
+                    </div>
+                    <div class="lab-desk-unit">
+                        @for ($k = 0; $k < 3; $k++)
+                            <div class="lab-pc-slot">
+                                <div class="lab-empty-cell"></div>
+                                <div class="lab-chair-glyph"></div>
+                            </div>
+                        @endfor
+                    </div>
                 </div>
             </div>
-        @endforeach
-        <div class="lab-grid-row" style="margin-bottom:0;">
-            <div class="lab-nonpc-desk">Baris 5 — Meja Kosong (Area Non-PC)</div>
-            <div></div>
-            <div class="lab-nonpc-desk">Baris 5 — Meja Kosong (Area Non-PC)</div>
         </div>
     </div>
 </div>
+
+
 
 C. LATAR BELAKANG KEGIATAN</div>
             <div class="e04-bg-box">
@@ -1595,10 +1891,13 @@ window.renderLabPcGrid = function () {
             window._labSelectedPcs = [];
             return;
         }
+        const slotEl = btn.closest('.lab-pc-slot');
         if (window._labSelectedPcs.includes(pcNum)) {
             btn.classList.add('is-selected');
+            if (slotEl) slotEl.classList.add('has-selected');
             if (sub) sub.textContent = 'Dipilih';
         } else {
+            if (slotEl) slotEl.classList.remove('has-selected');
             if (sub) sub.textContent = 'Kosong';
         }
     });

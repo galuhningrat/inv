@@ -811,7 +811,9 @@
         {{-- Timeline Histori --}}
         <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
-            @forelse ($borrowing->events->reject(fn ($e) => $e->event_type === 'DOCUMENT_GENERATED' || in_array(strtolower(trim((string) $e->notes)), ['form', 'handover', 'return'], true)) as $ev)
+            @php $filteredHistoryEvents = $borrowing->events->reject(fn ($e) => $e->event_type === 'DOCUMENT_GENERATED' || in_array(strtolower(trim((string) $e->notes)), ['form', 'handover', 'return'], true)); @endphp
+            @if ($filteredHistoryEvents->isNotEmpty())
+                @foreach ($filteredHistoryEvents as $ev)
                 @php
                     $isDone = in_array($ev->to_status, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
                     $isRejected = in_array($ev->to_status, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
@@ -862,10 +864,12 @@
                         </div>
                     @endif
                 </div>
-            @empty
+                @endforeach
+            @else
                 <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada histori peminjaman.</div>
-            @endforelse
+            @endif
         </div>
     </div>
 </div>
+@endif
 @endsection

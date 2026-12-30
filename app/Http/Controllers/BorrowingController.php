@@ -349,27 +349,56 @@ class BorrowingController extends Controller
     public function approveCrossUnit(Request $request, Borrowing $borrowing)
     {
         $this->authorize('approveCrossUnit', $borrowing);
-        $event = DB::transaction(function () use ($request, $borrowing) {
+        $actor = $request->user();
+        $event = DB::transaction(function () use ($actor, $borrowing) {
             $b = Borrowing::whereKey($borrowing->id)->lockForUpdate()->firstOrFail();
-            if ($b->status !== 'Menunggu Persetujuan Kalab/Aslab') {
+            if (! in_array($b->status, ['Menunggu Persetujuan Kalab/Aslab', 'Diverifikasi Aslab (Menunggu Kalab)'], true)) {
                 abort(409);
-            }$old = $b->status;
+            }
+            $old = $b->status;
             $ownerLabel = $b->owner_unit_snapshot ?? ($b->items()->whereNotNull('owner_unit_snapshot')->value('owner_unit_snapshot') ?? '');
             $isLabOwned = stripos($ownerLabel, 'Laboratorium') !== false;
+
+            if ($actor->level === 'Aslab') {
+                if ($b->aslab_approved_at) {
+                    abort(409, 'Permohonan ini sudah diverifikasi oleh Aslab.');
+                }
+                $b->aslab_approved_by = $actor->id;
+                $b->aslab_approved_at = now();
+                $b->status = 'Diverifikasi Aslab (Menunggu Kalab)';
+                $b->save();
+
+                $event = $this->event($b, 'ASLAB_VERIFIED', $old, $b->status, 'Diverifikasi Asisten Laboratorium (' . $actor->name . '), diteruskan ke Kepala Laboratorium.');
+                ActivityLog::record('BORROWING_ASLAB_VERIFIED', "Aslab ({$actor->name}) memverifikasi {$b->borrowing_id}", 'borrowings');
+                return $event;
+            }
+
             $b->status = $isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor';
-            $b->kalab_approved_by = $request->user()->id;
+            $b->kalab_approved_by = $actor->id;
             $b->kalab_approved_at = now();
 
             $b->save();
             $event = $this->event($b, $isLabOwned ? 'LAB_APPROVED' : 'KALAB_CLEARED', $old, $b->status);
-            ActivityLog::record('BORROWING_KALAB_CLEARED', "Unit Lab ({$request->user()->name}) menyetujui {$b->borrowing_id}", 'borrowings');
+            ActivityLog::record('BORROWING_KALAB_CLEARED', "Kepala Lab ({$actor->name}) menyetujui {$b->borrowing_id}", 'borrowings');
 
             return $event;
         });
+
+        // Segarkan arsip PDF resmi agar tanda tangan & centang Disetujui langsung terbarui
+        if (method_exists($this, 'upsertDocument')) {
+            try {
+                $this->upsertDocument($borrowing->fresh(), 'form');
+            } catch (\Throwable $e) {}
+        }
+
         $this->dispatchBorrowingEmail($event);
 
+        if ($event->to_status === 'Diverifikasi Aslab (Menunggu Kalab)') {
+            return back()->with('success', 'Verifikasi Aslab tersimpan; pengajuan diteruskan kepada Kepala Laboratorium (Pak Siswo) untuk pengesahan.');
+        }
+
         return back()->with('success', $event->to_status === 'Disetujui'
-            ? 'Peminjaman disetujui oleh Aslab/Kalab dan siap diserahterimakan.'
+            ? 'Peminjaman resmi disetujui oleh Kepala Laboratorium dan siap diserahterimakan.'
             : 'Persetujuan Kalab / Aslab tersimpan; pengajuan diteruskan kepada Rektor.');
     }
 

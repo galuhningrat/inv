@@ -38,7 +38,29 @@ $resolveSigBase64 = static function ($user) {
     $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
     return 'data:image/' . ($ext === 'jpg' ? 'jpeg' : $ext) . ';base64,' . base64_encode(file_get_contents($fullPath));
 };
-$logoFullPath = public_path('assets/logo-stti-tight.png');
+    $checkImgBase64 = null;
+    if (function_exists('imagecreatetruecolor')) {
+        $cim = imagecreatetruecolor(24, 24);
+        imagesavealpha($cim, true);
+        $ctrans = imagecolorallocatealpha($cim, 0, 0, 0, 127);
+        imagefill($cim, 0, 0, $ctrans);
+        $cink = imagecolorallocate($cim, 0, 0, 0);
+        imagesetthickness($cim, 3);
+        imageline($cim, 4, 13, 10, 19, $cink);
+        imageline($cim, 10, 19, 21, 5, $cink);
+        ob_start();
+        imagepng($cim);
+        $pngRaw = ob_get_clean();
+        imagedestroy($cim);
+        if ($pngRaw) {
+            $checkImgBase64 = 'data:image/png;base64,' . base64_encode($pngRaw);
+        }
+    }
+    $checkHtml = $checkImgBase64
+        ? '<img src="' . $checkImgBase64 . '" style="width: 11px; height: 11px; vertical-align: -1px;" alt="v">'
+        : 'V';
+
+    $logoFullPath = public_path('assets/logo-stti-tight.png');
 $logoBase64 = is_file($logoFullPath)
     ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoFullPath))
     : null;
@@ -154,7 +176,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
 <div class="footnote">
     Keterangan:<br>
     * Coret yang tidak perlu<br>
-    ** Pilih salah satu dengan memberi tanda ( <svg width="10" height="10" viewBox="0 0 12 12" style="vertical-align: -1px;"><path d="M1.8 6.5 L4.6 9.3 L10.4 2.8" fill="none" stroke="#000000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> )
+    ** Pilih salah satu dengan memberi tanda ( {!! $checkHtml !!} )
 </div>
 </body>
 </html>

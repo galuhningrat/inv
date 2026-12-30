@@ -510,10 +510,11 @@
         padding: 0.62rem 0.95rem !important;
         border: 1.5px solid var(--border-color, #cbd5e1) !important;
         border-radius: 10px !important;
-        background: #ffffff !important;
-        color: #0f172a !important;
-        -webkit-text-fill-color: #0f172a !important;
-        -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+        background-color: var(--card-bg, #ffffff) !important;
+        color: var(--text-primary, #0f172a) !important;
+        -webkit-text-fill-color: var(--text-primary, #0f172a) !important;
+        -webkit-box-shadow: 0 0 0 1000px var(--card-bg, #ffffff) inset !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
         font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
         font-size: 0.9rem !important;
         font-weight: 500 !important;
@@ -525,9 +526,11 @@
         border-color: var(--primary-color, #2563eb) !important;
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
     }
+    html.dark-mode #profile-phone,
+    html.dark-mode #profile-email,
     body.dark-mode #profile-phone,
     body.dark-mode #profile-email {
-        background: #0f172a !important;
+        background-color: #0f172a !important;
         border-color: #334155 !important;
         color: #f8fafc !important;
         -webkit-text-fill-color: #f8fafc !important;

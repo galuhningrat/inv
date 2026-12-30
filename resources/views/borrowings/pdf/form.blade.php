@@ -154,7 +154,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
 <div class="footnote">
     Keterangan:<br>
     * Coret yang tidak perlu<br>
-    ** Pilih salah satu dengan memberi tanda (<span style="font-family: DejaVu Sans, sans-serif;">&#10003;</span>)
+    ** Pilih salah satu dengan memberi tanda ( <svg width="10" height="10" viewBox="0 0 12 12" style="vertical-align: -1px;"><path d="M1.8 6.5 L4.6 9.3 L10.4 2.8" fill="none" stroke="#000000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg> )
 </div>
 </body>
 </html>

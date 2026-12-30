@@ -77,6 +77,30 @@
             gap: 0.75rem;
             min-width: 0;
         }
+        @media screen and (max-width: 768px) {
+            .sinadas-circle-back {
+                width: 34px !important;
+                height: 34px !important;
+                min-width: 34px !important;
+                min-height: 34px !important;
+            }
+            .sinadas-circle-back svg {
+                width: 17px !important;
+                height: 17px !important;
+            }
+            .sinadas-title-with-back,
+            .table-header:has(.sinadas-circle-back),
+            .table-header:has(.sinadas-circle-back) > div:first-child,
+            .ae-topbar:has(.sinadas-circle-back),
+            .ad-topbar:has(.sinadas-circle-back),
+            .asset-type-selector__top:has(.sinadas-circle-back),
+            .req-toolbar-top:has(.sinadas-circle-back) {
+                flex-direction: row !important;
+                align-items: center !important;
+                flex-wrap: wrap !important;
+                gap: 0.55rem !important;
+            }
+        }
     </style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">

@@ -406,6 +406,32 @@
                 && $borrowing->items->every(fn ($it) => ($it->item_kind ?? 'barang') === 'ruangan');
         @endphp
 
+                @php
+            $orgUnit = trim((string) ($borrowing->requester_unit_snapshot ?? ''));
+            $orgForm = trim((string) ($borrowing->organization_name ?? ''));
+            if ($orgForm !== '' && ($orgUnit === '' || stripos($orgForm, $orgUnit) !== false)) {
+                $orgDisplay = $orgForm;
+            } elseif ($orgUnit !== '' && ($orgForm === '' || stripos($orgUnit, $orgForm) !== false)) {
+                $orgDisplay = $orgUnit;
+            } elseif ($orgForm !== '' && $orgUnit !== '') {
+                $orgDisplay = $orgForm . ' (' . $orgUnit . ')';
+            } else {
+                $orgDisplay = '-';
+            }
+
+            $sameDayPeriod = $borrowing->borrow_date && $borrowing->return_date && $borrowing->borrow_date->equalTo($borrowing->return_date);
+            $periodDisplay = $sameDayPeriod
+                ? $borrowing->borrow_date->format('d/m/Y')
+                : ($borrowing->borrow_date->format('d/m/Y') . ' - ' . $borrowing->return_date->format('d/m/Y'));
+            if ($borrowing->start_time || $borrowing->end_time) {
+                $periodDisplay .= ' (' . ($borrowing->start_time ?: '08:00') . ' - ' . ($borrowing->end_time ?: '12:00') . ' WIB)';
+            }
+
+            $contactDisplay = collect([$borrowing->borrower_phone, $borrowing->borrower_email])->filter()->implode(' | ') ?: '-';
+            $isRoomOnlyBorrowing = $borrowing->borrowing_category === 'ruangan'
+                && $borrowing->items->every(fn ($it) => ($it->item_kind ?? 'barang') === 'ruangan');
+        @endphp
+
         <div class="brw-meta-grid">
             <div class="brw-meta-card">
                 <div class="brw-meta-label">Peminjam</div>
@@ -810,26 +836,59 @@
 
         {{-- Timeline Histori --}}
         <h4 class="brw-section-title">Histori Peminjaman</h4>
-        <ul class="brw-timeline">
-            @forelse($borrowing->events->reject(fn ($e) => $e->event_type === 'DOCUMENT_GENERATED' || in_array(strtolower(trim((string) $e->notes)), ['form', 'handover', 'return'], true)) as $event)
-            <li class="brw-timeline-item">
-                <div class="brw-timeline-head">
-                    <div>
-                        <strong>{{ $event->event_type }}</strong>
-                        @if($event->from_status || $event->to_status)
-                        <span style="color: var(--text-secondary); font-size: 0.8rem;">({{ $event->from_status ?? '-' }} &rarr; {{ $event->to_status ?? '-' }})</span>
-                        @endif
+        <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
+            @forelse ($borrowing->events as $ev)
+                @php
+                    $isDone = in_array($ev->to_status, ['Disetujui', 'Selesai', 'Dipinjam', 'Aktif'], true);
+                    $isRejected = in_array($ev->to_status, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
+                    $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
+                    $evType = (string) ($ev->event_type ?? '');
+                    if ($evType === 'SUBMITTED' || $evType === 'CREATED') {
+                        $titleLabel = 'Pengajuan Peminjaman Dibuat';
+                    } elseif ($evType === 'ASLAB_VERIFIED') {
+                        $titleLabel = 'Diverifikasi Asisten Laboratorium';
+                    } elseif ($evType === 'KALAB_CLEARED') {
+                        $titleLabel = 'Disahkan Kepala Laboratorium';
+                    } elseif ($evType === 'LAB_APPROVED') {
+                        $titleLabel = 'Permohonan Resmi Disetujui';
+                    } elseif ($evType === 'REJECTED') {
+                        $titleLabel = 'Permohonan Ditolak';
+                    } elseif ($evType === 'HANDED_OVER') {
+                        $titleLabel = 'Serah Terima Aset / Ruangan';
+                    } elseif ($evType === 'RETURNED') {
+                        $titleLabel = 'Pengembalian Selesai';
+                    } else {
+                        $titleLabel = $ev->from_status
+                            ? ('Perubahan Status: ' . $ev->from_status . ' ke ' . $ev->to_status)
+                            : ('Status Awal: ' . $ev->to_status);
+                    }
+                @endphp
+                <div style="position: relative; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem 0.85rem;">
+                    <span style="position: absolute; left: -1.52rem; top: 0.9rem; width: 10px; height: 10px; border-radius: 50%; background: {{ $dotColor }}; border: 2px solid var(--card-bg);"></span>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; align-items: center;">
+                        <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-primary);">
+                            {{ $titleLabel }}
+                            <span style="margin-left: 0.35rem; font-size: 0.74rem; font-weight: 600; padding: 0.12rem 0.45rem; border-radius: 999px; background: var(--light-bg); border: 1px solid var(--border-color); color: var(--text-secondary);">
+                                {{ $ev->to_status }}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.76rem; color: var(--text-secondary);">
+                            {{ $ev->created_at ? $ev->created_at->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : '-' }}
+                        </div>
                     </div>
-                    <span style="color: var(--text-secondary); font-size: 0.78rem;">{{ $event->created_at?->format('d/m/Y H:i') ?? '-' }}</span>
+                    @if ($ev->notes || $ev->actor)
+                        <div style="margin-top: 0.3rem; font-size: 0.82rem; color: var(--text-secondary);">
+                            @if ($ev->notes)
+                                {{ $ev->notes }}
+                            @elseif ($ev->actor)
+                                Diproses oleh {{ $ev->actor->name }}
+                            @endif
+                        </div>
+                    @endif
                 </div>
-                @if($event->notes)
-                <div style="color: var(--text-secondary);">{{ $event->notes }}</div>
-                @endif
-            </li>
             @empty
-            <li class="brw-timeline-item" style="color: var(--text-secondary);">Belum ada histori peminjaman.</li>
+                <div style="font-size: 0.84rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
             @endforelse
-        </ul>
-    </div>
+        </div>
 </div>
 @endsection

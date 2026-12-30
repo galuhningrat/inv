@@ -38,7 +38,7 @@ $resolveSigBase64 = static function ($user) {
     $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
     return 'data:image/' . ($ext === 'jpg' ? 'jpeg' : $ext) . ';base64,' . base64_encode(file_get_contents($fullPath));
 };
-$logoFullPath = public_path('images/logo.png');
+$logoFullPath = public_path('assets/logo-stti.png');
 $logoBase64 = is_file($logoFullPath)
     ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoFullPath))
     : null;
@@ -63,8 +63,10 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
 
 <table class="kop-tbl">
     <tr>
-        <td rowspan="2" style="width: 24%;">
-            @if ($logoBase64)<img src="{{ $logoBase64 }}" style="max-height: 18mm;" alt="Logo STTI">@endif
+        <td style="width: 22%;">
+            @if ($logoBase64)
+                <img src="{{ $logoBase64 }}" style="max-height: 58px; width: auto;" alt="Logo STTI">
+            @endif
         </td>
         <td colspan="4" class="kop-title">
             DOKUMEN OPERASIONAL HARIAN<br>
@@ -73,10 +75,16 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
         </td>
     </tr>
     <tr>
-        <td class="kop-meta" style="width: 34%;"><strong>No. Dokumen</strong>STTI/TI-LAB/E-04/{{ $yearNow }}</td>
-        <td class="kop-meta" style="width: 14%;"><strong>Revisi</strong>00</td>
-        <td class="kop-meta" style="width: 16%;"><strong>Berlaku</strong>Juli {{ $yearNow }}</td>
-        <td class="kop-meta" style="width: 12%;"><strong>Hal.</strong>1 dari 1</td>
+        <td colspan="2" class="kop-meta" style="width: 68%; font-weight: bold; padding: 3px 5px;">No. Dokumen</td>
+        <td class="kop-meta" style="width: 10%; font-weight: bold; padding: 3px 5px;">Revisi</td>
+        <td class="kop-meta" style="width: 12%; font-weight: bold; padding: 3px 5px;">Berlaku</td>
+        <td class="kop-meta" style="width: 10%; font-weight: bold; padding: 3px 5px;">Hal.</td>
+    </tr>
+    <tr>
+        <td colspan="2" class="kop-meta" style="padding: 3px 5px;">STTI/TI-LAB/E-04/{{ $yearNow }}</td>
+        <td class="kop-meta" style="padding: 3px 5px;">00</td>
+        <td class="kop-meta" style="padding: 3px 5px;">Juli {{ $yearNow }}</td>
+        <td class="kop-meta" style="padding: 3px 5px;">1 dari 1</td>
     </tr>
 </table>
 

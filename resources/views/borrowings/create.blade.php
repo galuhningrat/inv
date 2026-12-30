@@ -908,10 +908,10 @@
                 $docYear = now('Asia/Jakarta')->format('Y');
             @endphp
 
-            <table class="e04-kop-table">
+                        <table class="e04-kop-table">
                 <tr>
-                    <td rowspan="2" class="e04-kop-logo">
-                        <img src="{{ asset('assets/logo.png') }}" alt="Logo STTI" onerror="this.onerror=null;this.src='{{ asset('images/logo.png') }}';">
+                    <td class="e04-kop-logo" style="width: 22%;">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="max-height: 62px; width: auto;">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>
@@ -920,22 +920,16 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="e04-kop-meta" style="width: 34%;">
-                        <strong>No. Dokumen</strong>
-                        STTI/TI-LAB/E-04/{{ $docYear }}
-                    </td>
-                    <td class="e04-kop-meta" style="width: 14%;">
-                        <strong>Revisi</strong>
-                        00
-                    </td>
-                    <td class="e04-kop-meta" style="width: 16%;">
-                        <strong>Berlaku</strong>
-                        Juli {{ $docYear }}
-                    </td>
-                    <td class="e04-kop-meta" style="width: 12%;">
-                        <strong>Hal.</strong>
-                        1 dari 1
-                    </td>
+                    <td colspan="2" class="e04-kop-meta" style="width: 68%; font-weight: 700; padding: 0.25rem 0.5rem;">No. Dokumen</td>
+                    <td class="e04-kop-meta" style="width: 10%; font-weight: 700; padding: 0.25rem 0.5rem;">Revisi</td>
+                    <td class="e04-kop-meta" style="width: 12%; font-weight: 700; padding: 0.25rem 0.5rem;">Berlaku</td>
+                    <td class="e04-kop-meta" style="width: 10%; font-weight: 700; padding: 0.25rem 0.5rem;">Hal.</td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="e04-kop-meta" style="padding: 0.25rem 0.5rem;">STTI/TI-LAB/E-04/{{ $docYear }}</td>
+                    <td class="e04-kop-meta" style="padding: 0.25rem 0.5rem;">00</td>
+                    <td class="e04-kop-meta" style="padding: 0.25rem 0.5rem;">Juli {{ $docYear }}</td>
+                    <td class="e04-kop-meta" style="padding: 0.25rem 0.5rem;">1 dari 1</td>
                 </tr>
             </table>
 
@@ -1283,7 +1277,7 @@ window.toggleE04OfficialSheet = function (cat) {
         const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
         const titleEl = document.getElementById('e04DynamicTitle');
         if (titleEl) {
-            titleEl.textContent = 'FORM PERMOHONAN PENGGUNAAN ' + (roomNameVal ? roomNameVal.toUpperCase() : 'LAB');
+            titleEl.textContent = roomNameVal ? ('FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase()) : 'FORM PERMOHONAN PENGGUNAAN LAB';
         }
         const e04IdInp = document.getElementById('e04IdentifierInput');
         const mainIdInp = document.querySelector('[name="borrower_identifier"]');
@@ -1345,7 +1339,7 @@ window.switchBorrowingCategory = function (cat) {
             const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
             const titleEl = document.getElementById('e04DynamicTitle');
             if (titleEl) {
-                titleEl.textContent = 'FORM PERMOHONAN PENGGUNAAN ' + (roomNameVal ? roomNameVal.toUpperCase() : 'LAB');
+                titleEl.textContent = roomNameVal ? ('FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase()) : 'FORM PERMOHONAN PENGGUNAAN LAB';
             }
             window.syncE04ToMainForm();
             if (typeof initBrwAutoGrow === 'function') {

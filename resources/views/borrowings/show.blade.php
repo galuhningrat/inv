@@ -873,7 +873,14 @@
                                 {{ $ev->notes }}
                             @elseif ($ev->actor)
                                 Diproses oleh <strong>{{ $ev->actor->name }}</strong>
-                            
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            @empty
+                <div style="font-size: 0.82rem; color: var(--text-secondary);">Belum ada riwayat aktivitas untuk peminjaman ini.</div>
+            @endforelse
+        </div>
     </div>
 </div>
 @endsection

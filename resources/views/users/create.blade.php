@@ -213,7 +213,7 @@
         }
     }
 
-    function syncRoleProdiRombel() {
+        function syncRoleProdiRombel() {
         const levelSel = document.getElementById('level');
         const unitSel = document.getElementById('unit_id');
         const unitLabel = document.getElementById('unitFieldLabel');
@@ -233,7 +233,10 @@
                 }));
         }
 
-        const isMahasiswa = levelSel.value === 'Mahasiswa';
+        const role = String(levelSel.value || '').trim();
+        const isMahasiswa = role === 'Mahasiswa';
+        const isProdiRole = ['Mahasiswa', 'Dosen', 'Kaprodi'].includes(role);
+        const isLabRole = ['Kalab', 'Aslab'].includes(role);
         const prevUnitVal = unitSel.value;
 
         const existingWrap = unitSel.nextElementSibling;
@@ -242,14 +245,22 @@
             unitSel.style.display = '';
         }
 
-        if (isMahasiswa) {
-            if (unitLabel) unitLabel.innerHTML = 'Program Studi <span style="color: #dc2626;">*</span>';
-            if (unitHint) unitHint.textContent = 'Pilih Program Studi asal mahasiswa.';
-            if (rombelGroup) rombelGroup.style.display = '';
-            if (rombelInput) rombelInput.setAttribute('required', 'required');
-            unitSel.setAttribute('required', 'required');
+        // Atur visibilitas Rombel khusus Mahasiswa
+        if (rombelGroup) rombelGroup.style.display = isMahasiswa ? '' : 'none';
+        if (rombelInput) {
+            if (isMahasiswa) rombelInput.setAttribute('required', 'required');
+            else rombelInput.removeAttribute('required');
+        }
 
-            const prodiList = unitSel._allUnitOptions.filter(u =>
+        // Saring daftar unit secara logis sesuai Jabatan / Level
+        let filteredUnits = unitSel._allUnitOptions;
+        let placeholderText = '-- Tidak ditentukan (Global) --';
+        let labelHtml = 'Unit Kerja / Homebase';
+        let hintText = 'Unit tempat pengguna bernaung.';
+        let requireUnit = false;
+
+        if (isProdiRole) {
+            filteredUnits = unitSel._allUnitOptions.filter(u =>
                 !u.category.includes('non-akademik') && (
                     u.category.includes('program studi') ||
                     u.category.includes('prodi') ||
@@ -258,35 +269,69 @@
                     u.name.includes('teknik mesin')
                 )
             );
+            placeholderText = '-- Pilih Program Studi --';
+            labelHtml = 'Program Studi <span style="color: #dc2626;">*</span>';
+            hintText = isMahasiswa
+                ? 'Pilih Program Studi asal mahasiswa.'
+                : 'Pilih Program Studi homebase ' + role + '.';
+            requireUnit = true;
+        } else if (isLabRole) {
+            filteredUnits = unitSel._allUnitOptions.filter(u =>
+                u.category.includes('laboratorium') || u.name.includes('laboratorium') || u.name.includes('lab')
+            );
+            placeholderText = '-- Pilih Laboratorium --';
+            labelHtml = 'Unit Laboratorium <span style="color: #dc2626;">*</span>';
+            hintText = 'Pilih laboratorium yang dikelola ' + role + '.';
+            requireUnit = true;
+        } else if (role === 'Rektor') {
+            filteredUnits = unitSel._allUnitOptions.filter(u =>
+                u.name.includes('rektorat') || u.name.includes('pimpinan') || u.name.includes('ketua')
+            );
+            placeholderText = '-- Pilih Unit Pimpinan --';
+            hintText = 'Unit pimpinan sekolah tinggi.';
+        } else if (['Keuangan', 'Administrasi'].includes(role)) {
+            filteredUnits = unitSel._allUnitOptions.filter(u =>
+                u.name.includes('bauk') || u.name.includes('administrasi') || u.name.includes('keuangan')
+            );
+            placeholderText = '-- Pilih Unit Administrasi / Keuangan --';
+            hintText = 'Unit administrasi umum dan keuangan.';
+        } else if (['Sarpras', 'PJ Pengadaan', 'Tim Pemeliharaan'].includes(role)) {
+            filteredUnits = unitSel._allUnitOptions.filter(u =>
+                u.category.includes('prasarana') || u.name.includes('fasilitas') || u.name.includes('sarpras') || u.name.includes('umum')
+            );
+            placeholderText = '-- Pilih Unit Sarana & Prasarana --';
+            hintText = 'Unit pengelolaan fasilitas dan sarana prasarana kampus.';
+        }
 
-            const sourceList = prodiList.length > 0 ? prodiList : unitSel._allUnitOptions;
-            unitSel.innerHTML = '<option value="">-- Pilih Program Studi --</option>';
-            sourceList.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.value;
-                opt.textContent = u.text.replace(/^Unit Akademik \(Program Studi\):\s*/i, '').replace(/^(Akademik|Program Studi|Prodi):\s*/i, '');
-                opt.dataset.category = u.category;
-                opt.dataset.name = u.name;
-                if (u.value === prevUnitVal) opt.selected = true;
-                unitSel.appendChild(opt);
-            });
-        } else {
-            if (unitLabel) unitLabel.textContent = 'Unit Kerja / Homebase';
-            if (unitHint) unitHint.textContent = 'Unit tempat pengguna bernaung (opsional untuk role global).';
-            if (rombelGroup) rombelGroup.style.display = 'none';
-            if (rombelInput) rombelInput.removeAttribute('required');
-            unitSel.removeAttribute('required');
+        if (filteredUnits.length === 0) {
+            filteredUnits = unitSel._allUnitOptions;
+        }
 
-            unitSel.innerHTML = '<option value="">-- Tidak ditentukan (Global) --</option>';
-            unitSel._allUnitOptions.forEach(u => {
-                const opt = document.createElement('option');
-                opt.value = u.value;
-                opt.textContent = u.text;
-                opt.dataset.category = u.category;
-                opt.dataset.name = u.name;
-                if (u.value === prevUnitVal) opt.selected = true;
-                unitSel.appendChild(opt);
-            });
+        if (unitLabel) unitLabel.innerHTML = labelHtml;
+        if (unitHint) unitHint.textContent = hintText;
+        if (requireUnit) unitSel.setAttribute('required', 'required');
+        else unitSel.removeAttribute('required');
+
+        unitSel.innerHTML = `<option value="">${placeholderText}</option>`;
+        let matchedPrev = false;
+        filteredUnits.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.value;
+            opt.textContent = isProdiRole
+                ? u.text.replace(/^Unit Akademik \(Program Studi\):\s*/i, '').replace(/^(Akademik|Program Studi|Prodi):\s*/i, '')
+                : u.text;
+            opt.dataset.category = u.category;
+            opt.dataset.name = u.name;
+            if (u.value === prevUnitVal) {
+                opt.selected = true;
+                matchedPrev = true;
+            }
+            unitSel.appendChild(opt);
+        });
+
+        // Jika hasil filter hanya 1 unit spesifik (misal Rektorat / BAUK) dan belum ada pilihan sebelumnya, otomatis pilih
+        if (!matchedPrev && filteredUnits.length === 1 && role !== '' && role !== 'Admin') {
+            unitSel.options[1].selected = true;
         }
 
         if (typeof window.initSearchableSelects === 'function') {

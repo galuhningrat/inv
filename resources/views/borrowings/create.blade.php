@@ -390,11 +390,17 @@
                                 ->sortBy('name')
                                 ->values();
                         @endphp
+                        @php
+                            $unitMap = collect($units ?? [])->pluck('name', 'id');
+                        @endphp
                         <select name="room_name" id="brwRoomNameInput" class="form-control">
                             <option value="">-- Pilih Ruangan --</option>
                             @foreach ($uniqueRooms as $loc)
+                                @php
+                                    $uName = $unitMap[$loc->unit_id] ?? null;
+                                @endphp
                                 <option value="{{ $loc->name }}" data-unit-id="{{ $loc->unit_id ?? '' }}" {{ old('room_name') === $loc->name ? 'selected' : '' }}>
-                                    {{ $loc->name }}
+                                    {{ $loc->name }}{{ $uName ? ' — (' . $uName . ')' : '' }}
                                 </option>
                             @endforeach
                         </select>
@@ -439,8 +445,8 @@
                 <label>No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
                 <input type="tel" class="form-control" name="borrower_phone" placeholder="Contoh: 081234567890" required value="{{ old('borrower_phone') }}">
             </div>
-            <div class="form-group">
-                <label>Lokasi Penggunaan <span style="color: #dc2626;">*</span></label>
+            <div class="form-group" id="brwUsageLocationGroup">
+                    <label>Lokasi Penggunaan <span style="color: #dc2626;">*</span></label>
                 <input type="text" class="form-control" name="usage_location" placeholder="Contoh: Aula STTI / Lab Komputer 1" required value="{{ old('usage_location') }}">
             </div>
             <div class="form-group">

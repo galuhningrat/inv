@@ -2763,7 +2763,8 @@ window.switchBorrowingCategory = function (cat) {
 
     if (roomSec) roomSec.style.display = cat === 'ruangan' ? 'block' : 'none';
     if (ownerRoomSel) {
-        ownerRoomSel.disabled = cat !== 'ruangan';
+        ownerRoomSel.disabled = (cat !== 'ruangan');
+        if (cat === 'ruangan') ownerRoomSel.removeAttribute('disabled');
         const unitWrap = ownerRoomSel.nextElementSibling;
         if (unitWrap && unitWrap.classList.contains('ss-wrapper')) {
             unitWrap.classList.toggle('is-disabled', ownerRoomSel.disabled);
@@ -2832,7 +2833,8 @@ window.switchBorrowingCategory = function (cat) {
     }
     if (srvSec) srvSec.style.display = cat === 'jasa' ? 'block' : 'none';
     if (roomInp) roomInp.required = cat === 'ruangan';
-    if (ownerRoomSel) ownerRoomSel.disabled = cat !== 'ruangan';
+    if (ownerRoomSel) ownerRoomSel.disabled = (cat !== 'ruangan');
+        if (cat === 'ruangan') ownerRoomSel.removeAttribute('disabled');
     if (ownerSrvSel) ownerSrvSel.disabled = cat !== 'jasa';
 
     if (assetsWrap) {

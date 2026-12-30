@@ -1682,7 +1682,7 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Unit Pengampu Ruangan <span style="color: #dc2626;">*</span></label>
-                        <select name="owner_unit_id" id="brwOwnerUnitSelect" class="form-control">
+                        <select name="owner_unit_id" id="brwOwnerUnitSelect" data-no-custom-select="1" class="form-control">
                             <option value="" {{ old('owner_unit_id') ? '' : 'selected' }}>Pilih Unit Pengampu (misal: Lab Komputer / Elektro)</option>
                             @foreach ($units as $u)
                                 <option value="{{ $u->id }}">{{ $u->name }}</option>
@@ -1701,7 +1701,7 @@
                         @php
                             $unitMap = collect($units ?? [])->pluck('name', 'id');
                         @endphp
-                        <select name="room_name" id="brwRoomNameInput" class="form-control">
+                        <select name="room_name" id="brwRoomNameInput" data-no-custom-select="1" class="form-control">
                             <option value="">-- Pilih Unit Pengampu terlebih dahulu --</option>
                             @foreach ($uniqueRooms as $loc)
                                 <option value="{{ $loc->name }}" data-unit-id="{{ $loc->unit_id ?? '' }}" {{ old('room_name') === $loc->name ? 'selected' : '' }}>
@@ -1716,7 +1716,7 @@
 
             </div>
 
-                        <style>
+                                    <style>
                 @media screen and (max-width: 768px) {
                     html body #brwRoomSection .form-row {
                         display: grid !important;
@@ -1731,39 +1731,20 @@
                     html body #brwRoomSection label {
                         font-size: 0.68rem !important;
                         white-space: nowrap !important;
-                        overflow: visible !important;
                         margin-bottom: 0.25rem !important;
                     }
-                    html body #brwRoomSection .ss-wrapper {
+                    html body #brwRoomSection select.form-control {
                         display: block !important;
                         width: 100% !important;
                         max-width: 100% !important;
-                        min-width: 0 !important;
-                    }
-                    html body #brwRoomSection button.ss-trigger {
-                        display: block !important;
-                        position: relative !important;
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-width: 0 !important;
                         height: 36px !important;
                         min-height: 36px !important;
                         max-height: 36px !important;
-                        line-height: 34px !important;
-                        padding: 0 1.4rem 0 0.5rem !important;
+                        padding: 0 1.6rem 0 0.5rem !important;
+                        font-size: 0.75rem !important;
                         white-space: nowrap !important;
                         overflow: hidden !important;
                         text-overflow: ellipsis !important;
-                        word-break: normal !important;
-                        overflow-wrap: normal !important;
-                        text-align: left !important;
-                        font-size: 0.74rem !important;
-                    }
-                    html body #brwRoomSection button.ss-trigger svg {
-                        position: absolute !important;
-                        right: 0.45rem !important;
-                        top: 50% !important;
-                        transform: translateY(-50%) !important;
                     }
                 }
             </style>

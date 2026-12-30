@@ -537,7 +537,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        
 
         @php
             $authUser = auth()->user();

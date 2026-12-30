@@ -1222,6 +1222,61 @@
             font-size: 0.62rem !important;
         }
     }
+
+    @media screen and (max-width: 680px) {
+        /* 1. Jadikan wadah 3 radio Jenis Objek Peminjaman sejajar 1 baris 3 kolom */
+        div:has(> label input[name="borrowing_category"]),
+        div:has(> .brw-cat-option) {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.35rem !important;
+        }
+        div:has(> label input[name="borrowing_category"]) > label {
+            padding: 0.42rem 0.25rem !important;
+            font-size: 0.72rem !important;
+            gap: 0.25rem !important;
+            justify-content: center !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            margin: 0 !important;
+        }
+
+        /* 2. Rapi 1 baris dengan ellipsis pada dropdown Unit Pengampu & Nama Ruangan */
+        #brwRoomSection .ss-trigger,
+        #brwRoomSection .ss-trigger span,
+        #brwRoomSection .form-control {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: normal !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            line-height: 1.3 !important;
+        }
+
+        /* 3. Kalibrasi final lebar slot PC (35px) agar PC 9 dan PC 20 masuk 100% utuh di layar 393px */
+        .lab-room-interior {
+            padding: 0 0.25rem 0.5rem !important;
+        }
+        .lab-grid-row {
+            gap: 0.28rem !important;
+            margin-bottom: 0.45rem !important;
+        }
+        .lab-pc-btn {
+            width: 35px !important;
+            padding: 0.18rem 0.02rem 0.16rem !important;
+        }
+        .lab-pc-num {
+            font-size: 0.53rem !important;
+        }
+        .lab-pc-sub {
+            font-size: 0.45rem !important;
+        }
+        .lab-empty-cell {
+            width: 35px !important;
+            height: 24px !important;
+        }
+    }
 </style>
 
 @php

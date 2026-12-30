@@ -400,6 +400,195 @@
             font-size: 0.78rem !important;
         }
     }
+
+    /* Tata Letak Dokumen Resmi E-04 untuk Peminjaman Ruangan Lab */
+    .e04-sheet {
+        margin-top: 1rem;
+        padding: 1.15rem 1.25rem;
+        border: 1.5px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--card-background);
+    }
+    .e04-sheet-header {
+        text-align: center;
+        font-weight: 800;
+        font-size: 0.96rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding-bottom: 0.65rem;
+        margin-bottom: 0.9rem;
+        border-bottom: 2px solid var(--border-color);
+        color: var(--text-primary);
+    }
+    .e04-sec-title {
+        font-weight: 800;
+        font-size: 0.84rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--primary-color);
+        margin: 0.95rem 0 0.4rem;
+    }
+    .e04-sec-title:first-of-type {
+        margin-top: 0;
+    }
+    .e04-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0.5rem;
+    }
+    .e04-table td {
+        border: 1px solid var(--border-color);
+        padding: 0.42rem 0.65rem;
+        vertical-align: middle;
+        font-size: 0.85rem;
+    }
+    .e04-table td.e04-lbl {
+        width: 28%;
+        font-weight: 700;
+        background: var(--light-bg);
+    }
+    .e04-table td.e04-sep {
+        width: 3%;
+        text-align: center;
+        font-weight: 700;
+        background: var(--light-bg);
+    }
+    .e04-table td.e04-val {
+        width: 69%;
+    }
+    .e04-table .form-control,
+    .e04-table textarea.wa-autogrow {
+        width: 100% !important;
+        border: 1px dashed transparent !important;
+        background: transparent !important;
+        padding: 0.25rem 0.4rem !important;
+        min-height: 32px !important;
+        box-shadow: none !important;
+        border-radius: 6px !important;
+    }
+    .e04-table .form-control:hover,
+    .e04-table .form-control:focus,
+    .e04-table textarea.wa-autogrow:hover,
+    .e04-table textarea.wa-autogrow:focus {
+        border-color: var(--primary-color) !important;
+        background: var(--light-bg) !important;
+    }
+    .e04-inline-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+    .e04-strike-group {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding: 0.2rem 0.35rem;
+    }
+    .e04-strike-opt {
+        cursor: pointer;
+        padding: 0.18rem 0.45rem;
+        border-radius: 6px;
+        font-weight: 700;
+        color: var(--primary-color);
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.28);
+        transition: all 0.14s ease;
+        user-select: none;
+    }
+    .e04-strike-opt.is-struck {
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+        color: var(--text-secondary);
+        background: transparent;
+        border-color: transparent;
+        font-weight: 500;
+        opacity: 0.65;
+    }
+    .e04-strike-opt:hover {
+        border-color: var(--primary-color);
+        opacity: 1;
+    }
+    .e04-bg-box {
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.45rem 0.65rem;
+        background: var(--card-background);
+    }
+    .e04-bg-box textarea {
+        width: 100% !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0.2rem !important;
+        box-shadow: none !important;
+    }
+    .e04-status-preview {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px dashed var(--border-color);
+        border-radius: 8px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+    }
+    .e04-sign-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 0.35rem;
+        font-size: 0.82rem;
+    }
+    .e04-sign-table td {
+        width: 33.33%;
+        border: 1px solid var(--border-color);
+        text-align: center;
+        padding: 0.45rem 0.5rem;
+    }
+    .e04-sign-table tr.e04-sign-pad td {
+        height: 46px;
+        color: var(--text-secondary);
+        font-style: italic;
+        font-size: 0.75rem;
+    }
+    .e04-footnote {
+        margin-top: 0.55rem;
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+    }
+    @media screen and (max-width: 680px) {
+        .e04-sheet {
+            padding: 0.8rem 0.75rem;
+        }
+        .e04-table, .e04-table tbody, .e04-table tr, .e04-table td {
+            display: block;
+            width: 100% !important;
+        }
+        .e04-table tr {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+        .e04-table td {
+            border: none;
+        }
+        .e04-table td.e04-lbl {
+            padding: 0.35rem 0.6rem 0.2rem;
+            font-size: 0.78rem;
+        }
+        .e04-table td.e04-sep {
+            display: none;
+        }
+        .e04-table td.e04-val {
+            padding: 0.25rem 0.55rem 0.45rem;
+        }
+        .e04-sign-table td {
+            font-size: 0.74rem;
+            padding: 0.35rem 0.3rem;
+        }
+    }
 </style>
 
 @php
@@ -681,6 +870,171 @@
             </small>
         </div>
 
+                <div id="brwE04OfficialSheet" class="e04-sheet" style="display: none;">
+            <div class="e04-sheet-header" id="e04DynamicTitle">FORMULIR PERMOHONAN PENGGUNAAN LABORATORIUM KOMPUTER</div>
+
+            @php
+                $brwIdLabel = match (strtoupper((string) ($authUser?->level ?? ''))) {
+                    'MAHASISWA' => 'NIM',
+                    'DOSEN' => 'NIP / NIDN',
+                    default => 'NIM / NIP / NIDN',
+                };
+                $defActivity = old('activity_type', 'Praktikum mandiri');
+            @endphp
+
+            <div class="e04-sec-title">A. DATA PEMOHON</div>
+            <table class="e04-table">
+                <tr>
+                    <td class="e04-lbl">Nama Pemohon <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <textarea rows="1" class="form-control wa-autogrow" id="e04NameInput" placeholder="Nama lengkap pemohon" oninput="syncE04ToMainForm()">{{ old('borrower_name', $authUser?->name) }}</textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl"><span id="e04IdLabelText">{{ $brwIdLabel }}</span> <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <textarea rows="1" class="form-control wa-autogrow" id="e04IdentifierInput" placeholder="Masukkan {{ $brwIdLabel }}" oninput="syncE04ToMainForm()">{{ old('borrower_identifier', $defaultIdentifier) }}</textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Status <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <div class="e04-strike-group" id="e04StatusStrikeGroup" role="radiogroup" aria-label="Status Pemohon">
+                            @foreach (['Mahasiswa', 'Dosen', 'Peneliti', 'Lainnya'] as $idx => $stOpt)
+                                @if ($idx > 0)<span style="color:var(--text-secondary);">/</span>@endif
+                                <span class="e04-strike-opt {{ strcasecmp($defStatus, $stOpt) === 0 ? '' : 'is-struck' }}"
+                                      data-value="{{ $stOpt }}"
+                                      onclick="selectE04StrikeOption('status', '{{ $stOpt }}')">{{ $stOpt }}</span>
+                            @endforeach
+                            <span style="color:var(--text-secondary);font-weight:700;">*</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Program Studi / Unit <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <textarea rows="1" class="form-control wa-autogrow" id="e04OrgInput" placeholder="Program Studi / Unit" oninput="syncE04ToMainForm()">{{ old('organization_name', $defaultOrgName) }}</textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">No. HP / Email <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <div class="e04-inline-pair">
+                            <input type="tel" class="form-control" id="e04PhoneInput" value="{{ old('borrower_phone', $authUser?->phone) }}" placeholder="No. HP / WhatsApp" oninput="syncE04ToMainForm()">
+                            <input type="email" class="form-control" id="e04EmailInput" value="{{ old('borrower_email', $authUser?->email) }}" placeholder="Email aktif" oninput="syncE04ToMainForm()">
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="e04-sec-title">B. RINCIAN PERMOHONAN</div>
+            <table class="e04-table">
+                <tr>
+                    <td class="e04-lbl">Tujuan / Kegiatan <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <div class="e04-strike-group" id="e04ActivityStrikeGroup" role="radiogroup" aria-label="Tujuan atau Kegiatan">
+                            @foreach (['Praktikum mandiri', 'Penelitian', 'Lainnya'] as $idx => $actOpt)
+                                @if ($idx > 0)<span style="color:var(--text-secondary);">/</span>@endif
+                                <span class="e04-strike-opt {{ strcasecmp($defActivity, $actOpt) === 0 ? '' : 'is-struck' }}"
+                                      data-value="{{ $actOpt }}"
+                                      onclick="selectE04StrikeOption('activity', '{{ $actOpt }}')">{{ $actOpt }}</span>
+                            @endforeach
+                            <span style="color:var(--text-secondary);font-weight:700;">*</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Tanggal Penggunaan <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <input type="text" class="form-control" id="e04DateInput" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="{{ $initDisplayBorrowDate }}" oninput="syncE04Date(this)">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Waktu Mulai <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <input type="time" class="form-control" id="e04StartTimeInput" value="{{ old('start_time', '08:00') }}" oninput="syncE04ToMainForm()">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Waktu Selesai <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <input type="time" class="form-control" id="e04EndTimeInput" value="{{ old('end_time', '12:00') }}" oninput="syncE04ToMainForm()">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Jumlah Peserta <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <input type="number" class="form-control" id="e04ParticipantInput" min="1" max="500" value="{{ old('participant_count', 1) }}" oninput="syncE04ToMainForm()">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Perangkat Diperlukan <span style="color:#dc2626;">*</span></td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <textarea rows="1" class="form-control wa-autogrow" id="e04DevicesInput" placeholder="Contoh: 20 Unit PC Lab Komputer, Proyektor" oninput="syncE04ToMainForm()">{{ old('required_devices') }}</textarea>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="e04-lbl">Dosen Pendamping</td>
+                    <td class="e04-sep">:</td>
+                    <td class="e04-val">
+                        <input type="text" class="form-control" id="e04SupervisorInput" value="{{ old('supervisor_lecturer') }}" placeholder="Nama dosen pendamping (jika ada)" oninput="syncE04ToMainForm()">
+                    </td>
+                </tr>
+            </table>
+
+            <div class="e04-sec-title">C. LATAR BELAKANG KEGIATAN <span style="color:#dc2626;">*</span></div>
+            <div class="e04-bg-box">
+                <textarea rows="3" class="form-control wa-autogrow" id="e04PurposeInput" placeholder="Jelaskan latar belakang kegiatan..." oninput="syncE04ToMainForm()">{{ old('purpose') }}</textarea>
+            </div>
+
+            <div class="e04-sec-title">D. STATUS PERMOHONAN</div>
+            <div class="e04-status-preview">
+                <span>[ &nbsp;&nbsp; ] Disetujui**</span>
+                <span>[ &nbsp;&nbsp; ] Ditolak**</span>
+                <small>(Diisi otomatis saat diverifikasi Asisten Laboratorium &amp; Kepala Laboratorium)</small>
+            </div>
+
+            <div class="e04-sec-title">E. KEPUTUSAN PERSETUJUAN</div>
+            <table class="e04-sign-table">
+                <tr>
+                    <td>Pemohon</td>
+                    <td>Asisten Laboratorium</td>
+                    <td>Kepala Laboratorium</td>
+                </tr>
+                <tr class="e04-sign-pad">
+                    <td>Tanda tangan digital pemohon</td>
+                    <td>Verifikasi Aslab</td>
+                    <td>Pengesahan Kalab</td>
+                </tr>
+                <tr>
+                    <td><strong id="e04SignBorrowerName">{{ old('borrower_name', $authUser?->name) }}</strong></td>
+                    <td>Galuh Rokhmannudin</td>
+                    <td>Siswo Teguh Adinugraha, S.Kom.</td>
+                </tr>
+                <tr>
+                    <td>Tgl: {{ now('Asia/Jakarta')->format('d / m / Y') }}</td>
+                    <td>Tgl: ___ / ___ / {{ now('Asia/Jakarta')->format('Y') }}</td>
+                    <td>Tgl: ___ / ___ / {{ now('Asia/Jakarta')->format('Y') }}</td>
+                </tr>
+            </table>
+
+            <div class="e04-footnote">
+                * Coret yang tidak perlu (klik opsi yang dipilih di atas untuk mencoret pilihan lainnya secara otomatis).<br>
+                ** Pilih salah satu dengan memberi tanda (&checkmark;) &mdash; Dokumen resmi diteruskan langsung kepada Asisten Laboratorium &amp; Kepala Laboratorium.
+            </div>
+        </div>
+
         <div id="brwAssetsWrapper"><div id="brwItemsWrapper"><h3 style="margin-top: 1.25rem; margin-bottom: 0.35rem;">Daftar Aset yang Dipinjam</h3>
 
         {{-- Filter Unit Pemilik Aset untuk memudahkan peminjaman lintas Prodi/Unit --}}
@@ -888,6 +1242,23 @@ window.switchBorrowingCategory = function (cat) {
     const reqDevices = document.getElementById('brwRequiredDevicesInput');
     if (itemsCard) {
         itemsCard.style.display = cat === 'ruangan' ? 'none' : '';
+    }
+    const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
+    const e04Sheet = document.getElementById('brwE04OfficialSheet');
+    if (unifiedCard && e04Sheet) {
+        unifiedCard.style.display = cat === 'ruangan' ? 'none' : '';
+        e04Sheet.style.display = cat === 'ruangan' ? 'block' : 'none';
+        if (cat === 'ruangan') {
+            const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
+            const titleEl = document.getElementById('e04DynamicTitle');
+            if (titleEl) {
+                titleEl.textContent = 'FORMULIR PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase();
+            }
+            window.syncE04ToMainForm();
+            if (typeof initBrwAutoGrow === 'function') {
+                setTimeout(() => initBrwAutoGrow(e04Sheet), 25);
+            }
+        }
     }
     const returnGroup = document.getElementById('brwReturnDateGroup');
     const returnInput = document.getElementById('brw_return_date');

@@ -380,55 +380,105 @@
     </div>
 
     <div class="brw-body">
+                @php
+            $orgPrimary = trim((string) ($borrowing->requester_unit_snapshot ?? $borrowing->organization_name ?? ''));
+            $orgFallback = trim((string) ($borrowing->organization_name ?? ''));
+            $orgDisplay = $orgPrimary !== '' ? $orgPrimary : ($orgFallback !== '' ? $orgFallback : '-');
+            if ($orgPrimary !== '' && $orgFallback !== '' && strcasecmp($orgPrimary, $orgFallback) !== 0 && stripos($orgPrimary, $orgFallback) === false) {
+                $orgDisplay .= ' / ' . $orgFallback;
+            }
+
+            $sameDayPeriod = $borrowing->borrow_date && $borrowing->return_date && $borrowing->borrow_date->equalTo($borrowing->return_date);
+            $periodDisplay = $sameDayPeriod
+                ? $borrowing->borrow_date->format('d/m/Y')
+                : ($borrowing->borrow_date->format('d/m/Y') . ' - ' . $borrowing->return_date->format('d/m/Y'));
+            if ($borrowing->start_time || $borrowing->end_time) {
+                $periodDisplay .= ' (' . ($borrowing->start_time ?: '08:00') . ' - ' . ($borrowing->end_time ?: '12:00') . ' WIB)';
+            }
+
+            $contactDisplay = collect([$borrowing->borrower_phone, $borrowing->borrower_email])->filter()->implode(' | ') ?: '-';
+            $isRoomOnlyBorrowing = $borrowing->borrowing_category === 'ruangan'
+                && $borrowing->items->every(fn ($it) => ($it->item_kind ?? 'barang') === 'ruangan');
+        @endphp
+
         <div class="brw-meta-grid">
             <div class="brw-meta-card">
                 <div class="brw-meta-label">Peminjam</div>
-                <div class="brw-meta-val">{{ $borrowing->borrower_name }} ({{ $borrowing->borrower_role }})</div>
+                <div class="brw-meta-val">
+                    {{ $borrowing->borrower_name }} ({{ $borrowing->borrower_status_label ?? $borrowing->borrower_role }})
+                    @if ($borrowing->borrower_identifier)
+                        <div style="font-size: 0.78rem; font-weight: 500; color: var(--text-secondary); margin-top: 2px;">
+                            {{ strcasecmp((string) ($borrowing->borrower_status_label ?? $borrowing->borrower_role), 'Mahasiswa') === 0 ? 'NIM' : 'NIP / NIDN' }}: {{ $borrowing->borrower_identifier }}
+                        </div>
+                    @endif
+                </div>
             </div>
             <div class="brw-meta-card">
-                <div class="brw-meta-label">Organisasi / Unit</div>
-                <div class="brw-meta-val">{{ $borrowing->organization_name ?: '-' }} @if($borrowing->requester_unit_snapshot) / {{ $borrowing->requester_unit_snapshot }} @endif</div>
+                <div class="brw-meta-label">Program Studi / Unit</div>
+                <div class="brw-meta-val">{{ $orgDisplay }}</div>
             </div>
             <div class="brw-meta-card">
                 <div class="brw-meta-label">Kontak</div>
-                <div class="brw-meta-val">{{ $borrowing->borrower_phone ?: '-' }}</div>
+                <div class="brw-meta-val">{{ $contactDisplay }}</div>
             </div>
             <div class="brw-meta-card">
-                <div class="brw-meta-label">Periode Peminjaman</div>
-                <div class="brw-meta-val">{{ $borrowing->borrow_date->format('d/m/Y') }} – {{ $borrowing->return_date->format('d/m/Y') }}</div>
+                <div class="brw-meta-label">Waktu Peminjaman</div>
+                <div class="brw-meta-val">{{ $periodDisplay }}</div>
             </div>
             <div class="brw-meta-card">
                 <div class="brw-meta-label">Lokasi Penggunaan</div>
                 <div class="brw-meta-val">{{ $borrowing->usage_location ?: '-' }}</div>
             </div>
             <div class="brw-meta-card">
-                <div class="brw-meta-label">Keperluan</div>
+                <div class="brw-meta-label">{{ $isRoomOnlyBorrowing ? 'Latar Belakang Kegiatan' : 'Keperluan' }}</div>
                 <div class="brw-meta-val">{{ $borrowing->purpose ?: '-' }}</div>
             </div>
         </div>
 
-        <h4 class="brw-section-title">Daftar Barang Dipinjam</h4>
+        <h4 class="brw-section-title">{{ $isRoomOnlyBorrowing ? 'Rincian Ruangan & Kursi PC Dipinjam' : 'Daftar Barang Dipinjam' }}</h4>
         <div class="table-wrapper">
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Aset</th>
+                        <th>{{ $isRoomOnlyBorrowing ? 'Ruangan & Rincian Sesi' : 'Aset' }}</th>
                         <th>Kode</th>
-                        <th>Unit Pemilik</th>
+                        <th>Unit Pengampu</th>
                         <th>Jumlah</th>
-                        <th>Kondisi Awal</th>
-                        <th>Kembali</th>
+                        @unless ($isRoomOnlyBorrowing)
+                            <th>Kondisi Awal</th>
+                            <th>Kembali</th>
+                        @endunless
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($borrowing->items as $item)
                     <tr>
-                        <td><strong>{{ $item->asset_name_snapshot }}</strong></td>
+                        <td>
+                            <strong>{{ $item->asset_name_snapshot }}</strong>
+                            @if (($item->item_kind ?? 'barang') === 'ruangan')
+                                <div style="margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.76rem; font-weight: 500;">
+                                    @if ($borrowing->activity_type)
+                                        <span style="padding: 0.18rem 0.5rem; border-radius: 6px; background: var(--card-bg); border: 1px solid var(--border-color);">Kegiatan: <strong>{{ $borrowing->activity_type }}</strong></span>
+                                    @endif
+                                    @if ($borrowing->participant_count)
+                                        <span style="padding: 0.18rem 0.5rem; border-radius: 6px; background: var(--card-bg); border: 1px solid var(--border-color);">Peserta: <strong>{{ $borrowing->participant_count }} Orang</strong></span>
+                                    @endif
+                                    @if (!empty($borrowing->selected_pcs))
+                                        <span style="padding: 0.18rem 0.5rem; border-radius: 6px; background: rgba(37,99,235,0.1); border: 1px solid rgba(37,99,235,0.3); color: var(--primary-color);">Kursi PC: <strong>{{ collect($borrowing->selected_pcs)->map(fn($n) => 'PC ' . $n)->implode(', ') }}</strong></span>
+                                    @endif
+                                    @if ($borrowing->supervisor_lecturer)
+                                        <span style="padding: 0.18rem 0.5rem; border-radius: 6px; background: var(--card-bg); border: 1px solid var(--border-color);">Dosen Pendamping: <strong>{{ $borrowing->supervisor_lecturer }}</strong></span>
+                                    @endif
+                                </div>
+                            @endif
+                        </td>
                         <td><code style="font-size: 0.8rem;">{{ $item->asset_code_snapshot }}</code></td>
                         <td>{{ $item->owner_unit_snapshot ?: '-' }}</td>
                         <td>{{ $item->handed_over_quantity ?: $item->requested_quantity }} {{ $item->unit }}</td>
-                        <td>{{ $item->handover_condition ?: '-' }}</td>
-                        <td><strong>{{ $item->returned_quantity }}/{{ $item->handed_over_quantity }}</strong></td>
+                        @unless ($isRoomOnlyBorrowing)
+                            <td>{{ $item->handover_condition ?: '-' }}</td>
+                            <td><strong>{{ $item->returned_quantity }}/{{ $item->handed_over_quantity }}</strong></td>
+                        @endunless
                     </tr>
                     @endforeach
                 </tbody>

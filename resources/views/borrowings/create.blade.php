@@ -1479,6 +1479,27 @@
             text-overflow: ellipsis !important;
         }
     }
+
+    .lab-dot {
+        width: 11px !important;
+        height: 11px !important;
+        flex-shrink: 0 !important;
+    }
+    @media screen and (max-width: 680px) {
+        .lab-map-legend {
+            display: grid !important;
+            grid-template-columns: repeat(2, max-content) !important;
+            justify-content: center !important;
+            column-gap: 1.15rem !important;
+            row-gap: 0.32rem !important;
+            font-size: 0.68rem !important;
+        }
+        .lab-map-legend span {
+            overflow: visible !important;
+            text-overflow: clip !important;
+            white-space: nowrap !important;
+        }
+    }
 </style>
 
 @php
@@ -1941,8 +1962,8 @@
     <div class="lab-map-legend">
         <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
         <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
-        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Teman Lain</span>
-        <span><i class="lab-dot" style="background:#f59e0b;"></i> Sedang Perbaikan</span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i> Terpakai</span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i> Perbaikan</span>
     </div>
     <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
     <div class="lab-room-scroll">

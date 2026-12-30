@@ -1538,6 +1538,43 @@
             font-size: 0.76rem !important;
         }
     }
+
+    @media screen and (max-width: 680px) {
+        #brwRoomSection .form-row {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.45rem !important;
+            align-items: end !important;
+        }
+        #brwRoomSection .form-group {
+            min-width: 0 !important;
+            overflow: hidden !important;
+        }
+        #brwRoomSection .ss-wrapper,
+        #brwRoomSection .ss-trigger,
+        #brwRoomSection select.form-control {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            line-height: 34px !important;
+            padding: 0 1.5rem 0 0.5rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            text-align: left !important;
+            font-size: 0.75rem !important;
+        }
+        #brwRoomSection .ss-trigger * {
+            display: inline !important;
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+        }
+    }
 </style>
 
 @php

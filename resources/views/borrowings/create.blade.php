@@ -1871,26 +1871,26 @@
             <div class="e04-sec-title"><div id="labPcSelectorSection" class="lab-map-wrap">
     <input type="hidden" name="selected_pcs" id="brwSelectedPcsInput" value="{{ old('selected_pcs', '[]') }}">
     <div class="lab-map-topbar">
-        <div id="labSessionStatusBanner">Sesi Kosong (20 PC Tersedia) &mdash; Siap dipilih</div>
+        <div id="labSessionStatusBanner">Sesi masih kosong (20 PC tersedia) &mdash; Yuk pilih kursi PC kamu!</div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             @php
                 $rawRombelUpper = strtoupper(str_replace([' ', '-'], '', (string) ($authUser?->rombel ?? '')));
                 $initGender = old('session_gender', str_ends_with($rawRombelUpper, 'B') ? 'P' : (str_ends_with($rawRombelUpper, 'A') ? 'L' : ''));
             @endphp
-            <input type="text" name="rombel_code" id="brwRombelCodeInput" value="{{ old('rombel_code', $authUser?->rombel ?? '') }}" placeholder="Rombel (cth: TI24B)" onchange="refreshLabPcAvailability()" style="width:130px;padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
+            <input type="text" name="rombel_code" id="brwRombelCodeInput" value="{{ old('rombel_code', $authUser?->rombel ?? '') }}" placeholder="Ketik rombel (mis. TI24A)" onchange="refreshLabPcAvailability()" style="width:130px;padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
             <select name="session_gender" id="brwSessionGenderSelect" data-no-custom-select="1" onchange="refreshLabPcAvailability()" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
-                <option value="">Gender: Otomatis</option>
-                <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (A)</option>
-                <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (B)</option>
+                <option value="">Gender: Deteksi Otomatis</option>
+                <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (Rombel A)</option>
+                <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (Rombel B)</option>
             </select>
-            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis 1 Blok Meja</button>
+            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilihkan 1 Meja Otomatis</button>
         </div>
     </div>
     <div class="lab-map-legend">
         <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
         <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
-        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Rombel Lain</span>
-        <span><i class="lab-dot" style="background:#f59e0b;"></i> Rusak / Maintenance</span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Teman Lain</span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i> Sedang Perbaikan</span>
     </div>
     <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
     <div class="lab-room-scroll">
@@ -2343,13 +2343,13 @@ window.renderLabPcGrid = function () {
     if (banner) {
         if (state.gender_blocked) {
             const gLabel = state.locked_gender === 'P' ? 'Perempuan (B)' : 'Laki-laki (A)';
-            banner.innerHTML = `<span style="color:#dc2626;font-weight:700;">Join Session Ditolak: Sesi jam ini sedang terkunci khusus rombel ${gLabel}.</span>`;
+            banner.innerHTML = `<span style="color:#dc2626;font-weight:700;">Maaf, jam ini sudah dipakai rombel ${gLabel} — silakan pilih jam lain ya.</span>`;
         } else if (state.locked_gender) {
             const gLabel = state.locked_gender === 'P' ? 'Perempuan (B)' : 'Laki-laki (A)';
             const users = (state.active_sessions || []).map(s => `${s.rombel} (${(s.pcs || []).length} PC)`).join(', ');
-            banner.innerHTML = `<span style="color:#0284c7;font-weight:700;">Join Session Terbuka (Khusus ${gLabel})</span> &mdash; Dipakai: ${users} | Sisa kapasitas: <strong>${state.available_count} PC</strong>`;
+            banner.innerHTML = `<span style="color:#0284c7;font-weight:700;">Bisa gabung sesi (Khusus ${gLabel})</span> &mdash; Dipakai: ${users} | Sisa <strong>${state.available_count} PC</strong>`;
         } else {
-            banner.innerHTML = `<span style="color:#059669;font-weight:700;">Sesi Kosong (${state.available_count} PC Tersedia)</span> &mdash; Peminjam pertama otomatis mengunci gender rombel pada jam ini.`;
+            banner.innerHTML = `<span style="color:#059669;font-weight:700;">Sesi masih kosong (${state.available_count} PC tersedia)</span> &mdash; Yuk pilih kursi PC kamu!`;
         }
     }
     if (activeCat === 'ruangan' && isKomputer && submitBtn) {

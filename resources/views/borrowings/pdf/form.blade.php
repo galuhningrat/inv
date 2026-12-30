@@ -1,4 +1,4 @@
-@if ($borrowing->borrowing_category === 'ruangan')
+@if ($borrowing->borrowing_category === 'ruangan' && (stripos((string) $borrowing->usage_location, 'komputer') !== false || stripos((string) $borrowing->ownerUnit?->name, 'komputer') !== false))
 <!DOCTYPE html>
 <html lang="id">
 <head>

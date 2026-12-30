@@ -1257,7 +1257,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const unitSel = document.getElementById('brwOwnerUnitSelect');
     const roomSel = document.getElementById('brwRoomNameInput');
     if (unitSel && roomSel) {
-        unitSel.addEventListener('change', window.filterRoomsBySelectedUnit);
+        unitSel.addEventListener('change', () => {
+            window.filterRoomsBySelectedUnit();
+            const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+            if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(activeCat);
+        });
         roomSel.addEventListener('change', () => {
             const titleEl = document.getElementById('e04DynamicTitle');
             if (titleEl && roomSel.value) titleEl.textContent = 'FORMULIR PERMOHONAN PENGGUNAAN ' + roomSel.value.toUpperCase();
@@ -1271,25 +1275,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+window.isLabKomputerRoomSelected = function () {
+    const unitSel = document.getElementById('brwOwnerUnitSelect');
+    const roomSel = document.getElementById('brwRoomNameInput');
+    const unitText = (unitSel && unitSel.selectedIndex >= 0 ? unitSel.options[unitSel.selectedIndex].textContent : '').toLowerCase();
+    const roomText = (roomSel ? roomSel.value : '').toLowerCase();
+    return unitText.includes('komputer') || roomText.includes('komputer');
+};
+
 window.toggleE04OfficialSheet = function (cat) {
     const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
     const e04Sheet = document.getElementById('brwE04OfficialSheet');
     if (!unifiedCard || !e04Sheet) return;
 
-    const isRoom = cat === 'ruangan';
-    unifiedCard.style.display = isRoom ? 'none' : '';
-    e04Sheet.style.display = isRoom ? 'block' : 'none';
+    const showE04 = cat === 'ruangan' && window.isLabKomputerRoomSelected();
+    unifiedCard.style.display = showE04 ? 'none' : '';
+    e04Sheet.style.display = showE04 ? 'block' : 'none';
 
-    if (isRoom) {
+    if (showE04) {
         const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
         const titleEl = document.getElementById('e04DynamicTitle');
         if (titleEl) {
-            titleEl.textContent = roomNameVal ? ('FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase()) : 'FORM PERMOHONAN PENGGUNAAN LAB';
-        }
-        const e04IdInp = document.getElementById('e04IdentifierInput');
-        const mainIdInp = document.querySelector('[name="borrower_identifier"]');
-        if (e04IdInp && !e04IdInp.value.trim() && mainIdInp && mainIdInp.value.trim()) {
-            e04IdInp.value = mainIdInp.value.trim();
+            titleEl.textContent = 'FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase();
         }
         if (typeof window.syncE04ToMainForm === 'function') {
             window.syncE04ToMainForm();

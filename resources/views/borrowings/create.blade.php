@@ -2626,7 +2626,9 @@ window.updateLabPcCounters = function () {
     if (devInp && window._labSelectedPcs.length > 0) {
         const sorted = [...window._labSelectedPcs].sort((a, b) => a - b);
         devInp.value = `${sorted.length} Unit PC (${sorted.map(n => 'PC ' + n).join(', ')})`;
-        if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+        const dInp = document.getElementById('e04DateInput');
+            if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
+            if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
         if (typeof autoGrowNoteField === 'function') autoGrowNoteField(devInp);
     }
 };
@@ -3462,6 +3464,8 @@ document.addEventListener('change', (e) => {
             if (typeof window.toggleE04OfficialSheet === 'function' && s.category) {
                 window.toggleE04OfficialSheet(s.category);
             }
+            const dInp = document.getElementById('e04DateInput');
+            if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
             if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
 
             const statusBar = document.getElementById('brwDraftStatusBar');
@@ -3510,7 +3514,9 @@ document.addEventListener('click', (ev) => {
     if (!btn) return;
     const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
     if (activeCat === 'ruangan' && typeof window.isLabKomputerRoomSelected === 'function' && window.isLabKomputerRoomSelected()) {
-        if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+        const dInp = document.getElementById('e04DateInput');
+            if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
+            if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
         if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
     }
 }, true);

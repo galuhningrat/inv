@@ -616,6 +616,13 @@
             gap: 0.4rem;
         }
     }
+
+    .e04-table textarea.wa-autogrow {
+        min-height: 24px !important;
+        height: 24px !important;
+        padding-top: 0.1rem !important;
+        padding-bottom: 0.1rem !important;
+    }
 </style>
 
 @php
@@ -910,8 +917,8 @@
 
                         <table class="e04-kop-table">
                 <tr>
-                    <td class="e04-kop-logo" style="width: 22%;">
-                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="max-height: 84px; width: auto;">
+                    <td class="e04-kop-logo" style="width: 22%; overflow: hidden; padding: 0.25rem;">
+                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="height: 74px; width: auto; transform: scale(1.42); transform-origin: center;">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>
@@ -1566,9 +1573,10 @@ window.switchBorrowingCategory = function (cat) {
 
     function autoGrowNoteField(el) {
         if (!el) return;
-        el.style.setProperty('height', '40px', 'important');
+        const baseH = el.closest('.e04-table') ? 24 : 40;
+        el.style.setProperty('height', baseH + 'px', 'important');
         const scrollH = el.scrollHeight;
-        const nextH = Math.min(Math.max(40, scrollH), 220);
+        const nextH = Math.min(Math.max(baseH, scrollH), 220);
         el.style.setProperty('height', nextH + 'px', 'important');
         el.style.overflowY = scrollH > 220 ? 'auto' : 'hidden';
     }

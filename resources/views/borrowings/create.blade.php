@@ -3347,10 +3347,12 @@ document.addEventListener('change', (e) => {
     }
 }, true);
 
-document.addEventListener('DOMContentLoaded', () => {
-    const E04_EXTRA_KEY = 'sinadas_e04_draft_v2__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest');
+(() => {
+    const getE04DraftKey = () => 'sinadas_e04_draft_v3__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest');
+    let isRestoringE04 = false;
 
-    const saveE04ExtraDraft = () => {
+    window.saveE04ExtraDraft = function () {
+        if (isRestoringE04) return;
         try {
             const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
             const statusStruck = Array.from(document.querySelectorAll('#e04StatusStrikeGroup .e04-strike-opt.is-struck')).map(el => el.dataset.value);
@@ -3377,16 +3379,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 status_struck: statusStruck,
                 act_struck: actStruck,
             };
-            localStorage.setItem(E04_EXTRA_KEY, JSON.stringify(state));
+            localStorage.setItem(getE04DraftKey(), JSON.stringify(state));
+
+            const statusBar = document.getElementById('brwDraftStatusBar');
+            const statusText = document.getElementById('brwDraftStatusText');
+            if (statusBar && statusText) {
+                const now = new Date();
+                const hh = String(now.getHours()).padStart(2, '0');
+                const mm = String(now.getMinutes()).padStart(2, '0');
+                statusBar.style.display = 'flex';
+                statusText.textContent = `Draft tersimpan otomatis (${hh}:${mm})`;
+            }
         } catch (e) {}
     };
 
-    const restoreE04ExtraDraft = () => {
+    window.restoreE04ExtraDraft = function () {
         try {
-            const raw = localStorage.getItem(E04_EXTRA_KEY);
+            const raw = localStorage.getItem(getE04DraftKey());
             if (!raw) return;
             const s = JSON.parse(raw);
             if (!s || typeof s !== 'object') return;
+
+            isRestoringE04 = true;
 
             if (s.category) {
                 const rad = document.querySelector(`input[name="borrowing_category"][value="${s.category}"]`);
@@ -3397,14 +3411,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 const uSel = document.getElementById('brwOwnerUnitSelect');
                 if (uSel) {
                     uSel.value = s.owner_unit_id;
-                    uSel.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (typeof window.filterRoomsBySelectedUnit === 'function') window.filterRoomsBySelectedUnit();
                 }
             }
             if (s.room_name) {
                 const rSel = document.getElementById('brwRoomNameInput');
                 if (rSel) {
                     rSel.value = s.room_name;
-                    rSel.dispatchEvent(new Event('change', { bubbles: true }));
+                    const locMain = document.querySelector('[name="usage_location"]');
+                    if (locMain) locMain.value = s.room_name;
                 }
             }
 
@@ -3448,28 +3463,46 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.toggleE04OfficialSheet(s.category);
             }
             if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
-            if (typeof window.refreshLabPcAvailability === 'function') window.refreshLabPcAvailability();
-        } catch (e) {}
+
+            const statusBar = document.getElementById('brwDraftStatusBar');
+            const statusText = document.getElementById('brwDraftStatusText');
+            if (statusBar && statusText) {
+                statusBar.style.display = 'flex';
+                statusText.textContent = 'Draft sebelumnya dipulihkan';
+            }
+
+            isRestoringE04 = false;
+
+            if (typeof window.refreshLabPcAvailability === 'function') {
+                window.refreshLabPcAvailability();
+            }
+        } catch (e) {
+            isRestoringE04 = false;
+        }
     };
 
-    const formEl = document.querySelector('#borrowingCreateForm, form');
-    formEl?.addEventListener('input', saveE04ExtraDraft, true);
-    formEl?.addEventListener('change', saveE04ExtraDraft, true);
-    formEl?.addEventListener('click', (ev) => {
-        if (ev.target && (ev.target.closest('.lab-pc-btn') || ev.target.closest('.e04-strike-opt') || ev.target.id === 'btnAutoClusterPc' || ev.target.closest('button'))) {
-            setTimeout(saveE04ExtraDraft, 40);
+    document.addEventListener('input', () => window.saveE04ExtraDraft(), true);
+    document.addEventListener('change', () => window.saveE04ExtraDraft(), true);
+    document.addEventListener('click', (ev) => {
+        if (!ev.target) return;
+        if (ev.target.closest('#brwDraftStatusBar button')) {
+            try { localStorage.removeItem(getE04DraftKey()); } catch (e) {}
+            return;
+        }
+        if (ev.target.closest('.lab-pc-btn, .e04-strike-opt, #labPcSelectorSection button, .ss-option, input[name="borrowing_category"]')) {
+            setTimeout(() => window.saveE04ExtraDraft(), 60);
         }
     }, true);
-    formEl?.addEventListener('submit', () => {
-        try { localStorage.removeItem(E04_EXTRA_KEY); } catch (e) {}
-    });
 
-    const resetBtn = document.querySelector('#brwDraftStatusBar button');
-    resetBtn?.addEventListener('click', () => {
-        try { localStorage.removeItem(E04_EXTRA_KEY); } catch (e) {}
-    });
+    document.addEventListener('submit', (ev) => {
+        if (ev.target && ev.target.querySelector('input[name="borrowing_category"]')) {
+            try { localStorage.removeItem(getE04DraftKey()); } catch (e) {}
+        }
+    }, true);
 
-    setTimeout(restoreE04ExtraDraft, 160);
-});
+    window.addEventListener('load', () => {
+        setTimeout(() => window.restoreE04ExtraDraft(), 180);
+    });
+})();
 </script>
 @endpush

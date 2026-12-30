@@ -809,13 +809,6 @@
         @endcan
 
         {{-- Timeline Histori --}}
-        
-@endif
-    </div>
-</div>
-
-<div class="card" style="margin-top: 16px;">
-    <div class="card-body">
         <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
             @forelse ($borrowing->events->reject(fn ($e) => $e->event_type === 'DOCUMENT_GENERATED' || in_array(strtolower(trim((string) $e->notes)), ['form', 'handover', 'return'], true)) as $ev)
@@ -875,4 +868,5 @@
         </div>
     </div>
 </div>
+@endif
 @endsection

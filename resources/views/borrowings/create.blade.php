@@ -1112,6 +1112,116 @@
             font-size: 0.72rem !important;
         }
     }
+
+    @media screen and (max-width: 680px) {
+        /* Padatkan header kartu & banner draft */
+        .brw-form-card .table-header {
+            padding: 0.7rem 0.85rem !important;
+        }
+        .brw-form-card .brw-form-body,
+        .brw-form-card form {
+            padding: 0.75rem 0.85rem !important;
+        }
+        #brwDraftStatusBar {
+            padding: 0.35rem 0.6rem !important;
+            margin-bottom: 0.65rem !important;
+            font-size: 0.75rem !important;
+        }
+        #brwDraftStatusBar button {
+            padding: 0.2rem 0.5rem !important;
+            font-size: 0.72rem !important;
+        }
+
+        /* Padatkan 3 radio Jenis Objek Peminjaman menjadi 1 baris 3 kolom sejajar */
+        .brw-cat-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.38rem !important;
+        }
+        .brw-cat-option {
+            padding: 0.42rem 0.35rem !important;
+            font-size: 0.73rem !important;
+            gap: 0.28rem !important;
+            justify-content: center !important;
+            text-align: center !important;
+            line-height: 1.2 !important;
+        }
+        .brw-cat-option input[type="radio"] {
+            width: 13px !important;
+            height: 13px !important;
+            margin: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* Padatkan Unit Pengampu Ruangan & Nama Ruangan menjadi 1 baris 2 kolom berdampingan */
+        #brwRoomSection {
+            margin-top: 0.6rem !important;
+            padding-top: 0.6rem !important;
+        }
+        #brwRoomSection .form-row {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.45rem !important;
+        }
+        #brwRoomSection .form-group {
+            margin-bottom: 0 !important;
+            min-width: 0 !important;
+        }
+        #brwRoomSection label {
+            font-size: 0.74rem !important;
+            margin-bottom: 0.22rem !important;
+        }
+        #brwRoomSection .form-control,
+        #brwRoomSection .ss-trigger {
+            height: 35px !important;
+            min-height: 35px !important;
+            font-size: 0.76rem !important;
+            padding: 0.25rem 0.45rem !important;
+        }
+
+        /* Kalibrasi presisi lebar 6 slot PC (3 kiri + lorong + 3 kanan) agar 100% utuh di layar 393px */
+        .lab-room-interior {
+            padding: 0 0.32rem 0.55rem !important;
+        }
+        .lab-grid-row {
+            gap: 0.35rem !important;
+            margin-bottom: 0.48rem !important;
+        }
+        .lab-pc-btn {
+            width: 39px !important;
+            padding: 0.2rem 0.05rem 0.18rem !important;
+        }
+        .lab-pc-num {
+            font-size: 0.56rem !important;
+        }
+        .lab-pc-sub {
+            font-size: 0.48rem !important;
+        }
+        .lab-empty-cell {
+            width: 39px !important;
+            height: 26px !important;
+        }
+
+        /* Sejajarkan 3 kolom Tanda Tangan Bagian E */
+        .e04-sign-open-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 0.2rem !important;
+            font-size: 0.68rem !important;
+            align-items: start !important;
+        }
+        .e04-sign-open-col {
+            display: grid !important;
+            grid-template-rows: 2.3em 38px 2.4em auto !important;
+            align-items: center !important;
+            justify-items: center !important;
+            line-height: 1.2 !important;
+        }
+        .e04-sign-open-col > div:last-child {
+            white-space: nowrap !important;
+            font-size: 0.62rem !important;
+        }
+    }
 </style>
 
 @php
@@ -1374,7 +1484,7 @@
 
                 <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">
                     <label for="brwSupervisorInput">Dosen Pendamping</label>
-                    <textarea name="supervisor_lecturer" id="brwSupervisorInput" rows="1" class="form-control wa-autogrow" placeholder="Nama dosen pendamping (jika ada)">{{ old('supervisor_lecturer') }}</textarea>
+                    <textarea name="supervisor_lecturer" id="brwSupervisorInput" rows="1" class="form-control wa-autogrow" placeholder="Nama dosen (opsional)">{{ old('supervisor_lecturer') }}</textarea>
                 </div>
             </div>
 
@@ -1548,7 +1658,7 @@
                     <td class="e04-lbl">Dosen Pendamping</td>
                     <td class="e04-sep">:</td>
                     <td class="e04-val">
-                        <input type="text" class="form-control" id="e04SupervisorInput" value="{{ old('supervisor_lecturer') }}" placeholder="Nama dosen pendamping (jika ada)" oninput="syncE04ToMainForm()">
+                        <input type="text" class="form-control" id="e04SupervisorInput" value="{{ old('supervisor_lecturer') }}" placeholder="Nama dosen (opsional)" oninput="syncE04ToMainForm()">
                     </td>
                 </tr>
             </table>
@@ -1681,13 +1791,13 @@ C. LATAR BELAKANG KEGIATAN</div>
                 </div>
                 <div class="e04-sign-open-col">
                     <div>Asisten Laboratorium</div>
-                    <div class="e04-sign-open-space">Verifikasi Aslab</div>
+                    <div class="e04-sign-open-space"></div>
                     <div>Galuh Rokhmannudin</div>
                     <div>Tgl: ___ / ___ / {{ $docYear }}</div>
                 </div>
                 <div class="e04-sign-open-col">
                     <div>Kepala Laboratorium</div>
-                    <div class="e04-sign-open-space">Pengesahan Kalab</div>
+                    <div class="e04-sign-open-space"></div>
                     <div>Siswo Teguh Adinugraha, S.Kom.</div>
                     <div>Tgl: ___ / ___ / {{ $docYear }}</div>
                 </div>

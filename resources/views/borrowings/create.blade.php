@@ -1388,6 +1388,45 @@
             gap: 0.45rem !important;
         }
     }
+    @media screen and (max-width: 680px) {
+        .lab-map-topbar > div:last-child {
+            display: grid !important;
+            grid-template-columns: 1fr 1.35fr !important;
+            gap: 0.38rem !important;
+            width: 100% !important;
+        }
+        .lab-map-topbar > div:last-child input,
+        .lab-map-topbar > div:last-child select {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 33px !important;
+            font-size: 0.75rem !important;
+            padding: 0.2rem 0.5rem !important;
+        }
+        .lab-map-topbar > div:last-child button {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+            height: 33px !important;
+            font-size: 0.74rem !important;
+        }
+        .lab-room-interior {
+            padding: 0 0.42rem 0.55rem !important;
+        }
+        .lab-pc-btn,
+        .lab-empty-cell {
+            width: 31px !important;
+        }
+        .lab-pc-num {
+            font-size: 0.49rem !important;
+        }
+        .lab-pc-sub {
+            font-size: 0.42rem !important;
+        }
+        .lab-grid-row {
+            justify-content: space-between !important;
+            gap: 0.3rem !important;
+        }
+    }
 </style>
 
 @php

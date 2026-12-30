@@ -151,7 +151,10 @@ class BorrowingController extends Controller
                 'end_time' => $data['end_time'] ?? null,
                 'participant_count' => $data['participant_count'] ?? null,
                 'required_devices' => $data['required_devices'] ?? null,
-                'supervisor_lecturer' => $data['supervisor_lecturer'] ?? null, 'borrow_date' => $data['borrow_date'],
+                'supervisor_lecturer' => $data['supervisor_lecturer'] ?? null,
+                'selected_pcs' => !empty($selectedPcs) ? $selectedPcs : null,
+                'rombel_code' => $rombelCode,
+                'session_gender' => $sessionGender, 'borrow_date' => $data['borrow_date'],
                 'return_date' => $data['return_date'], 'purpose' => $data['purpose'], 'status' => $initialStatus,
                 'asset_id' => $ids->first() ?? Asset::value('id'),
             ]);

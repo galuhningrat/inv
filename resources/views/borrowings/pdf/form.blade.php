@@ -120,7 +120,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
     <tr><td class="lbl">Waktu Mulai</td><td class="sep">:</td><td class="val">{{ $borrowing->start_time ? $borrowing->start_time . ' WIB' : '-' }}</td></tr>
     <tr><td class="lbl">Waktu Selesai</td><td class="sep">:</td><td class="val">{{ $borrowing->end_time ? $borrowing->end_time . ' WIB' : '-' }}</td></tr>
     <tr><td class="lbl">Jumlah Peserta</td><td class="sep">:</td><td class="val">{{ $borrowing->participant_count ? $borrowing->participant_count . ' Orang' : '-' }}</td></tr>
-    <tr><td class="lbl">Perangkat Diperlukan</td><td class="sep">:</td><td class="val">{{ $borrowing->required_devices ?: '-' }}</td></tr>
+    <tr><td class="lbl">Perangkat Diperlukan</td><td class="sep">:</td><td class="val">{{ $borrowing->required_devices ?: '-' }}@if(!empty($borrowing->selected_pcs)) ({{ collect($borrowing->selected_pcs)->map(fn($n) => 'PC ' . $n)->implode(', ') }})@endif</td></tr>
     <tr><td class="lbl">Dosen Pendamping</td><td class="sep">:</td><td class="val">{{ $borrowing->supervisor_lecturer ?: '-' }}</td></tr>
 </table>
 

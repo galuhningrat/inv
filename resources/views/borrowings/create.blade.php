@@ -652,6 +652,27 @@
         padding-top: 0.1rem !important;
         padding-bottom: 0.1rem !important;
     }
+
+/* Denah Interaktif 20 PC Lab Komputer */
+.lab-map-wrap { margin: 0.65rem 0 0.85rem; padding: 0.9rem 1rem; border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--light-bg); }
+.lab-map-topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.65rem; margin-bottom: 0.65rem; }
+.lab-map-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 0.7rem; }
+.lab-map-legend span { display: inline-flex; align-items: center; gap: 0.32rem; }
+.lab-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.lab-room-box { border: 2px solid var(--border-color); border-radius: 10px; padding: 0.85rem; background: var(--card-background); overflow-x: auto; }
+.lab-front-row { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 0.6rem; align-items: center; padding-bottom: 0.7rem; margin-bottom: 0.75rem; border-bottom: 2px dashed var(--border-color); min-width: 520px; }
+.lab-front-item { text-align: center; font-size: 0.75rem; font-weight: 700; padding: 0.42rem 0.5rem; border-radius: 7px; border: 1px solid var(--border-color); background: var(--light-bg); }
+.lab-grid-row { display: grid; grid-template-columns: 5fr 1fr 5fr; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; min-width: 520px; }
+.lab-desk-cluster { border: 1.5px solid var(--border-color); border-radius: 8px; padding: 0.4rem; background: var(--light-bg); display: grid; gap: 0.38rem; }
+.lab-desk-cluster.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab-desk-cluster.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lab-aisle-lbl { text-align: center; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-secondary); writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto; }
+.lab-pc-btn { border: 1.5px solid #10b981; background: rgba(16, 185, 129, 0.12); color: var(--text-primary); border-radius: 7px; padding: 0.38rem 0.25rem; text-align: center; cursor: pointer; transition: all 0.14s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50px; }
+.lab-pc-btn.is-selected { background: #2563eb !important; border-color: #1d4ed8 !important; color: #ffffff !important; }
+.lab-pc-btn.is-occupied { background: rgba(148, 163, 184, 0.24) !important; border-color: #94a3b8 !important; color: var(--text-secondary) !important; cursor: not-allowed; }
+.lab-pc-btn.is-maintenance { background: rgba(245, 158, 11, 0.18) !important; border-color: #f59e0b !important; color: #b45309 !important; cursor: not-allowed; }
+.lab-pc-btn.is-blocked { opacity: 0.45; cursor: not-allowed; }
+.lab-nonpc-desk { border: 1px dashed var(--border-color); border-radius: 8px; padding: 0.5rem; text-align: center; font-size: 0.72rem; color: var(--text-secondary); background: var(--light-bg); }
 </style>
 
 @php
@@ -1093,7 +1114,74 @@
                 </tr>
             </table>
 
-            <div class="e04-sec-title">C. LATAR BELAKANG KEGIATAN</div>
+            <div class="e04-sec-title"><div id="labPcSelectorSection" class="lab-map-wrap">
+    <input type="hidden" name="selected_pcs" id="brwSelectedPcsInput" value="{{ old('selected_pcs', '[]') }}">
+    <div class="lab-map-topbar">
+        <div id="labSessionStatusBanner">Memeriksa ketersediaan sesi &amp; aturan Join Session...</div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            @php
+                $rawRombelUpper = strtoupper(str_replace([' ', '-'], '', (string) ($authUser?->rombel ?? '')));
+                $initGender = old('session_gender', str_ends_with($rawRombelUpper, 'B') ? 'P' : (str_ends_with($rawRombelUpper, 'A') ? 'L' : ''));
+            @endphp
+            <input type="text" name="rombel_code" id="brwRombelCodeInput" value="{{ old('rombel_code', $authUser?->rombel ?? '') }}" placeholder="Rombel (cth: TI24B)" onchange="refreshLabPcAvailability()" style="width:130px;padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
+            <select name="session_gender" id="brwSessionGenderSelect" data-no-custom-select="1" onchange="refreshLabPcAvailability()" style="padding:0.35rem 0.55rem;border-radius:6px;border:1px solid var(--border-color);">
+                <option value="">Gender Rombel: Otomatis</option>
+                <option value="L" {{ $initGender === 'L' ? 'selected' : '' }}>Laki-laki (A)</option>
+                <option value="P" {{ $initGender === 'P' ? 'selected' : '' }}>Perempuan (B)</option>
+            </select>
+            <button type="button" onclick="autoSelectLabCluster()" style="padding:0.38rem 0.7rem;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Pilih Otomatis 1 Blok Meja</button>
+        </div>
+    </div>
+    <div class="lab-map-legend">
+        <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
+        <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Rombel Lain</span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i> Rusak / Maintenance</span>
+    </div>
+    <div class="lab-room-box">
+        <div class="lab-front-row">
+            <div class="lab-front-item">Meja Dosen / Aslab</div>
+            <div class="lab-front-item">WHITEBOARD</div>
+            <div class="lab-front-item">Pintu Masuk</div>
+        </div>
+        @php
+            $denahRows = [
+                ['left' => [4, 3], 'right' => [2, 1]],
+                ['left' => [5, 6], 'right' => [8, 7]],
+                ['left' => [14, 13, 12], 'right' => [11, 10, 9]],
+                ['left' => [15, 16, 17], 'right' => [18, 19, 20]],
+            ];
+        @endphp
+        @foreach ($denahRows as $rIdx => $row)
+            <div class="lab-grid-row">
+                <div class="lab-desk-cluster {{ count($row['left']) === 3 ? 'cols-3' : 'cols-2' }}">
+                    @foreach ($row['left'] as $pcNum)
+                        <button type="button" class="lab-pc-btn" data-pc="{{ $pcNum }}" onclick="toggleLabPcSeat({{ $pcNum }})">
+                            <strong>PC {{ $pcNum }}</strong>
+                            <span class="lab-pc-sub" style="font-size:0.68rem;">Kosong</span>
+                        </button>
+                    @endforeach
+                </div>
+                <div class="lab-aisle-lbl">{{ $rIdx === 1 ? 'Lorong' : '' }}</div>
+                <div class="lab-desk-cluster {{ count($row['right']) === 3 ? 'cols-3' : 'cols-2' }}">
+                    @foreach ($row['right'] as $pcNum)
+                        <button type="button" class="lab-pc-btn" data-pc="{{ $pcNum }}" onclick="toggleLabPcSeat({{ $pcNum }})">
+                            <strong>PC {{ $pcNum }}</strong>
+                            <span class="lab-pc-sub" style="font-size:0.68rem;">Kosong</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+        <div class="lab-grid-row" style="margin-bottom:0;">
+            <div class="lab-nonpc-desk">Baris 5 — Meja Kosong (Area Non-PC)</div>
+            <div></div>
+            <div class="lab-nonpc-desk">Baris 5 — Meja Kosong (Area Non-PC)</div>
+        </div>
+    </div>
+</div>
+
+C. LATAR BELAKANG KEGIATAN</div>
             <div class="e04-bg-box">
                 <textarea rows="3" class="form-control wa-autogrow" id="e04PurposeInput" placeholder="Jelaskan latar belakang kegiatan..." oninput="syncE04ToMainForm()">{{ old('purpose') }}</textarea>
             </div>
@@ -1431,6 +1519,152 @@ window.toggleE04StrikeItem = function (groupType, clickedEl) {
         const actSel = document.getElementById('brwActivityTypeInput');
         if (actSel) actSel.value = chosenVal;
     }
+};
+
+window._labSelectedPcs = [];
+window._labAvailabilityState = {
+    locked_gender: null,
+    gender_blocked: false,
+    occupied_pcs: {},
+    maintenance_pcs: [],
+    available_count: 20,
+    active_sessions: []
+};
+window.updateLabPcCounters = function () {
+    const target = Math.min(20, Math.max(1, parseInt(document.getElementById('e04ParticipantInput')?.value || '1', 10) || 1));
+    const selEl = document.getElementById('labSelectedCounter');
+    const tgtEl = document.getElementById('labTargetCounter');
+    if (selEl) selEl.textContent = String(window._labSelectedPcs.length);
+    if (tgtEl) tgtEl.textContent = String(target);
+    const hiddenPcs = document.getElementById('brwSelectedPcsInput');
+    if (hiddenPcs) hiddenPcs.value = JSON.stringify(window._labSelectedPcs);
+    const devInp = document.getElementById('e04DevicesInput');
+    if (devInp && window._labSelectedPcs.length > 0) {
+        const sorted = [...window._labSelectedPcs].sort((a, b) => a - b);
+        devInp.value = `${sorted.length} Unit PC (${sorted.map(n => 'PC ' + n).join(', ')})`;
+        if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+        if (typeof autoGrowNoteField === 'function') autoGrowNoteField(devInp);
+    }
+};
+window.renderLabPcGrid = function () {
+    const state = window._labAvailabilityState;
+    const banner = document.getElementById('labSessionStatusBanner');
+    const submitBtn = document.querySelector('#borrowingCreateForm button[type="submit"], form button[type="submit"]');
+    const isKomputer = typeof window.isLabKomputerRoomSelected === 'function' && window.isLabKomputerRoomSelected();
+    const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+    if (banner) {
+        if (state.gender_blocked) {
+            const gLabel = state.locked_gender === 'P' ? 'Perempuan (B)' : 'Laki-laki (A)';
+            banner.innerHTML = `<span style="color:#dc2626;font-weight:700;">Join Session Ditolak: Sesi jam ini sedang terkunci khusus rombel ${gLabel}.</span>`;
+        } else if (state.locked_gender) {
+            const gLabel = state.locked_gender === 'P' ? 'Perempuan (B)' : 'Laki-laki (A)';
+            const users = (state.active_sessions || []).map(s => `${s.rombel} (${(s.pcs || []).length} PC)`).join(', ');
+            banner.innerHTML = `<span style="color:#0284c7;font-weight:700;">Join Session Terbuka (Khusus ${gLabel})</span> &mdash; Dipakai: ${users} | Sisa kapasitas: <strong>${state.available_count} PC</strong>`;
+        } else {
+            banner.innerHTML = `<span style="color:#059669;font-weight:700;">Sesi Kosong (${state.available_count} PC Tersedia)</span> &mdash; Peminjam pertama otomatis mengunci gender rombel pada jam ini.`;
+        }
+    }
+    if (activeCat === 'ruangan' && isKomputer && submitBtn) {
+        submitBtn.disabled = Boolean(state.gender_blocked);
+        submitBtn.style.opacity = state.gender_blocked ? '0.55' : '1';
+        submitBtn.style.cursor = state.gender_blocked ? 'not-allowed' : 'pointer';
+    }
+    document.querySelectorAll('#labPcSelectorSection .lab-pc-btn').forEach(btn => {
+        const pcNum = Number(btn.dataset.pc);
+        const sub = btn.querySelector('.lab-pc-sub');
+        btn.classList.remove('is-selected', 'is-occupied', 'is-maintenance', 'is-blocked');
+        btn.disabled = false;
+        if (state.maintenance_pcs.includes(pcNum)) {
+            btn.classList.add('is-maintenance');
+            btn.disabled = true;
+            if (sub) sub.textContent = 'Rusak';
+            window._labSelectedPcs = window._labSelectedPcs.filter(n => n !== pcNum);
+            return;
+        }
+        if (state.occupied_pcs && state.occupied_pcs[pcNum]) {
+            btn.classList.add('is-occupied');
+            btn.disabled = true;
+            if (sub) sub.textContent = state.occupied_pcs[pcNum];
+            window._labSelectedPcs = window._labSelectedPcs.filter(n => n !== pcNum);
+            return;
+        }
+        if (state.gender_blocked) {
+            btn.classList.add('is-blocked');
+            btn.disabled = true;
+            if (sub) sub.textContent = 'Terkunci';
+            window._labSelectedPcs = [];
+            return;
+        }
+        if (window._labSelectedPcs.includes(pcNum)) {
+            btn.classList.add('is-selected');
+            if (sub) sub.textContent = 'Dipilih';
+        } else {
+            if (sub) sub.textContent = 'Kosong';
+        }
+    });
+    window.updateLabPcCounters();
+};
+window.toggleLabPcSeat = function (pcNum) {
+    const target = Math.min(20, Math.max(1, parseInt(document.getElementById('e04ParticipantInput')?.value || '1', 10) || 1));
+    if (window._labSelectedPcs.includes(pcNum)) {
+        window._labSelectedPcs = window._labSelectedPcs.filter(n => n !== pcNum);
+    } else {
+        if (window._labSelectedPcs.length >= target) {
+            window._labSelectedPcs.shift();
+        }
+        window._labSelectedPcs.push(pcNum);
+    }
+    window.renderLabPcGrid();
+};
+window.autoSelectLabCluster = function () {
+    if (window._labAvailabilityState.gender_blocked) return;
+    const needed = Math.min(20, Math.max(1, parseInt(document.getElementById('e04ParticipantInput')?.value || '1', 10) || 1));
+    const clusters = [
+        [4, 3], [2, 1], [5, 6], [8, 7],
+        [14, 13, 12], [11, 10, 9], [15, 16, 17], [18, 19, 20]
+    ];
+    const isFree = (pc) => !window._labAvailabilityState.maintenance_pcs.includes(pc)
+        && !(window._labAvailabilityState.occupied_pcs && window._labAvailabilityState.occupied_pcs[pc]);
+    const freeClusters = clusters.map(c => c.filter(isFree)).filter(c => c.length > 0);
+    const totalFree = freeClusters.reduce((s, c) => s + c.length, 0);
+    if (totalFree < needed) {
+        alert(`Sisa kapasitas hanya ${totalFree} PC, tidak mencukupi untuk ${needed} peserta.`);
+        return;
+    }
+    const singleFit = freeClusters.find(c => c.length >= needed);
+    if (singleFit) {
+        window._labSelectedPcs = singleFit.slice(0, needed);
+        window.renderLabPcGrid();
+        return;
+    }
+    const picked = [];
+    const sortedClusters = [...freeClusters].sort((a, b) => b.length - a.length);
+    for (const c of sortedClusters) {
+        for (const pc of c) {
+            if (picked.length < needed) picked.push(pc);
+        }
+        if (picked.length >= needed) break;
+    }
+    window._labSelectedPcs = picked;
+    window.renderLabPcGrid();
+};
+window.refreshLabPcAvailability = async function () {
+    const isoDate = document.getElementById('brw_borrow_date')?.value || '';
+    const startTime = document.getElementById('e04StartTimeInput')?.value || '08:00';
+    const endTime = document.getElementById('e04EndTimeInput')?.value || '12:00';
+    const rombel = document.getElementById('brwRombelCodeInput')?.value || '';
+    const gender = document.getElementById('brwSessionGenderSelect')?.value || '';
+    if (!isoDate) return;
+    try {
+        const params = new URLSearchParams({ date: isoDate, start_time: startTime, end_time: endTime, rombel, gender });
+        const res = await fetch(`{{ route("borrowings.lab-availability") }}?${params.toString()}`, {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (res.ok) {
+            window._labAvailabilityState = await res.json();
+            window.renderLabPcGrid();
+        }
+    } catch (e) {}
 };
 
 window.switchBorrowingCategory = function (cat) {

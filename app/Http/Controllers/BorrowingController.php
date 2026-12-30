@@ -667,4 +667,118 @@ class BorrowingController extends Controller
     {
         return BorrowingEvent::create(['borrowing_id' => $b->id, 'actor_id' => auth()->id(), 'event' => $event, 'from_status' => $from, 'to_status' => $to, 'notes' => $notes, 'created_at' => now()]);
     }
+
+    private function detectRombelAndGender(?string $rombelInput, ?string $orgText = null): array
+    {
+        $raw = strtoupper(trim((string) ($rombelInput ?: '')));
+        if ($raw === '' && $orgText && preg_match('/\b([A-Z]{2,4}[\-\s]?\d{2,4}[AB])\b/i', $orgText, $m)) {
+            $raw = strtoupper(str_replace([' ', '-'], '', $m[1]));
+        } else {
+            $raw = str_replace([' ', '-'], '', $raw);
+        }
+
+        $gender = null;
+        if ($raw !== '') {
+            if (str_ends_with($raw, 'A')) {
+                $gender = 'L';
+            } elseif (str_ends_with($raw, 'B')) {
+                $gender = 'P';
+            }
+        }
+
+        return ['rombel' => $raw ?: null, 'gender' => $gender];
+    }
+
+    private function evaluateLabKomputerSession(string $date, string $startTime, string $endTime, ?string $reqGender): array
+    {
+        $activeStatuses = ['Menunggu Persetujuan', 'Menunggu Persetujuan Kalab/Aslab', 'Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif'];
+
+        $overlaps = Borrowing::query()
+            ->where('borrowing_category', 'ruangan')
+            ->whereDate('borrow_date', $date)
+            ->whereIn('status', $activeStatuses)
+            ->where(function ($q) {
+                $q->where('usage_location', 'ILIKE', '%komputer%')
+                  ->orWhereHas('ownerUnit', fn ($u) => $u->where('name', 'ILIKE', '%komputer%'));
+            })
+            ->where(function ($q) use ($startTime, $endTime) {
+                $q->whereRaw("COALESCE(NULLIF(start_time, ''), '00:00') < ?", [$endTime])
+                  ->whereRaw("COALESCE(NULLIF(end_time, ''), '23:59') > ?", [$startTime]);
+            })
+            ->orderBy('id')
+            ->get();
+
+        $maintenancePcs = [];
+        $brokenAssets = Asset::query()
+            ->where('location', 'ILIKE', '%komputer%')
+            ->whereIn('condition', ['Rusak Ringan', 'Rusak Berat', 'Perbaikan', 'Maintenance'])
+            ->pluck('name');
+        foreach ($brokenAssets as $assetName) {
+            if (preg_match('/\bPC[\s\-_#]*0*(\d{1,2})\b/i', (string) $assetName, $m)) {
+                $num = (int) $m[1];
+                if ($num >= 1 && $num <= 20) {
+                    $maintenancePcs[] = $num;
+                }
+            }
+        }
+        $maintenancePcs = array_values(array_unique($maintenancePcs));
+
+        $occupiedMap = [];
+        $lockedGender = null;
+        $activeSessions = [];
+
+        foreach ($overlaps as $b) {
+            if (! $lockedGender && in_array($b->session_gender, ['L', 'P'], true)) {
+                $lockedGender = $b->session_gender;
+            }
+            $pcs = is_array($b->selected_pcs) ? array_map('intval', $b->selected_pcs) : [];
+            $label = $b->rombel_code ?: $b->borrower_name;
+            foreach ($pcs as $pcNum) {
+                if ($pcNum >= 1 && $pcNum <= 20) {
+                    $occupiedMap[$pcNum] = $label;
+                }
+            }
+            $activeSessions[] = [
+                'borrowing_id' => $b->borrowing_id,
+                'rombel' => $label,
+                'gender' => $b->session_gender,
+                'time' => ($b->start_time ?: '08:00') . ' - ' . ($b->end_time ?: '12:00'),
+                'pcs' => $pcs,
+            ];
+        }
+
+        $genderBlocked = ($lockedGender !== null && $reqGender !== null && $lockedGender !== $reqGender);
+        $usedCount = count($occupiedMap);
+        $availableCount = max(0, 20 - count(array_unique(array_merge(array_keys($occupiedMap), $maintenancePcs))));
+
+        return [
+            'locked_gender' => $lockedGender,
+            'gender_blocked' => $genderBlocked,
+            'occupied_pcs' => $occupiedMap,
+            'maintenance_pcs' => $maintenancePcs,
+            'used_count' => $usedCount,
+            'available_count' => $availableCount,
+            'active_sessions' => $activeSessions,
+        ];
+    }
+
+    public function labAvailability(Request $request)
+    {
+        $date = (string) $request->query('date', now('Asia/Jakarta')->toDateString());
+        $startTime = (string) $request->query('start_time', '08:00');
+        $endTime = (string) $request->query('end_time', '12:00');
+        $rombelInput = (string) $request->query('rombel', $request->user()?->rombel ?? '');
+        $explicitGender = $request->query('gender');
+
+        $detected = $this->detectRombelAndGender($rombelInput, $request->user()?->unit?->name);
+        $reqGender = in_array($explicitGender, ['L', 'P'], true) ? $explicitGender : $detected['gender'];
+
+        $eval = $this->evaluateLabKomputerSession($date, $startTime, $endTime, $reqGender);
+
+        return response()->json(array_merge($eval, [
+            'detected_rombel' => $detected['rombel'],
+            'detected_gender' => $reqGender,
+        ]));
+    }
 }
+

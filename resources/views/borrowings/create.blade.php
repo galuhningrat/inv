@@ -1965,7 +1965,7 @@
         <span><i class="lab-dot" style="background:#94a3b8;"></i> Terpakai</span>
         <span><i class="lab-dot" style="background:#f59e0b;"></i> Perbaikan</span>
     </div>
-    <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
+    <div class="lab-blueprint-title">Denah LABKOM &amp; Nomor PC 1–20</div>
     <div class="lab-room-scroll">
         <div class="lab-room-wall">
             <div class="lab-window-strip" title="Jendela"></div>

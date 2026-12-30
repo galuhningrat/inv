@@ -367,6 +367,34 @@
             grid-column: 1 / -1 !important;
         }
     }
+
+    #brwUnifiedApplicantCard .form-control,
+    #brwUnifiedApplicantCard input.form-control,
+    #brwUnifiedApplicantCard select.form-control,
+    #brwUnifiedApplicantCard textarea.form-control,
+    #brwUnifiedApplicantCard .ss-trigger,
+    #brwRoomSection .form-control,
+    #brwRoomSection .ss-trigger {
+        font-size: 0.85rem !important;
+        line-height: 1.4 !important;
+    }
+    #brwUnifiedApplicantCard .form-control::placeholder,
+    #brwUnifiedApplicantCard textarea::placeholder,
+    #brwRoomSection .form-control::placeholder {
+        font-size: 0.82rem !important;
+        opacity: 0.72 !important;
+    }
+    @media screen and (max-width: 600px) {
+        #brwUnifiedApplicantCard {
+            margin-top: 0.95rem !important;
+        }
+        .brw-dp-grid {
+            align-items: end !important;
+        }
+        .brw-dp-grid label {
+            font-size: 0.78rem !important;
+        }
+    }
 </style>
 
 @php
@@ -535,7 +563,7 @@
             $initDisplayBorrowDate = \Carbon\Carbon::parse($initIsoBorrowDate)->format('d/m/Y');
         @endphp
 
-        <div id="brwUnifiedApplicantCard" style="margin-bottom: 1.15rem; padding: 1rem 1.15rem; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--card-background);">
+        <div id="brwUnifiedApplicantCard" style="margin-top: 1.15rem; margin-bottom: 1.15rem; padding: 1rem 1.15rem; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--card-background);">
             <div style="font-size: 0.88rem; font-weight: 800; color: var(--primary-color); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.45rem;">
                 DATA PEMOHON
             </div>

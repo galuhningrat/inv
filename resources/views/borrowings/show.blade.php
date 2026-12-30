@@ -381,11 +381,16 @@
 
     <div class="brw-body">
                 @php
-            $orgPrimary = trim((string) ($borrowing->requester_unit_snapshot ?? $borrowing->organization_name ?? ''));
-            $orgFallback = trim((string) ($borrowing->organization_name ?? ''));
-            $orgDisplay = $orgPrimary !== '' ? $orgPrimary : ($orgFallback !== '' ? $orgFallback : '-');
-            if ($orgPrimary !== '' && $orgFallback !== '' && strcasecmp($orgPrimary, $orgFallback) !== 0 && stripos($orgPrimary, $orgFallback) === false) {
-                $orgDisplay .= ' / ' . $orgFallback;
+            $orgUnit = trim((string) ($borrowing->requester_unit_snapshot ?? ''));
+            $orgForm = trim((string) ($borrowing->organization_name ?? ''));
+            if ($orgForm !== '' && ($orgUnit === '' || stripos($orgForm, $orgUnit) !== false)) {
+                $orgDisplay = $orgForm;
+            } elseif ($orgUnit !== '' && ($orgForm === '' || stripos($orgUnit, $orgForm) !== false)) {
+                $orgDisplay = $orgUnit;
+            } elseif ($orgForm !== '' && $orgUnit !== '') {
+                $orgDisplay = $orgForm . ' (' . $orgUnit . ')';
+            } else {
+                $orgDisplay = '-';
             }
 
             $sameDayPeriod = $borrowing->borrow_date && $borrowing->return_date && $borrowing->borrow_date->equalTo($borrowing->return_date);

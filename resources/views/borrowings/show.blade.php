@@ -809,7 +809,9 @@
         @endcan
 
         {{-- Timeline Histori --}}
-                        <h4 class="brw-section-title">Histori Peminjaman</h4>
+                        @endif
+
+        <h4 class="brw-section-title">Histori Peminjaman</h4>
         <div style="display: flex; flex-direction: column; gap: 0.65rem; position: relative; padding-left: 1.15rem; border-left: 2px solid var(--border-color); margin-left: 0.45rem;">
             @forelse ($borrowing->events as $ev)
                 @php

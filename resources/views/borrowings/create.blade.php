@@ -904,7 +904,16 @@
             </small>
         </div>
 
-                <div id="brwE04OfficialSheet" class="e04-sheet" style="display: none;">
+                        <div id="brwNoRoomSopNotice" style="display: none; margin-top: 1rem; padding: 1.15rem 1.25rem; border-radius: 12px; border: 1.5px dashed var(--border-color); background: var(--light-bg); text-align: center;">
+            <div style="font-weight: 800; font-size: 0.94rem; color: var(--text-primary); margin-bottom: 0.3rem;">
+                SOP &amp; Formulir Peminjaman Ruangan Belum Tersedia
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text-secondary); max-width: 560px; margin: 0 auto; line-height: 1.45;">
+                Saat ini formulir permohonan penggunaan ruangan baru tersedia untuk unit pengampu <strong>Laboratorium Komputer</strong> (<span style="font-family: monospace;">STTI/TI-LAB/E-04</span>). Untuk unit pengampu ruangan ini, SOP dan format formulirnya belum ditetapkan.
+            </div>
+        </div>
+
+        <div id="brwE04OfficialSheet" class="e04-sheet" style="display: none;">
             @php
                 $brwIdLabel = match (strtoupper((string) ($authUser?->level ?? ''))) {
                     'MAHASISWA' => 'NIM',
@@ -1278,9 +1287,76 @@ document.addEventListener('DOMContentLoaded', () => {
 window.isLabKomputerRoomSelected = function () {
     const unitSel = document.getElementById('brwOwnerUnitSelect');
     const roomSel = document.getElementById('brwRoomNameInput');
+    const unitVal = String(unitSel?.value || '').trim();
     const unitText = (unitSel && unitSel.selectedIndex >= 0 ? unitSel.options[unitSel.selectedIndex].textContent : '').toLowerCase();
     const roomText = (roomSel ? roomSel.value : '').toLowerCase();
+    if (!unitVal && !roomText) return false;
     return unitText.includes('komputer') || roomText.includes('komputer');
+};
+
+window.toggleE04OfficialSheet = function (cat) {
+    const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
+    const e04Sheet = document.getElementById('brwE04OfficialSheet');
+    const noSopBox = document.getElementById('brwNoRoomSopNotice');
+    const unitSel = document.getElementById('brwOwnerUnitSelect');
+    const submitBtn = document.querySelector('#borrowingCreateForm button[type="submit"], form button[type="submit"]');
+    if (!unifiedCard || !e04Sheet) return;
+
+    if (cat !== 'ruangan') {
+        unifiedCard.style.display = '';
+        e04Sheet.style.display = 'none';
+        if (noSopBox) noSopBox.style.display = 'none';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+        }
+        return;
+    }
+
+    // Mode Ruangan aktif: sembunyikan kartu standar #brwUnifiedApplicantCard
+    unifiedCard.style.display = 'none';
+    const hasUnitChosen = Boolean(String(unitSel?.value || '').trim());
+    const isKomputer = window.isLabKomputerRoomSelected();
+
+    if (isKomputer) {
+        e04Sheet.style.display = 'block';
+        if (noSopBox) noSopBox.style.display = 'none';
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.cursor = 'pointer';
+        }
+        const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
+        const titleEl = document.getElementById('e04DynamicTitle');
+        if (titleEl) {
+            titleEl.textContent = 'FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase();
+        }
+        if (typeof window.syncE04ToMainForm === 'function') {
+            window.syncE04ToMainForm();
+        }
+        if (typeof initBrwAutoGrow === 'function') {
+            setTimeout(() => initBrwAutoGrow(e04Sheet), 25);
+        }
+    } else if (hasUnitChosen) {
+        // Unit selain Laboratorium Komputer dipilih -> tampilkan pesan SOP belum tersedia
+        e04Sheet.style.display = 'none';
+        if (noSopBox) noSopBox.style.display = 'block';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.55';
+            submitBtn.style.cursor = 'not-allowed';
+        }
+    } else {
+        // Belum memilih unit pengampu -> kosongkan area form di bawahnya
+        e04Sheet.style.display = 'none';
+        if (noSopBox) noSopBox.style.display = 'none';
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.55';
+            submitBtn.style.cursor = 'not-allowed';
+        }
+    }
 };
 
 window.toggleE04OfficialSheet = function (cat) {
@@ -1793,5 +1869,14 @@ document.addEventListener('DOMContentLoaded', function syncInitialBorrowingCateg
         window.switchBorrowingCategory(activeCat);
     }
 });
+
+document.addEventListener('change', (ev) => {
+    if (ev.target && (ev.target.id === 'brwOwnerUnitSelect' || ev.target.id === 'brwRoomNameInput')) {
+        const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+        if (typeof window.toggleE04OfficialSheet === 'function') {
+            window.toggleE04OfficialSheet(activeCat);
+        }
+    }
+}, true);
 </script>
 @endpush

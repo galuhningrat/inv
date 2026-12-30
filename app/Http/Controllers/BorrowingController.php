@@ -135,6 +135,57 @@ class BorrowingController extends Controller
             $isLabOwned = $ownerUnitName && stripos($ownerUnitName, 'Laboratorium') !== false;
             $initialStatus = $isLabOwned ? 'Menunggu Persetujuan Kalab/Aslab' : 'Menunggu Pemeriksaan Sarpras';
 
+        $selectedPcs = [];
+        $rombelCode = null;
+        $sessionGender = null;
+        if ($category === 'ruangan' && (stripos((string) ($data['usage_location'] ?? ''), 'komputer') !== false)) {
+            $detected = $this->detectRombelAndGender($request->input('rombel_code', $request->user()?->rombel), $data['organization_name'] ?? '');
+            $rombelCode = $detected['rombel'];
+            $explicitG = $request->input('session_gender');
+            $sessionGender = in_array($explicitG, ['L', 'P'], true) ? $explicitG : $detected['gender'];
+
+            $rawPcs = $request->input('selected_pcs', []);
+            if (is_string($rawPcs)) {
+                $rawPcs = json_decode($rawPcs, true) ?: array_filter(array_map('intval', explode(',', $rawPcs)));
+            }
+            $selectedPcs = array_values(array_unique(array_filter(array_map('intval', (array) $rawPcs), fn ($n) => $n >= 1 && $n <= 20)));
+            sort($selectedPcs);
+
+            $participantCount = (int) ($data['participant_count'] ?? 1);
+            if (count($selectedPcs) !== $participantCount) {
+                throw ValidationException::withMessages([
+                    'selected_pcs' => "Jumlah kursi PC yang dipilih (" . count($selectedPcs) . " PC) harus sama dengan Jumlah Peserta ({$participantCount} orang).",
+                ]);
+            }
+
+            $eval = $this->evaluateLabKomputerSession(
+                $data['borrow_date'],
+                $data['start_time'] ?? '08:00',
+                $data['end_time'] ?? '12:00',
+                $sessionGender
+            );
+
+            if ($eval['gender_blocked']) {
+                $lockedLabel = $eval['locked_gender'] === 'P' ? 'Perempuan' : 'Laki-laki';
+                throw ValidationException::withMessages([
+                    'selected_pcs' => "Join Session ditolak: Sesi pada rentang jam tersebut sedang terkunci khusus rombel {$lockedLabel}.",
+                ]);
+            }
+
+            foreach ($selectedPcs as $pcNum) {
+                if (isset($eval['occupied_pcs'][$pcNum])) {
+                    throw ValidationException::withMessages([
+                        'selected_pcs' => "PC {$pcNum} sudah dipesan oleh {$eval['occupied_pcs'][$pcNum]} pada jam tersebut. Silakan pilih PC lain.",
+                    ]);
+                }
+                if (in_array($pcNum, $eval['maintenance_pcs'], true)) {
+                    throw ValidationException::withMessages([
+                        'selected_pcs' => "PC {$pcNum} sedang dalam kondisi rusak / maintenance dan tidak dapat dipilih.",
+                    ]);
+                }
+            }
+        }
+
             $borrowing = Borrowing::create([
                 'borrower_name' => $data['borrower_name'], 'borrower_role' => $data['borrower_role'], 'borrower_user_id' => $user->id,
                 'requester_unit_id' => $user->unit_id, 'requester_unit_snapshot' => $user->unit?->name,

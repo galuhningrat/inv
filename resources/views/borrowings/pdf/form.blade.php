@@ -47,16 +47,20 @@ $statusVal = $borrowing->borrower_status_label ?? $borrowing->borrower_role ?? '
 $actVal = $borrowing->activity_type ?? 'Praktikum mandiri';
 $isApproved = in_array($borrowing->status, ['Disetujui', 'Menunggu Serah Terima', 'Dipinjam', 'Aktif', 'Selesai'], true);
 $isRejected = in_array($borrowing->status, ['Ditolak'], true);
-$aslabUser = ($borrowing->owner_unit_id ? \App\Models\User::where('level', 'Aslab')->where('unit_id', $borrowing->owner_unit_id)->first() : null)
-    ?? \App\Models\User::where('username', 'galuh')->first();
-$kalabUser = $borrowing->kalabApprover
-    ?? ($borrowing->owner_unit_id ? \App\Models\User::where('level', 'Kalab')->where('unit_id', $borrowing->owner_unit_id)->first() : null)
-    ?? \App\Models\User::where('username', 'siswo')->first();
-$aslabName = $aslabUser?->name ?? 'Galuh Rokhmannudin';
-$kalabName = $kalabUser?->name ?? 'Siswo Teguh Adinugraha, S.Kom.';
-$reqSigData = $resolveSigBase64($requesterUser);
-$aslabSigData = $isApproved ? $resolveSigBase64($aslabUser) : null;
-$kalabSigData = $isApproved ? $resolveSigBase64($kalabUser) : null;
+    $aslabUser = \App\Models\User::where('username', 'galuh')->first()
+        ?? \App\Models\User::where('level', 'Aslab')->whereNotNull('signature_path')->first()
+        ?? \App\Models\User::where('level', 'Aslab')->first();
+
+    $kalabUser = $borrowing->kalabApprover
+        ?? \App\Models\User::where('username', 'siswo')->first()
+        ?? \App\Models\User::where('level', 'Kalab')->whereNotNull('signature_path')->first()
+        ?? \App\Models\User::where('level', 'Kalab')->first();
+
+    $aslabName = $aslabUser?->name ?: 'Galuh Rokhmannudin';
+    $kalabName = $kalabUser?->name ?: 'Siswo Teguh Adinugraha, S.Kom.';
+    $reqSigData = $resolveSigBase64($requesterUser);
+    $aslabSigData = $resolveSigBase64($aslabUser);
+    $kalabSigData = $resolveSigBase64($kalabUser);
 $yearNow = ($borrowing->borrow_date ?? now('Asia/Jakarta'))->format('Y');
 $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($statusVal, 'Dosen') === 0 ? 'NIP / NIDN' : 'NIM / NIP / NIDN');
 @endphp

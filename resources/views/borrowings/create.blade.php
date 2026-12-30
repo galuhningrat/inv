@@ -308,6 +308,54 @@
         word-break: break-word !important;
         transition: height 0.08s ease;
     }
+
+    .brw-dp-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.85rem 0.9rem;
+        align-items: end;
+    }
+    .brw-dp-grid .form-group {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        margin: 0 !important;
+        min-width: 0;
+    }
+    .brw-dp-grid label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.32rem;
+        line-height: 1.25;
+        display: block;
+    }
+    .brw-dp-grid .form-control,
+    .brw-dp-grid .ss-wrapper,
+    .brw-dp-grid .ss-trigger,
+    #brwUnifiedApplicantCard textarea.wa-autogrow {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+    }
+    .brw-dp-grid input.form-control,
+    .brw-dp-grid select.form-control,
+    .brw-dp-grid .ss-trigger {
+        height: 40px !important;
+        min-height: 40px !important;
+    }
+    @media screen and (max-width: 1024px) {
+        .brw-dp-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+    }
+    @media screen and (max-width: 600px) {
+        .brw-dp-grid {
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+    }
 </style>
 
 @php
@@ -481,7 +529,7 @@
                 DATA PEMOHON
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; align-items: end;">
+            <div class="brw-dp-grid">
                 <div class="form-group" style="margin: 0;">
                     <label>Program Studi atau Unit <span style="color: #dc2626;">*</span></label>
                     <textarea rows="1" class="form-control wa-autogrow" name="organization_name" placeholder="Contoh: Program Studi Teknik Informatika / BEM STTI" required>{{ old('organization_name', $defaultOrgName) }}</textarea>

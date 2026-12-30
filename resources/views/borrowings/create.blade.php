@@ -1772,6 +1772,56 @@
             color: var(--text-secondary) !important;
         }
     }
+
+    /* Warna Kontras Tinggi untuk Setiap Status Kursi PC di Denah LABKOM */
+    html body #labPcSelectorSection .lab-pc-btn {
+        background: #dcfce7 !important;
+        color: #166534 !important;
+        font-weight: 600 !important;
+    }
+    html body #labPcSelectorSection .lab-pc-btn:hover:not(:disabled) {
+        background: #bbf7d0 !important;
+    }
+    html body #labPcSelectorSection .lab-pc-btn.is-selected {
+        background: #2563eb !important;
+        color: #ffffff !important;
+    }
+    html body #labPcSelectorSection .lab-pc-btn.is-occupied {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        opacity: 1 !important;
+    }
+    html body #labPcSelectorSection .lab-pc-btn.is-maintenance {
+        background: #fef3c7 !important;
+        color: #92400e !important;
+        opacity: 1 !important;
+    }
+    html body #labPcSelectorSection .lab-pc-btn.is-blocked {
+        background: #f1f5f9 !important;
+        color: #64748b !important;
+        opacity: 0.72 !important;
+    }
+
+    html.dark-mode body #labPcSelectorSection .lab-pc-btn,
+    body.dark-mode #labPcSelectorSection .lab-pc-btn {
+        background: rgba(16, 185, 129, 0.24) !important;
+        color: #6ee7b7 !important;
+    }
+    html.dark-mode body #labPcSelectorSection .lab-pc-btn.is-selected,
+    body.dark-mode #labPcSelectorSection .lab-pc-btn.is-selected {
+        background: #2563eb !important;
+        color: #ffffff !important;
+    }
+    html.dark-mode body #labPcSelectorSection .lab-pc-btn.is-occupied,
+    body.dark-mode #labPcSelectorSection .lab-pc-btn.is-occupied {
+        background: rgba(239, 68, 68, 0.28) !important;
+        color: #fca5a5 !important;
+    }
+    html.dark-mode body #labPcSelectorSection .lab-pc-btn.is-maintenance,
+    body.dark-mode #labPcSelectorSection .lab-pc-btn.is-maintenance {
+        background: rgba(245, 158, 11, 0.28) !important;
+        color: #fcd34d !important;
+    }
 </style>
             <div id="brwServiceSection" style="display: none; margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-color);">
                 <div class="form-row">

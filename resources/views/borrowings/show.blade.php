@@ -822,14 +822,17 @@
                         $isRejected = in_array($toSt, ['Ditolak', 'Dibatalkan', 'Terlambat'], true);
                         $dotColor = $isRejected ? '#dc2626' : ($isDone ? '#10b981' : '#3b82f6');
 
+                        $actorLvl = (string) ($ev->actor?->level ?? '');
                         if ($fromSt === '') {
                             $titleLabel = 'Pengajuan Peminjaman Dibuat';
-                        } elseif (stripos($noteStr, 'Asisten Laboratorium') !== false || stripos($fromSt, 'Aslab') !== false) {
+                        } elseif ($actorLvl === 'Aslab' || stripos($noteStr, 'Asisten Laboratorium') !== false || $fromSt === 'Disetujui Kalab (Menunggu Aslab)') {
                             $titleLabel = $toSt === 'Disetujui'
                                 ? 'Diverifikasi Aslab & Resmi Disetujui'
                                 : 'Diverifikasi Asisten Laboratorium';
-                        } elseif (stripos($noteStr, 'Kepala Laboratorium') !== false || stripos($toSt, 'Kalab') !== false || ($toSt === 'Disetujui' && $fromSt === 'Menunggu Persetujuan Kalab/Aslab')) {
-                            $titleLabel = 'Disahkan Kepala Laboratorium';
+                        } elseif ($actorLvl === 'Kalab' || stripos($noteStr, 'Kepala Laboratorium') !== false || stripos($toSt, 'Kalab') !== false || $fromSt === 'Diverifikasi Aslab (Menunggu Kalab)') {
+                            $titleLabel = $toSt === 'Disetujui'
+                                ? 'Disahkan Kalab & Resmi Disetujui'
+                                : 'Disahkan Kepala Laboratorium';
                         } elseif ($toSt === 'Ditolak') {
                             $titleLabel = 'Permohonan Ditolak';
                         } elseif ($toSt === 'Dipinjam' || $toSt === 'Aktif') {

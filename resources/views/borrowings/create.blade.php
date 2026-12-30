@@ -2464,6 +2464,7 @@ window.toggleE04OfficialSheet = function (cat) {
 
     if (isKomputer) {
         e04Sheet.style.display = 'block';
+        if (typeof window.refreshLabPcAvailability === 'function') setTimeout(() => window.refreshLabPcAvailability(), 40);
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -2676,7 +2677,16 @@ window.autoSelectLabCluster = function () {
     window.renderLabPcGrid();
 };
 window.refreshLabPcAvailability = async function () {
-    const isoDate = document.getElementById('brw_borrow_date')?.value || '';
+    let isoDate = document.getElementById('brw_borrow_date')?.value || '';
+    const rawDisp = (document.getElementById('e04DateInput')?.value || '').trim();
+    if (/^\d{2}\/\d{2}\/\d{4}$/.test(rawDisp)) {
+        const [dd, mm, yyyy] = rawDisp.split('/');
+        isoDate = `${yyyy}-${mm}-${dd}`;
+        const isoEl = document.getElementById('brw_borrow_date');
+        const retEl = document.getElementById('brw_return_date');
+        if (isoEl) isoEl.value = isoDate;
+        if (retEl) retEl.value = isoDate;
+    }
     const startTime = document.getElementById('e04StartTimeInput')?.value || '08:00';
     const endTime = document.getElementById('e04EndTimeInput')?.value || '12:00';
     const rombel = document.getElementById('brwRombelCodeInput')?.value || '';
@@ -3241,5 +3251,27 @@ document.addEventListener('change', (ev) => {
         }
     }
 }, true);
+
+document.addEventListener('DOMContentLoaded', () => {
+    const bindLiveE04Inputs = () => {
+        ['e04DateInput', 'e04StartTimeInput', 'e04EndTimeInput'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el._boundLiveLab) {
+                el._boundLiveLab = true;
+                el.addEventListener('input', () => window.refreshLabPcAvailability());
+                el.addEventListener('change', () => window.refreshLabPcAvailability());
+            }
+        });
+        const partEl = document.getElementById('e04ParticipantInput');
+        if (partEl && !partEl._boundLivePart) {
+            partEl._boundLivePart = true;
+            partEl.addEventListener('input', () => window.updateLabPcCounters());
+            partEl.addEventListener('change', () => window.updateLabPcCounters());
+        }
+        window.refreshLabPcAvailability();
+        window.updateLabPcCounters();
+    };
+    setTimeout(bindLiveE04Inputs, 120);
+});
 </script>
 @endpush

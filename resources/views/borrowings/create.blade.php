@@ -387,6 +387,11 @@
     @media screen and (max-width: 600px) {
         #brwUnifiedApplicantCard {
             margin-top: 0.95rem !important;
+            padding: 0.95rem 0 0 !important;
+            border: none !important;
+            border-top: 1px solid var(--border-color) !important;
+            border-radius: 0 !important;
+            background: transparent !important;
         }
         .brw-dp-grid {
             align-items: end !important;
@@ -563,7 +568,7 @@
             $initDisplayBorrowDate = \Carbon\Carbon::parse($initIsoBorrowDate)->format('d/m/Y');
         @endphp
 
-        <div id="brwUnifiedApplicantCard" style="margin-top: 1.15rem; margin-bottom: 1.15rem; padding: 1rem 1.15rem; border-radius: 12px; border: 1.5px solid var(--border-color); background: var(--card-background);">
+        <div id="brwUnifiedApplicantCard" style="margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid var(--border-color);">
             <div style="font-size: 0.88rem; font-weight: 800; color: var(--primary-color); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border-color); padding-bottom: 0.45rem;">
                 DATA PEMOHON
             </div>

@@ -750,15 +750,6 @@
         border-color: #60a5fa;
         background-color: rgba(15, 23, 42, 0.94);
     }
-    .lab-window-strip {
-        position: absolute;
-        left: -12px;
-        top: 28%;
-        width: 8px;
-        height: 44%;
-        border: 1.5px solid #2b4c7e;
-        background: #dbeafe;
-    }
     .lab-whiteboard-bar {
         width: 46%;
         margin: -2px auto 0;
@@ -1968,7 +1959,6 @@
     <div class="lab-blueprint-title">Denah LABKOM &amp; Nomor PC 1–20</div>
     <div class="lab-room-scroll">
         <div class="lab-room-wall">
-            <div class="lab-window-strip" title="Jendela"></div>
             <div class="lab-room-interior">
                 <div class="lab-whiteboard-bar">Whiteboard</div>
                 <div class="lab-front-area">

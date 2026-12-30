@@ -38,7 +38,7 @@ $resolveSigBase64 = static function ($user) {
     $ext = strtolower(pathinfo($fullPath, PATHINFO_EXTENSION)) ?: 'png';
     return 'data:image/' . ($ext === 'jpg' ? 'jpeg' : $ext) . ';base64,' . base64_encode(file_get_contents($fullPath));
 };
-$logoFullPath = public_path('assets/logo-stti.png');
+$logoFullPath = public_path('assets/logo-stti-tight.png');
 $logoBase64 = is_file($logoFullPath)
     ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoFullPath))
     : null;
@@ -65,7 +65,7 @@ $idRowLabel = strcasecmp($statusVal, 'Mahasiswa') === 0 ? 'NIM' : (strcasecmp($s
     <tr>
         <td style="width: 22%;">
             @if ($logoBase64)
-                <img src="{{ $logoBase64 }}" style="max-height: 76px; width: auto;" alt="Logo STTI">
+                <img src="{{ $logoBase64 }}" style="height: 62px; width: auto;" alt="Logo STTI">
             @endif
         </td>
         <td colspan="4" class="kop-title">

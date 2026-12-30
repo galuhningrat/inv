@@ -734,7 +734,7 @@
                     <div class="form-group">
                         <label>Unit Pengampu Ruangan <span style="color: #dc2626;">*</span></label>
                         <select name="owner_unit_id" id="brwOwnerUnitSelect" class="form-control">
-                            <option value="">Pilih Unit Pengampu (misal: Lab Komputer / Elektro)</option>
+                            <option value="" {{ old('owner_unit_id') ? '' : 'selected' }}>Pilih Unit Pengampu (misal: Lab Komputer / Elektro)</option>
                             @foreach ($units as $u)
                                 <option value="{{ $u->id }}">{{ $u->name }}</option>
                             @endforeach
@@ -956,7 +956,7 @@
                         <table class="e04-kop-table">
                 <tr>
                     <td class="e04-kop-logo" style="width: 22%; overflow: hidden; padding: 0.25rem;">
-                        <img src="{{ asset('assets/logo-stti.png') }}" alt="Logo STTI" style="width: 74px; height: 74px; max-width: 100%; object-fit: contain; display: block; margin: 0 auto;">
+                        <img src="{{ asset('assets/logo-stti-tight.png') }}" alt="Logo STTI" style="height: 66px; width: auto; max-width: 100%; display: block; margin: 0 auto;">
                     </td>
                     <td colspan="4" class="e04-kop-title">
                         DOKUMEN OPERASIONAL HARIAN<br>
@@ -1470,23 +1470,7 @@ window.switchBorrowingCategory = function (cat) {
     if (itemsCard) {
         itemsCard.style.display = cat === 'ruangan' ? 'none' : '';
     }
-    const unifiedCard = document.getElementById('brwUnifiedApplicantCard');
-    const e04Sheet = document.getElementById('brwE04OfficialSheet');
-    if (unifiedCard && e04Sheet) {
-        unifiedCard.style.display = cat === 'ruangan' ? 'none' : '';
-        e04Sheet.style.display = cat === 'ruangan' ? 'block' : 'none';
-        if (cat === 'ruangan') {
-            const roomNameVal = document.getElementById('brwRoomNameInput')?.value || 'LABORATORIUM KOMPUTER';
-            const titleEl = document.getElementById('e04DynamicTitle');
-            if (titleEl) {
-                titleEl.textContent = roomNameVal ? ('FORM PERMOHONAN PENGGUNAAN ' + roomNameVal.toUpperCase()) : 'FORM PERMOHONAN PENGGUNAAN LAB';
-            }
-            window.syncE04ToMainForm();
-            if (typeof initBrwAutoGrow === 'function') {
-                setTimeout(() => initBrwAutoGrow(e04Sheet), 25);
-            }
-        }
-    }
+    if (typeof window.toggleE04OfficialSheet === 'function') window.toggleE04OfficialSheet(cat);
     const returnGroup = document.getElementById('brwReturnDateGroup');
     const returnInput = document.getElementById('brw_return_date');
     const borrowIsoInput = document.getElementById('brw_borrow_date');

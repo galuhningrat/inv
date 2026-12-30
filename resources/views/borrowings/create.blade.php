@@ -1491,6 +1491,35 @@
             white-space: nowrap !important;
         }
     }
+    @media screen and (max-width: 680px) {
+        #brwRoomSection .form-row {
+            align-items: end !important;
+        }
+        #brwRoomSection .ss-wrapper,
+        #brwRoomSection .ss-trigger {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 0.5rem !important;
+            overflow: hidden !important;
+        }
+        #brwRoomSection .ss-trigger span,
+        #brwRoomSection .ss-value,
+        #brwRoomSection .ss-label {
+            display: block !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+            max-width: calc(100% - 16px) !important;
+            font-size: 0.76rem !important;
+        }
+    }
 </style>
 
 @php

@@ -517,22 +517,51 @@
         padding: 0.05rem 0.25rem;
     }
     .e04-strike-opt {
+        position: relative;
+        display: inline-block;
         cursor: pointer;
-        padding: 0.05rem 0.15rem;
-        border-radius: 0;
-        font-weight: 700;
+        padding: 0.05rem 0.18rem;
+        border-radius: 3px;
+        font-weight: 500;
         color: var(--text-primary);
         background: transparent !important;
         border: none !important;
         user-select: none;
+        transition: color 0.22s ease, opacity 0.22s ease, background-color 0.18s ease;
+    }
+    .e04-strike-opt::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 52%;
+        width: 0%;
+        height: 1.8px;
+        background-color: currentColor;
+        transform: translateY(-50%);
+        transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+    }
+    .e04-strike-opt:hover {
+        background-color: rgba(148, 163, 184, 0.14) !important;
     }
     .e04-strike-opt.is-struck {
-        text-decoration: line-through;
-        text-decoration-thickness: 1.5px;
+        color: var(--text-secondary);
+        opacity: 0.72;
+    }
+    .e04-strike-opt.is-struck::after {
+        width: 100%;
+    }
+    .e04-strike-opt.is-final-choice {
+        font-weight: 700;
         color: var(--text-primary);
-        background: transparent !important;
-        font-weight: 400;
-        opacity: 0.78;
+        opacity: 1;
+    }
+    .e04-strike-hint {
+        display: inline-block;
+        margin-left: 0.5rem;
+        font-size: 0.74rem;
+        font-style: italic;
+        color: var(--text-secondary);
     }
     .e04-strike-opt:hover {
         opacity: 1;

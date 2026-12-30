@@ -1408,9 +1408,9 @@
                 <div class="lab-whiteboard-bar">Whiteboard</div>
                 <div class="lab-front-area">
                     <div class="lab-lecturer-unit">
-                        <div class="lab-lecturer-desk">Meja Dosen</div>
-                        <div class="lab-chair-glyph"></div>
-                    </div>
+    <div class="lab-chair-glyph" style="margin-top: 0; margin-bottom: 6px; transform: rotate(180deg);"></div>
+    <div class="lab-lecturer-desk">Meja Dosen</div>
+</div>
                     <div class="lab-door-wrap">
                         <div class="lab-door-label">Pintu<br>Masuk</div>
                         <div class="lab-door-swing"></div>

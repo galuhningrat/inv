@@ -998,14 +998,16 @@
                     <td class="e04-lbl">Status</td>
                     <td class="e04-sep">:</td>
                     <td class="e04-val">
-                        <div class="e04-strike-group" id="e04StatusStrikeGroup" role="radiogroup" aria-label="Status Pemohon">
+                        <div class="e04-strike-group" id="e04StatusStrikeGroup" role="group" aria-label="Status Pemohon">
                             @foreach (['Mahasiswa', 'Dosen', 'Peneliti', 'Lainnya'] as $idx => $stOpt)
-                                @if ($idx > 0)<span style="color:var(--text-secondary);">/</span>@endif
-                                <span class="e04-strike-opt {{ strcasecmp($defStatus, $stOpt) === 0 ? '' : 'is-struck' }}"
+                                @if ($idx > 0)<span>/</span>@endif
+                                <span class="e04-strike-opt"
                                       data-value="{{ $stOpt }}"
-                                      onclick="selectE04StrikeOption('status', '{{ $stOpt }}')">{{ $stOpt }}</span>
+                                      title="Klik untuk mencoret atau membatalkan coretan"
+                                      onclick="toggleE04StrikeItem('status', this)">{{ $stOpt }}</span>
                             @endforeach
-                            <span style="color:var(--text-secondary);font-weight:700;">*</span>
+                            <span>*</span>
+                            <span class="e04-strike-hint">(klik opsi yang tidak perlu untuk mencoret)</span>
                         </div>
                     </td>
                 </tr>
@@ -1034,14 +1036,16 @@
                     <td class="e04-lbl">Tujuan / Kegiatan</td>
                     <td class="e04-sep">:</td>
                     <td class="e04-val">
-                        <div class="e04-strike-group" id="e04ActivityStrikeGroup" role="radiogroup" aria-label="Tujuan atau Kegiatan">
+                        <div class="e04-strike-group" id="e04ActivityStrikeGroup" role="group" aria-label="Tujuan atau Kegiatan">
                             @foreach (['Praktikum mandiri', 'Penelitian', 'Lainnya'] as $idx => $actOpt)
-                                @if ($idx > 0)<span style="color:var(--text-secondary);">/</span>@endif
-                                <span class="e04-strike-opt {{ strcasecmp($defActivity, $actOpt) === 0 ? '' : 'is-struck' }}"
+                                @if ($idx > 0)<span>/</span>@endif
+                                <span class="e04-strike-opt"
                                       data-value="{{ $actOpt }}"
-                                      onclick="selectE04StrikeOption('activity', '{{ $actOpt }}')">{{ $actOpt }}</span>
+                                      title="Klik untuk mencoret atau membatalkan coretan"
+                                      onclick="toggleE04StrikeItem('activity', this)">{{ $actOpt }}</span>
                             @endforeach
-                            <span style="color:var(--text-secondary);font-weight:700;">*</span>
+                            <span>*</span>
+                            <span class="e04-strike-hint">(klik opsi yang tidak perlu untuk mencoret)</span>
                         </div>
                     </td>
                 </tr>
@@ -1385,6 +1389,45 @@ window.toggleE04OfficialSheet = function (cat) {
             submitBtn.style.opacity = '0.55';
             submitBtn.style.cursor = 'not-allowed';
         }
+    }
+};
+
+window.toggleE04StrikeItem = function (groupType, clickedEl) {
+    const groupId = groupType === 'status' ? 'e04StatusStrikeGroup' : 'e04ActivityStrikeGroup';
+    const groupEl = document.getElementById(groupId);
+    if (!groupEl || !clickedEl) return;
+
+    const allOpts = Array.from(groupEl.querySelectorAll('.e04-strike-opt'));
+    const willStrike = !clickedEl.classList.contains('is-struck');
+    const currentlyStruckCount = allOpts.filter(o => o.classList.contains('is-struck')).length;
+
+    if (willStrike && currentlyStruckCount >= allOpts.length - 1) {
+        return;
+    }
+
+    clickedEl.classList.toggle('is-struck', willStrike);
+
+    const remainingOpts = allOpts.filter(o => !o.classList.contains('is-struck'));
+    allOpts.forEach(o => o.classList.remove('is-final-choice'));
+    if (remainingOpts.length === 1) {
+        remainingOpts[0].classList.add('is-final-choice');
+    }
+
+    const chosenVal = remainingOpts.length === 1 ? remainingOpts[0].dataset.value : '';
+    if (groupType === 'status' && chosenVal) {
+        const statusSel = document.getElementById('brwStatusLabelInput');
+        const roleSel = document.getElementById('brwBorrowerRoleSelect');
+        const idLbl = document.getElementById('e04IdLabelText');
+        if (statusSel) statusSel.value = chosenVal;
+        if (roleSel && ['Mahasiswa', 'Dosen', 'Karyawan'].includes(chosenVal)) {
+            roleSel.value = chosenVal;
+        }
+        if (idLbl) {
+            idLbl.textContent = chosenVal === 'Mahasiswa' ? 'NIM' : (chosenVal === 'Dosen' ? 'NIP / NIDN' : 'NIM / NIP / NIDN');
+        }
+    } else if (groupType === 'activity' && chosenVal) {
+        const actSel = document.getElementById('brwActivityTypeInput');
+        if (actSel) actSel.value = chosenVal;
     }
 };
 

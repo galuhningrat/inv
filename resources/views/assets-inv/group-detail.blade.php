@@ -90,7 +90,7 @@
         <div class="gd-actions">
             {{-- Tombol Cetak via Browser --}}
             @can('manage-qr-codes')
-                <x-back-button :href="route('qrcodes.print-batch', ['batch_id' => $batch->id]) }}" target="_blank" class="btn btn-success">
+                <a href="{{ route('qrcodes.print-batch', ['batch_id' => $batch->id]) }}" target="_blank" class="btn btn-success">
                     🖨️ Cetak Semua QR
                 </a>
                 <a href="{{ route('qrcodes.pdf-batch', ['batch_id' => $batch->id]) }}" class="btn btn-danger">
@@ -101,7 +101,7 @@
             @can('manage-asset-batches')
             <a href="{{ route('assets-inv.edit-batch', $batch->id) }}" class="btn btn-primary">✏️ Edit Info Batch</a>
             @endcan
-            <a href="{{ route('assets-inv.index')" title="Kembali" />
+            <x-back-button :href="route('assets-inv.index')" title="Kembali" />
         </div>
     </div>
 

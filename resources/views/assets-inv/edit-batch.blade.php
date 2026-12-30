@@ -7,7 +7,8 @@
     <div class="data-table-container" style="margin-top: 2rem;">
         <div class="table-header">
             <h3 class="table-title">Formulir Edit Informasi Induk (Batch)</h3>
-            <x-back-button :href="route('assets-inv.group-detail', ['batch_id' => $batch->id])" title="Kembali" />
+            <a href="{{ route('assets-inv.group-detail', ['batch_id' => $batch->id]) }}" class="btn btn-secondary">←
+                Kembali</a>
         </div>
 
         <div style="padding: 2rem;">

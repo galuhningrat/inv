@@ -15,7 +15,7 @@
         </div>
 
         <div class="asset-type-cards">
-            <x-back-button :href="route('assets-inv.create') }}"
+            <a href="{{ route('assets-inv.create') }}"
                 class="asset-type-card {{ request()->routeIs('assets-inv.create') ? 'active' : '' }}">
                 <div class="asset-type-card__icon" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
@@ -54,7 +54,7 @@
 <div class="data-table-container af-form-card" style="margin-top: 1rem;">
     <div class="table-header">
         <h3 class="table-title">Formulir Aset Fisik</h3>
-        <a href="{{ route('assets-inv.index')" title="Kembali ke Daftar" />
+        <x-back-button :href="route('assets-inv.index')" title="Kembali ke Daftar" />
     </div>
 
     <div class="af-form-body">

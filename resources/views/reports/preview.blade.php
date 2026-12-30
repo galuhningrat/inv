@@ -24,13 +24,13 @@
         <div class="btn-group report-actions" style="margin:0">
             <button onclick="printReport()" class="btn btn-primary">Cetak</button>
             @if ($type === 'assets')
-                <x-back-button :href="route('reports.export.pdf', $summaryPdfFilters) }}" class="btn btn-danger">PDF Ringkasan</a>
+                <a href="{{ route('reports.export.pdf', $summaryPdfFilters) }}" class="btn btn-danger">PDF Ringkasan</a>
                 <a href="{{ route('reports.export.pdf', $detailPdfFilters) }}" class="btn btn-danger">PDF Rincian</a>
             @else
                 <a href="{{ route('reports.export.pdf', $exportFilters) }}" class="btn btn-danger">Export PDF</a>
             @endif
             <a href="{{ route('reports.export.excel', $exportFilters) }}" class="btn btn-success">Export Excel</a>
-            <a href="{{ route('reports.index')" title="Kembali" />
+            <x-back-button :href="route('reports.index')" title="Kembali" />
         </div>
     </div>
 

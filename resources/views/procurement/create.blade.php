@@ -106,7 +106,7 @@
                 Lengkapi rincian harga penawaran dari supplier untuk {{ $assetRequest->request_id }}
             </p>
         </div>
-        <a href="{{ route('procurement.index', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali</a>
+        <x-back-button :href="route('procurement.index', $assetRequest)" title="Kembali" />
     </div>
 
     <div class="proc-form-body">

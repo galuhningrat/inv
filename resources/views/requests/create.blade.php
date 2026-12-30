@@ -222,7 +222,7 @@
 <div class="data-table-container">
     <div class="table-header">
         <h3 class="table-title">Ajukan Aset Baru</h3>
-        <a href="{{ route('requests.index') }}" class="btn btn-secondary">← Kembali</a>
+        <x-back-button :href="route('requests.index')" title="Kembali" />
     </div>
 
     {{-- Notifikasi Rollover (jika ada) --}}

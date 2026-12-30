@@ -611,7 +611,7 @@
             <span class="desk-pill dp-no">&#10007; Ditolak: {{ $rejectedCount }}</span>
             <span class="desk-pill dp-hold">&#9208; Ditangguhkan: {{ $deferredCount }}</span>
         </div>
-        <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Detail</a>
+        <x-back-button :href="route('requests.show', $assetRequest)" title="Kembali ke Detail" />
     </div>
 
     <div class="official-letter-sheet">
@@ -862,7 +862,7 @@
         @endif
 
         <div class="letter-bottom-grid">
-            <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Detail Pengajuan</a>
+            <x-back-button :href="route('requests.show', $assetRequest)" title="Kembali ke Detail Pengajuan" />
             <div class="letter-totals-box">
                 <div>
                     <div style="font-size: 0.74rem; text-transform: uppercase; color: #64748b; font-weight: 700;">Total Estimasi Ajuan</div>

@@ -396,7 +396,7 @@
 <div class="ad-shell">
     <div class="ad-topbar">
         <h3 class="ad-topbar-title">Detail Informasi Aset</h3>
-        <a href="{{ $backUrl }}" class="btn btn-secondary ad-back-btn">&larr; Kembali ke Grup</a>
+        <x-back-button :href="$backUrl" title="Kembali ke Grup" />
     </div>
 
     <div class="ad-grid">

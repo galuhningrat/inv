@@ -69,7 +69,7 @@
     <div class="data-table-container" style="max-width: 900px; margin: 0 auto;">
         <div class="table-header">
             <h3 class="table-title">Panduan Pengisian Formulir Aset Non-Fisik</h3>
-            <a href="{{ route('intangible-assets.index') }}" class="btn btn-secondary">← Kembali</a>
+            <x-back-button :href="route('intangible-assets.index')" title="Kembali" />
         </div>
 
         <div style="padding: 2rem;">

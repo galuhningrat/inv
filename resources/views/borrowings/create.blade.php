@@ -327,7 +327,7 @@
 <div class="data-table-container brw-form-card">
     <div class="table-header brw-form-header">
         <h3 style="margin: 0;">Data Pemohon &amp; Kegiatan</h3>
-        <a class="btn btn-secondary" href="{{ route('borrowings.index') }}">&larr; Kembali</a>
+        <x-back-button :href="route('borrowings.index')" title="Kembali" />
     </div>
 
     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.9rem; margin-bottom: 1rem; background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; font-size: 0.8rem;">

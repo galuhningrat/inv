@@ -136,7 +136,7 @@
 <div class="data-table-container" style="min-height: 0 !important; height: auto !important; flex: 0 0 auto !important; padding-bottom: 0 !important;">
     <div class="table-header">
         <h3 class="table-title">Detail QR Code: {{ $qrCode->qr_code_id }}</h3>
-        <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">← Kembali</a>
+        <x-back-button :href="route('qrcodes.index')" title="Kembali" />
     </div>
     <div class="qr-show-body">
         <div class="qr-show-grid">
@@ -238,7 +238,7 @@
 
         <!-- Action Buttons -->
         <div class="qr-show-actions">
-            <a href="{{ route('qrcodes.index') }}" class="btn btn-secondary">← Kembali ke Daftar</a>
+            <x-back-button :href="route('qrcodes.index')" title="Kembali ke Daftar" />
 
             <form action="{{ route('qrcodes.toggle-status', $qrCode) }}" method="POST" style="display: inline;">
                 @csrf

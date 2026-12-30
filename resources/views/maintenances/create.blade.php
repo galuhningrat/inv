@@ -223,7 +223,7 @@
 <div class="data-table-container">
     <div class="table-header mnt-create-header">
         <h3 class="table-title">Catat Pemeliharaan</h3>
-        <a href="{{ route('maintenances.index') }}" class="btn btn-secondary">&larr; Kembali</a>
+        <x-back-button :href="route('maintenances.index')" title="Kembali" />
     </div>
     <div class="mnt-form-body">
 

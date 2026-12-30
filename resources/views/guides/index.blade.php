@@ -263,7 +263,7 @@
             </p>
         </div>
         <div class="ag-hero-actions">
-            <a href="{{ route('assets-inv.index') }}" class="btn btn-secondary" style="background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);">&larr; Kembali ke Manajemen Aset</a>
+            <x-back-button :href="route('assets-inv.index')" title="Kembali ke Manajemen Aset" />
             <a id="agFlowchartLink" href="{{ route('guides.flowchart', ['tab' => request('tab') === 'non-fisik' ? 'intangible' : 'lifecycle']) }}" class="btn btn-primary" style="background: #ffffff; color: #1e3a8a; font-weight: 700;">
                 {{ request('tab') === 'non-fisik' ? 'Lihat Flowchart Aset Non-Fisik' : 'Lihat Flowchart Aset & QR' }} &rarr;
             </a>

@@ -373,7 +373,7 @@
             <h3 class="table-title" style="margin: 0;">{{ $borrowing->borrowing_id }}</h3>
             <span class="status-badge {{ $statusBadgeClass }}">{{ $displayStatus }}</span>
         </div>
-        <a href="{{ route('borrowings.index') }}" class="btn btn-secondary">← Kembali</a>
+        <x-back-button :href="route('borrowings.index')" title="Kembali" />
     </div>
 
     <div class="brw-body">

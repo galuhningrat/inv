@@ -303,7 +303,7 @@
     @endphp
     <div class="view-toggle-wrapper">
         <div class="view-toggle" role="tablist" aria-label="Pilih Kategori Inventaris Aset">
-            <a href="{{ route('assets-inv.index', $unitQuery) }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
+            <x-back-button :href="route('assets-inv.index', $unitQuery) }}" class="view-toggle-btn {{ $view === 'semua' ? 'active' : '' }}" data-view="semua" role="tab" aria-selected="{{ $view === 'semua' ? 'true' : 'false' }}">
                 <span class="view-toggle-label">Semua Aset</span>
             </a>
             <a href="{{ route('assets-inv.index', array_merge(['view' => 'fisik'], $unitQuery)) }}" class="view-toggle-btn {{ $view === 'fisik' ? 'active' : '' }}" data-view="fisik" role="tab" aria-selected="{{ $view === 'fisik' ? 'true' : 'false' }}">
@@ -321,9 +321,7 @@
                 <span style="font-size: 0.78rem; font-weight: 700; color: #b45309; background: #fef3c7; padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid #fcd34d;">
                     Mode Lihat Unit Lain (Baca Saja)
                 </span>
-                <a href="{{ route('assets-inv.index', array_filter(['view' => $view !== 'semua' ? $view : null])) }}" class="btn btn-primary" style="min-height: 34px; padding: 0.3rem 0.75rem; font-size: 0.78rem;">
-                    &larr; Kembali ke Unit Saya
-                </a>
+                <a href="{{ route('assets-inv.index', array_filter(['view' => $view !== 'semua' ? $view : null]))" title="Kembali ke Unit Saya" />
             @else
                 <span class="view-toggle-hint">Pilih tampilan daftar aset yang ingin dikelola</span>
             @endif

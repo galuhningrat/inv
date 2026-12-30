@@ -96,7 +96,7 @@
                 <span class="service-badge">Jasa</span>
                 <h3 class="table-title" style="margin: 0;">{{ $categoryLabel }}</h3>
             </div>
-            <a href="{{ route('requests.index') }}" class="btn btn-secondary">← Kembali</a>
+            <x-back-button :href="route('requests.index')" title="Kembali" />
         </div>
 
         <div class="service-period-banner">

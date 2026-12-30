@@ -970,7 +970,7 @@
 @endphp
 
 <div class="req-toolbar-top no-print">
-    <a href="{{ route('requests.index') }}" class="btn btn-secondary">← Kembali ke Daftar Pengajuan</a>
+    <x-back-button :href="route('requests.index')" title="Kembali ke Daftar Pengajuan" />
     <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Cetak Form Pengajuan</button>
 </div>
 

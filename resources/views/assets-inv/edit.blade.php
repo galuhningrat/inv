@@ -223,7 +223,7 @@
 <div class="ae-shell">
     <div class="ae-topbar">
         <h3 class="ae-topbar-title">Formulir Edit Unit Aset</h3>
-        <a href="{{ $backUrl }}" class="btn btn-secondary ae-back-btn">&larr; Kembali</a>
+        <x-back-button :href="$backUrl" title="Kembali" />
     </div>
 
     @if ($errors->any())

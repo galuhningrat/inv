@@ -23,7 +23,7 @@ $hideVendor = $schema['hide_vendor'] ?? false;
     {{-- HEADER --}}
     <div style="margin-bottom: 2rem;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-            <a href="{{ route('intangible-assets.index') }}" style="color: #64748b; text-decoration: none; font-size: 0.9rem;">← Kembali</a>
+            <x-back-button :href="route('intangible-assets.index')" title="Kembali" />
             <div style="display: flex; gap: 0.5rem;">
                 @can('update', $intangibleAsset)
                 <a href="{{ route('intangible-assets.edit', $intangibleAsset) }}" style="color: #2563eb; text-decoration: none; font-size: 0.9rem;">✏️ Edit</a>

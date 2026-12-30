@@ -9,9 +9,7 @@
       <h3 class="table-title">
         ✅ Penyelesaian Jasa: {{ $assetRequest->request_id }}
       </h3>
-      <a href="{{ route("requests.index") }}" class="btn btn-secondary">
-        ← Kembali
-      </a>
+      <x-back-button :href="route("requests.index")" title="Kembali" />
     </div>
 
     <div style="padding: 2rem">

@@ -244,11 +244,11 @@
         <div class="proc-header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             @if(!$offers->contains('is_selected', true))
                 @can('create', [App\Models\ProcurementOffer::class, $assetRequest])
-                <a href="{{ route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran</a>
+                <x-back-button :href="route('procurement.create', $assetRequest) }}" class="btn btn-primary">+ Tambah Penawaran</a>
                 @endcan
             @endif
             @can('view', $assetRequest)
-            <a href="{{ route('requests.show', $assetRequest) }}" class="btn btn-secondary">&larr; Kembali ke Pengajuan</a>
+            <a href="{{ route('requests.show', $assetRequest)" title="Kembali ke Pengajuan" />
             @endcan
         </div>
     </div>

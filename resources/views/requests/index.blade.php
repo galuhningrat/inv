@@ -318,7 +318,7 @@
         </div>
 
                 <div id="catalogStage2" class="catalog-stage" style="display: none;">
-            <button type="button" class="catalog-back" onclick="showTypeStage()">&larr; Kembali ke pilihan kategori</button>
+            <button type="button" class="sinadas-circle-back" onclick="showTypeStage()" title="Kembali ke pilihan kategori" aria-label="Kembali ke pilihan kategori"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
             <div class="catalog-grid catalog-grid-sm">
                 <a href="{{ route('requests.create-service', ['category' => 'pemeliharaan']) }}" class="catalog-card catalog-card-sm">
                     <div class="catalog-card-text">

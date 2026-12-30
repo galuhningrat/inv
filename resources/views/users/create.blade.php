@@ -7,7 +7,7 @@
     <div class="data-table-container">
         <div class="table-header">
             <h3 class="table-title">Tambah Pengguna</h3>
-            <a href="{{ route('users.index') }}" class="btn btn-secondary">← Kembali</a>
+            <x-back-button :href="route('users.index')" title="Kembali" />
         </div>
         <div style="padding: 2rem;">
             <form action="{{ route('users.store') }}" method="POST" enctype="multipart/form-data">

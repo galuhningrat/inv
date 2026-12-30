@@ -133,7 +133,8 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['level:borrowing'])->group(function () {
         Route::get('/borrowings/documents/{borrowingDocument}/download', [BorrowingController::class, 'downloadDocument'])->name('borrowings.document.download');
         Route::get('/borrowings/{borrowing}/documents/{type}', [BorrowingController::class, 'document'])->where('type', 'form|handover|return')->name('borrowings.document');
-        Route::resource('borrowings', BorrowingController::class)->except(['edit', 'update']);
+        Route::get('/borrowings/lab-availability', [BorrowingController::class, 'labAvailability'])->name('borrowings.lab-availability');
+    Route::resource('borrowings', BorrowingController::class)->except(['edit', 'update']);
         Route::post('/borrowings/{borrowing}/cancel', [BorrowingController::class, 'cancel'])->name('borrowings.cancel');
         Route::put('/borrowings/{borrowing}/request', [BorrowingController::class, 'updateRequest'])->name('borrowings.update-request');
         Route::post('/borrowings/{borrowing}/review', [BorrowingController::class, 'review'])->name('borrowings.review');

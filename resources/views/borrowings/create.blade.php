@@ -1605,9 +1605,9 @@
     html body #labPcSelectorSection .lab-map-legend {
         display: flex !important;
         flex-wrap: wrap !important;
-        justify-content: space-between !important;
+        justify-content: flex-start !important;
         align-items: center !important;
-        gap: 0.5rem 1rem !important;
+        gap: 0.45rem 1.1rem !important;
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
@@ -1637,7 +1637,7 @@
         flex-shrink: 0 !important;
     }
     html body #labPcSelectorSection .lab-room-interior {
-        padding-top: 0.85rem !important;
+        padding-top: 0.5rem !important;
     }
     @media screen and (max-width: 680px) {
         html body #labPcSelectorSection .lab-map-legend {
@@ -2239,6 +2239,15 @@
         <div class="lab-room-wall">
             <div class="lab-window-strip" title="Jendela"></div>
             <div class="lab-room-interior">
+                <div class="lab-front-area">
+                    <div class="lab-lecturer-unit">
+                        <div class="lab-lecturer-desk" style="min-height: 22px;"></div>
+                        <div class="lab-chair-glyph"></div>
+                    </div>
+                    <div class="lab-door-wrap">
+                        <div class="lab-door-swing"></div>
+                    </div>
+                </div>
                 @php
                     $denahRows = [
                         ['left' => [4, 3], 'right' => [2, 1]],

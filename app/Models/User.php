@@ -113,4 +113,43 @@ class User extends Authenticatable
 
         return (string) ($this->level ?? '-');
     }
+
+    public function isSarprasProcurement(): bool
+    {
+        if ($this->level !== 'Sarpras') {
+            return false;
+        }
+        $unit = $this->unit;
+        if (! $unit) {
+            return true;
+        }
+        $haystack = strtolower(($unit->name ?? '') . ' ' . ($unit->asset_id_code ?? ''));
+        return str_contains($haystack, 'pengadaan') || str_contains($haystack, 'perencanaan') || str_contains($haystack, 'procurement') || str_contains($haystack, 'prg');
+    }
+
+    public function isSarprasInventory(): bool
+    {
+        if ($this->level !== 'Sarpras') {
+            return false;
+        }
+        $unit = $this->unit;
+        if (! $unit) {
+            return true;
+        }
+        $haystack = strtolower(($unit->name ?? '') . ' ' . ($unit->asset_id_code ?? ''));
+        return str_contains($haystack, 'inventarisasi') || str_contains($haystack, 'pergudangan') || str_contains($haystack, 'aset') || str_contains($haystack, 'inv');
+    }
+
+    public function isSarprasMaintenance(): bool
+    {
+        if ($this->level !== 'Sarpras') {
+            return false;
+        }
+        $unit = $this->unit;
+        if (! $unit) {
+            return true;
+        }
+        $haystack = strtolower(($unit->name ?? '') . ' ' . ($unit->asset_id_code ?? ''));
+        return str_contains($haystack, 'pemeliharaan') || str_contains($haystack, 'perbaikan') || str_contains($haystack, 'maintenance') || str_contains($haystack, 'mnt');
+    }
 }

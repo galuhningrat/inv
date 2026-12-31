@@ -53,7 +53,7 @@ class MaintenancePolicy
             return false;
         }
         if (in_array($user->level, config('permissions.abilities.maintenances.verifyAll', []), true)) {
-            return true;
+            return $user->level !== 'Sarpras' || $user->isSarprasMaintenance();
         }
 
         return $this->ownsUnit($user, $maintenance)
@@ -86,6 +86,9 @@ class MaintenancePolicy
 
     public function activateEmergency(User $user, Maintenance $maintenance): bool
     {
+        if ($user->level === 'Sarpras' && ! $user->isSarprasMaintenance()) {
+            return false;
+        }
         return $maintenance->type === 'Emergensi'
             && $maintenance->status === 'Terkonfirmasi'
             && in_array($user->level, config('permissions.abilities.maintenances.confirmEmergencyAll', []), true);
@@ -93,6 +96,9 @@ class MaintenancePolicy
 
     public function manageEmergency(User $user, Maintenance $maintenance): bool
     {
+        if ($user->level === 'Sarpras' && ! $user->isSarprasMaintenance()) {
+            return false;
+        }
         return $maintenance->type === 'Emergensi'
             && in_array($maintenance->status, ['Respons Diaktifkan', 'Dalam Penanganan', 'Menunggu Komponen'], true)
             && in_array($user->level, config('permissions.abilities.maintenances.manageEmergency', []), true);
@@ -114,7 +120,7 @@ class MaintenancePolicy
             return false;
         }
         if (in_array($user->level, config('permissions.abilities.maintenances.manageAll', []), true)) {
-            return true;
+            return $user->level !== 'Sarpras' || $user->isSarprasMaintenance();
         }
 
         return $this->ownsUnit($user, $maintenance)
@@ -142,7 +148,7 @@ class MaintenancePolicy
     public function attach(User $user, Maintenance $maintenance): bool
     {
         return $maintenance->recorded_by === $user->id
-            || in_array($user->level, config('permissions.abilities.maintenances.manageAll', []), true)
+            || (in_array($user->level, config('permissions.abilities.maintenances.manageAll', []), true) && ($user->level !== 'Sarpras' || $user->isSarprasMaintenance()))
             || ($user->unit_id !== null && $maintenance->asset?->unit_id === $user->unit_id
                 && in_array($user->level, config('permissions.abilities.maintenances.manageUnit', []), true));
     }

@@ -27,6 +27,9 @@ class AssetRequestPolicy
 
     public function create(User $user): bool
     {
+        if ($user->level === 'Sarpras' && ! $user->isSarprasProcurement()) {
+            return false;
+        }
         return in_array($user->level, config('permissions.abilities.assetRequests.create', []), true);
     }
 
@@ -50,6 +53,9 @@ class AssetRequestPolicy
 
     public function verify(User $user, AssetRequest $assetRequest): bool
     {
+        if ($user->level === 'Sarpras' && ! $user->isSarprasProcurement()) {
+            return false;
+        }
         return in_array($user->level, config('permissions.abilities.assetRequests.verify', []), true)
             && $assetRequest->status === 'Pending';
     }
@@ -88,6 +94,9 @@ class AssetRequestPolicy
 
     public function confirmPhysical(User $user, AssetRequest $assetRequest): bool
     {
+        if ($user->level === 'Sarpras' && ! $user->isSarprasProcurement()) {
+            return false;
+        }
         return in_array($user->level, config('permissions.abilities.assetRequests.confirmPhysical', []), true)
             && $assetRequest->status === 'Dana Cair';
     }
@@ -109,6 +118,9 @@ class AssetRequestPolicy
 
     public function completeService(User $user, AssetRequest $assetRequest): bool
     {
+        if ($user->level === 'Sarpras' && ! $user->isSarprasProcurement()) {
+            return false;
+        }
         return in_array($user->level, config('permissions.abilities.assetRequests.completeService', []), true)
             && $assetRequest->isServiceRequest()
             && $assetRequest->status === 'Dana Cair'

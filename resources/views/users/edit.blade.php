@@ -271,18 +271,18 @@
 
         // Pemetaan ID unit persis sesuai struktur organisasi STTI Cirebon
         const ROLE_UNIT_IDS = {
-            Mahasiswa:,
-            Kaprodi:,
-            Dosen:,
-            Kalab:,
-            Aslab:,
-            Rektor:,
-            Keuangan:,
-            Administrasi:,
-            Sarpras:,
-            'PJ Pengadaan':,
-            'Tim Pemeliharaan':,
-            Karyawan:,
+            Mahasiswa: [3,1,11,2,10],
+            Kaprodi: [3,1,11,2,10],
+            Dosen: [3,1,11,2,10,16],
+            Kalab: [3,9,2,10,1,11],
+            Aslab: [3,9,2,10,1,11],
+            Rektor: [4,12],
+            Keuangan: [8,13],
+            Administrasi: [8,13],
+            Sarpras: [6,19],
+            'PJ Pengadaan': [6,19],
+            'Tim Pemeliharaan': [6,19],
+            Karyawan: [8,13],
         };
 
         let filteredUnits = unitSel._allUnitOptions;

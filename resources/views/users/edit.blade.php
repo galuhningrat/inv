@@ -101,11 +101,13 @@
                     <div class="form-group">
                         <label for="status">Status Akun <span style="color: #dc2626;">*</span></label>
                         <select id="status" name="status" class="form-control @error('status') error @enderror" required>
-                            <option value="Aktif" {{ old('status', $user->status) === 'Aktif' ? 'selected' : '' }}>Aktif</option>
-                            <option value="Nonaktif" {{ old('status', $user->status) === 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                            <option value="Aktif" {{ old('status', $user->status) == 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                            <option value="Nonaktif" {{ old('status', $user->status) == 'Nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                         </select>
                         @error('status')
                             <div class="error-message" style="display: block;">{{ $message }}</div>
+                        @enderror
+                    </div>
 
                     <div class="form-group">
                         <label for="phone">No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
@@ -115,17 +117,18 @@
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                         @enderror
                     </div>
-                        @enderror
-                    </div>
-<div class="form-group">
+                </div>
+
+                <div class="form-row usr-row-2">
+                    <div class="form-group">
                         <label for="password">Password Baru (opsional)</label>
-                        <input type="password" id="password" name="password"
-                            class="form-control @error('password') error @enderror">
+                        <input type="password" id="password" name="password" class="form-control @error('password') error @enderror">
                         @error('password')
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                         @enderror
                     </div>
-<div class="form-group">
+
+                    <div class="form-group">
                         <label for="password_confirmation">Konfirmasi Password Baru</label>
                         <input type="password" id="password_confirmation" name="password_confirmation" class="form-control">
                     </div>

@@ -75,10 +75,10 @@
                         @enderror
                     </div>
 
-                    
-                        NIP / NIDN <span style="color: #dc2626;">*</span></label>
-                        
-                        Otomatis terisi pada formulir peminjaman.</small>
+                    <div class="form-group" id="identityFieldGroup" style="display: none;">
+                        <label for="identity_number" id="identityFieldLabel">NIP / NIDN <span style="color: #dc2626;">*</span></label>
+                        <input type="text" id="identity_number" name="identity_number" class="form-control @error('identity_number') error @enderror" value="{{ old('identity_number') }}" placeholder="Contoh: 0415088901 / 198908152019031002">
+                        <small class="form-text" id="identityFieldHint">Otomatis terisi pada formulir peminjaman.</small>
                         @error('identity_number')
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                         @enderror
@@ -139,10 +139,11 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.85rem;
-        align-items: end;
-        margin-bottom: 0.8rem;
+        align-items: start;
+        margin-bottom: 0.85rem;
     }
-    .usr-form-body .form-row.usr-row-2 {
+    .usr-form-body .form-row.usr-row-2,
+    .usr-form-body .form-row.usr-row-mhs-2x2 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .usr-form-body .form-group {
@@ -265,12 +266,12 @@
         if (identityGroup) identityGroup.style.display = showIdentityField ? '' : 'none';
         if (identityLabel && identityInput && identityHint) {
             if (isMahasiswa) {
-                identityLabel.innerHTML = 'NIM <span style="color: #dc2626;">*</span>';
+                identityLabel.innerHTML = 'NIM ' + '<span style="color: #dc2626;">*</span>';
                 identityInput.placeholder = 'Contoh: 230101001';
                 identityInput.setAttribute('required', 'required');
                 identityHint.textContent = 'Nomor Induk Mahasiswa (otomatis terisi pada formulir peminjaman).';
             } else if (role === 'Karyawan') {
-                identityLabel.innerHTML = 'NIP / NIDN / NISN / NIK <span style="color: #dc2626;">*</span>';
+                identityLabel.innerHTML = 'NIP / NIDN / NISN / NIK ' + '<span style="color: #dc2626;">*</span>';
                 identityInput.placeholder = 'Contoh: NIP / NIDN / NISN / 16 digit NIK KTP';
                 identityInput.setAttribute('required', 'required');
                 identityHint.textContent = 'Diisi NIP/NIDN/NISN, atau NIK jika belum memiliki nomor induk kepegawaian. Data NIK dijaga kerahasiaannya (tidak disalahgunakan) dan wajib diisi sebagai identitas hukum yang sah untuk pertanggungjawaban serah terima serta penggunaan aset kampus.';
@@ -280,7 +281,7 @@
                 identityInput.removeAttribute('required');
                 identityHint.textContent = 'Opsional untuk Asisten Laboratorium (boleh diisi NIM mahasiswa asisten atau NIP/NIDN).';
             } else {
-                identityLabel.innerHTML = 'NIP / NIDN <span style="color: #dc2626;">*</span>';
+                identityLabel.innerHTML = 'NIP / NIDN ' + '<span style="color: #dc2626;">*</span>';
                 identityInput.placeholder = 'Contoh: 0415088901 / 198908152019031002';
                 identityInput.setAttribute('required', 'required');
                 identityHint.textContent = 'Nomor Induk Pegawai / NIDN (otomatis terisi pada formulir peminjaman).';
@@ -288,7 +289,11 @@
         }
 
         // Atur kolom Rombel khusus Mahasiswa
-        if (rombelGroup) rombelGroup.style.display = isMahasiswa ? '' : 'none';
+        if (rombelGroup) {
+            rombelGroup.style.display = isMahasiswa ? '' : 'none';
+            const parentRow = rombelGroup.closest('.form-row');
+            if (parentRow) parentRow.classList.toggle('usr-row-mhs-2x2', isMahasiswa);
+        }
         if (rombelInput) {
             if (isMahasiswa) rombelInput.setAttribute('required', 'required');
             else rombelInput.removeAttribute('required');

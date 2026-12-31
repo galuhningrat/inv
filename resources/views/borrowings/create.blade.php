@@ -1674,6 +1674,82 @@
             gap: 0.3rem !important;
         }
     }
+
+    /* Padatkan section Terkait Jasa (#brwServiceSection) & kartu Barang/Alat (.brw-item-card) */
+    #brwServiceSection {
+        margin-top: 0.55rem !important;
+        padding-top: 0.55rem !important;
+    }
+    #brwServiceSection .form-row {
+        gap: 0.55rem !important;
+        margin-bottom: 0.35rem !important;
+    }
+    #brwServiceSection .form-group {
+        margin-bottom: 0 !important;
+    }
+    .brw-item-card {
+        padding: 0.65rem 0.75rem !important;
+        margin: 0.45rem 0 !important;
+        border-radius: 8px !important;
+    }
+    .brw-item-card .brw-item-top {
+        margin-bottom: 0.4rem !important;
+    }
+    .brw-item-card .form-row {
+        gap: 0.45rem !important;
+        margin-bottom: 0 !important;
+    }
+    .brw-item-card .form-group {
+        margin-bottom: 0 !important;
+    }
+    .brw-item-card .form-group label {
+        font-size: 0.78rem !important;
+        margin-bottom: 0.2rem !important;
+        line-height: 1.25 !important;
+    }
+    @media screen and (max-width: 768px) {
+        #brwServiceSection {
+            margin-top: 0.45rem !important;
+            padding-top: 0.45rem !important;
+        }
+        #brwServiceSection .form-row {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.45rem !important;
+            margin-bottom: 0.25rem !important;
+        }
+        #brwServiceSection .form-group label {
+            font-size: 0.78rem !important;
+            margin-bottom: 0.2rem !important;
+        }
+        #brwServiceSection .form-control {
+            min-height: 36px !important;
+            padding: 0.38rem 0.6rem !important;
+            font-size: 0.84rem !important;
+        }
+        .brw-item-card {
+            padding: 0.55rem 0.65rem !important;
+            margin: 0.4rem 0 !important;
+        }
+        .brw-item-card .brw-item-top {
+            margin-bottom: 0.3rem !important;
+        }
+        .brw-item-card .form-row {
+            display: grid !important;
+            grid-template-columns: 92px minmax(0, 1fr) !important;
+            gap: 0.4rem 0.5rem !important;
+            align-items: start !important;
+        }
+        .brw-item-card .form-row > .form-group:first-child {
+            grid-column: 1 / -1 !important;
+        }
+        .brw-item-card .brw-picker-trigger,
+        .brw-item-card .form-control {
+            min-height: 36px !important;
+            padding: 0.38rem 0.55rem !important;
+            font-size: 0.84rem !important;
+        }
+    }
 </style>
 
 @php

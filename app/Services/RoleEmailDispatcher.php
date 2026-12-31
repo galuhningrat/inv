@@ -88,7 +88,7 @@ class RoleEmailDispatcher
             if ($borrowing->status === 'Menunggu Persetujuan Kalab/Aslab') {
                 $this->dispatchToBorrowingKalabs($borrowing, $event, $title, $summary);
             } else {
-                $this->dispatchToBorrowingRoles($borrowing, $event, ['Rektor'], $title, $summary);
+                $this->dispatchToBorrowingRoles($borrowing, $event, ['Sarpras'], $title, $summary);
             }
 
             return;
@@ -100,7 +100,7 @@ class RoleEmailDispatcher
         }
 
         if ($event->event === 'KALAB_CLEARED') {
-            $this->dispatchToBorrowingRoles($borrowing, $event, ['Rektor'], $title, $summary);
+            $this->dispatchToBorrowingRoles($borrowing, $event, ['Sarpras'], $title, $summary);
             return;
         }
 
@@ -330,9 +330,9 @@ class RoleEmailDispatcher
             'RETURNED_FOR_REVISION' => ['Pengajuan peminjaman perlu diperbaiki', 'Pengajuan peminjaman dikembalikan untuk diperbaiki.'],
             'SARPRAS_FORWARDED' => $borrowing->status === 'Menunggu Persetujuan Kalab/Aslab'
                 ? ['Peminjaman menunggu clearance unit', 'Pengajuan lintas-unit menunggu pemeriksaan Kalab pemilik aset.']
-                : ['Peminjaman menunggu keputusan Rektor', 'Pengajuan peminjaman telah diperiksa dan menunggu keputusan Rektor.'],
+                : ['Peminjaman disetujui', 'Pengajuan peminjaman telah diperiksa dan disetujui; Sarpras akan menyiapkan serah terima.'],
             'RESUBMITTED' => ['Perbaikan pengajuan peminjaman', 'Pemohon telah mengirim kembali perbaikan pengajuan untuk diperiksa.'],
-            'KALAB_CLEARED' => ['Peminjaman menunggu keputusan Rektor', 'Clearance unit selesai; pengajuan menunggu keputusan Rektor.'],
+            'KALAB_CLEARED' => ['Clearance unit selesai', 'Clearance unit selesai; pengajuan peminjaman dilanjutkan ke tahap persetujuan akhir.'],
             'KALAB_REJECTED' => ['Pengajuan peminjaman ditolak', 'Kalab menolak pengajuan peminjaman lintas-unit.'],
             'REKTOR_APPROVED' => ['Pengajuan peminjaman disetujui', 'Rektor menyetujui pengajuan; Sarpras akan menyiapkan serah terima.'],
             'REKTOR_REJECTED' => ['Pengajuan peminjaman ditolak', 'Rektor telah menolak pengajuan peminjaman.'],

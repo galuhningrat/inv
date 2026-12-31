@@ -55,7 +55,7 @@ class BorrowingPolicy
 
     public function approve(User $user, Borrowing $borrowing): bool
     {
-        return $this->has($user, 'approve') && $borrowing->status === 'Menunggu Persetujuan Rektor';
+        return $this->has($user, 'approve') && in_array($borrowing->status, ['Menunggu Persetujuan Rektor', 'Menunggu Pemeriksaan Sarpras'], true);
     }
 
     public function approveCrossUnit(User $user, Borrowing $borrowing): bool

@@ -23,7 +23,7 @@ class BorrowingController extends Controller
     {
         $user = $request->user();
         $query = Borrowing::with(['items.asset.batch.assetType', 'requesterUnit']);
-        if (in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true)) {
+        if (in_array($user->level, ['Admin', 'Sarpras'], true)) {
             // institution wide operational/reviewer scope
         } elseif (in_array($user->level, ['Kalab', 'Aslab'], true)) {
             $unitIds = \App\Models\Unit::relatedUnitIds($user->unit_id);
@@ -293,7 +293,7 @@ class BorrowingController extends Controller
             } else {
                 // Null requester unit is treated as cross-unit and requires owner-unit clearance.
                 $cross = $b->borrowing_category === 'ruangan' || $b->requester_unit_id === null || ($b->owner_unit_id && $b->owner_unit_id !== $b->requester_unit_id) || $b->items()->where(fn ($q) => $q->whereNull('owner_unit_id')->orWhere('owner_unit_id', '<>', $b->requester_unit_id))->exists();
-                $to = $cross ? 'Menunggu Persetujuan Kalab/Aslab' : 'Menunggu Persetujuan Rektor';
+                $to = $cross ? 'Menunggu Persetujuan Kalab/Aslab' : 'Disetujui';
                 $b->status = $to;
                 $b->sarpras_notes = $data['notes'] ?? null;
                 $event = 'SARPRAS_FORWARDED';
@@ -367,7 +367,7 @@ class BorrowingController extends Controller
                 $b->aslab_approved_at = now();
                 $bothApproved = (bool) $b->kalab_approved_at;
                 $b->status = $bothApproved
-                    ? ($isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor')
+                    ? 'Disetujui'
                     : 'Diverifikasi Aslab (Menunggu Kalab)';
                 $b->save();
 
@@ -383,7 +383,7 @@ class BorrowingController extends Controller
             $b->kalab_approved_at = now();
             $bothApproved = (bool) $b->aslab_approved_at;
             $b->status = $bothApproved
-                ? ($isLabOwned ? 'Disetujui' : 'Menunggu Persetujuan Rektor')
+                ? 'Disetujui'
                 : 'Disetujui Kalab (Menunggu Aslab)';
 
             $b->save();
@@ -410,7 +410,7 @@ class BorrowingController extends Controller
 
         return back()->with('success', $event->to_status === 'Disetujui'
             ? 'Peminjaman resmi disetujui oleh Aslab dan Kepala Laboratorium.'
-            : 'Persetujuan Kalab / Aslab tersimpan; pengajuan diteruskan kepada Rektor.');
+            : 'Persetujuan Kalab / Aslab tersimpan.');
     }
 
     public function rejectCrossUnit(Request $request, Borrowing $borrowing)

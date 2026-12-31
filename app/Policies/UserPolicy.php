@@ -40,7 +40,7 @@ class UserPolicy
 
         return in_array($user->level, config('permissions.abilities.users.manageOperational', []), true)
             && $target->id !== $user->id
-            && $target->level !== 'Admin';
+            && in_array($target->level, array_merge(config('permissions.abilities.users.assignableOperational', []), ['Aslab']), true);
     }
 
     public function delete(User $user, User $target): bool
@@ -51,7 +51,7 @@ class UserPolicy
 
         return $this->isAdmin($user)
             || (in_array($user->level, config('permissions.abilities.users.manageOperational', []), true)
-                && $target->level !== 'Admin');
+                && in_array($target->level, array_merge(config('permissions.abilities.users.assignableOperational', []), ['Aslab']), true));
     }
 
     public function assignRole(User $user, string $level): bool

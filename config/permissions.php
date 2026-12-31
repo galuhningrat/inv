@@ -47,9 +47,9 @@ return [
             'viewAny' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab', 'Keuangan', 'Karyawan', 'Mahasiswa', 'Rektor', 'Administrasi', 'Dosen'],
             'scanAll' => ['Admin', 'Sarpras', 'Rektor', 'Keuangan'],
             'scanUnit' => ['Kalab', 'Kaprodi', 'Aslab', 'Dosen', 'Karyawan', 'Mahasiswa'],
-            'create' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab'],
+            'create' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi'],
             'manageAll' => ['Admin', 'Sarpras'],
-            'manageUnit' => ['Kalab', 'Kaprodi', 'Aslab'],
+            'manageUnit' => ['Kalab', 'Kaprodi'],
         ],
         'intangibleAssets' => [
             'manageAll' => ['Admin', 'Sarpras'],

@@ -82,7 +82,17 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('guides.flowchart', $request->query());
     })->name('guides.index');
 
-    Route::get('/flowchart', function () {
+    Route::get('/flowchart', function (\Illuminate\Http\Request $request) {
+        $u = $request->user();
+        $allowedModules = ['borrowing', 'maintenance', 'requests', 'assets-inv'];
+        $hasAny = false;
+        foreach ($allowedModules as $m) {
+            if (\Illuminate\Support\Facades\Gate::forUser($u)->allows('access-module', $m)) {
+                $hasAny = true;
+                break;
+            }
+        }
+        abort_unless($hasAny, 403, 'Anda tidak memiliki akses ke halaman panduan alur sistem.');
         return view('guides.flowchart');
     })->name('guides.flowchart');
 

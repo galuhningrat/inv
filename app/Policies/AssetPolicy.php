@@ -15,10 +15,19 @@ class AssetPolicy
         return in_array($user->level, config('permissions.abilities.assets.viewAny', []), true);
     }
 
-    // SEMUA user boleh melihat detail aset SIAPA PUN (read-only lintas unit)
+    // Detail aset: role lintas unit (Admin, Sarpras, Rektor, Keuangan) atau pengguna di unit pemilik aset / terkait transaksi
     public function view(User $user, Asset $asset): bool
     {
-        return true; // Semua yang bisa login boleh lihat detail aset
+        if (in_array($user->level, ['Admin', 'Sarpras', 'Rektor', 'Keuangan'], true)) {
+            return true;
+        }
+
+        if ($user->unit_id !== null && $asset->unit_id !== null && (int) $user->unit_id === (int) $asset->unit_id) {
+            return true;
+        }
+
+        return $asset->borrowings()->where('user_id', $user->id)->exists()
+            || $asset->maintenances()->where('recorded_by', $user->id)->exists();
     }
 
     public function viewSensitive(User $user, Asset $asset): bool
@@ -78,6 +87,9 @@ class AssetPolicy
     // DELETE: hanya Sarpras/Admin
     public function delete(User $user, Asset $asset): bool
     {
+        if ($user->level === 'Sarpras' && method_exists($user, 'isSarprasInventory') && ! $user->isSarprasInventory()) {
+            return false;
+        }
         return in_array($user->level, config('permissions.abilities.assets.manageAll', []), true);
     }
 }

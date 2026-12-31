@@ -268,22 +268,50 @@
 
 @section('content')
 <div class="fc-page">
-    <div class="fc-header">
+    @php
+    $fcUser = auth()->user();
+    $allowedFlowchartTabs = [];
+    if (\Illuminate\Support\Facades\Gate::forUser($fcUser)->allows('access-module', 'borrowing')) {
+        $allowedFlowchartTabs[] = 'borrowing';
+    }
+    if (\Illuminate\Support\Facades\Gate::forUser($fcUser)->allows('access-module', 'maintenance')) {
+        $allowedFlowchartTabs[] = 'maintenance';
+    }
+    if (\Illuminate\Support\Facades\Gate::forUser($fcUser)->allows('access-module', 'requests')) {
+        $allowedFlowchartTabs[] = 'requests';
+    }
+    if (\Illuminate\Support\Facades\Gate::forUser($fcUser)->allows('access-module', 'assets-inv')) {
+        $allowedFlowchartTabs[] = 'lifecycle';
+    }
+    if (\Illuminate\Support\Facades\Gate::forUser($fcUser)->allows('viewAny', \App\Models\IntangibleAsset::class)) {
+        $allowedFlowchartTabs[] = 'intangible';
+    }
+@endphp
+<div class="fc-header">
         <div>
             <h2>Diagram Flowchart &amp; Standar Operasional SINADAS</h2>
             <p>Peta alur menyeluruh meliputi Peminjaman, Pemeliharaan/Emergensi, Pengajuan Pengadaan, Aset Fisik &amp; QR, serta Aset Non-Fisik &amp; Lisensi.</p>
         </div>
         <div class="fc-role-badge">
-            Role Aktif: {{ auth()->user()->level }}
+            Role Aktif: {{ auth()->user()->roleDisplayLabel() }}
         </div>
     </div>
 
-    <div class="fc-tabs" role="tablist">
-        <button type="button" class="fc-tab is-active" data-fc-tab="borrowing">1. Peminjaman</button>
-        <button type="button" class="fc-tab" data-fc-tab="maintenance">2. Pemeliharaan</button>
-        <button type="button" class="fc-tab" data-fc-tab="requests">3. Pengajuan Baru</button>
-        <button type="button" class="fc-tab" data-fc-tab="lifecycle">4. Aset Fisik &amp; QR</button>
-        <button type="button" class="fc-tab" data-fc-tab="intangible">5. Aset Non-Fisik</button>
+    @php
+        $tabLabels = [
+            'borrowing' => '1. Peminjaman',
+            'maintenance' => '2. Pemeliharaan',
+            'requests' => '3. Pengajuan Baru',
+            'lifecycle' => '4. Aset Fisik & QR',
+            'intangible' => '5. Aset Non-Fisik',
+        ];
+    @endphp
+    <div class="fc-tabs" role="tablist" style="grid-template-columns: repeat({{ max(1, count($allowedFlowchartTabs)) }}, minmax(0, 1fr));">
+        @foreach ($allowedFlowchartTabs as $idx => $tabKey)
+            <button type="button" class="fc-tab {{ $idx === 0 ? 'is-active' : '' }}" data-fc-tab="{{ $tabKey }}">
+                {{ $tabLabels[$tabKey] ?? ucfirst($tabKey) }}
+            </button>
+        @endforeach
     </div>
 
     @php
@@ -526,7 +554,7 @@ async function renderTabDiagram(key, force = false) {
     mermaid.initialize({
         startOnLoad: false,
         theme: getMermaidTheme(),
-        securityLevel: 'loose',
+        securityLevel: 'strict',
         suppressErrorRendering: true,
         flowchart: {
             useMaxWidth: false,
@@ -581,8 +609,10 @@ document.querySelectorAll('[data-fc-tab]').forEach(btn => {
 
 document.addEventListener('DOMContentLoaded', () => {
     const requestedTab = new URLSearchParams(window.location.search).get('tab');
-    const initialTab = (requestedTab && FLOWCHART_DEFS[requestedTab]) ? requestedTab : 'borrowing';
-    if (initialTab !== 'borrowing') {
+    const allowedTabKeys = @json($allowedFlowchartTabs);
+    const fallbackTab = allowedTabKeys[0] || 'borrowing';
+    const initialTab = (requestedTab && allowedTabKeys.includes(requestedTab) && FLOWCHART_DEFS[requestedTab]) ? requestedTab : fallbackTab;
+    if (initialTab !== fallbackTab) {
         activeTabKey = initialTab;
         document.querySelectorAll('[data-fc-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.fcTab === initialTab));
         document.querySelectorAll('[data-fc-panel]').forEach(panel => {

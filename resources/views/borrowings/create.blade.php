@@ -1601,6 +1601,56 @@
             gap: 0.2rem !important;
         }
     }
+
+    html body #labPcSelectorSection .lab-map-legend {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.35rem 0.65rem !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        margin: 0.55rem 0 0.45rem !important;
+        padding: 0.5rem 0.65rem !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 8px !important;
+        background: var(--card-background) !important;
+    }
+    html body #labPcSelectorSection .lab-map-legend span {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.35rem !important;
+        font-size: 0.76rem !important;
+        font-weight: 400 !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+        color: var(--text-secondary) !important;
+        line-height: 1.3 !important;
+        min-width: 0 !important;
+    }
+    html body #labPcSelectorSection .lab-map-legend .lab-dot {
+        flex-shrink: 0 !important;
+    }
+    html body #labPcSelectorSection .lab-blueprint-title {
+        font-size: 0.8rem !important;
+        font-weight: 500 !important;
+        text-transform: none !important;
+        letter-spacing: normal !important;
+        color: var(--text-secondary) !important;
+        margin: 0.45rem 0 0.4rem !important;
+        text-align: center !important;
+    }
+    @media screen and (max-width: 480px) {
+        html body #labPcSelectorSection .lab-map-legend {
+            padding: 0.42rem 0.5rem !important;
+            gap: 0.3rem 0.45rem !important;
+        }
+        html body #labPcSelectorSection .lab-map-legend span {
+            font-size: 0.7rem !important;
+        }
+        html body #labPcSelectorSection .lab-blueprint-title {
+            font-size: 0.75rem !important;
+        }
+    }
 </style>
 
 @php
@@ -2179,10 +2229,10 @@
     <div class="lab-map-legend">
         <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
         <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
-        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Rombel Lain</span>
-        <span><i class="lab-dot" style="background:#f59e0b;"></i> Rusak / Maintenance</span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai kelas lain</span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i> Dalam perbaikan</span>
     </div>
-    <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
+    <div class="lab-blueprint-title">Denah tata letak meja dan nomor PC (1–20)</div>
     <div class="lab-room-scroll">
         <div class="lab-room-wall">
             <div class="lab-window-strip" title="Jendela"></div>

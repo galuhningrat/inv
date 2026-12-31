@@ -1782,7 +1782,10 @@
     html body #labPcSelectorSection .lab-pc-btn:hover:not(:disabled) {
         background: #bbf7d0 !important;
     }
-    html body #labPcSelectorSection .lab-pc-btn.is-selected {
+    html body #labPcSelectorSection .lab-pc-btn.is-selected,
+    html body #labPcSelectorSection .lab-pc-btn.is-selected:hover,
+    html body #labPcSelectorSection .lab-pc-btn.is-selected:focus,
+    html body #labPcSelectorSection .lab-pc-btn.is-selected:active {
         background: #2563eb !important;
         color: #ffffff !important;
     }

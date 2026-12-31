@@ -35,16 +35,16 @@ return [
         'Kalab' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'reports', 'requests'],
         'Keuangan' => ['dashboard', 'requests', 'reports'],
         'Aslab' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'],
-        'Dosen' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'],
-        'Karyawan' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'],
-        'Mahasiswa' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance'],
+        'Dosen' => ['dashboard', 'borrowing', 'maintenance'],
+        'Karyawan' => ['dashboard', 'borrowing', 'maintenance'],
+        'Mahasiswa' => ['dashboard', 'borrowing', 'maintenance'],
         'Administrasi' => ['dashboard'],
     ],
 
     // Role grants for model actions that are shared by Policies.
     'abilities' => [
         'assets' => [
-            'viewAny' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi', 'Aslab', 'Keuangan', 'Karyawan', 'Mahasiswa', 'Rektor', 'Administrasi', 'Dosen'],
+            'viewAny' => ['Admin', 'Sarpras', 'Rektor', 'Kaprodi', 'Kalab', 'Aslab'],
             'scanAll' => ['Admin', 'Sarpras', 'Rektor', 'Keuangan'],
             'scanUnit' => ['Kalab', 'Kaprodi', 'Aslab', 'Dosen', 'Karyawan', 'Mahasiswa'],
             'create' => ['Admin', 'Sarpras', 'Kalab', 'Kaprodi'],

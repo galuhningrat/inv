@@ -1654,6 +1654,26 @@
             padding-top: 0.55rem !important;
         }
     }
+
+    html body #labPcSelectorSection .lab-leg-txt {
+        font-style: normal !important;
+        font-weight: 400 !important;
+        white-space: nowrap !important;
+        display: inline !important;
+    }
+    @media screen and (max-width: 680px) {
+        html body #labPcSelectorSection .lab-map-legend {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            padding: 0.42rem 0.5rem !important;
+            gap: 0.35rem 0.4rem !important;
+        }
+        html body #labPcSelectorSection .lab-map-legend > span {
+            font-size: 0.68rem !important;
+            white-space: nowrap !important;
+            gap: 0.3rem !important;
+        }
+    }
 </style>
 
 @php
@@ -2230,10 +2250,10 @@
         </div>
     </div>
     <div class="lab-map-legend">
-        <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
-        <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
-        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai kelas lain</span>
-        <span><i class="lab-dot" style="background:#f59e0b;"></i> Dalam perbaikan</span>
+        <span><i class="lab-dot" style="background:#10b981;"></i><em class="lab-leg-txt">Tersedia</em></span>
+        <span><i class="lab-dot" style="background:#2563eb;"></i><em class="lab-leg-txt">Dipilih (<b id="labSelectedCounter" style="font-weight:500;">0</b>/<b id="labTargetCounter" style="font-weight:500;">1</b> PC)</em></span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i><em class="lab-leg-txt">Dipakai kelas lain</em></span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i><em class="lab-leg-txt">Dalam perbaikan</em></span>
     </div>
     <div class="lab-room-scroll">
         <div class="lab-room-wall">

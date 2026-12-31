@@ -14,7 +14,7 @@ Sebanyak **11 peran kanonik** ditetapkan di `config/permissions.php`. Peran lama
 |---|---|---|---|---|
 | **1** | `Admin` | Global (tanpa unit) | `NIP / NIDN` (Wajib) | Akses penuh seluruh modul, konfigurasi, dan manajemen semua pengguna. |
 | **2** | `Sarpras` | 3 Unit Spesialisasi Sarpras | `NIP / NIDN` (Wajib) | Akses modul operasional dengan pemisahan kewenangan ketat per unit spesialisasi (lihat Bagian 2). |
-| **3** | `Rektor` | `Rektorat` | `NIP / NIDN` (Wajib) | Pengesahan pengadaan, persetujuan peminjaman lintas unit/institusi, review laporan emergensi, & laporan eksekutif. |
+| **3** | `Rektor` | `Rektorat` | `NIP / NIDN` (Wajib) | Pengesahan pengadaan, review laporan emergensi, & laporan eksekutif. |
 | **4** | `Kaprodi` | 3 Program Studi (`TM`, `TE`, `TI`) | `NIP / NIDN` (Wajib) | Pengelolaan aset Prodi, usulan pengadaan Prodi, verifikasi pemeliharaan Prodi, & sanksi akademik peminjam. |
 | **5** | `Kalab` | 3 Laboratorium (`LABKOM`, `LABEL`, `LABMS`) | `NIP / NIDN` (Wajib) | Pengelolaan aset & lisensi Lab, persetujuan peminjaman Lab (bersama Aslab), & verifikasi pemeliharaan Lab. |
 | **6** | `Aslab` | 3 Laboratorium (`LABKOM`, `LABEL`, `LABMS`) | `NIM / NIP / NIDN` (Opsional) | Verifikasi peminjaman Lab (bersama Kalab), serah terima/pengembalian Lab, & pemantauan aset Lab (*read-only*). |
@@ -53,7 +53,7 @@ Setiap pengguna dengan `level = 'Sarpras'` wajib terikat ke salah satu dari **3 
 | **Aset Non-Fisik & Lisensi** | CRUD | CRUD | Tidak | Tidak | Lihat *(Unit)* | Lihat *(Unit)* | Tidak | Tidak | Tidak | Tidak | Tidak |
 | **QR Code Management** | CRUD | CRUD | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak |
 | **Scan QR Fisik (`/scan/{token}`)** | Semua | Semua | Semua | Unit | Unit | Unit | Semua | Unit | Unit | Unit | Tidak |
-| **Peminjaman Aset & Lab** | Semua | Review / Semua | Approve Lintas Unit | Sanksi Akademik | Approve & Operasi Lab | Verifikasi & Operasi Lab | Tidak | Ajukan & Lihat Sendiri | Ajukan & Lihat Sendiri | Ajukan & Lihat Sendiri | Tidak |
+| **Peminjaman Aset & Lab** | Semua | Review & Approve Aset Umum | - | Sanksi Akademik | Approve & Operasi Lab | Verifikasi & Operasi Lab | Tidak | Ajukan & Lihat Sendiri | Ajukan & Lihat Sendiri | Ajukan & Lihat Sendiri | Tidak |
 | **Pemeliharaan & Emergensi** | Semua | Kelola *(MNT)* | Review Emergensi | Verifikasi & Kelola *(Unit)* | Verifikasi & Kelola *(Unit)* | Lapor & Lihat Sendiri | Lihat *(Via Laporan)* | Lapor & Lihat Sendiri | Lapor & Lihat Sendiri | Lapor & Lihat Sendiri | Tidak |
 | **Pengajuan & Pengadaan** | Semua | Verifikasi & Terima *(PRG)* | Approve / Reject | Ajukan & Lihat *(Unit)* | Ajukan & Lihat *(Unit)* | Tidak | Pencairan Dana (`disburse`) | Tidak | Tidak | Tidak | Tidak |
 | **Manajemen Pengguna & Log** | Semua Role | Role Operasional Saja | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak | Tidak |

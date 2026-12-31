@@ -30,7 +30,7 @@ return [
     'roles' => [
         'Admin' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
         'Sarpras' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'users', 'requests', 'reports', 'qrCode'],
-        'Rektor' => ['dashboard', 'requests', 'maintenance', 'reports', 'borrowing'],
+        'Rektor' => ['dashboard', 'requests', 'maintenance', 'reports'],
         'Kaprodi' => ['dashboard', 'requests', 'maintenance', 'reports', 'borrowing'],
         'Kalab' => ['dashboard', 'assets-inv', 'borrowing', 'maintenance', 'reports', 'requests'],
         'Keuangan' => ['dashboard', 'requests', 'reports'],
@@ -56,9 +56,9 @@ return [
             'viewUnit' => ['Kalab', 'Aslab'],
         ],
         'borrowings' => [
-            'manageAll' => ['Admin', 'Sarpras', 'Rektor'],
+            'manageAll' => ['Admin', 'Sarpras'],
             'review' => ['Admin', 'Sarpras'],
-            'approve' => ['Admin', 'Rektor'],
+            'approve' => ['Admin', 'Sarpras'],
             'viewUnit' => ['Kalab', 'Aslab'],
             'approveCrossUnit' => ['Admin', 'Kalab', 'Aslab'],
             'operateUnit' => ['Kalab', 'Aslab'],

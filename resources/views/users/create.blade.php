@@ -233,173 +233,196 @@
     }
 
             function syncRoleProdiRombel() {
-        const levelSel = document.getElementById('level');
-        const unitSel = document.getElementById('unit_id');
-        const unitLabel = document.getElementById('unitFieldLabel');
-        const unitHint = document.getElementById('unitFieldHint');
-        const rombelGroup = document.getElementById('rombelFieldGroup');
-        const rombelInput = document.getElementById('rombel');
-        if (!levelSel || !unitSel) return;
+            const levelSel = document.getElementById('level');
+            const unitSel = document.getElementById('unit_id');
+            const unitGroup = unitSel?.closest('.form-group') || document.getElementById('unitFieldGroup');
+            const unitLabel = document.getElementById('unitFieldLabel');
+            const unitHint = document.getElementById('unitFieldHint');
+            const rombelGroup = document.getElementById('rombelFieldGroup');
+            const rombelInput = document.getElementById('rombel');
+            const identityGroup = document.getElementById('identityFieldGroup');
+            const identityLabel = document.getElementById('identityFieldLabel');
+            const identityInput = document.getElementById('identity_number');
+            const identityHint = document.getElementById('identityFieldHint');
+            if (!levelSel || !unitSel) return;
 
-        if (!unitSel._allUnitOptions) {
-            unitSel._allUnitOptions = Array.from(unitSel.options)
-                .slice(1)
-                .map(o => ({
-                    id: Number(o.value),
-                    value: String(o.value),
-                    text: o.textContent.trim(),
-                    category: String(o.dataset.category || '').toLowerCase(),
-                    name: String(o.dataset.name || '').toLowerCase()
-                }));
-        }
-
-        const role = String(levelSel.value || '').trim();
-        const isMahasiswa = role === 'Mahasiswa';
-        const isProdiOnly = ['Mahasiswa', 'Kaprodi'].includes(role);
-        const isDosen = role === 'Dosen';
-        const prevUnitVal = String(unitSel.value || '');
-
-        const existingWrap = unitSel.nextElementSibling;
-        if (existingWrap && existingWrap.classList.contains('ss-wrapper')) {
-            existingWrap.remove();
-            unitSel.style.display = '';
-        }
-
-        const identityGroup = document.getElementById('identityFieldGroup');
-        const identityLabel = document.getElementById('identityFieldLabel');
-        const identityInput = document.getElementById('identity_number');
-        const identityHint = document.getElementById('identityFieldHint');
-        const isAslabRole = role === 'Aslab';
-        const showIdentityField = role !== '';
-
-        if (identityGroup) identityGroup.style.display = showIdentityField ? '' : 'none';
-        if (identityLabel && identityInput && identityHint) {
-            if (isMahasiswa) {
-                identityLabel.innerHTML = 'NIM ' + '<span style="color: #dc2626;">*</span>';
-                identityInput.placeholder = 'Contoh: 230101001';
-                identityInput.setAttribute('required', 'required');
-                identityHint.textContent = 'Nomor Induk Mahasiswa untuk validasi identitas pada formulir peminjaman, Berita Acara Serah Terima (BAST), dan riwayat penggunaan fasilitas.';
-            } else if (role === 'Karyawan') {
-                identityLabel.innerHTML = 'NIP / NIDN / NISN / NIK ' + '<span style="color: #dc2626;">*</span>';
-                identityInput.placeholder = 'Contoh: NIP / NIDN / NISN / 16 digit NIK KTP';
-                identityInput.setAttribute('required', 'required');
-                identityHint.textContent = 'Diisi NIP, NIDN, atau NISN. Apabila belum memiliki nomor induk kepegawaian, wajib mengisi NIK sebagai identitas sah dalam pertanggungjawaban penggunaan dan serah terima aset. Kerahasiaan data dilindungi sesuai kebijakan institusi.';
-            } else if (isAslabRole) {
-                identityLabel.innerHTML = 'NIM / NIP / NIDN';
-                identityInput.placeholder = 'Contoh: 230101001 atau NIP/NIDN (opsional)';
-                identityInput.removeAttribute('required');
-                identityHint.textContent = 'Opsional. Dapat diisi NIM mahasiswa asisten atau nomor induk staf laboratorium untuk kelengkapan administrasi dan verifikasi dokumen.';
-            } else {
-                identityLabel.innerHTML = 'NIP / NIDN ' + '<span style="color: #dc2626;">*</span>';
-                identityInput.placeholder = 'Contoh: 0415088901 / 198908152019031002';
-                identityInput.setAttribute('required', 'required');
-                identityHint.textContent = 'Nomor identitas kepegawaian atau dosen untuk pencatatan dokumen peminjaman, pengajuan pengadaan, laporan pemeliharaan, dan pengesahan Berita Acara.';
+            if (!unitSel._allUnitOptions) {
+                unitSel._allUnitOptions = Array.from(unitSel.options)
+                    .slice(1)
+                    .map(o => ({
+                        id: Number(o.value),
+                        value: String(o.value),
+                        text: o.textContent.trim(),
+                        category: String(o.dataset.category || '').toLowerCase(),
+                        name: String(o.dataset.name || '').toLowerCase()
+                    }));
             }
-        }
 
-        // Atur kolom Rombel khusus Mahasiswa
-        if (rombelGroup) {
-            rombelGroup.style.display = isMahasiswa ? '' : 'none';
-            const parentRow = rombelGroup.closest('.form-row');
-            if (parentRow) parentRow.classList.toggle('usr-row-mhs-2x2', isMahasiswa);
-        }
-        if (rombelInput) {
-            if (isMahasiswa) rombelInput.setAttribute('required', 'required');
-            else rombelInput.removeAttribute('required');
-        }
+            const role = String(levelSel.value || '').trim();
+            const isAdmin = role === 'Admin';
+            const isMahasiswa = role === 'Mahasiswa';
+            const isKaprodi = role === 'Kaprodi';
+            const isDosen = role === 'Dosen';
+            const isLabRole = role === 'Kalab' || role === 'Aslab';
+            const isSarprasRole = ['Sarpras', 'PJ Pengadaan', 'Tim Pemeliharaan'].includes(role);
+            const isKeuangan = role === 'Keuangan';
+            const isAdministrasi = role === 'Administrasi';
+            const isKaryawan = role === 'Karyawan';
+            const isRektor = role === 'Rektor';
+            const isAslabRole = role === 'Aslab';
+            const prevUnitVal = String(unitSel.value || '');
 
-        // Pemetaan ID unit persis sesuai struktur organisasi STTI Cirebon
-        const ROLE_UNIT_IDS = {
-            Mahasiswa: [3,1,11,2,10],
-            Kaprodi: [3,1,11,2,10],
-            Dosen: [3,1,11,2,10,16],
-            Kalab: [3,9,2,10,1,11],
-            Aslab: [3,9,2,10,1,11],
-            Rektor: [4,12],
-            Keuangan: [8,13],
-            Administrasi: [8,13],
-            Sarpras: [6,19],
-            'PJ Pengadaan': [6,19],
-            'Tim Pemeliharaan': [6,19],
-            Karyawan: [8,13],
-        };
-
-        let filteredUnits = unitSel._allUnitOptions;
-        if (ROLE_UNIT_IDS[role]) {
-            const allowedIds = new Set(ROLE_UNIT_IDS[role]);
-            filteredUnits = unitSel._allUnitOptions.filter(u => allowedIds.has(u.id));
-        }
-
-        let placeholderText = '-- Tidak ditentukan (Global) --';
-        let labelHtml = 'Unit Kerja / Homebase';
-        let hintText = 'Unit tempat pengguna bernaung.';
-        let requireUnit = false;
-
-        if (isProdiOnly) {
-            placeholderText = '-- Pilih Program Studi --';
-            labelHtml = 'Program Studi <span style="color: #dc2626;">*</span>';
-            hintText = isMahasiswa
-                ? 'Pilih Program Studi asal mahasiswa.'
-                : 'Pilih Program Studi yang dipimpin Kaprodi.';
-            requireUnit = true;
-        } else if (isDosen) {
-            placeholderText = '-- Pilih Program Studi / Unit Akademik --';
-            labelHtml = 'Program Studi / Homebase Dosen <span style="color: #dc2626;">*</span>';
-            hintText = 'Pilih Program Studi atau Unit Mata Kuliah Umum (MKU/MKDU).';
-            requireUnit = true;
-        } else if (['Kalab', 'Aslab'].includes(role)) {
-            placeholderText = '-- Pilih Unit Laboratorium --';
-            labelHtml = 'Unit Laboratorium <span style="color: #dc2626;">*</span>';
-            hintText = 'Pilih laboratorium yang dikelola ' + role + '.';
-            requireUnit = true;
-        } else if (['Sarpras', 'PJ Pengadaan', 'Tim Pemeliharaan'].includes(role)) {
-            placeholderText = '-- Pilih Unit Sarana & Prasarana --';
-            labelHtml = 'Unit Sarana & Prasarana';
-            hintText = 'Unit pengelolaan fasilitas dan sarana prasarana kampus.';
-        } else if (['Keuangan', 'Administrasi'].includes(role)) {
-            placeholderText = '-- Pilih Unit Administrasi / Keuangan --';
-            labelHtml = 'Unit Administrasi / Keuangan';
-            hintText = 'Unit kerja administrasi umum dan keuangan kampus.';
-        } else if (role === 'Rektor') {
-            placeholderText = '-- Pilih Unsur Pimpinan --';
-            labelHtml = 'Unit Pimpinan';
-            hintText = 'Unsur pimpinan Sekolah Tinggi Teknologi Indonesia Cirebon.';
-        }
-
-        if (unitLabel) unitLabel.innerHTML = labelHtml;
-        if (unitHint) unitHint.textContent = hintText;
-        if (requireUnit) unitSel.setAttribute('required', 'required');
-        else unitSel.removeAttribute('required');
-
-        unitSel.innerHTML = `<option value="">${placeholderText}</option>`;
-        let matchedPrev = false;
-        filteredUnits.forEach(u => {
-            const opt = document.createElement('option');
-            opt.value = u.value;
-            opt.textContent = isProdiOnly
-                ? u.text.replace(/^Unit Akademik \(Program Studi\):\s*/i, '')
-                : u.text;
-            opt.dataset.category = u.category;
-            opt.dataset.name = u.name;
-            if (u.value === prevUnitVal) {
-                opt.selected = true;
-                matchedPrev = true;
+            const existingWrap = unitSel.nextElementSibling;
+            if (existingWrap && existingWrap.classList.contains('ss-wrapper')) {
+                existingWrap.remove();
+                unitSel.style.display = '';
             }
-            unitSel.appendChild(opt);
-        });
 
-        if (!matchedPrev) {
-            if (filteredUnits.length === 1 && role !== '' && role !== 'Admin') {
-                unitSel.value = filteredUnits[0].value;
-            } else {
+            const showIdentityField = role !== '';
+            if (identityGroup) identityGroup.style.display = showIdentityField ? '' : 'none';
+            if (identityLabel && identityInput && identityHint) {
+                if (isMahasiswa) {
+                    identityLabel.innerHTML = 'NIM <span style="color: #dc2626;">*</span>';
+                    identityInput.placeholder = 'Contoh: 230101001';
+                    identityInput.setAttribute('required', 'required');
+                    identityHint.textContent = 'Nomor Induk Mahasiswa untuk validasi identitas pada formulir peminjaman, Berita Acara Serah Terima (BAST), dan riwayat penggunaan fasilitas.';
+                } else if (isKaryawan) {
+                    identityLabel.innerHTML = 'NIP / NIDN / NISN / NIK <span style="color: #dc2626;">*</span>';
+                    identityInput.placeholder = 'Contoh: NIP / NIDN / NISN / 16 digit NIK KTP';
+                    identityInput.setAttribute('required', 'required');
+                    identityHint.textContent = 'Diisi NIP, NIDN, atau NISN. Apabila belum memiliki nomor induk kepegawaian, wajib mengisi NIK sebagai identitas sah dalam pertanggungjawaban penggunaan dan serah terima aset. Kerahasiaan data dilindungi sesuai kebijakan institusi.';
+                } else if (isAslabRole) {
+                    identityLabel.innerHTML = 'NIM / NIP / NIDN';
+                    identityInput.placeholder = 'Contoh: 230101001 atau NIP/NIDN (opsional)';
+                    identityInput.removeAttribute('required');
+                    identityHint.textContent = 'Opsional. Dapat diisi NIM mahasiswa asisten atau nomor induk staf laboratorium untuk kelengkapan administrasi dan verifikasi dokumen.';
+                } else {
+                    identityLabel.innerHTML = 'NIP / NIDN <span style="color: #dc2626;">*</span>';
+                    identityInput.placeholder = 'Contoh: 0415088901 / 198908152019031002';
+                    identityInput.setAttribute('required', 'required');
+                    identityHint.textContent = 'Nomor identitas kepegawaian atau dosen untuk pencatatan dokumen peminjaman, pengajuan pengadaan, laporan pemeliharaan, dan pengesahan Berita Acara.';
+                }
+            }
+
+            if (rombelGroup) {
+                rombelGroup.style.display = isMahasiswa ? '' : 'none';
+                const parentRow = rombelGroup.closest('.form-row');
+                if (parentRow) parentRow.classList.toggle('usr-row-mhs-2x2', isMahasiswa);
+            }
+            if (rombelInput) {
+                if (isMahasiswa) rombelInput.setAttribute('required', 'required');
+                else rombelInput.removeAttribute('required');
+            }
+
+            // Admin tidak memilih unit (akses global penuh)
+            if (unitGroup) {
+                unitGroup.style.display = isAdmin ? 'none' : '';
+            }
+            if (isAdmin) {
+                unitSel.removeAttribute('required');
                 unitSel.value = '';
+                return;
+            }
+
+            let filteredUnits = unitSel._allUnitOptions;
+            let placeholderText = '-- Pilih Unit Kerja --';
+            let labelHtml = 'Unit Kerja / Homebase <span style="color: #dc2626;">*</span>';
+            let hintText = 'Unit kerja tempat pengguna bertugas.';
+            let requireUnit = true;
+
+            if (isMahasiswa || isKaprodi) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.category.includes('program studi') && !u.name.includes('laboratorium')
+                );
+                placeholderText = '-- Pilih Program Studi --';
+                labelHtml = 'Program Studi <span style="color: #dc2626;">*</span>';
+                hintText = isMahasiswa
+                    ? 'Pilih Program Studi asal mahasiswa.'
+                    : 'Pilih Program Studi yang dipimpin Kaprodi.';
+            } else if (isDosen) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    (u.category.includes('program studi') || u.name.includes('mku') || u.name.includes('mkdu')) &&
+                    !u.name.includes('laboratorium')
+                );
+                placeholderText = '-- Pilih Program Studi / Unit Akademik --';
+                labelHtml = 'Program Studi / Homebase Dosen <span style="color: #dc2626;">*</span>';
+                hintText = 'Pilih Program Studi atau Unit Mata Kuliah Umum (MKU/MKDU).';
+            } else if (isLabRole) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.category.includes('laboratorium') || u.name.startsWith('laboratorium')
+                );
+                placeholderText = '-- Pilih Unit Laboratorium --';
+                labelHtml = 'Unit Laboratorium <span style="color: #dc2626;">*</span>';
+                hintText = 'Pilih laboratorium yang dikelola ' + role + '.';
+            } else if (isSarprasRole) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.category.includes('sarana & prasarana') || u.name.includes('procurement') || u.name.includes('pergudangan') || u.name.includes('pemeliharaan')
+                );
+                placeholderText = '-- Pilih Unit Spesialisasi Sarpras --';
+                labelHtml = 'Unit Spesialisasi Sarpras <span style="color: #dc2626;">*</span>';
+                hintText = 'Pilih spesialisasi Sarpras (Perencanaan & Pengadaan, Inventarisasi & Pergudangan, atau Pemeliharaan & Perbaikan).';
+            } else if (isKeuangan) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.name.includes('bauk') || u.name.includes('keuangan')
+                );
+                placeholderText = '-- Pilih Unit Keuangan --';
+                labelHtml = 'Unit Keuangan <span style="color: #dc2626;">*</span>';
+                hintText = 'Unit pengelolaan keuangan institusi (BAUK).';
+            } else if (isAdministrasi) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.category.includes('administrasi & keuangan') || u.name.includes('bauk') || u.name.includes('baak')
+                );
+                placeholderText = '-- Pilih Unit Administrasi --';
+                labelHtml = 'Unit Administrasi <span style="color: #dc2626;">*</span>';
+                hintText = 'Pilih unit tata usaha/administrasi (BAAK atau BAUK).';
+            } else if (isKaryawan) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.category.includes('operasional & layanan') || u.name.includes('k3l') || u.name.includes('sdm') || u.name.includes('kemahasiswaan') || u.name.includes('perpustakaan') || u.name.includes('teknologi informasi')
+                );
+                placeholderText = '-- Pilih Unit Operasional / Staf --';
+                labelHtml = 'Unit Kerja Staf / Karyawan <span style="color: #dc2626;">*</span>';
+                hintText = 'Pilih unit operasional atau layanan (K3L, SDM, Kemahasiswaan, Perpustakaan, atau UPT IT).';
+            } else if (isRektor) {
+                filteredUnits = unitSel._allUnitOptions.filter(u =>
+                    u.category.includes('pimpinan') || u.name.includes('rektorat')
+                );
+                placeholderText = '-- Pilih Unsur Pimpinan --';
+                labelHtml = 'Unit Pimpinan <span style="color: #dc2626;">*</span>';
+                hintText = 'Unsur pimpinan Sekolah Tinggi Teknologi Indonesia Cirebon.';
+            }
+
+            if (unitLabel) unitLabel.innerHTML = labelHtml;
+            if (unitHint) unitHint.textContent = hintText;
+            if (requireUnit) unitSel.setAttribute('required', 'required');
+            else unitSel.removeAttribute('required');
+
+            unitSel.innerHTML = `<option value="">${placeholderText}</option>`;
+            let matchedPrev = false;
+            filteredUnits.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.value;
+                opt.textContent = (isMahasiswa || isKaprodi || isLabRole || isSarprasRole || isKaryawan || isAdministrasi)
+                    ? u.text.replace(/^(Unit Akademik \(Program Studi\)|Laboratorium|Unit Sarana & Prasarana|Unit Operasional & Layanan|Unit Administrasi & Keuangan):\s*/i, '')
+                    : u.text;
+                opt.dataset.category = u.category;
+                opt.dataset.name = u.name;
+                if (u.value === prevUnitVal) {
+                    opt.selected = true;
+                    matchedPrev = true;
+                }
+                unitSel.appendChild(opt);
+            });
+            if (!matchedPrev) {
+                if (filteredUnits.length === 1 && role !== '') {
+                    unitSel.value = filteredUnits[0].value;
+                } else {
+                    unitSel.value = '';
+                }
+            }
+            if (typeof window.initSearchableSelects === 'function') {
+                window.initSearchableSelects(unitSel.parentElement);
             }
         }
-
-        if (typeof window.initSearchableSelects === 'function') {
-            window.initSearchableSelects(unitSel.parentElement);
-        }
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
         const levelSel = document.getElementById('level');

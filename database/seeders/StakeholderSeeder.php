@@ -103,34 +103,76 @@ class StakeholderSeeder extends Seeder
             ['name' => "Syahidah A'yun, S.Si.", 'username' => 'syahidah', 'email' => 'syahidah@stti.ac.id', 'level' => 'Dosen', 'unit_id' => $unitMKDU->id],
         ];
 
-        // 4. Upsert ke Database tanpa menghapus tanda tangan/profil yang sudah ada
+                // 4. Upsert ke Database dengan format dummy NIDN / NIP / NIK realistis (mudah diedit saat data asli tersedia)
+        $nidnMap = [
+            'sugiharto' => '0410057501',
+            'elya' => '0412088201', 'elya_dosen' => '0412088201',
+            'bima' => '0415038802', 'bima_dosen' => '0415038802',
+            'afif' => '0420068603', 'afif_dosen' => '0420068603',
+            'siswo' => '0418098704', 'siswo_dosen' => '0418098704',
+            'riyan' => '0422119005', 'riyan_dosen' => '0422119005',
+            'harry' => '0405049106', 'harry_dosen' => '0405049106',
+            'zaky' => '0414079207', 'zaky_dosen' => '0414079207',
+            'rizal' => '0419028908', 'rizal_dosen' => '0419028908',
+            'tami' => '0425089309', 'tami_dosen' => '0425089309',
+            'ade' => '0408108510', 'ade_dosen' => '0408108510',
+            'ani' => '3209015204880001', 'ani_dosen' => '0412048811',
+            'qais' => '3209011708900002', 'qais_dosen' => '0417089012',
+            'nazilah' => '199403122021022001',
+            'azwan' => '198811052018011002',
+            'dewin' => '0411038713',
+            'abdul' => '0416098414',
+            'ishaq' => '0423058915',
+            'fathi' => '0409129016',
+            'adepaturohman' => '0414068817',
+            'iqbal' => '0427019218',
+            'gulbudin' => '0403088519',
+            'yogi' => '0419118720',
+            'suharno' => '0407028121',
+            'hafidz' => '0421048922',
+            'fadhil' => '0413079123',
+            'saeful' => '0428098624',
+            'syahidah' => '0406059325',
+            'galuh' => null,
+        ];
+
         foreach ($users as $u) {
-            $existing = User::where('username', $u['username'])->first();
+            $uname = $u['username'];
+            $dummyIdentity = array_key_exists($uname, $nidnMap) ? $nidnMap[$uname] : null;
+            $existing = User::where('username', $uname)->first();
             if ($existing) {
-                $existing->update([
+                $updateData = [
                     'name' => $u['name'],
                     'email' => $u['email'],
                     'level' => $u['level'],
                     'unit_id' => $u['unit_id'],
                     'status' => 'Aktif',
-                ]);
-                if (empty($existing->identity_number) && $u['level'] !== 'Aslab') {
-                    $existing->update(['identity_number' => 'STTI-' . strtoupper($u['username'])]);
+                ];
+                if (empty($existing->identity_number) || str_starts_with((string) $existing->identity_number, 'STTI-')) {
+                    $updateData['identity_number'] = $dummyIdentity;
                 }
+                $existing->update($updateData);
             } else {
                 User::create([
                     'name' => $u['name'],
-                    'username' => $u['username'],
+                    'username' => $uname,
                     'email' => $u['email'],
                     'password' => Hash::make('1234'),
                     'level' => $u['level'],
                     'unit_id' => $u['unit_id'],
+                    'identity_number' => $dummyIdentity,
                     'status' => 'Aktif',
                 ]);
-                if (empty($existing->identity_number) && $u['level'] !== 'Aslab') {
-                    $existing->update(['identity_number' => 'STTI-' . strtoupper($u['username'])]);
-                }
             }
+        }
+
+        // Lengkapi NIM dummy bagi akun Mahasiswa yang belum memiliki identity_number
+        $mhsSeq = 1;
+        foreach (User::where('level', 'Mahasiswa')->orderBy('id')->get() as $mhs) {
+            if (empty($mhs->identity_number)) {
+                $mhs->update(['identity_number' => '230101' . str_pad((string) $mhsSeq, 3, '0', STR_PAD_LEFT)]);
+            }
+            $mhsSeq++;
         }
     }
 }

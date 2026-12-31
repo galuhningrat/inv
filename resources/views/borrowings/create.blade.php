@@ -3292,7 +3292,7 @@ window.switchBorrowingCategory = function (cat) {
         try {
             const raw = localStorage.getItem(BRW_DRAFT_KEY);
             if (!raw) return;
-            const parsed = JSON.parse(raw);
+            const parsed = JSON.parse(String(raw).replace(/\s*(?:—|\u2014)\s*Rombel\s+([A-Za-z0-9_-]+)/g, " (Rombel $1)"));
             if (!parsed || typeof parsed !== 'object') return;
 
             if (parsed.category) {
@@ -3475,7 +3475,7 @@ document.addEventListener('change', (e) => {
         try {
             const raw = localStorage.getItem(getE04DraftKey());
             if (!raw) return;
-            const s = JSON.parse(raw);
+            const s = JSON.parse(String(raw).replace(/\s*(?:—|\u2014)\s*Rombel\s+([A-Za-z0-9_-]+)/g, " (Rombel $1)"));
             if (!s || typeof s !== 'object') return;
 
             isRestoringE04 = true;

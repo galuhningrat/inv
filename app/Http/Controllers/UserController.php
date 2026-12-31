@@ -78,6 +78,7 @@ class UserController extends Controller
             'password' => 'required|string|min:6|confirmed',
             'level' => ['required', Rule::in(config('permissions.levels', []))],
             'unit_id' => $request->input('level') === 'Mahasiswa' ? 'required|exists:units,id' : 'nullable|exists:units,id',
+            'identity_number' => in_array($request->input('level'), ['Aslab', ''], true) ? 'nullable|string|max:50' : 'required|string|max:50',
             'rombel' => $request->input('level') === 'Mahasiswa' ? 'required|string|max:50' : 'nullable|string|max:50',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -131,6 +132,7 @@ class UserController extends Controller
             'unit_id' => $isSelf
                 ? ['nullable', Rule::in([$user->unit_id])]
                 : ($request->input('level') === 'Mahasiswa' ? 'required|exists:units,id' : 'nullable|exists:units,id'),
+            'identity_number' => in_array($request->input('level'), ['Aslab', ''], true) ? 'nullable|string|max:50' : 'required|string|max:50',
             'rombel' => $request->input('level') === 'Mahasiswa' ? 'required|string|max:50' : 'nullable|string|max:50',
             'status' => 'required|in:Aktif,Nonaktif',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',

@@ -76,6 +76,15 @@
                         @enderror
                     </div>
 
+                    
+                        NIP / NIDN <span style="color: #dc2626;">*</span></label>
+                        
+                        Otomatis terisi pada formulir peminjaman.</small>
+                        @error('identity_number')
+                            <div class="error-message" style="display: block;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <div class="form-group" id="rombelFieldGroup" style="display: none;">
                         <label for="rombel">Rombel / Kelas <span style="color: #dc2626;">*</span></label>
                         <input type="text" id="rombel" name="rombel"
@@ -260,6 +269,38 @@
         if (existingWrap && existingWrap.classList.contains('ss-wrapper')) {
             existingWrap.remove();
             unitSel.style.display = '';
+        }
+
+        const identityGroup = document.getElementById('identityFieldGroup');
+        const identityLabel = document.getElementById('identityFieldLabel');
+        const identityInput = document.getElementById('identity_number');
+        const identityHint = document.getElementById('identityFieldHint');
+        const isAslabRole = role === 'Aslab';
+        const showIdentityField = role !== '';
+
+        if (identityGroup) identityGroup.style.display = showIdentityField ? '' : 'none';
+        if (identityLabel && identityInput && identityHint) {
+            if (isMahasiswa) {
+                identityLabel.innerHTML = 'NIM <span style="color: #dc2626;">*</span>';
+                identityInput.placeholder = 'Contoh: 230101001';
+                identityInput.setAttribute('required', 'required');
+                identityHint.textContent = 'Nomor Induk Mahasiswa (otomatis terisi pada formulir peminjaman).';
+            } else if (role === 'Karyawan') {
+                identityLabel.innerHTML = 'NIP / NIDN / NISN / NIK <span style="color: #dc2626;">*</span>';
+                identityInput.placeholder = 'Contoh: NIP / NIDN / NISN / 16 digit NIK KTP';
+                identityInput.setAttribute('required', 'required');
+                identityHint.textContent = 'Diisi NIP/NIDN/NISN, atau NIK jika belum memiliki nomor induk kepegawaian. Data NIK dijaga kerahasiaannya (tidak disalahgunakan) dan wajib diisi sebagai identitas hukum yang sah untuk pertanggungjawaban serah terima serta penggunaan aset kampus.';
+            } else if (isAslabRole) {
+                identityLabel.innerHTML = 'NIM / NIP / NIDN';
+                identityInput.placeholder = 'Opsional — Contoh: 230101001 atau NIP/NIDN';
+                identityInput.removeAttribute('required');
+                identityHint.textContent = 'Opsional untuk Asisten Laboratorium (boleh diisi NIM mahasiswa asisten atau NIP/NIDN).';
+            } else {
+                identityLabel.innerHTML = 'NIP / NIDN <span style="color: #dc2626;">*</span>';
+                identityInput.placeholder = 'Contoh: 0415088901 / 198908152019031002';
+                identityInput.setAttribute('required', 'required');
+                identityHint.textContent = 'Nomor Induk Pegawai / NIDN (otomatis terisi pada formulir peminjaman).';
+            }
         }
 
         // Atur kolom Rombel khusus Mahasiswa

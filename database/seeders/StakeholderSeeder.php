@@ -114,6 +114,9 @@ class StakeholderSeeder extends Seeder
                     'unit_id' => $u['unit_id'],
                     'status' => 'Aktif',
                 ]);
+                if (empty($existing->identity_number) && $u['level'] !== 'Aslab') {
+                    $existing->update(['identity_number' => 'STTI-' . strtoupper($u['username'])]);
+                }
             } else {
                 User::create([
                     'name' => $u['name'],
@@ -124,6 +127,9 @@ class StakeholderSeeder extends Seeder
                     'unit_id' => $u['unit_id'],
                     'status' => 'Aktif',
                 ]);
+                if (empty($existing->identity_number) && $u['level'] !== 'Aslab') {
+                    $existing->update(['identity_number' => 'STTI-' . strtoupper($u['username'])]);
+                }
             }
         }
     }

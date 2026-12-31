@@ -37,11 +37,11 @@ class DemoPresentationSeeder extends Seeder
         }
 
         $sarpras   = User::where('username', 'harry')->first() ?? User::where('level', 'Sarpras')->first() ?? User::first();
-        $pengadaan = User::where('username', 'rizal')->first() ?? User::where('level', 'PJ Pengadaan')->first() ?? $sarpras;
+        $pengadaan = User::where('username', 'rizal')->first() ?? User::where('level', 'Sarpras')->whereHas('unit', fn ($q) => $q->where('name', 'LIKE', '%Pengadaan%'))->first() ?? $sarpras;
         $keuangan  = User::where('username', 'nazilah')->first() ?? User::where('level', 'Keuangan')->first() ?? $sarpras;
         $rektor    = User::where('username', 'sugiharto')->first() ?? User::where('level', 'Rektor')->first() ?? $sarpras;
         $kalabTI   = User::where('username', 'siswo')->first() ?? User::where('level', 'Kalab')->first() ?? $sarpras;
-        $teknisi   = User::where('username', 'zaky')->first() ?? User::where('level', 'Tim Pemeliharaan')->first() ?? $sarpras;
+        $teknisi   = User::where('username', 'zaky')->first() ?? User::where('level', 'Sarpras')->whereHas('unit', fn ($q) => $q->where('name', 'LIKE', '%Pemeliharaan%'))->first() ?? $sarpras;
         $aslab     = User::where('username', 'galuh')->first() ?? User::where('level', 'Aslab')->first() ?? $sarpras;
 
         $unitTI  = Unit::where('name', 'LIKE', '%Informatika%')->first() ?? Unit::first();

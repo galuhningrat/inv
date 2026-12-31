@@ -14,8 +14,9 @@ class StakeholderSeeder extends Seeder
         // 1. Cari atau buat Unit yang dibutuhkan (termasuk MKDU)
         $unitRektorat = Unit::where('name', 'LIKE', '%Rektorat%')->first()
             ?? Unit::create(['name' => 'Rektorat', 'category' => 'Pimpinan', 'type' => 'biro']);
-        $unitSarpras = Unit::where('name', 'LIKE', '%Fasilitas Umum%')->first()
-            ?? Unit::create(['name' => 'Fasilitas Umum', 'category' => 'Sarpras', 'type' => 'biro']);
+        $unitSarprasGudang = Unit::where('name', 'Unit Inventarisasi & Pergudangan (Aset)')->first() ?? Unit::create(['name' => 'Unit Inventarisasi & Pergudangan (Aset)', 'category' => 'Unit Sarana & Prasarana', 'type' => 'Sarpras']);
+        $unitSarprasPengadaan = Unit::where('name', 'Unit Perencanaan & Pengadaan (Procurement)')->first() ?? Unit::create(['name' => 'Unit Perencanaan & Pengadaan (Procurement)', 'category' => 'Unit Sarana & Prasarana', 'type' => 'Sarpras']);
+        $unitSarprasMaint = Unit::where('name', 'Unit Pemeliharaan & Perbaikan (Maintenance)')->first() ?? Unit::create(['name' => 'Unit Pemeliharaan & Perbaikan (Maintenance)', 'category' => 'Unit Sarana & Prasarana', 'type' => 'Sarpras']);
         $unitTI = Unit::where('name', 'LIKE', '%Informatika%')->first()
             ?? Unit::create(['name' => 'Teknik Informatika', 'category' => 'Akademik', 'type' => 'prodi', 'asset_id_code' => 'TI']);
         $unitTE = Unit::where('name', 'LIKE', '%Elektro%')->first()
@@ -55,13 +56,13 @@ class StakeholderSeeder extends Seeder
             ['name' => 'Galuh Rokhmannudin', 'username' => 'galuh', 'email' => 'galuh@stti.ac.id', 'level' => 'Aslab', 'unit_id' => $unitTI->id],
 
             // Sarpras, Pemeliharaan, & Pengadaan (Jabatan Utama + Akun Dosen Pengampu Mata Kuliah)
-            ['name' => 'Harry Darmawan, S.Kom.', 'username' => 'harry', 'email' => 'harry@stti.ac.id', 'level' => 'Sarpras', 'unit_id' => $unitSarpras->id],
+            ['name' => 'Harry Darmawan, S.Kom.', 'username' => 'harry', 'email' => 'harry@stti.ac.id', 'level' => 'Sarpras', 'unit_id' => $unitSarprasGudang->id],
             ['name' => 'Harry Darmawan, S.Kom.', 'username' => 'harry_dosen', 'email' => 'harry.dosen@stti.ac.id', 'level' => 'Dosen', 'unit_id' => $unitTI->id],
 
-            ['name' => 'Zaky Mubarok, S.Farm.', 'username' => 'zaky', 'email' => 'zaky@stti.ac.id', 'level' => 'Tim Pemeliharaan', 'unit_id' => $unitSarpras->id],
+            ['name' => 'Zaky Mubarok, S.Farm.', 'username' => 'zaky', 'email' => 'zaky@stti.ac.id', 'level' => 'Sarpras', 'unit_id' => $unitSarprasMaint->id],
             ['name' => 'Zaky Mubarok, S.Farm.', 'username' => 'zaky_dosen', 'email' => 'zaky.dosen@stti.ac.id', 'level' => 'Dosen', 'unit_id' => $unitMKDU->id],
 
-            ['name' => 'Khaerul Rizal, S.Pd.', 'username' => 'rizal', 'email' => 'rizal@stti.ac.id', 'level' => 'PJ Pengadaan', 'unit_id' => $unitSarpras->id],
+            ['name' => 'Khaerul Rizal, S.Pd.', 'username' => 'rizal', 'email' => 'rizal@stti.ac.id', 'level' => 'Sarpras', 'unit_id' => $unitSarprasPengadaan->id],
             ['name' => 'Khaerul Rizal, S.Pd.', 'username' => 'rizal_dosen', 'email' => 'rizal.dosen@stti.ac.id', 'level' => 'Dosen', 'unit_id' => $unitMKDU->id],
 
             // Keuangan (Staf Keuangan & Kepala Keuangan)

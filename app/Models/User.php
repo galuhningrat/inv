@@ -104,4 +104,13 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Unit::class);
     }
+
+    public function roleDisplayLabel(): string
+    {
+        if ($this->level === 'Sarpras' && $this->unit) {
+            return 'Sarpras (' . $this->unit->name . ')';
+        }
+
+        return (string) ($this->level ?? '-');
+    }
 }

@@ -31,7 +31,7 @@ class MaintenancePolicy
 
     public function viewAsset(User $user, Asset $asset): bool
     {
-        if (in_array($user->level, ['Admin', 'Sarpras', 'Tim Pemeliharaan'], true)) {
+        if (in_array($user->level, ['Admin', 'Sarpras'], true)) {
             return true;
         }
         if (in_array($user->level, ['Kalab', 'Kaprodi'], true)) {
@@ -136,7 +136,7 @@ class MaintenancePolicy
     public function downloadPdf(User $user, Maintenance $maintenance): bool
     {
         return $this->view($user, $maintenance)
-            && ($maintenance->type !== 'Emergensi' || in_array($user->level, ['Admin', 'Sarpras', 'Tim Pemeliharaan', 'Rektor'], true));
+            && ($maintenance->type !== 'Emergensi' || in_array($user->level, ['Admin', 'Sarpras', 'Rektor'], true));
     }
 
     public function attach(User $user, Maintenance $maintenance): bool

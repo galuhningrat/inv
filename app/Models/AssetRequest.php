@@ -270,15 +270,15 @@ class AssetRequest extends Model
             $this->status === 'Pending' &&
             $this->items->contains(fn($item) => ! is_null($item->rolled_from_item_id))
         ) {
-            return 'Menunggu Verifikasi PJ Pengadaan untuk Pengadaan Bulan Berikutnya';
+            return 'Menunggu Verifikasi Sarpras (Unit Perencanaan & Pengadaan) untuk Pengadaan Bulan Berikutnya';
         }
 
         return match ($this->status) {
-            'Pending' => 'Menunggu Verifikasi PJ Pengadaan',
+            'Pending' => 'Menunggu Verifikasi Sarpras (Unit Perencanaan & Pengadaan)',
             'Diverifikasi' => 'Menunggu Persetujuan Rektor',
             'Disetujui' => 'Menunggu Konfirmasi Dana Cair oleh Keuangan',
             'Ditangguhkan' => 'Seluruh item ditangguhkan ke periode berikutnya',
-            'Dana Cair' => 'Menunggu Konfirmasi Penerimaan Barang oleh PJ Pengadaan',
+            'Dana Cair' => 'Menunggu Konfirmasi Penerimaan Barang oleh Sarpras (Unit Perencanaan & Pengadaan)',
             'Dikonfirmasi' => 'Menunggu Registrasi Aset oleh Sarpras',
             'Diterima' => 'Aset Telah Terdaftar ke Inventaris',
             'Selesai' => 'Jasa Telah Selesai Dikerjakan',

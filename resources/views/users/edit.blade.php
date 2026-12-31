@@ -283,7 +283,7 @@
             const isKaprodi = role === 'Kaprodi';
             const isDosen = role === 'Dosen';
             const isLabRole = role === 'Kalab' || role === 'Aslab';
-            const isSarprasRole = ['Sarpras', 'PJ Pengadaan', 'Tim Pemeliharaan'].includes(role);
+            const isSarprasRole = role === 'Sarpras';
             const isKeuangan = role === 'Keuangan';
             const isAdministrasi = role === 'Administrasi';
             const isKaryawan = role === 'Karyawan';

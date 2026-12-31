@@ -98,7 +98,7 @@
                             </td>
                             <td style="font-weight: 600;">{{ $user->name }}</td>
                             <td style="color: var(--text-secondary);">{{ $user->username }}</td>
-                            <td><span class="status-badge available">{{ $user->level }}</span></td>
+                            <td><span class="status-badge available">{{ $user->roleDisplayLabel() }}</span></td>
                             <td>{{ $user->unit->name ?? '-' }}@if($user->level === 'Mahasiswa' && $user->rombel)<div style="font-size:0.74rem;color:var(--primary-color);font-weight:700;">Rombel: {{ $user->rombel }}</div>@endif</td>
                             <td>
                                 <span class="status-badge {{ $user->status === 'Aktif' ? 'available' : 'maintenance' }}">

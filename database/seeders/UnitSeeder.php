@@ -22,7 +22,7 @@ class UnitSeeder extends Seeder
             ['name' => 'Laboratorium Mesin', 'category' => 'Laboratorium', 'type' => 'Lab', 'asset_id_code' => 'LABMS'],
             // 4. Unsur Pimpinan (Rektor)
             ['name' => 'Rektorat', 'category' => 'Unsur Pimpinan', 'type' => 'Pimpinan', 'asset_id_code' => 'REK'],
-            // 5. Spesialisasi Sarpras (Sarpras, PJ Pengadaan, Tim Pemeliharaan)
+            // 5. Spesialisasi Unit Sarpras (3 Unit)
             ['name' => 'Unit Perencanaan & Pengadaan (Procurement)', 'category' => 'Unit Sarana & Prasarana', 'type' => 'Sarpras', 'asset_id_code' => 'PRG'],
             ['name' => 'Unit Inventarisasi & Pergudangan (Aset)', 'category' => 'Unit Sarana & Prasarana', 'type' => 'Sarpras', 'asset_id_code' => 'INV'],
             ['name' => 'Unit Pemeliharaan & Perbaikan (Maintenance)', 'category' => 'Unit Sarana & Prasarana', 'type' => 'Sarpras', 'asset_id_code' => 'MNT'],

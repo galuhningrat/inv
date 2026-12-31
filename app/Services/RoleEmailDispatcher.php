@@ -21,7 +21,7 @@ class RoleEmailDispatcher
     public function assetRequestPending(AssetRequest $request): void
     {
         $this->dispatchToRoles(
-            $request, ['PJ Pengadaan'], 'request_pending', 'request_pending', (string) $request->id,
+            $request, ['Sarpras'], 'request_pending', 'request_pending', (string) $request->id,
             'Pengajuan baru menunggu verifikasi', 'Ada pengajuan barang atau jasa yang menunggu pemeriksaan.',
         );
     }
@@ -71,7 +71,7 @@ class RoleEmailDispatcher
     public function assetRequestDisbursed(AssetRequest $request, string|int $transitionId): void
     {
         $this->dispatchToRoles(
-            $request, ['PJ Pengadaan', 'Sarpras'], 'request_disbursed', 'request_disbursed', (string) $transitionId,
+            $request, ['Sarpras'], 'request_disbursed', 'request_disbursed', (string) $transitionId,
             'Dana pengajuan telah cair', 'Dana pengajuan telah dicairkan dan proses pengadaan dapat dilanjutkan.',
         );
     }
@@ -190,25 +190,25 @@ class RoleEmailDispatcher
             $recipients = $this->maintenanceRoleRecipients($maintenance, ['Kalab', 'Kaprodi', 'Sarpras', 'Admin'], 'verify');
         } elseif ($event === 'verified') {
             $recipients = $maintenance->status === 'Diterima'
-                ? $this->maintenanceRoleRecipients($maintenance, ['Sarpras', 'Admin', 'Tim Pemeliharaan', 'Kalab', 'Kaprodi'], 'update')
+                ? $this->maintenanceRoleRecipients($maintenance, ['Sarpras', 'Admin', 'Kalab', 'Kaprodi'], 'update')
                 : collect([$maintenance->recorder]);
         } elseif ($event === 'emergency_confirmed') {
             $recipients = $this->maintenanceRoleRecipients($maintenance, ['Sarpras', 'Admin'], 'activateEmergency');
         } elseif ($event === 'emergency_activated') {
-            $recipients = $this->maintenanceRoleRecipients($maintenance, ['Tim Pemeliharaan'], 'view');
+            $recipients = $this->maintenanceRoleRecipients($maintenance, ['Sarpras'], 'view');
         } elseif ($event === 'emergency_review') {
             $recipients = $this->maintenanceRoleRecipients($maintenance, ['Rektor'], 'decideEmergency');
         } elseif ($event === 'emergency_decided') {
             $recipients = collect([$maintenance->recorder])->merge(
-                $this->maintenanceRoleRecipients($maintenance, ['Sarpras', 'Admin', 'Tim Pemeliharaan'], 'view')
+                $this->maintenanceRoleRecipients($maintenance, ['Sarpras', 'Admin'], 'view')
             );
         } else {
             $recipients = collect([$maintenance->recorder]);
             if ($maintenance->type === 'Emergensi' && in_array($maintenance->status, ['Dalam Penanganan', 'Menunggu Komponen'], true)) {
-                $recipients = $recipients->merge($this->maintenanceRoleRecipients($maintenance, ['Tim Pemeliharaan'], 'manageEmergency'));
+                $recipients = $recipients->merge($this->maintenanceRoleRecipients($maintenance, ['Sarpras'], 'manageEmergency'));
             } elseif ($maintenance->type !== 'Emergensi' && $maintenance->status !== 'Selesai') {
                 $recipients = $recipients->merge($this->maintenanceRoleRecipients(
-                    $maintenance, ['Sarpras', 'Admin', 'Tim Pemeliharaan', 'Kalab', 'Kaprodi'], 'update'
+                    $maintenance, ['Sarpras', 'Admin', 'Kalab', 'Kaprodi'], 'update'
                 ));
             }
             if ($maintenance->status === 'Selesai') {

@@ -877,8 +877,8 @@
         @php
             $reqUser = $assetRequest->requester;
             $verUser = $assetRequest->verifier
-                ?? \App\Models\User::where('level', 'PJ Pengadaan')->whereNotNull('signature_path')->first()
-                ?? \App\Models\User::where('level', 'PJ Pengadaan')->first();
+                ?? \App\Models\User::where('level', 'Sarpras')->whereHas('unit', fn ($q) => $q->where('name', 'LIKE', '%Pengadaan%'))->whereNotNull('signature_path')->first()
+                ?? \App\Models\User::where('level', 'Sarpras')->whereHas('unit', fn ($q) => $q->where('name', 'LIKE', '%Pengadaan%'))->first();
             $appUser = $assetRequest->approver
                 ?? \App\Models\User::where('level', 'Rektor')->whereNotNull('signature_path')->first()
                 ?? \App\Models\User::where('level', 'Rektor')->first();

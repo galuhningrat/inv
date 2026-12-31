@@ -1934,7 +1934,7 @@
             $uUnitName = $authUser?->unit?->name;
             $uRombel = $authUser?->rombel;
             $defaultOrgName = $uUnitName
-                ? ($uRombel ? "Prodi {$uUnitName} — Rombel {$uRombel}" : $uUnitName)
+                ? ($uRombel ? "Prodi {$uUnitName} (Rombel {$uRombel})" : $uUnitName)
                 : ($authUser?->level ?: '');
 
             $userLevel = $authUser?->level ?? '';

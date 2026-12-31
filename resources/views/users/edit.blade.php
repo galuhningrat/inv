@@ -79,7 +79,7 @@
                     <div class="form-group" id="identityFieldGroup" style="display: none;">
                         <label for="identity_number" id="identityFieldLabel">NIP / NIDN <span style="color: #dc2626;">*</span></label>
                         <input type="text" id="identity_number" name="identity_number" class="form-control @error('identity_number') error @enderror" value="{{ old('identity_number', $user->identity_number) }}" placeholder="Contoh: 0415088901 / 198908152019031002">
-                        <small class="form-text" id="identityFieldHint">Otomatis terisi pada formulir peminjaman.</small>
+                        <small class="form-text" id="identityFieldHint">Nomor identitas kepegawaian atau dosen untuk pencatatan dokumen peminjaman, pengajuan pengadaan, laporan pemeliharaan, dan pengesahan Berita Acara.</small>
                         @error('identity_number')
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                         @enderror
@@ -112,7 +112,7 @@
                     <div class="form-group">
                         <label for="phone">No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
                         <input type="text" id="phone" name="phone" class="form-control @error('phone') error @enderror" value="{{ old('phone', $user->phone) }}" placeholder="Contoh: 081234567890" required>
-                        <small class="form-text">Wajib diisi — otomatis terisi sebagai kontak aktif pada formulir peminjaman.</small>
+                        <small class="form-text">Nomor WhatsApp aktif untuk komunikasi operasional, konfirmasi jadwal penggunaan fasilitas, serta koordinasi serah terima dan pemeliharaan aset.</small>
                         @error('phone')
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                         @enderror
@@ -297,22 +297,22 @@
                 identityLabel.innerHTML = 'NIM ' + '<span style="color: #dc2626;">*</span>';
                 identityInput.placeholder = 'Contoh: 230101001';
                 identityInput.setAttribute('required', 'required');
-                identityHint.textContent = 'Nomor Induk Mahasiswa (otomatis terisi pada formulir peminjaman).';
+                identityHint.textContent = 'Nomor Induk Mahasiswa untuk validasi identitas pada formulir peminjaman, Berita Acara Serah Terima (BAST), dan riwayat penggunaan fasilitas.';
             } else if (role === 'Karyawan') {
                 identityLabel.innerHTML = 'NIP / NIDN / NISN / NIK ' + '<span style="color: #dc2626;">*</span>';
                 identityInput.placeholder = 'Contoh: NIP / NIDN / NISN / 16 digit NIK KTP';
                 identityInput.setAttribute('required', 'required');
-                identityHint.textContent = 'Diisi NIP/NIDN/NISN, atau NIK jika belum memiliki nomor induk kepegawaian. Data NIK dijaga kerahasiaannya (tidak disalahgunakan) dan wajib diisi sebagai identitas hukum yang sah untuk pertanggungjawaban serah terima serta penggunaan aset kampus.';
+                identityHint.textContent = 'Diisi NIP, NIDN, atau NISN. Apabila belum memiliki nomor induk kepegawaian, wajib mengisi NIK sebagai identitas sah dalam pertanggungjawaban penggunaan dan serah terima aset. Kerahasiaan data dilindungi sesuai kebijakan institusi.';
             } else if (isAslabRole) {
                 identityLabel.innerHTML = 'NIM / NIP / NIDN';
-                identityInput.placeholder = 'Opsional — Contoh: 230101001 atau NIP/NIDN';
+                identityInput.placeholder = 'Contoh: 230101001 atau NIP/NIDN (opsional)';
                 identityInput.removeAttribute('required');
-                identityHint.textContent = 'Opsional untuk Asisten Laboratorium (boleh diisi NIM mahasiswa asisten atau NIP/NIDN).';
+                identityHint.textContent = 'Opsional. Dapat diisi NIM mahasiswa asisten atau nomor induk staf laboratorium untuk kelengkapan administrasi dan verifikasi dokumen.';
             } else {
                 identityLabel.innerHTML = 'NIP / NIDN ' + '<span style="color: #dc2626;">*</span>';
                 identityInput.placeholder = 'Contoh: 0415088901 / 198908152019031002';
                 identityInput.setAttribute('required', 'required');
-                identityHint.textContent = 'Nomor Induk Pegawai / NIDN (otomatis terisi pada formulir peminjaman).';
+                identityHint.textContent = 'Nomor identitas kepegawaian atau dosen untuk pencatatan dokumen peminjaman, pengajuan pengadaan, laporan pemeliharaan, dan pengesahan Berita Acara.';
             }
         }
 

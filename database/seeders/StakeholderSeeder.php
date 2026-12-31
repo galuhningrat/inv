@@ -166,6 +166,15 @@ class StakeholderSeeder extends Seeder
             }
         }
 
+                // Lengkapi No. HP / WhatsApp dummy bagi akun yang belum terisi
+        $hpSeq = 1;
+        foreach (User::orderBy('id')->get() as $usr) {
+            if (empty($usr->phone)) {
+                $usr->update(['phone' => '081224001' . str_pad((string) $hpSeq, 3, '0', STR_PAD_LEFT)]);
+            }
+            $hpSeq++;
+        }
+
         // Lengkapi NIM dummy bagi akun Mahasiswa yang belum memiliki identity_number
         $mhsSeq = 1;
         foreach (User::where('level', 'Mahasiswa')->orderBy('id')->get() as $mhs) {

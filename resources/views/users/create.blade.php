@@ -96,7 +96,16 @@
                     </div>
                 </div>
 
-                <div class="form-row usr-row-2">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="phone">No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
+                        <input type="text" id="phone" name="phone" class="form-control @error('phone') error @enderror" value="{{ old('phone') }}" placeholder="Contoh: 081234567890" required>
+                        <small class="form-text">Wajib diisi — otomatis terisi sebagai kontak aktif pada formulir peminjaman.</small>
+                        @error('phone')
+                            <div class="error-message" style="display: block;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <div class="form-group">
                         <label for="password">Password <span style="color: #dc2626;">*</span></label>
                         <input type="password" id="password" name="password"
@@ -105,6 +114,15 @@
                             <div class="error-message" style="display: block;">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="form-group">
+                        <label for="phone">No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
+                        <input type="text" id="phone" name="phone" class="form-control @error('phone') error @enderror" value="{{ old('phone') }}" placeholder="Contoh: 081234567890" required>
+                        <small class="form-text">Wajib diisi — otomatis terisi sebagai kontak aktif pada formulir peminjaman.</small>
+                        @error('phone')
+                            <div class="error-message" style="display: block;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <div class="form-group">
                         <label for="password_confirmation">Konfirmasi Password <span style="color: #dc2626;">*</span></label>
                         <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required>

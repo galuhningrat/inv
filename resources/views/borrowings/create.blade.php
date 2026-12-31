@@ -1632,84 +1632,108 @@
             line-height: 1.2 !important;
         }
 
-        /* Tabel isian A & B di mobile: label di atas, input penuh di bawah */
-        .e04-table,
-        .e04-table tbody,
-        .e04-table tr {
-            display: block !important;
+        /* Desain Tabel Form E-04 tetap berbentuk tabel resmi (Label | : | Input) di mobile */
+        .e04-table {
+            display: table !important;
             width: 100% !important;
+            table-layout: fixed !important;
+            border-collapse: collapse !important;
+        }
+        .e04-table tbody {
+            display: table-row-group !important;
         }
         .e04-table tr {
-            border: 1px solid var(--border-color) !important;
-            border-radius: 8px !important;
-            padding: 0.42rem 0.55rem !important;
-            margin-bottom: 0.45rem !important;
-            background: var(--card-background) !important;
-        }
-        .e04-table td {
-            display: block !important;
-            width: 100% !important;
+            display: table-row !important;
             border: none !important;
             padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+        }
+        .e04-table td {
+            display: table-cell !important;
+            border: 1px solid var(--text-primary) !important;
+            padding: 0.28rem 0.35rem !important;
+            vertical-align: middle !important;
+            font-size: 0.78rem !important;
+            line-height: 1.25 !important;
+            word-break: break-word !important;
         }
         .e04-table td.e04-lbl {
-            width: 100% !important;
-            font-size: 0.75rem !important;
-            font-weight: 700 !important;
-            color: var(--text-secondary) !important;
-            margin-bottom: 0.22rem !important;
+            width: 37% !important;
+            font-weight: 500 !important;
+            color: var(--text-primary) !important;
         }
         .e04-table td.e04-sep {
-            display: none !important;
+            display: table-cell !important;
+            width: 4% !important;
+            text-align: center !important;
+            font-weight: 700 !important;
+            padding: 0.25rem 0.1rem !important;
+        }
+        .e04-table td.e04-val {
+            width: 59% !important;
         }
         .e04-table .form-control,
         .e04-table textarea.wa-autogrow {
-            border: 1px solid var(--border-color) !important;
-            background: var(--light-bg) !important;
-            padding: 0.38rem 0.55rem !important;
-            min-height: 36px !important;
+            border: 1px dashed transparent !important;
+            background: transparent !important;
+            padding: 0.12rem 0.2rem !important;
+            min-height: 24px !important;
             height: auto !important;
-            border-radius: 6px !important;
-            font-family: inherit !important;
-            font-size: 0.85rem !important;
+            font-family: "Times New Roman", Georgia, serif !important;
+            font-size: 0.82rem !important;
         }
 
-        /* Kartu sesi & legenda 4 status PC disusun grid 2x2 */
+        /* Legenda 4 status PC 2x2 tanpa bertabrakan */
         .lab-map-topbar {
             padding: 0.6rem 0.65rem !important;
         }
         .lab-map-legend {
             display: grid !important;
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 0.4rem 0.55rem !important;
-            padding: 0.5rem 0.6rem !important;
+            gap: 0.4rem 0.5rem !important;
+            padding: 0.5rem 0.55rem !important;
             border: 1px solid var(--border-color) !important;
             border-radius: 8px !important;
             background: var(--card-background) !important;
         }
         .lab-map-legend span {
-            font-size: 0.7rem !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.32rem !important;
+            font-size: 0.66rem !important;
             line-height: 1.25 !important;
+            white-space: normal !important;
+        }
+        .lab-map-legend .lab-dot {
+            flex-shrink: 0 !important;
         }
 
-        /* Denah tata letak PC 1-20 agar proporsional & tidak terlalu kecil */
+        /* Denah tata letak PC 1-20 muat utuh 6 kolom di dalam bingkai ruangan mobile */
         .lab-room-wall {
             padding: 4px !important;
         }
         .lab-room-interior {
-            padding: 0 0.3rem 0.5rem !important;
+            padding: 0 0.25rem 0.45rem !important;
+        }
+        .lab-grid-row {
+            gap: 0.3rem !important;
+        }
+        .lab-desk-unit {
+            gap: 2px !important;
+            padding: 3px !important;
         }
         .lab-pc-btn,
         .lab-empty-cell {
-            width: 43px !important;
-            min-height: 44px !important;
+            width: 35px !important;
+            min-height: 40px !important;
             padding: 2px 1px !important;
         }
         .lab-pc-num {
-            font-size: 0.66rem !important;
+            font-size: 0.6rem !important;
         }
         .lab-pc-status {
-            font-size: 0.56rem !important;
+            font-size: 0.5rem !important;
         }
     }
 </style>
@@ -1969,7 +1993,7 @@
             $uUnitName = $authUser?->unit?->name;
             $uRombel = $authUser?->rombel;
             $defaultOrgName = $uUnitName
-                ? ($uRombel ? "Prodi {$uUnitName} — Rombel {$uRombel}" : $uUnitName)
+                ? ($uRombel ? "Prodi {$uUnitName} - Rombel {$uRombel}" : $uUnitName)
                 : ($authUser?->level ?: '');
 
             $userLevel = $authUser?->level ?? '';

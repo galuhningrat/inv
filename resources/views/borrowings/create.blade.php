@@ -1601,6 +1601,152 @@
             gap: 0.2rem !important;
         }
     }
+
+    @media (max-width: 640px) {
+        .brw-form-card {
+            padding: 0.85rem 0.75rem 4.5rem !important;
+        }
+        .e04-sheet {
+            padding: 0.75rem 0.6rem !important;
+            border-radius: 10px !important;
+        }
+        .e04-kop-table,
+        .e04-kop-table tbody,
+        .e04-kop-table tr,
+        .e04-kop-table td {
+            display: block !important;
+            width: 100% !important;
+        }
+        .e04-kop-logo img {
+            max-height: 54px !important;
+        }
+        .e04-table,
+        .e04-table tbody,
+        .e04-table tr {
+            display: block !important;
+            width: 100% !important;
+        }
+        .e04-table tr {
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            padding: 0.45rem 0.6rem !important;
+            margin-bottom: 0.5rem !important;
+            background: var(--card-background) !important;
+        }
+        .e04-table td {
+            display: block !important;
+            width: 100% !important;
+            border: none !important;
+            padding: 0 !important;
+        }
+        .e04-table td.e04-lbl {
+            width: 100% !important;
+            font-size: 0.76rem !important;
+            font-weight: 700 !important;
+            color: var(--text-secondary) !important;
+            margin-bottom: 0.25rem !important;
+            line-height: 1.3 !important;
+        }
+        .e04-table td.e04-sep {
+            display: none !important;
+        }
+        .e04-table td.e04-val {
+            width: 100% !important;
+        }
+        .e04-table .form-control,
+        .e04-table textarea.wa-autogrow {
+            border: 1px solid var(--border-color) !important;
+            background: var(--light-bg) !important;
+            padding: 0.42rem 0.6rem !important;
+            min-height: 36px !important;
+            height: auto !important;
+            border-radius: 6px !important;
+            font-family: inherit !important;
+            font-size: 0.86rem !important;
+        }
+        .labkom-seat-box {
+            padding: 0.7rem 0.6rem !important;
+            border-radius: 10px !important;
+        }
+        .labkom-seat-header {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.45rem !important;
+        }
+        .labkom-session-banner {
+            padding: 0.65rem 0.65rem !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            text-align: left !important;
+            gap: 0.55rem !important;
+        }
+        .labkom-session-banner > div {
+            width: 100% !important;
+        }
+        .labkom-session-banner button,
+        .labkom-session-banner .btn {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+        .labkom-legend {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.45rem 0.6rem !important;
+            padding: 0.55rem 0.6rem !important;
+            background: var(--card-background) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+        }
+        .labkom-legend-item {
+            font-size: 0.71rem !important;
+            line-height: 1.25 !important;
+        }
+        .labkom-dot {
+            flex-shrink: 0 !important;
+        }
+        .labkom-room-frame {
+            padding: 0.6rem 0.5rem !important;
+        }
+        .labkom-room-top {
+            grid-template-columns: 1fr auto 1fr !important;
+            gap: 0.35rem !important;
+            margin-bottom: 0.65rem !important;
+        }
+        .labkom-lecturer-desk {
+            font-size: 0.65rem !important;
+            padding: 0.35rem 0.3rem !important;
+            max-width: 92px !important;
+        }
+        .labkom-whiteboard {
+            font-size: 0.68rem !important;
+            padding: 0.28rem 0.35rem !important;
+        }
+        .labkom-door {
+            font-size: 0.65rem !important;
+            padding-right: 0.3rem !important;
+        }
+        .labkom-desk-pair {
+            grid-template-columns: 1fr !important;
+            gap: 0.6rem !important;
+        }
+        .labkom-desk-block {
+            padding: 0.45rem !important;
+        }
+        .labkom-desk-grid-2,
+        .labkom-desk-grid-3 {
+            gap: 0.4rem !important;
+        }
+        .labkom-pc-btn {
+            min-height: 58px !important;
+            padding: 0.4rem 0.25rem !important;
+        }
+        .labkom-pc-num {
+            font-size: 0.78rem !important;
+        }
+        .labkom-pc-status {
+            font-size: 0.68rem !important;
+        }
+    }
 </style>
 
 @php

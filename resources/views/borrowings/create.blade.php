@@ -2241,8 +2241,8 @@
             <div class="lab-room-interior">
                 <div class="lab-front-area">
                     <div class="lab-lecturer-unit">
+                        <div class="lab-chair-glyph" style="margin-top: 0; margin-bottom: 3px; transform: rotate(180deg);"></div>
                         <div class="lab-lecturer-desk" style="min-height: 22px;"></div>
-                        <div class="lab-chair-glyph"></div>
                     </div>
                     <div class="lab-door-wrap">
                         <div class="lab-door-swing"></div>

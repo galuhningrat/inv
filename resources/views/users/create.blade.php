@@ -97,7 +97,24 @@
                 </div>
 
                 <div class="form-row">
-<div class="form-group">
+                    <div class="form-group">
+                        <label for="phone">No. HP / WhatsApp <span style="color: #dc2626;">*</span></label>
+                        <input type="text" id="phone" name="phone" class="form-control @error('phone') error @enderror" value="{{ old('phone') }}" placeholder="Contoh: 081234567890" required>
+                        <small class="form-text">Nomor WhatsApp aktif untuk komunikasi operasional, konfirmasi jadwal penggunaan fasilitas, serta koordinasi serah terima dan pemeliharaan aset.</small>
+                        @error('phone')
+                            <div class="error-message" style="display: block;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password <span style="color: #dc2626;">*</span></label>
+                        <input type="password" id="password" name="password" class="form-control @error('password') error @enderror" required>
+                        @error('password')
+                            <div class="error-message" style="display: block;">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
                         <label for="password_confirmation">Konfirmasi Password <span style="color: #dc2626;">*</span></label>
                         <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required>
                     </div>

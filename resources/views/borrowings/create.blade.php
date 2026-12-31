@@ -1044,8 +1044,8 @@
             margin-left: 0.15rem !important;
         }
         .lab-lecturer-desk {
-            width: 68px !important;
-            height: 26px !important;
+            width: 48px !important;
+            height: 22px !important;
             font-size: 0.56rem !important;
         }
         .lab-door-wrap {

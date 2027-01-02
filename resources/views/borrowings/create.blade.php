@@ -1601,6 +1601,42 @@
             gap: 0.2rem !important;
         }
     }
+
+    @media screen and (min-width: 769px) {
+        .brw-mobile-only-e04-bar {
+            display: none !important;
+        }
+    }
+    @media screen and (max-width: 768px) {
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-kop-table,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-sec-title,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-table,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-sign-table,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-footnote {
+            display: none !important;
+        }
+        body.is-mobile-labkom-mode #brwE04OfficialSheet {
+            border: none !important;
+            padding: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        #brwMobileE04ModalBody .e04-sheet {
+            display: block !important;
+            border: 1.5px solid #0f172a !important;
+            padding: 0.75rem !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            min-width: 680px !important;
+        }
+        #brwMobileE04ModalBody .e04-kop-table,
+        #brwMobileE04ModalBody .e04-sec-title,
+        #brwMobileE04ModalBody .e04-table,
+        #brwMobileE04ModalBody .e04-sign-table,
+        #brwMobileE04ModalBody .e04-footnote {
+            display: revert !important;
+        }
+    }
 </style>
 
 @php
@@ -2004,27 +2040,29 @@
             </div>
         </div>
 
-        <div id="brwE04PreviewTriggerBar" style="display: none; margin: 0.9rem 0 0.65rem; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--light-bg); align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;">
-            <div style="font-size: 0.82rem; color: var(--text-secondary);">
-                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong> tersinkronisasi otomatis dengan isian form di atas.
+        <div id="brwMobileE04PreviewBar" class="brw-mobile-only-e04-bar" style="display: none; margin: 0.9rem 0 0.65rem; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--light-bg); align-items: center; justify-content: space-between; gap: 0.6rem;">
+            <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.35;">
+                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong><br>Otomatis tersinkronisasi dengan isian di atas.
             </div>
-            <button type="button" class="btn btn-secondary" onclick="openE04LivePreviewModal()" style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600;">
+            <button type="button" class="btn btn-secondary" onclick="openMobileE04PreviewModal()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; flex-shrink: 0;">
                 <span>Preview E-04</span>
-                <span style="font-size: 0.72rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(37,99,235,0.12); color: #2563eb;">Live Preview</span>
             </button>
         </div>
 
-        <div id="brwE04PreviewModalBackdrop" onclick="if(event.target===this) closeE04LivePreviewModal()" style="display: none; position: fixed; inset: 0; z-index: 1050; background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(2px); padding: 1rem; overflow-y: auto; align-items: flex-start; justify-content: center;">
-            <div style="width: 100%; max-width: 840px; margin: 1rem auto; background: var(--card-bg, #ffffff); border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 20px 45px rgba(0,0,0,0.28); overflow: hidden;">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border-color); background: var(--light-bg);">
+        <div id="brwMobileE04ModalBackdrop" onclick="if(event.target===this) closeMobileE04PreviewModal()" style="display: none; position: fixed; inset: 0; z-index: 1050; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(2px); padding: 0.75rem; overflow-y: auto; align-items: flex-start; justify-content: center;">
+            <div style="width: 100%; max-width: 820px; margin: 0.5rem auto; background: var(--card-bg, #ffffff); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 20px 45px rgba(0,0,0,0.3); overflow: hidden;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding: 0.75rem 0.95rem; border-bottom: 1px solid var(--border-color); background: var(--light-bg);">
                     <div style="min-width: 0;">
-                        <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary); word-break: break-word;">E-04_Form_Permohonan_Penggunaan_Lab_STTI</div>
-                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Pratinjau langsung dokumen resmi (otomatis terbarui saat form diubah)</div>
+                        <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); word-break: break-word;">E-04_Form_Permohonan_Penggunaan_Lab_STTI</div>
+                        <div style="font-size: 0.72rem; color: var(--text-secondary);">Live Preview dokumen resmi (terbarui otomatis)</div>
                     </div>
-                    <button type="button" class="btn btn-secondary" onclick="closeE04LivePreviewModal()" style="padding: 0.35rem 0.75rem; font-size: 0.82rem; flex-shrink: 0;">Tutup</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeMobileE04PreviewModal()" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; flex-shrink: 0;">Tutup</button>
                 </div>
-                <div style="padding: 1rem; overflow-x: auto;">
-                    <div id="brwE04OfficialSheet" class="e04-sheet" style="display: block; margin: 0 auto; pointer-events: none;">
+                <div id="brwMobileE04ModalBody" style="padding: 0.75rem; overflow-x: auto;"></div>
+            </div>
+        </div>
+
+        <div id="brwE04OfficialSheet" class="e04-sheet" style="display: none;">
             @php
                 $brwIdLabel = match (strtoupper((string) ($authUser?->level ?? ''))) {
                     'MAHASISWA' => 'NIM',
@@ -2175,11 +2213,7 @@
                 </tr>
             </table>
 
-            <div class="e04-sec-title">                </div>
-            </div>
-        </div>
-
-        <div id="labPcSelectorSection" class="lab-map-wrap">
+            <div class="e04-sec-title"><div id="labPcSelectorSection" class="lab-map-wrap">
     <input type="hidden" name="selected_pcs" id="brwSelectedPcsInput" value="{{ old('selected_pcs', '[]') }}">
     <div class="lab-map-topbar">
         <div id="labSessionStatusBanner">Memeriksa ketersediaan sesi &amp; aturan Join Session...</div>
@@ -2527,10 +2561,12 @@ window.toggleE04OfficialSheet = function (cat) {
     if (!unifiedCard || !e04Sheet) return;
 
     if (cat !== 'ruangan') {
+        document.body.classList.remove('is-mobile-labkom-mode');
+        const mb = document.getElementById('brwMobileE04PreviewBar');
+        if (mb) mb.style.display = 'none';
         unifiedCard.style.display = '';
         if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(false);
-        const prevBarHide = document.getElementById('brwE04PreviewTriggerBar');
-        if (prevBarHide) prevBarHide.style.display = 'none';
+        e04Sheet.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -2540,15 +2576,25 @@ window.toggleE04OfficialSheet = function (cat) {
         return;
     }
 
-    // Mode Ruangan aktif: gunakan input standar #brwUnifiedApplicantCard + tombol Preview E-04 untuk Labkom
-    unifiedCard.style.display = '';
-    if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(false);
+    const isMobileViewport = window.innerWidth <= 768;
     const hasUnitChosen = Boolean(String(unitSel?.value || '').trim());
     const isKomputer = window.isLabKomputerRoomSelected();
-    const prevBar = document.getElementById('brwE04PreviewTriggerBar');
+    const mobileBar = document.getElementById('brwMobileE04PreviewBar');
+
+    if (isKomputer && isMobileViewport) {
+        document.body.classList.add('is-mobile-labkom-mode');
+        unifiedCard.style.display = '';
+        if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(false);
+        if (mobileBar) mobileBar.style.display = 'flex';
+    } else {
+        document.body.classList.remove('is-mobile-labkom-mode');
+        unifiedCard.style.display = 'none';
+        if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(true);
+        if (mobileBar) mobileBar.style.display = 'none';
+    }
 
     if (isKomputer) {
-        if (prevBar) prevBar.style.display = 'flex';
+        e04Sheet.style.display = 'block';
         if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
         if (typeof window.refreshLabPcAvailability === 'function') setTimeout(() => window.refreshLabPcAvailability(), 40);
         if (noSopBox) noSopBox.style.display = 'none';
@@ -2570,8 +2616,7 @@ window.toggleE04OfficialSheet = function (cat) {
         }
     } else if (hasUnitChosen) {
         // Unit selain Laboratorium Komputer dipilih -> tampilkan pesan SOP belum tersedia
-        const prevBarHide = document.getElementById('brwE04PreviewTriggerBar');
-        if (prevBarHide) prevBarHide.style.display = 'none';
+        e04Sheet.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'block';
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -2580,8 +2625,7 @@ window.toggleE04OfficialSheet = function (cat) {
         }
     } else {
         // Belum memilih unit pengampu -> kosongkan area form di bawahnya
-        const prevBarHide = document.getElementById('brwE04PreviewTriggerBar');
-        if (prevBarHide) prevBarHide.style.display = 'none';
+        e04Sheet.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -2660,7 +2704,7 @@ window.updateLabPcCounters = function () {
         devInp.value = `${sorted.length} Unit PC (${sorted.map(n => 'PC ' + n).join(', ')})`;
         const dInp = document.getElementById('e04DateInput');
             if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
-            if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
+            if (window.innerWidth > 768 && typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
         if (typeof autoGrowNoteField === 'function') autoGrowNoteField(devInp);
     }
 };
@@ -3498,7 +3542,7 @@ document.addEventListener('change', (e) => {
             }
             const dInp = document.getElementById('e04DateInput');
             if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
-            if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
+            if (window.innerWidth > 768 && typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
 
             const statusBar = document.getElementById('brwDraftStatusBar');
             const statusText = document.getElementById('brwDraftStatusText');
@@ -3548,12 +3592,13 @@ document.addEventListener('click', (ev) => {
     if (activeCat === 'ruangan' && typeof window.isLabKomputerRoomSelected === 'function' && window.isLabKomputerRoomSelected()) {
         const dInp = document.getElementById('e04DateInput');
             if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
-            if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
+            if (window.innerWidth > 768 && typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
         if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
     }
 }, true);
 
     window.syncMainFormToE04LivePreview = function () {
+        if (window.innerWidth > 768) return;
         const form = document.querySelector('form[action*="borrowings"]');
         if (!form) return;
 
@@ -3603,21 +3648,27 @@ document.addEventListener('click', (ev) => {
         });
     };
 
-    window.openE04LivePreviewModal = function () {
-        if (typeof window.syncMainFormToE04LivePreview === 'function') {
-            window.syncMainFormToE04LivePreview();
-        }
-        const modal = document.getElementById('brwE04PreviewModalBackdrop');
-        if (modal) {
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        }
+    window.openMobileE04PreviewModal = function () {
+        window.syncMainFormToE04LivePreview();
+        const sheet = document.getElementById('brwE04OfficialSheet');
+        const modalBody = document.getElementById('brwMobileE04ModalBody');
+        const backdrop = document.getElementById('brwMobileE04ModalBackdrop');
+        if (!sheet || !modalBody || !backdrop) return;
+        modalBody.innerHTML = '';
+        const clone = sheet.cloneNode(true);
+        clone.id = 'brwE04OfficialSheetClone';
+        const clonedPcSec = clone.querySelector('#labPcSelectorSection');
+        if (clonedPcSec) clonedPcSec.remove();
+        clone.style.pointerEvents = 'none';
+        modalBody.appendChild(clone);
+        backdrop.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
     };
 
-    window.closeE04LivePreviewModal = function () {
-        const modal = document.getElementById('brwE04PreviewModalBackdrop');
-        if (modal) {
-            modal.style.display = 'none';
+    window.closeMobileE04PreviewModal = function () {
+        const backdrop = document.getElementById('brwMobileE04ModalBackdrop');
+        if (backdrop) {
+            backdrop.style.display = 'none';
             document.body.style.overflow = '';
         }
     };
@@ -3628,7 +3679,12 @@ document.addEventListener('click', (ev) => {
             form.addEventListener('input', window.syncMainFormToE04LivePreview);
             form.addEventListener('change', window.syncMainFormToE04LivePreview);
         }
-        setTimeout(window.syncMainFormToE04LivePreview, 120);
+        window.addEventListener('resize', function () {
+            const activeCat = document.querySelector('input[name="borrowing_category"]:checked')?.value || 'barang';
+            if (typeof window.toggleE04OfficialSheet === 'function') {
+                window.toggleE04OfficialSheet(activeCat);
+            }
+        });
     });
 </script>
 @endpush

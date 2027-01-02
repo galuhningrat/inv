@@ -1624,23 +1624,59 @@
             background: transparent !important;
             box-shadow: none !important;
         }
+        #brwMobileE04ModalBody {
+            padding: 0.55rem !important;
+            overflow-x: hidden !important;
+        }
         #brwMobileE04ModalBody .e04-sheet {
             display: block !important;
+            width: 720px !important;
+            min-width: 720px !important;
+            max-width: 720px !important;
             border: 1.5px solid #0f172a !important;
-            padding: 0.75rem !important;
+            padding: 1rem 1.15rem !important;
             background: #ffffff !important;
             color: #0f172a !important;
-            min-width: 680px !important;
+            box-sizing: border-box !important;
+            transform-origin: top left !important;
         }
         #brwMobileE04ModalBody .e04-kop-table,
-        #brwMobileE04ModalBody .e04-sec-title,
         #brwMobileE04ModalBody .e04-table,
-        #brwMobileE04ModalBody .e04-sign-table,
+        #brwMobileE04ModalBody .e04-sign-table {
+            display: table !important;
+            width: 100% !important;
+        }
+        #brwMobileE04ModalBody .e04-kop-table tr,
+        #brwMobileE04ModalBody .e04-table tr,
+        #brwMobileE04ModalBody .e04-sign-table tr {
+            display: table-row !important;
+        }
+        #brwMobileE04ModalBody .e04-kop-table td,
+        #brwMobileE04ModalBody .e04-table td,
+        #brwMobileE04ModalBody .e04-sign-table td {
+            display: table-cell !important;
+        }
+        #brwMobileE04ModalBody .e04-sign-table td {
+            width: 33.33% !important;
+            vertical-align: top !important;
+            text-align: center !important;
+        }
+        #brwMobileE04ModalBody .e04-sec-title,
         #brwMobileE04ModalBody .e04-purpose-box,
         #brwMobileE04ModalBody .e04-decision-block,
         #brwMobileE04ModalBody .e04-sheet > div,
         #brwMobileE04ModalBody .e04-footnote {
-            display: revert !important;
+            display: block !important;
+        }
+        #brwMobileE04ModalBody textarea {
+            display: block !important;
+            width: 100% !important;
+            min-height: 58px !important;
+            border: 1px solid #0f172a !important;
+            padding: 0.45rem 0.6rem !important;
+            box-sizing: border-box !important;
+            color: #0f172a !important;
+            background: #ffffff !important;
         }
     }
 </style>
@@ -2059,7 +2095,7 @@
             <div style="width: 100%; max-width: 820px; margin: 0.5rem auto; background: var(--card-bg, #ffffff); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 20px 45px rgba(0,0,0,0.3); overflow: hidden;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding: 0.75rem 0.95rem; border-bottom: 1px solid var(--border-color); background: var(--light-bg);">
                     <div style="min-width: 0;">
-                        <div style="font-weight: 700; font-size: 0.85rem; color: var(--text-primary); word-break: break-word;">E-04_Form_Permohonan_Penggunaan_Lab_STTI</div>
+                        <div style="font-weight: 700; font-size: 0.76rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">E-04_Form_Permohonan_Penggunaan_Lab_STTI</div>
                         <div style="font-size: 0.72rem; color: var(--text-secondary);">Live Preview dokumen resmi (terbarui otomatis)</div>
                     </div>
                     <button type="button" class="btn btn-secondary" onclick="closeMobileE04PreviewModal()" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; flex-shrink: 0;">Tutup</button>
@@ -3784,10 +3820,23 @@ document.addEventListener('click', (ev) => {
         });
 
         clone.style.pointerEvents = 'none';
-        modalBody.appendChild(clone);
+        const scaleWrap = document.createElement('div');
+        scaleWrap.style.width = '100%';
+        scaleWrap.style.overflow = 'hidden';
+        scaleWrap.appendChild(clone);
+        modalBody.appendChild(scaleWrap);
+
         backdrop.style.display = 'flex';
         backdrop.scrollTop = 0;
         document.body.style.overflow = 'hidden';
+
+        requestAnimationFrame(() => {
+            const availW = Math.max(260, modalBody.clientWidth - 2);
+            const sheetW = 720;
+            const scale = Math.min(1, availW / sheetW);
+            clone.style.transform = `scale(${scale})`;
+            scaleWrap.style.height = Math.ceil(clone.offsetHeight * scale) + 'px';
+        });
     };
 
     window.closeMobileE04PreviewModal = function () {

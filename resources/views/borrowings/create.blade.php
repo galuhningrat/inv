@@ -3354,6 +3354,7 @@ window.switchBorrowingCategory = function (cat) {
         if (!confirm('Yakin mau hapus draft peminjaman yang tersimpan dan mulai isi dari awal?')) return;
         localStorage.removeItem(BRW_DRAFT_KEY);
         localStorage.removeItem('sinadas_e04_draft_v3__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest'));
+        localStorage.removeItem('sinadas_e04_draft_v3__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest'));
         window.location.reload();
     };
 
@@ -3371,6 +3372,7 @@ window.switchBorrowingCategory = function (cat) {
     });
     formEl?.addEventListener('submit', () => {
         localStorage.removeItem(BRW_DRAFT_KEY);
+        localStorage.removeItem('sinadas_e04_draft_v3__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest'));
         localStorage.removeItem('sinadas_e04_draft_v3__' + (window.__SINADAS_AUTH_SCOPE__ || 'guest'));
     });
 
@@ -3510,6 +3512,44 @@ document.addEventListener('change', (e) => {
                     const locMain = document.querySelector('[name="usage_location"]');
                     if (locMain) locMain.value = s.room_name;
                 }
+            }
+
+            const mainFormMap = {
+                borrower_name: s.e04_name,
+                borrower_identifier: s.e04_id,
+                organization_name: s.e04_org,
+                borrower_phone: s.e04_phone,
+                borrower_email: s.e04_email,
+                start_time: s.e04_start,
+                end_time: s.e04_end,
+                participant_count: s.e04_part,
+                required_devices: s.e04_dev,
+                supervisor_lecturer: s.e04_sup,
+                purpose: s.e04_purpose,
+            };
+            Object.entries(mainFormMap).forEach(([fname, fval]) => {
+                const mel = document.querySelector(`form[action*="borrowings"] [name="${fname}"]`);
+                if (mel && fval !== undefined && fval !== null && fval !== '') {
+                    mel.value = fval;
+                    if (mel.tagName === 'TEXTAREA') mel.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+            if (s.e04_date) {
+                const dDisp = document.getElementById('brw_borrow_date_display');
+                if (dDisp) {
+                    dDisp.value = s.e04_date;
+                    dDisp.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+            if (Array.isArray(s.status_struck)) {
+                const chosenSt = ['Mahasiswa', 'Dosen', 'Peneliti', 'Lainnya'].find(x => !s.status_struck.includes(x));
+                const stSel = document.getElementById('brwStatusLabelInput');
+                if (stSel && chosenSt) stSel.value = chosenSt;
+            }
+            if (Array.isArray(s.act_struck)) {
+                const chosenAct = ['Praktikum mandiri', 'Penelitian', 'Lainnya'].find(x => !s.act_struck.includes(x));
+                const actSel = document.getElementById('brwActivityTypeInput');
+                if (actSel && chosenAct) actSel.value = chosenAct;
             }
 
             const mainFormMap = {

@@ -2156,9 +2156,9 @@
             </div>
         </div>
 
-        <div id="brwE04PreviewTriggerBar" style="display: none; margin: 0.95rem 0 0.65rem; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--light-bg); align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;">
+        <div id="brwE04PreviewTriggerBar" style="display: none; margin: 0.9rem 0 0.65rem; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--light-bg); align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;">
             <div style="font-size: 0.82rem; color: var(--text-secondary);">
-                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong> tersinkronisasi otomatis dengan isian di atas.
+                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong> tersinkronisasi otomatis dengan isian form di atas.
             </div>
             <button type="button" class="btn btn-secondary" onclick="openE04LivePreviewModal()" style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600;">
                 <span>Preview E-04</span>
@@ -2327,8 +2327,7 @@
                 </tr>
             </table>
 
-            <div class="e04-sec-title">                    </div>
-                </div>
+            <div class="e04-sec-title">                </div>
             </div>
         </div>
 
@@ -3726,7 +3725,6 @@ document.addEventListener('click', (ev) => {
             }
         });
 
-        // Sinkronisasi tanggal & waktu ke pratinjau E-04
         const dispDate = document.getElementById('brw_borrow_date_display')?.value || '';
         const e04Date = document.getElementById('e04DateInput');
         if (e04Date && dispDate) e04Date.value = dispDate;
@@ -3738,7 +3736,6 @@ document.addEventListener('click', (ev) => {
         if (e04Start && startTime) e04Start.value = startTime;
         if (e04End && endTime) e04End.value = endTime;
 
-        // Sinkronisasi coretan Status Pemohon & Tujuan / Kegiatan
         const activeStatus = valOf('borrower_status_label') || 'Mahasiswa';
         document.querySelectorAll('#e04StatusStrikeGroup .e04-strike-opt').forEach(opt => {
             opt.classList.toggle('is-struck', opt.dataset.value !== activeStatus);

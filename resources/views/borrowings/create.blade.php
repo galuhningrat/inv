@@ -1612,6 +1612,9 @@
         body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-sec-title,
         body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-table,
         body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-sign-table,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-purpose-box,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-decision-block,
+        body.is-mobile-labkom-mode #brwE04OfficialSheet > div:not(#labPcSelectorSection),
         body.is-mobile-labkom-mode #brwE04OfficialSheet .e04-footnote {
             display: none !important;
         }
@@ -1633,6 +1636,9 @@
         #brwMobileE04ModalBody .e04-sec-title,
         #brwMobileE04ModalBody .e04-table,
         #brwMobileE04ModalBody .e04-sign-table,
+        #brwMobileE04ModalBody .e04-purpose-box,
+        #brwMobileE04ModalBody .e04-decision-block,
+        #brwMobileE04ModalBody .e04-sheet > div,
         #brwMobileE04ModalBody .e04-footnote {
             display: revert !important;
         }
@@ -3598,45 +3604,66 @@ document.addEventListener('click', (ev) => {
 }, true);
 
     window.syncMainFormToE04LivePreview = function () {
-        if (window.innerWidth > 768) return;
+        const sheet = document.getElementById('brwE04OfficialSheet');
         const form = document.querySelector('form[action*="borrowings"]');
-        if (!form) return;
+        if (!sheet || !form) return;
 
         const valOf = (name) => {
             const el = form.querySelector(`[name="${name}"]`);
             return el ? String(el.value || '').trim() : '';
         };
 
-        const mapPairs = [
-            ['e04NameInput', valOf('borrower_name')],
-            ['e04IdentifierInput', valOf('borrower_identifier')],
-            ['e04OrgInput', valOf('organization_name')],
-            ['e04PhoneInput', valOf('borrower_phone')],
-            ['e04EmailInput', valOf('borrower_email')],
-            ['e04ParticipantInput', valOf('participant_count')],
-            ['e04DevicesInput', valOf('required_devices')],
-            ['e04SupervisorInput', valOf('supervisor_lecturer')],
-            ['e04PurposeInput', valOf('purpose')],
-        ];
+        const setFieldVal = (el, val) => {
+            if (!el) return;
+            el.value = val;
+            el.setAttribute('value', val);
+            if (el.tagName === 'TEXTAREA') {
+                el.textContent = val;
+            }
+        };
 
-        mapPairs.forEach(([targetId, val]) => {
-            const t = document.getElementById(targetId);
-            if (t && t.value !== val) {
-                t.value = val;
+        const idMap = {
+            e04NameInput: valOf('borrower_name'),
+            e04IdentifierInput: valOf('borrower_identifier'),
+            e04OrgInput: valOf('organization_name'),
+            e04PhoneInput: valOf('borrower_phone'),
+            e04EmailInput: valOf('borrower_email'),
+            e04DateInput: document.getElementById('brw_borrow_date_display')?.value || '',
+            e04StartTimeInput: valOf('start_time'),
+            e04EndTimeInput: valOf('end_time'),
+            e04ParticipantInput: valOf('participant_count'),
+            e04DevicesInput: valOf('required_devices'),
+            e04SupervisorInput: valOf('supervisor_lecturer'),
+            e04PurposeInput: valOf('purpose'),
+        };
+
+        Object.entries(idMap).forEach(([id, val]) => {
+            setFieldVal(document.getElementById(id), val);
+        });
+
+        // Sinkronisasi cadangan berdasarkan label baris tabel E-04 bila ID berbeda
+        const labelToVal = {
+            'tanggal penggunaan': document.getElementById('brw_borrow_date_display')?.value || '',
+            'waktu mulai': valOf('start_time'),
+            'waktu selesai': valOf('end_time'),
+            'jumlah peserta': valOf('participant_count'),
+            'perangkat diperlukan': valOf('required_devices'),
+            'dosen pendamping': valOf('supervisor_lecturer'),
+        };
+        sheet.querySelectorAll('.e04-table tr').forEach(tr => {
+            const lbl = (tr.querySelector('.e04-lbl')?.textContent || '').trim().toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(labelToVal, lbl)) {
+                const inp = tr.querySelector('input, textarea');
+                if (inp) setFieldVal(inp, labelToVal[lbl]);
             }
         });
 
-        const dispDate = document.getElementById('brw_borrow_date_display')?.value || '';
-        const e04Date = document.getElementById('e04DateInput');
-        if (e04Date && dispDate) e04Date.value = dispDate;
+        // Sinkronisasi C. LATAR BELAKANG KEGIATAN
+        const purposeVal = valOf('purpose');
+        const purposeTa = sheet.querySelector('textarea[placeholder*="latar belakang"], #e04PurposeInput');
+        if (purposeTa) setFieldVal(purposeTa, purposeVal);
 
-        const startTime = valOf('start_time');
-        const endTime = valOf('end_time');
-        const e04Start = document.getElementById('e04StartTimeInput');
-        const e04End = document.getElementById('e04EndTimeInput');
-        if (e04Start && startTime) e04Start.value = startTime;
-        if (e04End && endTime) e04End.value = endTime;
-
+        // Sinkronisasi coretan Status Pemohon & Tujuan / Kegiatan
         const activeStatus = valOf('borrower_status_label') || 'Mahasiswa';
         document.querySelectorAll('#e04StatusStrikeGroup .e04-strike-opt').forEach(opt => {
             opt.classList.toggle('is-struck', opt.dataset.value !== activeStatus);
@@ -3654,14 +3681,29 @@ document.addEventListener('click', (ev) => {
         const modalBody = document.getElementById('brwMobileE04ModalBody');
         const backdrop = document.getElementById('brwMobileE04ModalBackdrop');
         if (!sheet || !modalBody || !backdrop) return;
+
         modalBody.innerHTML = '';
         const clone = sheet.cloneNode(true);
         clone.id = 'brwE04OfficialSheetClone';
         const clonedPcSec = clone.querySelector('#labPcSelectorSection');
         if (clonedPcSec) clonedPcSec.remove();
+
+        // Salin properti .value aktual dari seluruh input/textarea asli ke elemen hasil clone
+        const origFields = sheet.querySelectorAll('input, textarea');
+        const cloneFields = clone.querySelectorAll('input, textarea');
+        origFields.forEach((origEl, idx) => {
+            if (cloneFields[idx]) {
+                cloneFields[idx].value = origEl.value;
+                if (cloneFields[idx].tagName === 'TEXTAREA') {
+                    cloneFields[idx].textContent = origEl.value;
+                }
+            }
+        });
+
         clone.style.pointerEvents = 'none';
         modalBody.appendChild(clone);
         backdrop.style.display = 'flex';
+        backdrop.scrollTop = 0;
         document.body.style.overflow = 'hidden';
     };
 

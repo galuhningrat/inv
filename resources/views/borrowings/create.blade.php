@@ -2053,7 +2053,7 @@
 
                 <div class="form-group brw-room-only-field brw-dp-span2-mobile" style="margin: 0;">
                     <label for="brwIdentifierInput">NIM / NIP / NIDN <span style="color: #dc2626;">*</span></label>
-                    <textarea name="borrower_identifier" id="brwIdentifierInput" rows="1" class="form-control wa-autogrow" placeholder="Masukkan NIM / NIP / NIDN">{{ old('borrower_identifier', $defaultIdentifier) }}</textarea>
+                    <textarea name="borrower_identifier" id="brwIdentifierInput" rows="1" class="form-control wa-autogrow" placeholder="Masukkan NIM / NIP / NIDN">{{ old('borrower_identifier', $authUser?->identity_number ?? $defaultIdentifier) }}</textarea>
                 </div>
 
                 <div class="form-group brw-room-only-field" style="margin: 0;">
@@ -2156,7 +2156,27 @@
             </div>
         </div>
 
-        <div id="brwE04OfficialSheet" class="e04-sheet" style="display: none;">
+        <div id="brwE04PreviewTriggerBar" style="display: none; margin: 0.95rem 0 0.65rem; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--light-bg); align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;">
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">
+                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong> tersinkronisasi otomatis dengan isian di atas.
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="openE04LivePreviewModal()" style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600;">
+                <span>Preview E-04</span>
+                <span style="font-size: 0.72rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(37,99,235,0.12); color: #2563eb;">Live Preview</span>
+            </button>
+        </div>
+
+        <div id="brwE04PreviewModalBackdrop" onclick="if(event.target===this) closeE04LivePreviewModal()" style="display: none; position: fixed; inset: 0; z-index: 1050; background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(2px); padding: 1rem; overflow-y: auto; align-items: flex-start; justify-content: center;">
+            <div style="width: 100%; max-width: 840px; margin: 1rem auto; background: var(--card-bg, #ffffff); border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 20px 45px rgba(0,0,0,0.28); overflow: hidden;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border-color); background: var(--light-bg);">
+                    <div style="min-width: 0;">
+                        <div style="font-weight: 700; font-size: 0.9rem; color: var(--text-primary); word-break: break-word;">E-04_Form_Permohonan_Penggunaan_Lab_STTI</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">Pratinjau langsung dokumen resmi (otomatis terbarui saat form diubah)</div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="closeE04LivePreviewModal()" style="padding: 0.35rem 0.75rem; font-size: 0.82rem; flex-shrink: 0;">Tutup</button>
+                </div>
+                <div style="padding: 1rem; overflow-x: auto;">
+                    <div id="brwE04OfficialSheet" class="e04-sheet" style="display: block; margin: 0 auto; pointer-events: none;">
             @php
                 $brwIdLabel = match (strtoupper((string) ($authUser?->level ?? ''))) {
                     'MAHASISWA' => 'NIM',
@@ -2307,7 +2327,12 @@
                 </tr>
             </table>
 
-            <div class="e04-sec-title"><div id="labPcSelectorSection" class="lab-map-wrap">
+            <div class="e04-sec-title">                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="labPcSelectorSection" class="lab-map-wrap">
     <input type="hidden" name="selected_pcs" id="brwSelectedPcsInput" value="{{ old('selected_pcs', '[]') }}">
     <div class="lab-map-topbar">
         <div id="labSessionStatusBanner">Memeriksa ketersediaan sesi &amp; aturan Join Session...</div>
@@ -3672,5 +3697,85 @@ document.addEventListener('click', (ev) => {
         if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
     }
 }, true);
+
+    window.syncMainFormToE04LivePreview = function () {
+        const form = document.querySelector('form[action*="borrowings"]');
+        if (!form) return;
+
+        const valOf = (name) => {
+            const el = form.querySelector(`[name="${name}"]`);
+            return el ? String(el.value || '').trim() : '';
+        };
+
+        const mapPairs = [
+            ['e04NameInput', valOf('borrower_name')],
+            ['e04IdentifierInput', valOf('borrower_identifier')],
+            ['e04OrgInput', valOf('organization_name')],
+            ['e04PhoneInput', valOf('borrower_phone')],
+            ['e04EmailInput', valOf('borrower_email')],
+            ['e04ParticipantInput', valOf('participant_count')],
+            ['e04DevicesInput', valOf('required_devices')],
+            ['e04SupervisorInput', valOf('supervisor_lecturer')],
+            ['e04PurposeInput', valOf('purpose')],
+        ];
+
+        mapPairs.forEach(([targetId, val]) => {
+            const t = document.getElementById(targetId);
+            if (t && t.value !== val) {
+                t.value = val;
+            }
+        });
+
+        // Sinkronisasi tanggal & waktu ke pratinjau E-04
+        const dispDate = document.getElementById('brw_borrow_date_display')?.value || '';
+        const e04Date = document.getElementById('e04DateInput');
+        if (e04Date && dispDate) e04Date.value = dispDate;
+
+        const startTime = valOf('start_time');
+        const endTime = valOf('end_time');
+        const e04Start = document.getElementById('e04StartTimeInput');
+        const e04End = document.getElementById('e04EndTimeInput');
+        if (e04Start && startTime) e04Start.value = startTime;
+        if (e04End && endTime) e04End.value = endTime;
+
+        // Sinkronisasi coretan Status Pemohon & Tujuan / Kegiatan
+        const activeStatus = valOf('borrower_status_label') || 'Mahasiswa';
+        document.querySelectorAll('#e04StatusStrikeGroup .e04-strike-opt').forEach(opt => {
+            opt.classList.toggle('is-struck', opt.dataset.value !== activeStatus);
+        });
+
+        const activeAct = valOf('activity_type') || 'Praktikum mandiri';
+        document.querySelectorAll('#e04ActivityStrikeGroup .e04-strike-opt').forEach(opt => {
+            opt.classList.toggle('is-struck', opt.dataset.value !== activeAct);
+        });
+    };
+
+    window.openE04LivePreviewModal = function () {
+        if (typeof window.syncMainFormToE04LivePreview === 'function') {
+            window.syncMainFormToE04LivePreview();
+        }
+        const modal = document.getElementById('brwE04PreviewModalBackdrop');
+        if (modal) {
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+    };
+
+    window.closeE04LivePreviewModal = function () {
+        const modal = document.getElementById('brwE04PreviewModalBackdrop');
+        if (modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form[action*="borrowings"]');
+        if (form) {
+            form.addEventListener('input', window.syncMainFormToE04LivePreview);
+            form.addEventListener('change', window.syncMainFormToE04LivePreview);
+        }
+        setTimeout(window.syncMainFormToE04LivePreview, 120);
+    });
 </script>
 @endpush

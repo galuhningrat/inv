@@ -2048,7 +2048,7 @@
 
         <div id="brwMobileE04PreviewBar" class="brw-mobile-only-e04-bar" style="display: none; margin: 0.9rem 0 0.65rem; padding: 0.7rem 0.85rem; border-radius: 10px; border: 1px solid var(--border-color); background: var(--light-bg); align-items: center; justify-content: space-between; gap: 0.6rem;">
             <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.35;">
-                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong><br>Otomatis tersinkronisasi dengan isian di atas.
+                <strong style="color: var(--text-primary);">Dokumen STTI/TI-LAB/E-04</strong>
             </div>
             <button type="button" class="btn btn-secondary" onclick="openMobileE04PreviewModal()" style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; flex-shrink: 0;">
                 <span>Preview E-04</span>

@@ -1044,8 +1044,8 @@
             margin-left: 0.15rem !important;
         }
         .lab-lecturer-desk {
-            width: 48px !important;
-            height: 22px !important;
+            width: 68px !important;
+            height: 26px !important;
             font-size: 0.56rem !important;
         }
         .lab-door-wrap {
@@ -1601,155 +1601,6 @@
             gap: 0.2rem !important;
         }
     }
-
-    html body #labPcSelectorSection .lab-map-legend {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        justify-content: flex-start !important;
-        align-items: center !important;
-        gap: 0.45rem 1.1rem !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        box-sizing: border-box !important;
-        margin: 0.55rem 0 0.65rem !important;
-        padding: 0.52rem 0.85rem !important;
-        border: 1px solid var(--border-color) !important;
-        border-radius: 8px !important;
-        background: var(--card-background) !important;
-    }
-    html body #labPcSelectorSection .lab-map-legend > span {
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 0.38rem !important;
-        font-size: 0.78rem !important;
-        font-weight: 400 !important;
-        text-transform: none !important;
-        letter-spacing: normal !important;
-        color: var(--text-secondary) !important;
-        line-height: 1.3 !important;
-        white-space: nowrap !important;
-    }
-    html body #labPcSelectorSection .lab-map-legend > span span {
-        display: inline !important;
-        white-space: nowrap !important;
-    }
-    html body #labPcSelectorSection .lab-map-legend .lab-dot {
-        flex-shrink: 0 !important;
-    }
-    html body #labPcSelectorSection .lab-room-interior {
-        padding-top: 0.5rem !important;
-    }
-    @media screen and (max-width: 680px) {
-        html body #labPcSelectorSection .lab-map-legend {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            padding: 0.45rem 0.55rem !important;
-            gap: 0.32rem 0.5rem !important;
-        }
-        html body #labPcSelectorSection .lab-map-legend > span {
-            font-size: 0.71rem !important;
-            white-space: normal !important;
-        }
-        html body #labPcSelectorSection .lab-room-interior {
-            padding-top: 0.55rem !important;
-        }
-    }
-
-    html body #labPcSelectorSection .lab-leg-txt {
-        font-style: normal !important;
-        font-weight: 400 !important;
-        white-space: nowrap !important;
-        display: inline !important;
-    }
-    @media screen and (max-width: 680px) {
-        html body #labPcSelectorSection .lab-map-legend {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            padding: 0.42rem 0.5rem !important;
-            gap: 0.35rem 0.4rem !important;
-        }
-        html body #labPcSelectorSection .lab-map-legend > span {
-            font-size: 0.68rem !important;
-            white-space: nowrap !important;
-            gap: 0.3rem !important;
-        }
-    }
-
-    /* Padatkan section Terkait Jasa (#brwServiceSection) & kartu Barang/Alat (.brw-item-card) */
-    #brwServiceSection {
-        margin-top: 0.55rem !important;
-        padding-top: 0.55rem !important;
-    }
-    #brwServiceSection .form-row {
-        gap: 0.55rem !important;
-        margin-bottom: 0.35rem !important;
-    }
-    #brwServiceSection .form-group {
-        margin-bottom: 0 !important;
-    }
-    .brw-item-card {
-        padding: 0.65rem 0.75rem !important;
-        margin: 0.45rem 0 !important;
-        border-radius: 8px !important;
-    }
-    .brw-item-card .brw-item-top {
-        margin-bottom: 0.4rem !important;
-    }
-    .brw-item-card .form-row {
-        gap: 0.45rem !important;
-        margin-bottom: 0 !important;
-    }
-    .brw-item-card .form-group {
-        margin-bottom: 0 !important;
-    }
-    .brw-item-card .form-group label {
-        font-size: 0.78rem !important;
-        margin-bottom: 0.2rem !important;
-        line-height: 1.25 !important;
-    }
-    @media screen and (max-width: 768px) {
-        #brwServiceSection {
-            margin-top: 0.45rem !important;
-            padding-top: 0.45rem !important;
-        }
-        #brwServiceSection .form-row {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 0.45rem !important;
-            margin-bottom: 0.25rem !important;
-        }
-        #brwServiceSection .form-group label {
-            font-size: 0.78rem !important;
-            margin-bottom: 0.2rem !important;
-        }
-        #brwServiceSection .form-control {
-            min-height: 36px !important;
-            padding: 0.38rem 0.6rem !important;
-            font-size: 0.84rem !important;
-        }
-        .brw-item-card {
-            padding: 0.55rem 0.65rem !important;
-            margin: 0.4rem 0 !important;
-        }
-        .brw-item-card .brw-item-top {
-            margin-bottom: 0.3rem !important;
-        }
-        .brw-item-card .form-row {
-            display: grid !important;
-            grid-template-columns: 92px minmax(0, 1fr) !important;
-            gap: 0.4rem 0.5rem !important;
-            align-items: start !important;
-        }
-        .brw-item-card .form-row > .form-group:first-child {
-            grid-column: 1 / -1 !important;
-        }
-        .brw-item-card .brw-picker-trigger,
-        .brw-item-card .form-control {
-            min-height: 36px !important;
-            padding: 0.38rem 0.55rem !important;
-            font-size: 0.84rem !important;
-        }
-    }
 </style>
 
 @php
@@ -1931,10 +1782,7 @@
     html body #labPcSelectorSection .lab-pc-btn:hover:not(:disabled) {
         background: #bbf7d0 !important;
     }
-    html body #labPcSelectorSection .lab-pc-btn.is-selected,
-    html body #labPcSelectorSection .lab-pc-btn.is-selected:hover,
-    html body #labPcSelectorSection .lab-pc-btn.is-selected:focus,
-    html body #labPcSelectorSection .lab-pc-btn.is-selected:active {
+    html body #labPcSelectorSection .lab-pc-btn.is-selected {
         background: #2563eb !important;
         color: #ffffff !important;
     }
@@ -2010,7 +1858,7 @@
             $uUnitName = $authUser?->unit?->name;
             $uRombel = $authUser?->rombel;
             $defaultOrgName = $uUnitName
-                ? ($uRombel ? "Prodi {$uUnitName} (Rombel {$uRombel})" : $uUnitName)
+                ? ($uRombel ? "Prodi {$uUnitName} — Rombel {$uRombel}" : $uUnitName)
                 : ($authUser?->level ?: '');
 
             $userLevel = $authUser?->level ?? '';
@@ -2350,21 +2198,24 @@
         </div>
     </div>
     <div class="lab-map-legend">
-        <span><i class="lab-dot" style="background:#10b981;"></i><em class="lab-leg-txt">Tersedia</em></span>
-        <span><i class="lab-dot" style="background:#2563eb;"></i><em class="lab-leg-txt">Dipilih (<b id="labSelectedCounter" style="font-weight:500;">0</b>/<b id="labTargetCounter" style="font-weight:500;">1</b> PC)</em></span>
-        <span><i class="lab-dot" style="background:#94a3b8;"></i><em class="lab-leg-txt">Dipakai kelas lain</em></span>
-        <span><i class="lab-dot" style="background:#f59e0b;"></i><em class="lab-leg-txt">Dalam perbaikan</em></span>
+        <span><i class="lab-dot" style="background:#10b981;"></i> Tersedia</span>
+        <span><i class="lab-dot" style="background:#2563eb;"></i> Dipilih (<span id="labSelectedCounter">0</span>/<span id="labTargetCounter">1</span> PC)</span>
+        <span><i class="lab-dot" style="background:#94a3b8;"></i> Dipakai Rombel Lain</span>
+        <span><i class="lab-dot" style="background:#f59e0b;"></i> Rusak / Maintenance</span>
     </div>
+    <div class="lab-blueprint-title">Denah Tata Letak Meja &amp; Nomor PC 1–20</div>
     <div class="lab-room-scroll">
         <div class="lab-room-wall">
             <div class="lab-window-strip" title="Jendela"></div>
             <div class="lab-room-interior">
+                <div class="lab-whiteboard-bar">Whiteboard</div>
                 <div class="lab-front-area">
                     <div class="lab-lecturer-unit">
-                        <div class="lab-chair-glyph" style="margin-top: 0; margin-bottom: 3px; transform: rotate(180deg);"></div>
-                        <div class="lab-lecturer-desk" style="min-height: 22px;"></div>
+                        <div class="lab-lecturer-desk">Meja Dosen</div>
+                        <div class="lab-chair-glyph"></div>
                     </div>
                     <div class="lab-door-wrap">
+                        <div class="lab-door-label">Pintu<br>Masuk</div>
                         <div class="lab-door-swing"></div>
                     </div>
                 </div>
@@ -2678,7 +2529,8 @@ window.toggleE04OfficialSheet = function (cat) {
     if (cat !== 'ruangan') {
         unifiedCard.style.display = '';
         if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(false);
-        e04Sheet.style.display = 'none';
+        const prevBarHide = document.getElementById('brwE04PreviewTriggerBar');
+        if (prevBarHide) prevBarHide.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -2688,14 +2540,16 @@ window.toggleE04OfficialSheet = function (cat) {
         return;
     }
 
-    // Mode Ruangan aktif: sembunyikan kartu standar #brwUnifiedApplicantCard
-    unifiedCard.style.display = 'none';
-    if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(true);
+    // Mode Ruangan aktif: gunakan input standar #brwUnifiedApplicantCard + tombol Preview E-04 untuk Labkom
+    unifiedCard.style.display = '';
+    if (typeof window.syncHiddenCardRequiredState === 'function') window.syncHiddenCardRequiredState(false);
     const hasUnitChosen = Boolean(String(unitSel?.value || '').trim());
     const isKomputer = window.isLabKomputerRoomSelected();
+    const prevBar = document.getElementById('brwE04PreviewTriggerBar');
 
     if (isKomputer) {
-        e04Sheet.style.display = 'block';
+        if (prevBar) prevBar.style.display = 'flex';
+        if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
         if (typeof window.refreshLabPcAvailability === 'function') setTimeout(() => window.refreshLabPcAvailability(), 40);
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
@@ -2716,7 +2570,8 @@ window.toggleE04OfficialSheet = function (cat) {
         }
     } else if (hasUnitChosen) {
         // Unit selain Laboratorium Komputer dipilih -> tampilkan pesan SOP belum tersedia
-        e04Sheet.style.display = 'none';
+        const prevBarHide = document.getElementById('brwE04PreviewTriggerBar');
+        if (prevBarHide) prevBarHide.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'block';
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -2725,7 +2580,8 @@ window.toggleE04OfficialSheet = function (cat) {
         }
     } else {
         // Belum memilih unit pengampu -> kosongkan area form di bawahnya
-        e04Sheet.style.display = 'none';
+        const prevBarHide = document.getElementById('brwE04PreviewTriggerBar');
+        if (prevBarHide) prevBarHide.style.display = 'none';
         if (noSopBox) noSopBox.style.display = 'none';
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -2804,7 +2660,7 @@ window.updateLabPcCounters = function () {
         devInp.value = `${sorted.length} Unit PC (${sorted.map(n => 'PC ' + n).join(', ')})`;
         const dInp = document.getElementById('e04DateInput');
             if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
-            if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+            if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
         if (typeof autoGrowNoteField === 'function') autoGrowNoteField(devInp);
     }
 };
@@ -3392,7 +3248,7 @@ window.switchBorrowingCategory = function (cat) {
         try {
             const raw = localStorage.getItem(BRW_DRAFT_KEY);
             if (!raw) return;
-            const parsed = JSON.parse(String(raw).replace(/\s*(?:—|\u2014)\s*Rombel\s+([A-Za-z0-9_-]+)/g, " (Rombel $1)"));
+            const parsed = JSON.parse(raw);
             if (!parsed || typeof parsed !== 'object') return;
 
             if (parsed.category) {
@@ -3575,7 +3431,7 @@ document.addEventListener('change', (e) => {
         try {
             const raw = localStorage.getItem(getE04DraftKey());
             if (!raw) return;
-            const s = JSON.parse(String(raw).replace(/\s*(?:—|\u2014)\s*Rombel\s+([A-Za-z0-9_-]+)/g, " (Rombel $1)"));
+            const s = JSON.parse(raw);
             if (!s || typeof s !== 'object') return;
 
             isRestoringE04 = true;
@@ -3642,7 +3498,7 @@ document.addEventListener('change', (e) => {
             }
             const dInp = document.getElementById('e04DateInput');
             if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
-            if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+            if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
 
             const statusBar = document.getElementById('brwDraftStatusBar');
             const statusText = document.getElementById('brwDraftStatusText');
@@ -3692,7 +3548,7 @@ document.addEventListener('click', (ev) => {
     if (activeCat === 'ruangan' && typeof window.isLabKomputerRoomSelected === 'function' && window.isLabKomputerRoomSelected()) {
         const dInp = document.getElementById('e04DateInput');
             if (dInp && typeof window.syncE04Date === 'function') window.syncE04Date(dInp);
-            if (typeof window.syncE04ToMainForm === 'function') window.syncE04ToMainForm();
+            if (typeof window.syncMainFormToE04LivePreview === 'function') window.syncMainFormToE04LivePreview();
         if (typeof window.updateLabPcCounters === 'function') window.updateLabPcCounters();
     }
 }, true);

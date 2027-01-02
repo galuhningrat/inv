@@ -3514,7 +3514,7 @@ document.addEventListener('change', (e) => {
                 }
             }
 
-            const mainFormMap = {
+            const e04MainFormMap = {
                 borrower_name: s.e04_name,
                 borrower_identifier: s.e04_id,
                 organization_name: s.e04_org,
@@ -3527,7 +3527,7 @@ document.addEventListener('change', (e) => {
                 supervisor_lecturer: s.e04_sup,
                 purpose: s.e04_purpose,
             };
-            Object.entries(mainFormMap).forEach(([fname, fval]) => {
+            Object.entries(e04MainFormMap).forEach(([fname, fval]) => {
                 const mel = document.querySelector(`form[action*="borrowings"] [name="${fname}"]`);
                 if (mel && fval !== undefined && fval !== null && fval !== '') {
                     mel.value = fval;
@@ -3552,7 +3552,7 @@ document.addEventListener('change', (e) => {
                 if (actSel && chosenAct) actSel.value = chosenAct;
             }
 
-            const mainFormMap = {
+            const e04MainFormMap = {
                 borrower_name: s.e04_name,
                 borrower_identifier: s.e04_id,
                 organization_name: s.e04_org,
@@ -3565,7 +3565,7 @@ document.addEventListener('change', (e) => {
                 supervisor_lecturer: s.e04_sup,
                 purpose: s.e04_purpose,
             };
-            Object.entries(mainFormMap).forEach(([fname, fval]) => {
+            Object.entries(e04MainFormMap).forEach(([fname, fval]) => {
                 const mel = document.querySelector(`form[action*="borrowings"] [name="${fname}"]`);
                 if (mel && fval !== undefined && fval !== null && fval !== '') {
                     mel.value = fval;
